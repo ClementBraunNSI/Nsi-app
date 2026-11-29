@@ -184,7 +184,9 @@ async fn input_en_direct() {
 
 #[tokio::test(flavor = "multi_thread")]
 async fn l_attente_d_une_saisie_ne_compte_pas_dans_le_temps() {
-    let mut session = sandbox().live("x = input()\nprint('reçu', x)\n".into(), Duration::from_millis(800));
+    // 3 s de calcul accordés (le démarrage de Python en prend une part sur une machine lente), puis 4 s d'attente
+    // avant de répondre : si l'attente comptait, le programme serait arrêté avant d'afficher quoi que ce soit.
+    let mut session = sandbox().live("x = input()\nprint('reçu', x)\n".into(), Duration::from_secs(3));
     let mut events = session.take_events().unwrap();
     loop {
         match events.recv().await.unwrap() {
@@ -193,11 +195,11 @@ async fn l_attente_d_une_saisie_ne_compte_pas_dans_le_temps() {
             _ => {}
         }
     }
-    tokio::time::sleep(Duration::from_millis(1500)).await;
+    tokio::time::sleep(Duration::from_secs(4)).await;
     assert!(session.send_input("ok").await);
     let (out, _, end) = collect(events, |_| None, &session).await;
+    assert_eq!(end, LiveEnd::Finished { error: None, detail: None }, "sortie : {out:?}");
     assert_eq!(out, "reçu ok\n");
-    assert_eq!(end, LiveEnd::Finished { error: None, detail: None });
 }
 
 #[tokio::test(flavor = "multi_thread")]
