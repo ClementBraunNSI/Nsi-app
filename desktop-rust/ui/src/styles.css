@@ -1421,3 +1421,182 @@ kbd {
   background: var(--fg);
   box-shadow: 0 0 0 2px var(--accent);
 }
+
+/* ---------- Messagerie ---------- */
+
+.rail-badge {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 10px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+
+.messages {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 40px 24px;
+  gap: 16px;
+}
+
+.messages-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.messages-head p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.messages-list {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.bubble {
+  max-width: 72%;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.bubble.mine {
+  align-self: flex-end;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+.bubble.theirs {
+  align-self: flex-start;
+}
+
+.bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bubble time {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bubble-code {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  font-family: 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.bubble-image {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin-bottom: 6px;
+}
+
+.composer {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
+.composer-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.composer-tabs button {
+  padding: 6px 14px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.composer-tabs button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.composer-text,
+.composer-caption {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  color: var(--fg);
+  font: inherit;
+}
+
+.composer-text {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.composer-code {
+  height: 200px;
+  border: 1px solid var(--line-strong);
+}
+
+.composer-code .editor-host {
+  height: 100%;
+}
+
+.composer-image {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.composer-image img {
+  max-height: 90px;
+  border: 1px solid var(--line-strong);
+}
+
+.composer-image .composer-caption {
+  flex: 1;
+  min-width: 220px;
+}
+
+.composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.composer-foot .notice {
+  margin: 0;
+}

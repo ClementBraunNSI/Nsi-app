@@ -8,6 +8,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
+use nsi_core::messages;
 use nsi_core::api::{choose_site, ApiError, Session, SiteClient, SupabaseAuth};
 use nsi_core::sandbox::{CheckOutcome, LiveEvent, LiveSession, PythonSandbox, SandboxPaths, CHECK_TIME, LIVE_TIME};
 use serde::Serialize;
@@ -229,6 +230,60 @@ async fn exercise(state: State<'_, AppState>, id: String, course_id: Option<Stri
     Ok(value)
 }
 
+/// Conversation avec l'enseignant (élèves seulement ; le site répond `available: false` aux autres comptes).
+#[tauri::command]
+async fn message_thread(state: State<'_, AppState>) -> CommandResult<Value> {
+    let site = state.site.clone();
+    state.with_session(|token, _| { let site = site.clone(); async move { site.messages(&token).await } }).await
+}
+
+/// Envoi d'un texte ou d'un code à l'enseignant.
+#[tauri::command]
+async fn message_send(state: State<'_, AppState>, kind: String, body: String) -> CommandResult<Value> {
+    if kind != "text" && kind != "code" {
+        return Err(CommandError::new("invalid", "Message refusé."));
+    }
+    if body.len() > 40_000 {
+        return Err(CommandError::new("tooLong", "Message trop long."));
+    }
+    let site = state.site.clone();
+    let payload = serde_json::json!({ "kind": kind, "body": body });
+    state
+        .with_session(|token, _| {
+            let site = site.clone();
+            let payload = payload.clone();
+            async move { site.send_message(&token, &payload).await }
+        })
+        .await
+}
+
+/// Envoi d'une image : contrôlée ici, déposée dans le dossier de l'élève avec son jeton, puis annoncée au site.
+#[tauri::command]
+async fn message_image(state: State<'_, AppState>, data: String, caption: String) -> CommandResult<Value> {
+    let bytes = messages::decode_image(&data).map_err(|message| CommandError::new("invalid", message))?;
+    drop(data);
+    let kind = messages::check_image(&bytes).map_err(|message| CommandError::new("invalid", message))?;
+    if caption.chars().count() > 500 {
+        return Err(CommandError::new("tooLong", "Légende trop longue (500 caractères au plus)."));
+    }
+    let auth = {
+        let guard = state.connection.lock().await;
+        guard.as_ref().map(|connection| connection.auth.clone()).ok_or_else(|| CommandError::new("sessionExpired", "Se connecter d'abord."))?
+    };
+    let site = state.site.clone();
+    state
+        .with_session(|token, user_id| {
+            let (site, auth, bytes, caption) = (site.clone(), auth.clone(), bytes.clone(), caption.clone());
+            async move {
+                let path = messages::image_path(&user_id, kind);
+                auth.upload_message_image(&token, &path, bytes, kind.mime).await?;
+                let payload = serde_json::json!({ "kind": "image", "body": caption, "path": path });
+                site.send_message(&token, &payload).await
+            }
+        })
+        .await
+}
+
 /// Prépare en arrière-plan les énoncés d'une fiche (prochaine mission, chapitre ouvert).
 #[tauri::command]
 async fn prefetch_sheet(state: State<'_, AppState>, course_id: String) -> CommandResult<()> {
@@ -371,6 +426,9 @@ pub fn run() {
             catalogue,
             exercise,
             prefetch_sheet,
+            message_thread,
+            message_send,
+            message_image,
             run_start,
             run_input,
             run_stop,

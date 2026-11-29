@@ -1,6 +1,6 @@
 // Démonstration de l'interface sans compte ni Python, en développement seulement : http://localhost:1420/?demo
 // Données fictives (aucun élève réel) ; les résultats d'exécution et de vérification sont simulés.
-import type { Catalogue, Exercise, LiveEvent, LocalCheck, ServerCheck } from './api';
+import type { Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, Thread } from './api';
 
 const ex = (id: string, label: string, verified = true) => ({ id, label, type: 'python' as const, hasVerification: verified, localCheck: verified });
 
@@ -19,7 +19,22 @@ export const DEMO_CATALOGUE: Catalogue = {
   done: ['d-l1', 'd-l2', 'd-b1', 'd-b2', 'd-b3', 'd-p1'],
   badges: ['demo-boucles'],
   achievements: [],
+  unreadMessages: 1,
 };
+
+const DEMO_THREAD: Thread = {
+  available: true,
+  messages: [
+    { id: 'm1', mine: true, kind: 'text', body: 'Bonjour, le test « compter([], 5) » ne passe pas et je ne vois pas pourquoi.', createdAt: '2026-11-28T17:02:00Z', imageUrl: null },
+    { id: 'm2', mine: true, kind: 'code', body: 'def compter(liste, valeur):\n    for element in liste:\n        n = 0\n        if element == valeur:\n            n = n + 1\n    return n', createdAt: '2026-11-28T17:03:00Z', imageUrl: null },
+    { id: 'm3', mine: false, kind: 'text', body: 'Regarder où se trouve « n = 0 » : il est remis à zéro à chaque tour de boucle. Et si la liste est vide, la boucle ne tourne pas du tout.', createdAt: '2026-11-28T18:15:00Z', imageUrl: null },
+  ],
+};
+
+let demoMessage = 0;
+const echo = (kind: Message['kind'], body: string): { message: Message } => ({
+  message: { id: `d${(demoMessage += 1)}`, mine: true, kind, body, createdAt: new Date().toISOString(), imageUrl: null },
+});
 
 const DEMO_EXERCISE: Exercise = {
   id: 'd-l3',
@@ -57,6 +72,20 @@ export const demoApi = {
   logout: async () => {},
   catalogue: async () => ({ ...DEMO_CATALOGUE, done: [...DEMO_CATALOGUE.done] }),
   prefetchSheet: async (_courseId: string): Promise<void> => {},
+  messages: async (): Promise<Thread> => {
+    await wait(300);
+    return { ...DEMO_THREAD, messages: [...DEMO_THREAD.messages] };
+  },
+  sendMessage: async (kind: 'text' | 'code', body: string) => {
+    await wait(300);
+    const sent = echo(kind, body);
+    DEMO_THREAD.messages.push(sent.message);
+    return sent;
+  },
+  sendImage: async (_data: string, caption: string) => {
+    await wait(300);
+    return echo('image', caption);
+  },
   exercise: async (id: string, _courseId?: string | null) => ({ ...DEMO_EXERCISE, id, label: DEMO_CATALOGUE.sheets.flatMap((s) => s.exercises).find((e) => e.id === id)?.label ?? DEMO_EXERCISE.label }),
   runStart: async (code: string, onEvent: (event: LiveEvent) => void) => {
     void (async () => {

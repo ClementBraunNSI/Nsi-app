@@ -33,7 +33,20 @@ export type Catalogue = {
   done: string[];
   badges: string[];
   achievements: Achievement[];
+  /** Messages de l'enseignant pas encore lus. */
+  unreadMessages?: number;
 };
+
+export type Message = {
+  id: string;
+  mine: boolean;
+  body: string;
+  createdAt: string;
+  kind: 'text' | 'code' | 'image';
+  imageUrl: string | null;
+};
+
+export type Thread = { available: boolean; reason?: 'teacher' | 'guest' | 'no_teacher'; messages: Message[] };
 
 export type Exercise = {
   id: string;
@@ -121,6 +134,9 @@ const realApi = {
   catalogue: () => invoke<Catalogue>('catalogue'),
   exercise: (id: string, courseId?: string | null) => invoke<Exercise>('exercise', { id, courseId: courseId ?? null }),
   prefetchSheet: (courseId: string) => invoke<void>('prefetch_sheet', { courseId }),
+  messages: () => invoke<Thread>('message_thread'),
+  sendMessage: (kind: 'text' | 'code', body: string) => invoke<{ message: Message }>('message_send', { kind, body }),
+  sendImage: (data: string, caption: string) => invoke<{ message: Message }>('message_image', { data, caption }),
   runStart: (code: string, onEvent: (event: LiveEvent) => void) => {
     const events = new Channel<LiveEvent>();
     events.onmessage = onEvent;

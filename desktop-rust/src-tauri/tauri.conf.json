@@ -30,7 +30,7 @@
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self' data:",
-        "img-src": "'self' data: https://www.clementbraun.info http://localhost:3000",
+        "img-src": "'self' data: blob: https://www.clementbraun.info http://localhost:3000 https://*.supabase.co",
         "worker-src": "'self' blob:",
         "connect-src": "ipc: http://ipc.localhost"
       },

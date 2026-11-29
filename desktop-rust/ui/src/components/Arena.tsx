@@ -55,6 +55,9 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
   const preview = catalogue.user.preview;
   const isLocked = (id: string) => !preview && (lock?.locked.has(id) ?? false);
   const [slow, setSlow] = useState(false);
+  // Envoi du code à l'enseignant, dans la messagerie (comptes élèves).
+  const [shared, setShared] = useState<string | null>(null);
+  const canShare = catalogue.user.role === 'student';
 
   useEffect(() => {
     let cancelled = false;
@@ -127,6 +130,17 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
       setServerError(errorMessage(error));
     }
     setPhase('done');
+  };
+
+  const shareCode = async () => {
+    if (!exercise || shared === 'Envoi') return;
+    setShared('Envoi');
+    try {
+      await api.sendMessage('code', `# ${exercise.courseTitle} : ${stripMarker(exercise.label)}\n${codeRef.current}`);
+      setShared('Code envoyé à l’enseignant, à retrouver dans Messages.');
+    } catch (error) {
+      setShared(errorMessage(error));
+    }
   };
 
   const shortcuts = useRef({ execute, check });
@@ -231,8 +245,15 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
                 <IconCheck size={16} /> Vérifier
               </button>
             ) : null}
+            {canShare && exercise ? (
+              <button type="button" className="btn btn-ghost btn-small" onClick={() => void shareCode()} disabled={shared === 'Envoi'} title="Envoyer ce code à l’enseignant, dans la messagerie">
+                Envoyer à l’enseignant
+              </button>
+            ) : null}
             <span className="grow" />
-            {missingModules ? (
+            {shared && shared !== 'Envoi' ? (
+              <span className="muted" style={{ fontSize: 13 }} role="status">{shared}</span>
+            ) : missingModules ? (
               <span className="muted" style={{ fontSize: 13 }}>
                 Modules {exercise?.pythonPackages?.join(', ')} absents du Python de l’application : seule la vérification sur le serveur est possible.
               </span>

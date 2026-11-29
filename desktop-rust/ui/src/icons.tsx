@@ -21,5 +21,6 @@ export const IconStop = svg(<rect x="6" y="6" width="12" height="12" fill="curre
 export const IconBack = svg(<path d="M15 18 9 12l6-6" />);
 export const IconNext = svg(<path d="m9 18 6-6-6-6" />);
 export const IconShield = svg(<><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></>);
+export const IconMessage = svg(<path d="M4 5h16v11H9l-5 4V5Z" />);
 export const IconLock = svg(<><rect x="5" y="11" width="14" height="10" rx="1" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>);
 export const IconCode = svg(<><path d="m8 8-4 4 4 4M16 8l4 4-4 4" /><path d="m13 5-2 14" /></>);

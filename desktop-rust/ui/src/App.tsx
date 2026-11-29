@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, DEMO, errorCode, errorMessage, IN_APP, type AppInfo, type Catalogue, type ServerCheck, type Sheet } from './api';
 import { nextMission, rankOf, type Chapter } from './progress';
-import { IconCode, IconGear, IconHome, IconMap, IconTrophy } from './icons';
+import { IconCode, IconGear, IconHome, IconMap, IconMessage, IconTrophy } from './icons';
 import { Arena } from './components/Arena';
 import { Login, OutsideApp } from './components/Login';
 import { Lobby } from './components/Lobby';
 import { Parcours } from './components/Parcours';
 import { Collection, Settings, Victory, type Preferences } from './components/Pages';
 import { Sandbox } from './components/Sandbox';
+import { Messages } from './components/Messages';
 
-type Screen = 'accueil' | 'parcours' | 'bac' | 'collection' | 'reglages' | 'exercice';
+type Screen = 'accueil' | 'parcours' | 'messages' | 'bac' | 'collection' | 'reglages' | 'exercice';
 
 const PREFS_KEY = 'preferences';
 
@@ -55,6 +56,13 @@ export function App() {
     if (mission) void api.prefetchSheet(mission.sheet.courseId).catch(() => {});
   }, [loggedIn]);
 
+  // Catalogue relu toutes les deux minutes : nouveaux messages, validations faites sur le site.
+  useEffect(() => {
+    if (!loggedIn || DEMO) return;
+    const timer = window.setInterval(() => void refreshRef.current(), 120_000);
+    return () => window.clearInterval(timer);
+  }, [loggedIn]);
+
   const refresh = useCallback(async () => {
     try {
       setCatalogue(await api.catalogue());
@@ -65,6 +73,9 @@ export function App() {
       }
     }
   }, []);
+
+  const refreshRef = useRef(refresh);
+  refreshRef.current = refresh;
 
   const open = (id: string, sheet: Sheet | null) => {
     setCurrent({ id, sheet });
@@ -87,6 +98,10 @@ export function App() {
   };
 
   const rank = useMemo(() => rankOf(catalogue?.done.length ?? 0), [catalogue]);
+  // La conversation ouverte marque les messages reçus comme lus, sur le site aussi.
+  const markRead = useCallback(() => {
+    setCatalogue((before) => (before && before.unreadMessages ? { ...before, unreadMessages: 0 } : before));
+  }, []);
   const site = info?.site ?? 'https://www.clementbraun.info/';
 
   if (!IN_APP && !DEMO) return <OutsideApp />;
@@ -115,6 +130,7 @@ export function App() {
   const nav: { key: Screen; label: string; icon: React.ReactNode }[] = [
     { key: 'accueil', label: 'Accueil', icon: <IconHome /> },
     { key: 'parcours', label: 'Parcours', icon: <IconMap /> },
+    { key: 'messages', label: 'Messages', icon: <IconMessage /> },
     { key: 'bac', label: 'Bac à sable', icon: <IconCode /> },
     { key: 'collection', label: 'Collection', icon: <IconTrophy /> },
     { key: 'reglages', label: 'Réglages', icon: <IconGear /> },
@@ -136,6 +152,9 @@ export function App() {
           >
             {item.icon}
             {item.label}
+            {item.key === 'messages' && (catalogue.unreadMessages ?? 0) > 0 ? (
+              <span className="rail-badge" aria-label={`${catalogue.unreadMessages} message(s) non lu(s)`}>{catalogue.unreadMessages}</span>
+            ) : null}
           </button>
         ))}
         <div className="rail-spacer" />
@@ -166,6 +185,7 @@ export function App() {
           />
         ) : null}
         {screen === 'parcours' ? <Parcours catalogue={catalogue} site={site} chapter={chapter} onChapter={setChapter} onPlay={(id, sheet) => open(id, sheet)} /> : null}
+        {screen === 'messages' ? <Messages fontSize={preferences.fontSize} onRead={markRead} /> : null}
         {screen === 'bac' ? <Sandbox fontSize={preferences.fontSize} /> : null}
         {screen === 'collection' ? <Collection catalogue={catalogue} site={site} /> : null}
         {screen === 'reglages' ? <Settings preferences={preferences} onChange={setPreferences} info={info} onLogout={() => void logout()} /> : null}
