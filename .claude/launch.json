@@ -25,6 +25,12 @@
       "port": 4173
     },
     {
+      "name": "lanceur-interface",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "desktop-rust", "run", "ui:dev"],
+      "port": 1420
+    },
+    {
       "name": "nsi-dev-en-cours",
       "url": "http://localhost:3000",
       "port": 3000

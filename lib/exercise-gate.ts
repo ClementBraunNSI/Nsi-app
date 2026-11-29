@@ -21,6 +21,11 @@ export type LevelGate = {
 
 const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
+/** Exercices du niveau `unlockAfter`, dans l'ordre de la fiche (vide sans verrou). */
+export function gateIdsOf(items: GateItem[], unlockAfter?: string | null): string[] {
+  return unlockAfter ? items.filter((item) => fold(item.difficulty) === fold(unlockAfter)).map((item) => item.id) : [];
+}
+
 export function levelGate(
   items: GateItem[],
   done: Set<string>,
@@ -28,7 +33,7 @@ export function levelGate(
   unlockAfter?: string,
   ouvert = false,
 ): LevelGate {
-  const gateIds = unlockAfter ? items.filter((item) => fold(item.difficulty) === fold(unlockAfter)).map((item) => item.id) : [];
+  const gateIds = gateIdsOf(items, unlockAfter);
   const gateDone = gateIds.filter((id) => done.has(id)).length;
   const active = !ouvert && canOpenExerciseIde(role) && gateIds.length > 0 && gateDone < gateIds.length;
   const known = new Set(items.map((item) => item.id));

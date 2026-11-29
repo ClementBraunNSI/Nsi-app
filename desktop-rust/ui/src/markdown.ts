@@ -1,0 +1,16 @@
+// Énoncés : Markdown du site, rendu ici puis nettoyé (aucun script, aucun gestionnaire d'événement).
+import DOMPurify from 'dompurify';
+import { marked } from 'marked';
+
+marked.setOptions({ gfm: true, breaks: false });
+
+export function renderStatement(markdown: string, site: string): string {
+  // Le premier titre reprend le nom de l'exercice, déjà affiché dans l'en-tête.
+  const lines = markdown.split('\n');
+  const first = lines.findIndex((line) => line.trim().length > 0);
+  if (first >= 0 && lines[first].trim().startsWith('#')) lines.splice(first, 1);
+  const html = marked.parse(lines.join('\n'), { async: false }) as string;
+  const clean = DOMPurify.sanitize(html, { USE_PROFILES: { html: true }, FORBID_TAGS: ['style', 'iframe', 'form', 'input'] });
+  // Images de l'énoncé : chemins du site.
+  return clean.replace(/(<img[^>]+src=")(\/[^"]*)"/g, (_m, start: string, src: string) => `${start}${new URL(src, site).toString()}"`);
+}

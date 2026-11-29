@@ -36,6 +36,19 @@ const nextConfig = {
       './node_modules/pyodide/**/*',
       './node_modules/sql.js/dist/sql-asm.js',
     ],
+    // Application de bureau : compilation des tests et vérification qui enregistre.
+    '/api/desktop/tests': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-extra-packages.cjs',
+      './node_modules/pyodide/**/*',
+    ],
+    '/api/desktop/verifier': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-extra-packages.cjs',
+      './lib/pyodide-wheels/*.whl',
+      './node_modules/pyodide/**/*',
+      './node_modules/sql.js/dist/sql-asm.js',
+    ],
     '/admin/defis': [
       './lib/pyodide-check-child.cjs',
       './lib/pyodide-extra-packages.cjs',

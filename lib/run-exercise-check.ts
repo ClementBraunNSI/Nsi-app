@@ -135,7 +135,7 @@ async function takeRunner(): Promise<Runner> {
   return runner;
 }
 
-function runPythonProcess(userCode: string, verification: string, packages: string[], runner: Runner): Promise<string> {
+function runPythonProcess(userCode: string, verification: string, packages: string[], runner: Runner, mode: 'check' | 'compile' = 'check'): Promise<string> {
   return new Promise((resolve, reject) => {
     const { child } = runner;
     const chunks: Buffer[] = [];
@@ -175,7 +175,7 @@ function runPythonProcess(userCode: string, verification: string, packages: stri
       if (code === 0) finish(null, stdout);
       else finish(new Error('python'), stdout);
     });
-    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages }));
+    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages, mode }));
   });
 }
 
@@ -197,6 +197,44 @@ export async function runPythonCheck(
     return reportFromStdout(stdout, options.keepSources) ?? unexpectedRunReport(tooLong ? CHECK_TOO_LONG : UNAVAILABLE);
   } finally {
     // Le dossier temporaire part avec le processus (voir spawnRunner).
+    if (runner.child.exitCode === null) runner.child.kill('SIGKILL');
+  }
+}
+
+/** Jeu de tests compilé pour l'application de bureau : bytecode Python 3.12, réponses ENTREES, erreur de lecture. */
+export type CompiledPythonTests = {
+  code: string | null;
+  planned: string[] | null;
+  broken: string | null;
+  version: [number, number];
+};
+
+const compiledCache = new Map<string, CompiledPythonTests>();
+
+/**
+ * Compile le jeu de tests sans exécuter de code d'élève. Le résultat ne dépend que du texte des tests :
+ * il est gardé en mémoire pour les demandes suivantes.
+ */
+export async function compilePythonTests(verification: string): Promise<CompiledPythonTests | null> {
+  const cached = compiledCache.get(verification);
+  if (cached) return cached;
+  const runner = await takeRunner();
+  try {
+    const stdout = await runPythonProcess('', verification, [], runner, 'compile');
+    const data = JSON.parse(stdout.trim()) as Partial<CompiledPythonTests>;
+    if (!Array.isArray(data.version) || (data.code !== null && typeof data.code !== 'string')) return null;
+    const compiled: CompiledPythonTests = {
+      code: data.code ?? null,
+      planned: Array.isArray(data.planned) ? data.planned.map(String) : null,
+      broken: typeof data.broken === 'string' ? data.broken : null,
+      version: [Number(data.version[0]), Number(data.version[1])],
+    };
+    if (compiledCache.size > 500) compiledCache.clear();
+    compiledCache.set(verification, compiled);
+    return compiled;
+  } catch {
+    return null;
+  } finally {
     if (runner.child.exitCode === null) runner.child.kill('SIGKILL');
   }
 }

@@ -319,11 +319,45 @@ def _interactive_input(values):
     return _input
 
 
+def _nsi_compile_tests(tests):
+    """Jeu de tests -> (code compilé, réponses ENTREES, erreur de lecture). Le code est None si le jeu ne se lit pas."""
+    planned = _planned_inputs(tests)
+    try:
+        rewritten = _Rewriter(tests).visit(ast.parse(tests))
+        ast.fix_missing_locations(rewritten)
+        return compile(rewritten, "<verification>", "exec"), planned, None
+    except BaseException as exc:
+        if isinstance(exc, (KeyboardInterrupt, GeneratorExit)):
+            raise
+        return None, planned, _one_line(_french(exc, "<verification>"), 400)
+
+
+def _nsi_compiled_tests_payload(tests):
+    """Pour l'application de bureau : le jeu de tests compilé (bytecode Python 3.12), sans son texte."""
+    import base64
+    import marshal
+    compiled, planned, broken = _nsi_compile_tests(tests or "")
+    return {
+        "code": base64.b64encode(marshal.dumps(compiled)).decode("ascii") if compiled is not None else None,
+        "planned": planned,
+        "broken": broken,
+        "version": list(sys.version_info[:2]),
+    }
+
+
 def _nsi_run(user_code, tests, inputs=None, seed=None):
-    user_code = user_code or ""
     tests = tests or ""
+    if not tests.strip():
+        return _nsi_run_prepared(user_code, None, inputs, seed)
+    return _nsi_run_prepared(user_code, _nsi_compile_tests(tests), inputs, seed)
+
+
+def _nsi_run_prepared(user_code, prepared, inputs=None, seed=None):
+    """prepared : None sans jeu de tests, sinon (code compilé ou None, réponses ENTREES, erreur de lecture)."""
+    user_code = user_code or ""
+    compiled, planned, broken = prepared if prepared is not None else (None, None, None)
+    has_tests = prepared is not None
     ns = {"__name__": "__main__", "__builtins__": __builtins__}
-    planned = _planned_inputs(tests) if tests.strip() else None
     if planned is not None:
         ns["input"] = _scripted_input(planned)
     elif inputs is not None:
@@ -341,13 +375,13 @@ def _nsi_run(user_code, tests, inputs=None, seed=None):
         return _empty_report(
             status="error",
             validated=False,
-            testsSkipped=bool(tests.strip()),
+            testsSkipped=has_tests,
             stdout=stdout,
             stderr=stderr,
             error=_one_line(_french(user_error, "<programme>"), 400),
             errorDetail=_clip("".join(traceback.format_exception(type(user_error), user_error, user_error.__traceback__)), 2500),
         )
-    if not tests.strip():
+    if not has_tests:
         return _empty_report(stdout=stdout, stderr=stderr)
 
     # Ce que le programme a affiché, lisible par les tests : assert "Bonjour" in SORTIE
@@ -370,14 +404,8 @@ def _nsi_run(user_code, tests, inputs=None, seed=None):
     ns["relancer"] = _relancer
     results = []
     _install_helpers(ns, results)
-    try:
-        rewritten = _Rewriter(tests).visit(ast.parse(tests))
-        ast.fix_missing_locations(rewritten)
-        compiled = compile(rewritten, "<verification>", "exec")
-    except BaseException as exc:
-        if isinstance(exc, (KeyboardInterrupt, GeneratorExit)):
-            raise
-        detail = _one_line(_french(exc, "<verification>"), 400)
+    if compiled is None:
+        detail = broken or ""
         return _empty_report(
             status="failure",
             validated=False,

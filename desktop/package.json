@@ -1,0 +1,84 @@
+{
+  "name": "taniere-du-code-desktop",
+  "productName": "La tanière du code",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application de bureau de La tanière du code : le site, avec le Python installé sur l'ordinateur.",
+  "author": "Clement Braun",
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "copy-runner": "node scripts/copy-runner.mjs",
+    "predev": "npm run copy-runner",
+    "dev": "electron . --url=http://localhost:3000",
+    "start": "npm run copy-runner && electron .",
+    "pretest": "npm run copy-runner",
+    "test": "vitest run",
+    "prebuild:win": "npm run copy-runner",
+    "build:win": "electron-builder --win --publish never",
+    "prebuild:mac": "npm run copy-runner",
+    "build:mac": "electron-builder --mac --publish never",
+    "prebuild:linux": "npm run copy-runner",
+    "build:linux": "electron-builder --linux --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "vitest": "^4.0.18"
+  },
+  "build": {
+    "appId": "info.clementbraun.taniere",
+    "productName": "La tanière du code",
+    "artifactName": "taniere-du-code-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.education",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Education",
+      "maintainer": "Clement Braun"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ClementBraunNSI",
+        "repo": "Nsi-app",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

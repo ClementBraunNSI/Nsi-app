@@ -1,0 +1,9 @@
+node_modules/
+target/
+ui/dist/
+src-tauri/gen/
+src-tauri/python/
+src-tauri/runner/runner.py
+ui/public/site/
+.cache/
+python-runner/runner.py
