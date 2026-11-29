@@ -4,6 +4,7 @@
  * app/api/desktop/messages, avec le jeton de l'élève (règles RLS de Supabase).
  */
 import { MAX_CAPTION_LENGTH, MAX_TEXT_LENGTH, isImagePathFor, normalizeCode, type MessageKind } from './message-attachments';
+import type { InboxStudent, TeacherThread } from './teacher-inbox';
 
 export type DesktopMessage = {
   id: string;
@@ -49,4 +50,40 @@ export function shapeMessage(
   userId: string,
 ): DesktopMessage {
   return { id: row.id, mine: row.sender_id === userId, body: row.body, createdAt: row.created_at, kind: row.kind, imageUrl: row.image_url };
+}
+
+/** Conversation de la boîte de l'enseignant (compte enseignant dans l'application). */
+export type DesktopTeacherThread = {
+  studentId: string;
+  fullName: string | null;
+  classe: string | null;
+  privateLessons: boolean;
+  lastBody: string | null;
+  lastAt: string | null;
+  unread: number;
+};
+
+export function shapeTeacherThread(thread: TeacherThread): DesktopTeacherThread {
+  return {
+    studentId: thread.id,
+    fullName: thread.full_name,
+    classe: thread.classe,
+    privateLessons: thread.has_private_lessons,
+    lastBody: thread.lastBody,
+    lastAt: thread.lastAt,
+    unread: thread.unread,
+  };
+}
+
+/** En-tête du fil : l'élève, comme dans l'administration du site. */
+export type DesktopStudentCard = { id: string; fullName: string | null; classe: string | null; email: string | null; privateLessons: boolean };
+
+export function shapeStudentCard(student: InboxStudent): DesktopStudentCard {
+  return {
+    id: student.id,
+    fullName: student.full_name,
+    classe: student.classe,
+    email: student.email,
+    privateLessons: Boolean(student.has_private_lessons),
+  };
 }

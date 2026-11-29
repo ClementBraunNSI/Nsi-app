@@ -1600,3 +1600,147 @@ kbd {
 .composer-foot .notice {
   margin: 0;
 }
+
+/* Boîte de l'enseignant : les élèves à gauche, la conversation à droite. */
+.inbox {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 20px;
+  padding: 28px 32px 24px;
+}
+
+.inbox-side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inbox-search {
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+
+.inbox-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.inbox-groups {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.inbox-groups > .muted {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.inbox-group-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.inbox-group-title span {
+  margin-left: 6px;
+  color: var(--accent);
+}
+
+.inbox-none {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.inbox-item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inbox-item:hover {
+  background: var(--panel);
+}
+
+.inbox-item.active {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+}
+
+.inbox-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.inbox-item-top strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.inbox-item-top time {
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.inbox-unread {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.inbox-item-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.messages.inbox-thread {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}

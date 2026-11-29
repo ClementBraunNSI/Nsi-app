@@ -8,7 +8,7 @@ import { Lobby } from './components/Lobby';
 import { Parcours } from './components/Parcours';
 import { Collection, Settings, Victory, type Preferences } from './components/Pages';
 import { Sandbox } from './components/Sandbox';
-import { Messages } from './components/Messages';
+import { Messages, TeacherMessages } from './components/Messages';
 
 type Screen = 'accueil' | 'parcours' | 'messages' | 'bac' | 'collection' | 'reglages' | 'exercice';
 
@@ -67,9 +67,15 @@ export function App() {
     try {
       setCatalogue(await api.catalogue());
     } catch (error) {
-      if (errorCode(error) === 'sessionExpired') {
+      const code = errorCode(error);
+      if (code === 'sessionExpired') {
         setCatalogue(null);
         setNotice('La session a expiré : se reconnecter.');
+      } else if (code === 'mustChangePassword') {
+        // Mot de passe réinitialisé par l'enseignant pendant la session : nouvelle connexion avec le mot de passe provisoire.
+        await api.logout().catch(() => {});
+        setCatalogue(null);
+        setNotice('Mot de passe réinitialisé : se reconnecter avec le mot de passe provisoire.');
       }
     }
   }, []);
@@ -101,6 +107,10 @@ export function App() {
   // La conversation ouverte marque les messages reçus comme lus, sur le site aussi.
   const markRead = useCallback(() => {
     setCatalogue((before) => (before && before.unreadMessages ? { ...before, unreadMessages: 0 } : before));
+  }, []);
+  // Compte enseignant : messages des élèves encore non lus, d'après la boîte ouverte.
+  const setUnread = useCallback((count: number) => {
+    setCatalogue((before) => (before && before.unreadMessages !== count ? { ...before, unreadMessages: count } : before));
   }, []);
   const site = info?.site ?? 'https://www.clementbraun.info/';
 
@@ -185,7 +195,13 @@ export function App() {
           />
         ) : null}
         {screen === 'parcours' ? <Parcours catalogue={catalogue} site={site} chapter={chapter} onChapter={setChapter} onPlay={(id, sheet) => open(id, sheet)} /> : null}
-        {screen === 'messages' ? <Messages fontSize={preferences.fontSize} onRead={markRead} /> : null}
+        {screen === 'messages' ? (
+          catalogue.user.preview ? (
+            <TeacherMessages fontSize={preferences.fontSize} onUnread={setUnread} />
+          ) : (
+            <Messages fontSize={preferences.fontSize} onRead={markRead} />
+          )
+        ) : null}
         {screen === 'bac' ? <Sandbox fontSize={preferences.fontSize} /> : null}
         {screen === 'collection' ? <Collection catalogue={catalogue} site={site} /> : null}
         {screen === 'reglages' ? <Settings preferences={preferences} onChange={setPreferences} info={info} onLogout={() => void logout()} /> : null}

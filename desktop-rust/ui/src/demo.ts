@@ -1,6 +1,8 @@
 // Démonstration de l'interface sans compte ni Python, en développement seulement : http://localhost:1420/?demo
-// Données fictives (aucun élève réel) ; les résultats d'exécution et de vérification sont simulés.
-import type { Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, Thread } from './api';
+// (?demo=enseignant : compte enseignant). Données fictives (aucun élève réel) ; exécutions et vérifications simulées.
+// À la connexion, une adresse qui commence par « provisoire » demande un nouveau mot de passe, et une adresse qui
+// commence par « enseignant » ouvre le compte enseignant.
+import type { Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, TeacherThread, TeacherThreadSummary, Thread } from './api';
 
 const ex = (id: string, label: string, verified = true) => ({ id, label, type: 'python' as const, hasVerification: verified, localCheck: verified });
 
@@ -36,6 +38,81 @@ const echo = (kind: Message['kind'], body: string): { message: Message } => ({
   message: { id: `d${(demoMessage += 1)}`, mine: true, kind, body, createdAt: new Date().toISOString(), imageUrl: null },
 });
 
+// Compte enseignant de démonstration : élèves fictifs.
+let teacherMode = typeof location !== 'undefined' && new URLSearchParams(location.search).get('demo') === 'enseignant';
+
+const today = (hours: number, minutes: number) => {
+  const date = new Date();
+  date.setHours(hours, minutes, 0, 0);
+  return date.toISOString();
+};
+
+const STUDENTS = [
+  { id: '11111111-1111-4111-8111-111111111111', fullName: 'Camille R.', classe: '1G2', email: 'camille.r@exemple.fr', privateLessons: false },
+  { id: '22222222-2222-4222-8222-222222222222', fullName: 'Inès B.', classe: null, email: 'ines.b@exemple.fr', privateLessons: true },
+  { id: '33333333-3333-4333-8333-333333333333', fullName: 'Lucas M.', classe: 'TG1', email: 'lucas.m@exemple.fr', privateLessons: false },
+  { id: '44444444-4444-4444-8444-444444444444', fullName: 'Jade P.', classe: 'TG1', email: 'jade.p@exemple.fr', privateLessons: false },
+  { id: '55555555-5555-4555-8555-555555555555', fullName: 'Noah T.', classe: '1G2', email: 'noah.t@exemple.fr', privateLessons: false },
+];
+
+const TEACHER_THREADS: Record<string, { unread: number; messages: Message[] }> = {
+  [STUDENTS[0].id]: {
+    unread: 2,
+    messages: [
+      { id: 't1', mine: false, kind: 'text', body: 'Bonjour, le test « compter([], 5) » ne passe pas et je ne vois pas pourquoi.', createdAt: today(17, 2), imageUrl: null },
+      { id: 't2', mine: false, kind: 'code', body: 'def compter(liste, valeur):\n    for element in liste:\n        n = 0\n        if element == valeur:\n            n = n + 1\n    return n', createdAt: today(17, 3), imageUrl: null },
+    ],
+  },
+  [STUDENTS[1].id]: {
+    unread: 1,
+    messages: [
+      { id: 't3', mine: true, kind: 'text', body: 'Pour jeudi : finir la fiche sur les piles, exercices 1.1 à 1.3.', createdAt: '2026-11-26T18:00:00Z', imageUrl: null },
+      { id: 't4', mine: false, kind: 'text', body: 'D’accord. Pour le 1.2, faut-il vérifier que la pile n’est pas vide avant de dépiler ?', createdAt: today(9, 41), imageUrl: null },
+    ],
+  },
+  [STUDENTS[2].id]: {
+    unread: 0,
+    messages: [
+      { id: 't5', mine: false, kind: 'code', body: 'def taille(arbre):\n    if arbre is None:\n        return 0\n    return 1 + taille(arbre.gauche) + taille(arbre.droit)', createdAt: '2026-11-27T20:12:00Z', imageUrl: null },
+      { id: 't6', mine: true, kind: 'text', body: 'C’est juste. Essayer maintenant la hauteur avec la même idée.', createdAt: '2026-11-28T07:55:00Z', imageUrl: null },
+    ],
+  },
+  [STUDENTS[3].id]: {
+    unread: 0,
+    messages: [{ id: 't7', mine: false, kind: 'text', body: 'Merci, c’est réglé !', createdAt: '2026-11-25T16:30:00Z', imageUrl: null }],
+  },
+  [STUDENTS[4].id]: { unread: 0, messages: [] },
+};
+
+function demoInbox(): TeacherThreadSummary[] {
+  const preview = (message: Message) => (message.kind === 'code' ? 'Code' : message.kind === 'image' ? (message.body ? `Image : ${message.body}` : 'Image') : message.body);
+  return STUDENTS.map((student) => {
+    const thread = TEACHER_THREADS[student.id];
+    const last = thread.messages[thread.messages.length - 1];
+    return {
+      studentId: student.id,
+      fullName: student.fullName,
+      classe: student.classe,
+      privateLessons: student.privateLessons,
+      lastBody: last ? preview(last) : null,
+      lastAt: last?.createdAt ?? null,
+      unread: thread.unread,
+    };
+  }).sort((a, b) => (a.unread !== b.unread ? b.unread - a.unread : (b.lastAt ?? '').localeCompare(a.lastAt ?? '')));
+}
+
+function demoCatalogue(): Catalogue {
+  if (!teacherMode) return { ...DEMO_CATALOGUE, done: [...DEMO_CATALOGUE.done] };
+  const unread = Object.values(TEACHER_THREADS).reduce((sum, thread) => sum + thread.unread, 0);
+  return { ...DEMO_CATALOGUE, user: { fullName: 'Enseignant Démo', role: 'enseignant', classe: null, preview: true }, done: [], badges: [], unreadMessages: unread };
+}
+
+function teacherEcho(studentId: string, kind: Message['kind'], body: string): { message: Message } {
+  const sent = echo(kind, body);
+  TEACHER_THREADS[studentId]?.messages.push(sent.message);
+  return sent;
+}
+
 const DEMO_EXERCISE: Exercise = {
   id: 'd-l3',
   label: '1.3 Compter les occurrences',
@@ -68,9 +145,26 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export const demoApi = {
   appInfo: async () => ({ version: '0.1.0', site: 'https://www.clementbraun.info/', python: 'CPython 3.12 WebAssembly (démonstration)' }),
   preparePython: async (): Promise<void> => { await wait(400); },
-  login: async () => ({ ...DEMO_CATALOGUE, done: [...DEMO_CATALOGUE.done] }),
+  login: async (email: string, _password: string) => {
+    await wait(300);
+    // Compte au mot de passe provisoire : toute adresse qui commence par « provisoire ».
+    if (email.trim().toLowerCase().startsWith('provisoire')) {
+      throw { code: 'mustChangePassword', message: 'Mot de passe provisoire : se reconnecter pour en choisir un nouveau.' };
+    }
+    teacherMode = email.trim().toLowerCase().startsWith('enseignant');
+    return demoCatalogue();
+  },
+  setTemporaryPassword: async (password: string, confirm: string) => {
+    await wait(400);
+    if (password.length < 8 || password.length > 72) {
+      throw { code: 'refused', message: 'Mot de passe trop faible : au moins 8 caractères, et pas un mot de passe courant.' };
+    }
+    if (password !== confirm) throw { code: 'refused', message: 'Les deux saisies ne correspondent pas.' };
+    teacherMode = false;
+    return demoCatalogue();
+  },
   logout: async () => {},
-  catalogue: async () => ({ ...DEMO_CATALOGUE, done: [...DEMO_CATALOGUE.done] }),
+  catalogue: async () => demoCatalogue(),
   prefetchSheet: async (_courseId: string): Promise<void> => {},
   messages: async (): Promise<Thread> => {
     await wait(300);
@@ -85,6 +179,26 @@ export const demoApi = {
   sendImage: async (_data: string, caption: string) => {
     await wait(300);
     return echo('image', caption);
+  },
+  teacherInbox: async () => {
+    await wait(300);
+    return { threads: demoInbox() };
+  },
+  teacherThread: async (studentId: string): Promise<TeacherThread> => {
+    await wait(250);
+    const student = STUDENTS.find((item) => item.id === studentId);
+    const thread = TEACHER_THREADS[studentId];
+    if (!student || !thread) throw { code: 'notFound', message: 'Élève introuvable.' };
+    thread.unread = 0;
+    return { student, messages: [...thread.messages] };
+  },
+  teacherSend: async (studentId: string, kind: 'text' | 'code', body: string) => {
+    await wait(300);
+    return teacherEcho(studentId, kind, body);
+  },
+  teacherImage: async (studentId: string, _data: string, caption: string) => {
+    await wait(300);
+    return teacherEcho(studentId, 'image', caption);
   },
   exercise: async (id: string, _courseId?: string | null) => ({ ...DEMO_EXERCISE, id, label: DEMO_CATALOGUE.sheets.flatMap((s) => s.exercises).find((e) => e.id === id)?.label ?? DEMO_EXERCISE.label }),
   runStart: async (code: string, onEvent: (event: LiveEvent) => void) => {

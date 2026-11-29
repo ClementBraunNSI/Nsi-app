@@ -17,11 +17,15 @@ export function desktopBearer(header: string | null): string | null {
   return match[1];
 }
 
-export type DesktopSession = { auth: AuthContext & { user: { id: string } }; supabase: SupabaseClient };
+export type DesktopSession = { auth: AuthContext & { user: { id: string } }; supabase: SupabaseClient; token: string };
 
 export type DesktopAuthFailure = 'missing_token' | 'invalid_token' | 'must_change_password' | 'unavailable';
 
-export async function desktopAuth(request: Request): Promise<DesktopSession | DesktopAuthFailure> {
+/**
+ * `temporaryPassword` : laisse passer un compte qui doit encore remplacer son mot de passe provisoire.
+ * Seule la route /api/desktop/mot-de-passe s'en sert, pour faire ce remplacement.
+ */
+export async function desktopAuth(request: Request, options: { temporaryPassword?: boolean } = {}): Promise<DesktopSession | DesktopAuthFailure> {
   const token = desktopBearer(request.headers.get('authorization'));
   if (!token) return 'missing_token';
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -40,12 +44,14 @@ export async function desktopAuth(request: Request): Promise<DesktopSession | De
     .select('role, full_name, has_private_lessons, classe, must_change_password')
     .eq('id', data.user.id)
     .maybeSingle();
-  // Mot de passe provisoire : il se change sur le site, comme à la première connexion dans le navigateur.
-  if (profile?.must_change_password) return 'must_change_password';
+  // Mot de passe provisoire : à remplacer d'abord, comme à la première connexion dans le navigateur (page /mot-de-passe).
+  const mustChangePassword = Boolean(profile?.must_change_password);
+  if (mustChangePassword && !options.temporaryPassword) return 'must_change_password';
 
   const role = typeof profile?.role === 'string' ? profile.role : null;
   return {
     supabase,
+    token,
     auth: {
       user: { id: data.user.id },
       role,
@@ -54,7 +60,7 @@ export async function desktopAuth(request: Request): Promise<DesktopSession | De
       isElevated: isElevatedUser(role),
       hasPrivateLessons: Boolean(profile?.has_private_lessons),
       classe: typeof profile?.classe === 'string' && profile.classe.trim() ? profile.classe.trim() : null,
-      mustChangePassword: false,
+      mustChangePassword,
     },
   };
 }

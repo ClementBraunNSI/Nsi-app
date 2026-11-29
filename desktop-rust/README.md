@@ -24,7 +24,7 @@ Application de bureau pour les élèves, en Rust avec Tauri 2. Ce n'est pas le s
 | `ui/` | interface (React, Vite, Monaco embarqué) |
 | `ui/public/site/` | **généré** : polices et illustrations copiées du site (`npm run copy-assets`) |
 
-Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, tests, vérifier), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
+Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, tests, vérifier, messages, mot-de-passe, enseignant/messages), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
 
 ## Protection des tests
 
@@ -70,10 +70,10 @@ Sans compte, deux façons de voir l'interface :
 
 ```
 cd desktop-rust
-cargo test -p nsi-core          # bac à sable, chiffrement, client (22 tests)
-npm run ui:test                 # progression, rangs (5 tests)
+cargo test -p nsi-core          # bac à sable, chiffrement, client du site
+npm run ui:test                 # progression, rangs, nouveau mot de passe
 ```
-À la racine du site : `npx vitest run tests/desktop-api.test.ts` (enveloppe, jeton, catalogue, compilation des tests).
+À la racine du site : `npx vitest run tests/desktop-api.test.ts` (enveloppe, jeton, catalogue, compilation des tests, messagerie, boîte de l'enseignant, mot de passe provisoire).
 
 Si `lib/python-check-runner.ts` change : `npm run copy-runner`, puis `node scripts/make-test-fixtures.mjs` pour recompiler les jeux de tests des tests Rust.
 
@@ -112,11 +112,34 @@ Pour retirer une version : supprimer la release sur GitHub. Le bandeau propose a
 
 ## Ce qui reste à faire
 
-Fonctions du site pas encore dans l'application : cours, exercices à réponse écrite, espace élève (annonces, devoirs, carnet d'erreurs, corrections de DS, entraînement), enquêtes, Sentier du Renard, Ren'Arts, signalement de bug, changement de mot de passe. Les évaluations et les défis surveillés restent sur le site par choix.
+Choix de l'enseignant (29 novembre 2026) : tout le site est refait dans l'interface de l'application, une page après l'autre. Les évaluations et le défi du lundi restent sur le site côté élève, avec leur surveillance.
 
+Déjà dans l'application :
+- exercices Python des fiches (vérification locale, puis validation par le serveur), verrou « Pas à pas » ;
+- messagerie, côté élève (`/espace`) et côté enseignant (`/admin/messages`) : texte, code, images ;
+- choix du mot de passe à la première connexion (`/mot-de-passe`) ;
+- bac à sable Python, collection de badges et de succès.
 
+À refaire, dans cet ordre. Côté élève :
+1. Espace élève (`/espace`) : annonces de la classe et page « Ma classe » (`/espace/classe`), devoirs et dates, cours particuliers (`/espace/cours`).
+2. Exercices à réponse écrite des fiches (corrigés ensuite par l'enseignant).
+3. Carnet d'erreurs (`/espace/carnet`) et entraînement chronométré (`/espace/entrainement`).
+4. Corrections de DS (`/espace/ds`).
+5. Pages de cours (`/cours/[niveau]/…`) : MDX avec KaTeX, Blockly, cartes Leaflet, scènes three.js. C'est la partie la plus lourde.
+6. Enquêtes SQL (`/enquetes`), Sentier du Renard (`/fox`), Chasse aux Ren'Arts (`/projets/chasse-aux-renards`), signalement de bug.
+
+Côté enseignant (menu de l'administration) :
+1. Classes (`/admin/classes`) et fiche d'un élève (`/admin/eleves/[id]`).
+2. À corriger (`/admin/a-corriger`), réponses écrites (`/admin/corrections`), codes réussis (`/admin/code`).
+3. Annonces (`/admin/annonces`), devoirs et dates (`/admin/devoirs`).
+4. Élèves et comptes (`/admin/eleves`) : création en lot, classe, réinitialisation du mot de passe.
+5. Activité (`/admin/activite`), bugs signalés (`/admin/bugs`), Ren'Arts (`/admin/renarts`), réunion parents (`/admin/parents`).
+6. Préparer (`/admin/preparer`), évaluations et défis (`/admin/evaluations`, `/admin/defis`), corrections de DS (`/admin/evaluations/ds`), suivi en direct (`/admin/classe`). Seule la préparation passe dans l'application : les élèves composent toujours sur le site.
+
+Restent sur le site : pages d'information (à propos, mentions légales, autres cours NSI, outils pour les enseignants) et pages de développement (`/lab`, `/renard-saisons`, `/foxtest`).
+
+Limites actuelles :
 - **Suivi de frappe** : l'application envoie l'essai sans l'historique de frappe que le site enregistre (`typingTrace: null`). L'enseignant voit le code, mais pas le résumé de frappe.
 - **Modules externes** (pandas, folium, Pillow) : absents du Python WebAssembly. Pour ces exercices, seule la vérification sur le serveur fonctionne.
 - **Exercices SQL** : vérification sur le serveur seulement, pas d'exécution locale.
-- **Cours** : seuls les exercices des fiches sont dans l'application. Les pages de cours restent sur le site.
 - **Mises à jour automatiques** : plugin `tauri-plugin-updater` à ajouter, avec une clé de signature des mises à jour.

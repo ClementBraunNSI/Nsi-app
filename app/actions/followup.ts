@@ -6,7 +6,7 @@ import { getAuthContext } from "@/lib/auth";
 import { listExerciseSheets } from "@/app/actions/getExercises";
 import { listAllCoursePages, type SiteCoursePage } from "@/app/actions/coursePages";
 import { selectMessages } from "@/lib/messaging-server";
-import { messageKind, messagePreview } from "@/lib/message-attachments";
+import { loadTeacherInbox, loadTeacherThread } from "@/lib/teacher-inbox-server";
 
 function revalidateFollowup() {
   revalidatePath("/espace");
@@ -442,62 +442,7 @@ export async function getTeacherInbox() {
 
   const supabase = await createClient();
   const teacherId = auth.user!.id;
-  const inboxMessages = (columns: string) =>
-    supabase
-      .from("messages")
-      .select(columns)
-      .or(`sender_id.eq.${teacherId},recipient_id.eq.${teacherId}`)
-      .order("created_at", { ascending: false })
-      .limit(400);
-  const [{ data: students }, messages] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, full_name, email, classe, has_private_lessons")
-      .eq("role", "student")
-      .order("full_name", { ascending: true }),
-    // Sans URL d'image : la liste n'affiche qu'un aperçu. Repli sans kind tant que la migration 20261129 manque.
-    inboxMessages("id, sender_id, recipient_id, body, created_at, read_at, kind").then(async (result) => {
-      const first = result.error?.code === "42703"
-        ? await inboxMessages("id, sender_id, recipient_id, body, created_at, read_at")
-        : result;
-      return ((first.data || []) as unknown) as {
-        id: string;
-        sender_id: string;
-        recipient_id: string;
-        body: string;
-        created_at: string;
-        read_at: string | null;
-        kind?: string;
-      }[];
-    }),
-  ]);
-
-  const threads = (students || []).map((student) => {
-    const related = (messages || []).filter(
-      (message) => message.sender_id === student.id || message.recipient_id === student.id,
-    );
-    const latest = related[0];
-    const unread = related.filter(
-      (message) => message.recipient_id === teacherId && message.sender_id === student.id && !message.read_at,
-    ).length;
-    return {
-      id: student.id,
-      full_name: student.full_name,
-      email: student.email,
-      classe: student.classe,
-      has_private_lessons: Boolean(student.has_private_lessons),
-      lastBody: latest ? messagePreview(messageKind(latest.kind), latest.body) : null,
-      lastAt: latest?.created_at || null,
-      unread,
-    };
-  });
-
-  threads.sort((a, b) => {
-    if (a.unread !== b.unread) return b.unread - a.unread;
-    return (b.lastAt || "").localeCompare(a.lastAt || "");
-  });
-
-  return { teacherId, threads };
+  return { teacherId, threads: await loadTeacherInbox(supabase, teacherId) };
 }
 
 export async function getTeacherThread(studentId: string) {
@@ -508,34 +453,13 @@ export async function getTeacherThread(studentId: string) {
 
   const supabase = await createClient();
   const teacherId = auth.user!.id;
-  const [{ data: student }, messages] = await Promise.all([
-    supabase.from("profiles").select("id, full_name, email, classe, has_private_lessons").eq("id", id).eq("role", "student").maybeSingle(),
-    // Les 80 derniers messages, du plus ancien au plus récent.
-    selectMessages(supabase, (columns) =>
-      supabase
-        .from("messages")
-        .select(columns)
-        .or(
-          `and(sender_id.eq.${teacherId},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${teacherId})`,
-        )
-        .order("created_at", { ascending: false })
-        .limit(80),
-    ).then((rows) => rows.reverse()),
-  ]);
-
-  if (!student) return null;
-
-  await supabase
-    .from("messages")
-    .update({ read_at: new Date().toISOString() })
-    .eq("recipient_id", teacherId)
-    .eq("sender_id", id)
-    .is("read_at", null);
+  const thread = await loadTeacherThread(supabase, teacherId, id);
+  if (!thread) return null;
 
   return {
-    student,
+    student: thread.student,
     teacherId,
-    messages,
+    messages: thread.messages,
   };
 }
 

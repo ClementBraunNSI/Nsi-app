@@ -48,6 +48,21 @@ export type Message = {
 
 export type Thread = { available: boolean; reason?: 'teacher' | 'guest' | 'no_teacher'; messages: Message[] };
 
+/** Compte enseignant : une conversation de la boîte (une par élève). */
+export type TeacherThreadSummary = {
+  studentId: string;
+  fullName: string | null;
+  classe: string | null;
+  privateLessons: boolean;
+  lastBody: string | null;
+  lastAt: string | null;
+  unread: number;
+};
+
+export type StudentCard = { id: string; fullName: string | null; classe: string | null; email: string | null; privateLessons: boolean };
+
+export type TeacherThread = { student: StudentCard; messages: Message[] };
+
 export type Exercise = {
   id: string;
   label: string;
@@ -130,6 +145,8 @@ const realApi = {
   appInfo: () => invoke<AppInfo>('app_info'),
   preparePython: () => invoke<void>('prepare_python'),
   login: (email: string, password: string) => invoke<Catalogue>('login', { email, password }),
+  /** Première connexion : remplace le mot de passe provisoire, puis termine la connexion. */
+  setTemporaryPassword: (password: string, confirm: string) => invoke<Catalogue>('password_temporary', { password, confirm }),
   logout: () => invoke<void>('logout'),
   catalogue: () => invoke<Catalogue>('catalogue'),
   exercise: (id: string, courseId?: string | null) => invoke<Exercise>('exercise', { id, courseId: courseId ?? null }),
@@ -137,6 +154,10 @@ const realApi = {
   messages: () => invoke<Thread>('message_thread'),
   sendMessage: (kind: 'text' | 'code', body: string) => invoke<{ message: Message }>('message_send', { kind, body }),
   sendImage: (data: string, caption: string) => invoke<{ message: Message }>('message_image', { data, caption }),
+  teacherInbox: () => invoke<{ threads: TeacherThreadSummary[] }>('teacher_inbox'),
+  teacherThread: (studentId: string) => invoke<TeacherThread>('teacher_thread', { studentId }),
+  teacherSend: (studentId: string, kind: 'text' | 'code', body: string) => invoke<{ message: Message }>('teacher_send', { studentId, kind, body }),
+  teacherImage: (studentId: string, data: string, caption: string) => invoke<{ message: Message }>('teacher_image', { studentId, data, caption }),
   runStart: (code: string, onEvent: (event: LiveEvent) => void) => {
     const events = new Channel<LiveEvent>();
     events.onmessage = onEvent;

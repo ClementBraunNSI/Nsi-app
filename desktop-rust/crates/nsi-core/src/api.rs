@@ -32,7 +32,7 @@ pub enum ApiError {
     InvalidCredentials,
     #[error("La session a expiré : se reconnecter.")]
     SessionExpired,
-    #[error("Le mot de passe provisoire doit d'abord être changé sur le site.")]
+    #[error("Mot de passe provisoire : se reconnecter pour en choisir un nouveau.")]
     MustChangePassword,
     #[error("Ce compte n'a pas accès aux exercices.")]
     Forbidden,
@@ -176,6 +176,21 @@ impl SiteClient {
         read_json(self.post(token, "/api/desktop/messages", body).await?).await
     }
 
+    /// Compte enseignant : une conversation par élève, les non lues d'abord.
+    pub async fn teacher_inbox(&self, token: &str) -> Result<Value, ApiError> {
+        self.get(token, "/api/desktop/enseignant/messages", &[]).await
+    }
+
+    /// Compte enseignant : le fil avec un élève (80 derniers messages) ; les messages reçus sont marqués lus.
+    pub async fn teacher_thread(&self, token: &str, student_id: &str) -> Result<Value, ApiError> {
+        self.get(token, "/api/desktop/enseignant/messages", &[("eleve", student_id)]).await
+    }
+
+    /// Compte enseignant : réponse à un élève (`studentId`), en texte, en code, ou avec une image déjà déposée.
+    pub async fn teacher_send(&self, token: &str, body: &Value) -> Result<Value, ApiError> {
+        read_json(self.post(token, "/api/desktop/enseignant/messages", body).await?).await
+    }
+
     /// Tous les exercices d'une fiche que l'élève peut ouvrir, en un seul aller-retour.
     pub async fn sheet(&self, token: &str, course_id: &str) -> Result<Vec<Value>, ApiError> {
         let value = self.get(token, "/api/desktop/exercice", &[("fiche", course_id)]).await?;
@@ -218,9 +233,30 @@ impl SiteClient {
         let body = serde_json::json!({ "exerciseId": exercise_id, "code": code, "typingTrace": Value::Null });
         read_json(self.post(token, "/api/desktop/verifier", &body).await?).await
     }
+
+    /// Première connexion : le mot de passe provisoire est remplacé (règles du site, vérifiées par le site).
+    /// Réussit aussi quand il l'a déjà été, sur le site par exemple.
+    pub async fn change_temporary_password(&self, token: &str, password: &str, confirm: &str) -> Result<(), ApiError> {
+        let mut body = serde_json::json!({ "password": password, "confirm": confirm });
+        let sent = self.post(token, "/api/desktop/mot-de-passe", &body).await;
+        for field in ["password", "confirm"] {
+            if let Some(Value::String(secret)) = body.get_mut(field) {
+                secret.zeroize();
+            }
+        }
+        let response = sent?;
+        if response.status() == reqwest::StatusCode::CONFLICT {
+            let code = response.json::<Value>().await.ok().and_then(|v| v.get("error").and_then(Value::as_str).map(str::to_string));
+            return match code.as_deref() {
+                Some("not_needed") => Ok(()),
+                other => Err(ApiError::Server(format!("HTTP 409{}", other.map(|c| format!(" ({c})")).unwrap_or_default()))),
+            };
+        }
+        read_json::<Value>(response).await.map(|_| ())
+    }
 }
 
-/// Refus de la messagerie, avec le message affiché à l'élève.
+/// Refus du site (messagerie, mot de passe), avec le message affiché à l'élève.
 fn refusal(code: &str) -> Option<&'static str> {
     Some(match code {
         "empty" => "Message vide.",
@@ -228,6 +264,10 @@ fn refusal(code: &str) -> Option<&'static str> {
         "invalid" => "Message refusé.",
         "missing_file" => "L'image n'a pas été reçue : la renvoyer.",
         "no_teacher" => "Aucun enseignant à qui écrire pour l'instant.",
+        "weak_password" => "Mot de passe trop faible : au moins 8 caractères, et pas un mot de passe courant.",
+        "mismatch" => "Les deux saisies ne correspondent pas.",
+        "same_password" => "Le nouveau mot de passe doit être différent du mot de passe provisoire.",
+        "save_failed" => "L'enregistrement a échoué sur le site : réessayer dans un instant.",
         _ => return None,
     })
 }
@@ -242,6 +282,7 @@ async fn read_json<T: for<'de> Deserialize<'de>>(response: reqwest::Response) ->
             (403, _) => ApiError::Forbidden,
             (404, _) => ApiError::NotFound,
             (400 | 409, Some(code)) if refusal(code).is_some() => ApiError::Refused(refusal(code).unwrap_or_default().into()),
+            (500 | 503, Some("save_failed")) => ApiError::Refused(refusal("save_failed").unwrap_or_default().into()),
             (_, code) => ApiError::Server(format!("HTTP {}{}", status.as_u16(), code.map(|c| format!(" ({c})")).unwrap_or_default())),
         });
     }
@@ -395,5 +436,69 @@ mod tests {
     fn la_session_ne_s_affiche_pas() {
         let session = Session { access_token: "secret.jeton.ici".into(), refresh_token: "r".into(), user_id: "u1".into(), email: String::new() };
         assert!(!format!("{session:?}").contains("secret"));
+    }
+
+    /// Site factice sur l'ordinateur : une seule réponse, puis la requête reçue est rendue au test.
+    fn site_factice(status: u16, body: &'static str) -> (Url, std::thread::JoinHandle<String>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = Url::parse(&format!("http://{}/", listener.local_addr().unwrap())).unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = Vec::new();
+            let mut buffer = [0u8; 4096];
+            loop {
+                let read = stream.read(&mut buffer).unwrap();
+                if read == 0 {
+                    break;
+                }
+                request.extend_from_slice(&buffer[..read]);
+                let text = String::from_utf8_lossy(&request).to_string();
+                if let Some(end) = text.find("\r\n\r\n") {
+                    let length = text[..end]
+                        .lines()
+                        .find_map(|line| line.to_ascii_lowercase().strip_prefix("content-length:").map(|v| v.trim().parse::<usize>().unwrap_or(0)))
+                        .unwrap_or(0);
+                    if request.len() >= end + 4 + length {
+                        break;
+                    }
+                }
+            }
+            let response = format!(
+                "HTTP/1.1 {status} R\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(response.as_bytes()).unwrap();
+            String::from_utf8_lossy(&request).to_string()
+        });
+        (url, server)
+    }
+
+    #[tokio::test]
+    async fn mot_de_passe_provisoire_envoye_au_site_avec_le_jeton() {
+        let (url, server) = site_factice(200, r#"{"ok":true}"#);
+        SiteClient::new(url).change_temporary_password("aaa.bbb.ccc", "renard-roux-42", "renard-roux-42").await.unwrap();
+        let request = server.join().unwrap();
+        assert!(request.starts_with("POST /api/desktop/mot-de-passe "), "{request}");
+        assert!(request.to_ascii_lowercase().contains("authorization: bearer aaa.bbb.ccc"), "{request}");
+        assert!(request.contains(r#""password":"renard-roux-42""#) && request.contains(r#""confirm":"renard-roux-42""#), "{request}");
+    }
+
+    #[tokio::test]
+    async fn mot_de_passe_provisoire_refus_du_site() {
+        let cases: [(u16, &'static str, Result<(), ApiError>); 6] = [
+            (409, r#"{"error":"not_needed"}"#, Ok(())),
+            (400, r#"{"error":"weak_password"}"#, Err(ApiError::Refused(refusal("weak_password").unwrap().into()))),
+            (400, r#"{"error":"mismatch"}"#, Err(ApiError::Refused("Les deux saisies ne correspondent pas.".into()))),
+            (400, r#"{"error":"same_password"}"#, Err(ApiError::Refused(refusal("same_password").unwrap().into()))),
+            (503, r#"{"error":"save_failed"}"#, Err(ApiError::Refused(refusal("save_failed").unwrap().into()))),
+            (401, r#"{"error":"invalid_token"}"#, Err(ApiError::SessionExpired)),
+        ];
+        for (status, body, expected) in cases {
+            let (url, server) = site_factice(status, body);
+            let result = SiteClient::new(url).change_temporary_password("aaa.bbb.ccc", "x", "y").await;
+            server.join().unwrap();
+            assert_eq!(result, expected, "HTTP {status} {body}");
+        }
     }
 }

@@ -52,6 +52,8 @@ struct Connection {
 struct AppState {
     site: SiteClient,
     connection: Mutex<Option<Connection>>,
+    /// Session d'un compte au mot de passe provisoire : elle ne sert qu'à le remplacer (`password_temporary`).
+    pending: Mutex<Option<Connection>>,
     sandbox: OnceCell<Result<Arc<PythonSandbox>, String>>,
     python_dir: PathBuf,
     cache_dir: PathBuf,
@@ -174,6 +176,10 @@ async fn login(state: State<'_, AppState>, email: String, password: String) -> C
     if email.trim().is_empty() || password.is_empty() {
         return Err(CommandError::new("invalidCredentials", "Saisir l'identifiant et le mot de passe."));
     }
+    // Une connexion qui attendait un nouveau mot de passe est abandonnée.
+    if let Some(previous) = state.pending.lock().await.take() {
+        previous.auth.sign_out(&previous.session).await;
+    }
     let config = state.site.config().await?;
     let auth = SupabaseAuth::new(&config)?;
     let session = auth.sign_in(&email, &password).await?;
@@ -186,6 +192,11 @@ async fn login(state: State<'_, AppState>, email: String, password: String) -> C
             *state.connection.lock().await = Some(Connection { auth, session });
             Ok(catalogue)
         }
+        // Mot de passe provisoire : la session est gardée à part, le temps de le remplacer.
+        Err(ApiError::MustChangePassword) => {
+            *state.pending.lock().await = Some(Connection { auth, session });
+            Err(ApiError::MustChangePassword.into())
+        }
         Err(error) => {
             auth.sign_out(&session).await;
             Err(error.into())
@@ -193,9 +204,46 @@ async fn login(state: State<'_, AppState>, email: String, password: String) -> C
     }
 }
 
+/// Première connexion : le mot de passe provisoire est remplacé, puis la connexion se termine comme d'habitude.
+#[tauri::command]
+async fn password_temporary(state: State<'_, AppState>, password: String, confirm: String) -> CommandResult<Value> {
+    let mut guard = state.pending.lock().await;
+    let pending = guard.as_mut().ok_or_else(|| CommandError::new("sessionExpired", "Se connecter d'abord."))?;
+    let mut result = state.site.change_temporary_password(&pending.session.access_token, &password, &confirm).await;
+    if result == Err(ApiError::SessionExpired) {
+        // Formulaire resté ouvert longtemps : le jeton est renouvelé une fois.
+        match pending.auth.refresh(&pending.session).await {
+            Ok(session) => {
+                pending.session = session;
+                result = state.site.change_temporary_password(&pending.session.access_token, &password, &confirm).await;
+            }
+            Err(error) => {
+                *guard = None;
+                return Err(error.into());
+            }
+        }
+    }
+    drop((password, confirm));
+    result?;
+    let connection = guard.take().ok_or_else(|| CommandError::new("sessionExpired", "Se connecter d'abord."))?;
+    drop(guard);
+    match state.site.catalogue(&connection.session.access_token).await {
+        Ok(catalogue) => {
+            state.forget_exercises();
+            *state.connection.lock().await = Some(connection);
+            Ok(catalogue)
+        }
+        Err(error) => {
+            connection.auth.sign_out(&connection.session).await;
+            Err(error.into())
+        }
+    }
+}
+
 #[tauri::command]
 async fn logout(state: State<'_, AppState>) -> CommandResult<()> {
-    if let Some(connection) = state.connection.lock().await.take() {
+    let ended = [state.connection.lock().await.take(), state.pending.lock().await.take()];
+    for connection in ended.into_iter().flatten() {
         connection.auth.sign_out(&connection.session).await;
     }
     state.forget_exercises();
@@ -257,9 +305,15 @@ async fn message_send(state: State<'_, AppState>, kind: String, body: String) ->
         .await
 }
 
-/// Envoi d'une image : contrôlée ici, déposée dans le dossier de l'élève avec son jeton, puis annoncée au site.
+/// Envoi d'une image à l'enseignant.
 #[tauri::command]
 async fn message_image(state: State<'_, AppState>, data: String, caption: String) -> CommandResult<Value> {
+    send_image(&state, None, data, caption).await
+}
+
+/// Image de la messagerie : contrôlée ici, déposée avec le jeton de la session, puis annoncée au site.
+/// Le dossier est celui de l'élève de la conversation : l'élève connecté, ou `student` pour un compte enseignant.
+async fn send_image(state: &AppState, student: Option<String>, data: String, caption: String) -> CommandResult<Value> {
     let bytes = messages::decode_image(&data).map_err(|message| CommandError::new("invalid", message))?;
     drop(data);
     let kind = messages::check_image(&bytes).map_err(|message| CommandError::new("invalid", message))?;
@@ -273,15 +327,79 @@ async fn message_image(state: State<'_, AppState>, data: String, caption: String
     let site = state.site.clone();
     state
         .with_session(|token, user_id| {
-            let (site, auth, bytes, caption) = (site.clone(), auth.clone(), bytes.clone(), caption.clone());
+            let (site, auth, bytes, caption, student) = (site.clone(), auth.clone(), bytes.clone(), caption.clone(), student.clone());
             async move {
-                let path = messages::image_path(&user_id, kind);
+                let folder = student.as_deref().unwrap_or(&user_id);
+                let path = messages::image_path(folder, kind);
                 auth.upload_message_image(&token, &path, bytes, kind.mime).await?;
-                let payload = serde_json::json!({ "kind": "image", "body": caption, "path": path });
-                site.send_message(&token, &payload).await
+                match student {
+                    Some(student) => {
+                        let payload = serde_json::json!({ "studentId": student, "kind": "image", "body": caption, "path": path });
+                        site.teacher_send(&token, &payload).await
+                    }
+                    None => {
+                        let payload = serde_json::json!({ "kind": "image", "body": caption, "path": path });
+                        site.send_message(&token, &payload).await
+                    }
+                }
             }
         })
         .await
+}
+
+/// Identifiant d'élève reçu de l'interface : un UUID, sinon refusé (il sert aussi de dossier d'image).
+fn checked_student(id: &str) -> CommandResult<String> {
+    let id = id.trim().to_lowercase();
+    if messages::is_uuid(&id) {
+        Ok(id)
+    } else {
+        Err(CommandError::new("invalid", "Élève inconnu."))
+    }
+}
+
+/// Compte enseignant : la boîte de l'administration du site, une conversation par élève.
+#[tauri::command]
+async fn teacher_inbox(state: State<'_, AppState>) -> CommandResult<Value> {
+    let site = state.site.clone();
+    state.with_session(|token, _| { let site = site.clone(); async move { site.teacher_inbox(&token).await } }).await
+}
+
+/// Compte enseignant : le fil avec un élève (les messages reçus sont marqués lus).
+#[tauri::command]
+async fn teacher_thread(state: State<'_, AppState>, student_id: String) -> CommandResult<Value> {
+    let student = checked_student(&student_id)?;
+    let site = state.site.clone();
+    state
+        .with_session(|token, _| { let site = site.clone(); let student = student.clone(); async move { site.teacher_thread(&token, &student).await } })
+        .await
+}
+
+/// Compte enseignant : réponse en texte ou en code.
+#[tauri::command]
+async fn teacher_send(state: State<'_, AppState>, student_id: String, kind: String, body: String) -> CommandResult<Value> {
+    let student = checked_student(&student_id)?;
+    if kind != "text" && kind != "code" {
+        return Err(CommandError::new("invalid", "Message refusé."));
+    }
+    if body.len() > 40_000 {
+        return Err(CommandError::new("tooLong", "Message trop long."));
+    }
+    let site = state.site.clone();
+    let payload = serde_json::json!({ "studentId": student, "kind": kind, "body": body });
+    state
+        .with_session(|token, _| {
+            let site = site.clone();
+            let payload = payload.clone();
+            async move { site.teacher_send(&token, &payload).await }
+        })
+        .await
+}
+
+/// Compte enseignant : image envoyée à un élève, rangée dans le dossier de cet élève comme sur le site.
+#[tauri::command]
+async fn teacher_image(state: State<'_, AppState>, student_id: String, data: String, caption: String) -> CommandResult<Value> {
+    let student = checked_student(&student_id)?;
+    send_image(&state, Some(student), data, caption).await
 }
 
 /// Prépare en arrière-plan les énoncés d'une fiche (prochaine mission, chapitre ouvert).
@@ -409,6 +527,7 @@ pub fn run() {
             app.manage(AppState {
                 site: SiteClient::new(site_url()),
                 connection: Mutex::new(None),
+                pending: Mutex::new(None),
                 sandbox: OnceCell::new(),
                 python_dir,
                 cache_dir,
@@ -422,6 +541,7 @@ pub fn run() {
             app_info,
             prepare_python,
             login,
+            password_temporary,
             logout,
             catalogue,
             exercise,
@@ -429,6 +549,10 @@ pub fn run() {
             message_thread,
             message_send,
             message_image,
+            teacher_inbox,
+            teacher_thread,
+            teacher_send,
+            teacher_image,
             run_start,
             run_input,
             run_stop,

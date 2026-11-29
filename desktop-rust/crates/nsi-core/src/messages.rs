@@ -49,6 +49,15 @@ pub fn decode_image(data: &str) -> Result<Vec<u8>, &'static str> {
     base64::engine::general_purpose::STANDARD.decode(data.trim()).map_err(|_| "Image illisible.")
 }
 
+/// Identifiant d'élève bien formé (UUID en minuscules) : sert de dossier dans le bucket.
+pub fn is_uuid(value: &str) -> bool {
+    value.len() == 36
+        && value.char_indices().all(|(index, c)| match index {
+            8 | 13 | 18 | 23 => c == '-',
+            _ => c.is_ascii_digit() || ('a'..='f').contains(&c),
+        })
+}
+
 /// Chemin dans le bucket : `<id de l'élève>/<identifiant aléatoire>.<extension>`.
 pub fn image_path(user_id: &str, kind: ImageKind) -> String {
     format!("{}/{}.{}", user_id.to_lowercase(), uuid_v4(), kind.ext)
@@ -87,5 +96,17 @@ mod tests {
         assert!(id.chars().all(|c| c.is_ascii_hexdigit() || c == '-'));
         assert_eq!(&id[14..15], "4");
         assert_ne!(image_path("a", PNG), image_path("a", PNG));
+    }
+
+    #[test]
+    fn dossier_d_eleve_bien_forme() {
+        assert!(is_uuid("11111111-2222-4333-8444-555555555555"));
+        assert!(is_uuid(&image_path("a", PNG)[2..38]));
+        assert!(!is_uuid("11111111-2222-4333-8444-55555555555"));
+        assert!(!is_uuid("11111111-2222-4333-8444-5555555555555"));
+        assert!(!is_uuid("11111111-2222-4333-8444-55555555555G"));
+        assert!(!is_uuid("ABCDEF11-2222-4333-8444-555555555555"));
+        assert!(!is_uuid("../../../2222-4333-8444-555555555555"));
+        assert!(!is_uuid("11111111/2222-4333-8444-555555555555"));
     }
 }

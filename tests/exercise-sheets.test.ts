@@ -14,6 +14,7 @@ const SHEETS = [
   "2/python_exercices_types.md",
   "2/python_exercices_conditions.md",
   "2/python_exercices_boucles.md",
+  "2/python_exercices_for_valeurs_indices.md",
   "2/python_exercices_listes.md",
   "2/python_exercices_comprehension.md",
   "2/python_exercices_listes_2d.md",

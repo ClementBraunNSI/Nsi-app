@@ -188,6 +188,7 @@ export const GENERATED_SHEET_BADGES = new Set([
   "programmation-fonctionnelle",
   "anatole-revision-poo",
   "listes-comprehension-premiere",
+  "boucles-for-valeurs-indices",
   "listes-de-listes-premiere",
   "terminale-piles-files",
   "revision-types-fonctions",
