@@ -20,6 +20,8 @@
     "@supabase/supabase-js": "^2.91.0",
     "@tailwindcss/postcss": "^4.1.18",
     "@tanstack/react-table": "^8.21.3",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.0",
     "blockly": "12.5.1",
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^12.35.2",
@@ -61,5 +63,9 @@
     "tailwindcss": "^4.1.18",
     "typescript": "5.9.3",
     "vitest": "^4.0.18"
+  },
+  "allowScripts": {
+    "esbuild@0.27.2": true,
+    "sharp@0.34.5": true
   }
 }
