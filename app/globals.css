@@ -587,35 +587,26 @@ a.home-ex:hover { border-color: var(--accent); transform: translateY(-2px); }
 .home-ex-list { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.3rem; font-size: 0.85rem; font-weight: 500; }
 .home-ex-list a:hover { color: var(--accent); }
 
-/* Bandeau de l'application de bureau (components/home/DesktopAppBanner.tsx) : un clic déplie les installateurs. */
-.home-app { width: 100%; display: flex; align-items: center; gap: 1.25rem; padding: 1rem 1.4rem 1rem 1rem; text-align: left; cursor: pointer; border-radius: var(--radius); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); background: linear-gradient(120deg, var(--accent-soft), transparent 65%), var(--surface); box-shadow: var(--shadow); transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out); }
-.home-app:hover { border-color: var(--accent); transform: translateY(-2px); }
-.home-app:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; }
-.home-app[aria-expanded="true"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; transform: none; }
-.home-app-pic { width: 112px; height: 112px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface-2); display: grid; place-items: center; overflow: hidden; }
-.home-app-pic img { width: 104px; height: 104px; object-fit: contain; }
-.home-app-txt { min-width: 0; flex: 1; }
-.home-app-txt b { display: block; font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; color: var(--fg); margin-top: 0.15rem; }
-.home-app-toggle { display: inline-flex; align-items: center; gap: 0.45rem; flex-shrink: 0; padding: 0.7rem 1.1rem; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: 0.9rem; font-weight: 600; }
-.home-app-panel { border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); background: var(--surface); box-shadow: var(--shadow); padding: 1.1rem; }
-.home-app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; }
-.home-app-card { display: flex; flex-direction: column; gap: 0.45rem; padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); }
-.home-app-card.is-mine { border-color: var(--accent); background: var(--accent-soft); }
-.home-app-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.home-app-head b { font-size: 1.05rem; font-weight: 600; color: var(--fg); }
-.home-app-tag { font-size: 0.7rem; font-weight: 600; color: var(--accent); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 999px; padding: 0.15rem 0.55rem; }
-.home-app-detail { font-size: 0.8rem; color: var(--muted); }
-.home-app-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; margin: 0.2rem 0; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-fg); font-size: 0.9rem; font-weight: 600; transition: filter 150ms var(--ease-out); }
-.home-app-btn:hover { filter: brightness(1.06); }
-.home-app-btn small { font-size: 0.75rem; font-weight: 500; opacity: 0.85; }
-.home-app-btn.is-off { background: var(--surface); color: var(--subtle); border: 1px dashed var(--border); cursor: default; filter: none; }
-.home-app-card:not(.is-mine) .home-app-btn:not(.is-off) { background: var(--surface); color: var(--fg); border: 1px solid var(--border); }
-.home-app-card:not(.is-mine) .home-app-btn:not(.is-off):hover { border-color: var(--accent); color: var(--accent); filter: none; }
-.home-app-hint { font-size: 0.75rem; line-height: 1.45; color: var(--muted); }
-.home-app-hint a, .home-app-foot a { color: var(--accent); font-weight: 600; }
-.home-app-hint a:hover, .home-app-foot a:hover { text-decoration: underline; }
-.home-app-foot { margin: 0.9rem 0.2rem 0; font-size: 0.8rem; color: var(--subtle); }
-@media (max-width: 1023px) { .home-app-grid { grid-template-columns: 1fr; } }
+/* Bandeau de l'application de bureau (components/home/DesktopAppBanner.tsx) : trois boutons inclinés, un par système. */
+.home-app { padding: 1.6rem 2rem 1.3rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+.home-app-top { display: flex; align-items: center; gap: 1.75rem; }
+.home-app-logo { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; color: var(--accent); }
+.home-app-logo img { width: 72px; height: auto; }
+.home-app-logo span { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em; margin-top: 0.15rem; }
+.home-app-title { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--accent); }
+.home-app-sub { margin-top: 0.35rem; font-size: 0.9rem; color: var(--muted); }
+.home-app-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem; margin: 1.6rem 1.25rem 0; }
+.home-app-btn { display: flex; justify-content: center; align-items: center; min-height: 54px; border: 2.5px solid var(--accent); color: var(--accent); background: transparent; transform: skewX(-24deg); transition: background 160ms var(--ease-out), color 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.home-app-in { display: inline-flex; align-items: center; gap: 0.5rem; transform: skewX(24deg); font-size: 1.05rem; font-weight: 600; }
+.home-app-in small { font-size: 0.75rem; font-weight: 500; opacity: 0.8; }
+a.home-app-btn:hover, a.home-app-btn:focus-visible, a.home-app-btn.is-mine { background: var(--accent); color: var(--accent-fg); }
+a.home-app-btn:hover { transform: skewX(-24deg) translateY(-2px); }
+a.home-app-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 3px; }
+.home-app-btn.is-off { border-style: dashed; border-color: var(--border); color: var(--subtle); cursor: default; }
+.home-app-foot { min-height: 2.6em; margin: 1.1rem 0.2rem 0; font-size: 0.8rem; line-height: 1.5; color: var(--subtle); }
+.home-app-foot a { color: var(--accent); font-weight: 600; }
+.home-app-foot a:hover { text-decoration: underline; }
+@media (max-width: 1023px) { .home-app-buttons { gap: 1.25rem; margin-inline: 0.75rem; } .home-app-title { font-size: 1.35rem; } }
 
 /* ---------- Accueil du téléphone : sa propre composition (HomeMobile) ---------- */
 .hm { display: none; }
