@@ -379,8 +379,6 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
             </div>
           </section>
 
-          <DesktopAppBanner />
-
           <section className="mt-16">
             <h2 className="text-2xl font-semibold text-[var(--fg)] mb-5 tracking-tight">
               Un peu plus de <span className="text-[var(--accent)]">renards</span>
