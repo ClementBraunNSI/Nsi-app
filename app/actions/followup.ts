@@ -5,6 +5,8 @@ import { createClient } from "@/utils/supabase/server";
 import { getAuthContext } from "@/lib/auth";
 import { listExerciseSheets } from "@/app/actions/getExercises";
 import { listAllCoursePages, type SiteCoursePage } from "@/app/actions/coursePages";
+import { selectMessages } from "@/lib/messaging-server";
+import { messageKind, messagePreview } from "@/lib/message-attachments";
 
 function revalidateFollowup() {
   revalidatePath("/espace");
@@ -406,12 +408,14 @@ export async function getStudentFollowup(studentId: string) {
       .select("course_id, course_title, chapter, level")
       .eq("student_id", id)
       .order("created_at", { ascending: true }),
-    supabase
-      .from("messages")
-      .select("id, sender_id, recipient_id, body, created_at")
-      .or(`sender_id.eq.${id},recipient_id.eq.${id}`)
-      .order("created_at", { ascending: true })
-      .limit(50),
+    selectMessages(supabase, (columns) =>
+      supabase
+        .from("messages")
+        .select(columns)
+        .or(`sender_id.eq.${id},recipient_id.eq.${id}`)
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ).then((rows) => rows.reverse()),
     listExerciseSheets(),
     listAllCoursePages(),
   ]);
@@ -425,7 +429,7 @@ export async function getStudentFollowup(studentId: string) {
     homework: homework.data || [],
     classHomework: shared,
     assigned: assigned.data || [],
-    messages: messages.data || [],
+    messages,
     sheets,
     pages,
     teacherId: auth.user!.id,
@@ -438,18 +442,34 @@ export async function getTeacherInbox() {
 
   const supabase = await createClient();
   const teacherId = auth.user!.id;
-  const [{ data: students }, { data: messages }] = await Promise.all([
+  const inboxMessages = (columns: string) =>
+    supabase
+      .from("messages")
+      .select(columns)
+      .or(`sender_id.eq.${teacherId},recipient_id.eq.${teacherId}`)
+      .order("created_at", { ascending: false })
+      .limit(400);
+  const [{ data: students }, messages] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, full_name, email, classe, has_private_lessons")
       .eq("role", "student")
       .order("full_name", { ascending: true }),
-    supabase
-      .from("messages")
-      .select("id, sender_id, recipient_id, body, created_at, read_at")
-      .or(`sender_id.eq.${teacherId},recipient_id.eq.${teacherId}`)
-      .order("created_at", { ascending: false })
-      .limit(400),
+    // Sans URL d'image : la liste n'affiche qu'un aperçu. Repli sans kind tant que la migration 20261129 manque.
+    inboxMessages("id, sender_id, recipient_id, body, created_at, read_at, kind").then(async (result) => {
+      const first = result.error?.code === "42703"
+        ? await inboxMessages("id, sender_id, recipient_id, body, created_at, read_at")
+        : result;
+      return ((first.data || []) as unknown) as {
+        id: string;
+        sender_id: string;
+        recipient_id: string;
+        body: string;
+        created_at: string;
+        read_at: string | null;
+        kind?: string;
+      }[];
+    }),
   ]);
 
   const threads = (students || []).map((student) => {
@@ -466,7 +486,7 @@ export async function getTeacherInbox() {
       email: student.email,
       classe: student.classe,
       has_private_lessons: Boolean(student.has_private_lessons),
-      lastBody: latest?.body || null,
+      lastBody: latest ? messagePreview(messageKind(latest.kind), latest.body) : null,
       lastAt: latest?.created_at || null,
       unread,
     };
@@ -488,16 +508,19 @@ export async function getTeacherThread(studentId: string) {
 
   const supabase = await createClient();
   const teacherId = auth.user!.id;
-  const [{ data: student }, { data: messages }] = await Promise.all([
+  const [{ data: student }, messages] = await Promise.all([
     supabase.from("profiles").select("id, full_name, email, classe, has_private_lessons").eq("id", id).eq("role", "student").maybeSingle(),
-    supabase
-      .from("messages")
-      .select("id, sender_id, recipient_id, body, created_at")
-      .or(
-        `and(sender_id.eq.${teacherId},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${teacherId})`,
-      )
-      .order("created_at", { ascending: true })
-      .limit(80),
+    // Les 80 derniers messages, du plus ancien au plus récent.
+    selectMessages(supabase, (columns) =>
+      supabase
+        .from("messages")
+        .select(columns)
+        .or(
+          `and(sender_id.eq.${teacherId},recipient_id.eq.${id}),and(sender_id.eq.${id},recipient_id.eq.${teacherId})`,
+        )
+        .order("created_at", { ascending: false })
+        .limit(80),
+    ).then((rows) => rows.reverse()),
   ]);
 
   if (!student) return null;
@@ -512,7 +535,7 @@ export async function getTeacherThread(studentId: string) {
   return {
     student,
     teacherId,
-    messages: messages || [],
+    messages,
   };
 }
 

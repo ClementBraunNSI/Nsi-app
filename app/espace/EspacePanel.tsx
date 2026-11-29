@@ -29,6 +29,9 @@ import {
   type EspaceHomework,
   type EspaceSheet,
 } from "@/app/actions/espace";
+import { sendStudentCodeMessage, sendStudentImageMessage, type SentMessage } from "@/app/actions/messaging";
+import { AttachmentButton } from "@/components/messaging/AttachmentButton";
+import { MessageContent } from "@/components/messaging/MessageContent";
 import type { RevisionPlan } from "@/app/actions/revisions";
 import { RevisionBlocks } from "@/components/revisions/RevisionBlocks";
 
@@ -119,9 +122,16 @@ export function EspacePanel({
           body: text,
           created_at: new Date().toISOString(),
           mine: true,
+          kind: "text",
+          image_url: null,
         },
       ]);
     });
+  };
+
+  const addSent = (message: SentMessage) => {
+    setError(null);
+    setMessages((current) => [...current, { ...message, mine: true }]);
   };
 
   return (
@@ -309,7 +319,7 @@ export function EspacePanel({
             <div className="flex-1 min-h-[140px] max-h-56 overflow-y-auto space-y-2 mb-3">
               {messages.length === 0 ? (
                 <p className="text-sm text-[var(--muted)]">
-                  Un doute, une absence, une question ? Écris un message ici.
+                  Un doute, une absence, une question ? Le trombone permet aussi de joindre du code ou une image.
                 </p>
               ) : (
                 messages.map((message) => (
@@ -321,7 +331,7 @@ export function EspacePanel({
                         : "bg-[var(--surface-2)] text-[var(--fg)] mr-6"
                     }`}
                   >
-                    <p>{message.body}</p>
+                    <MessageContent kind={message.kind} body={message.body} imageUrl={message.image_url} mine={message.mine} />
                     <p className={`text-[10px] mt-1 ${message.mine ? "text-white/70" : "text-[var(--muted)]"}`}>
                       {formatDay(message.created_at)}
                     </p>
@@ -336,11 +346,20 @@ export function EspacePanel({
                 maxLength={2000}
                 rows={2}
                 placeholder={data.teacher ? `Écrire à ${data.teacher.full_name}` : "Message"}
-                className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--ring)]"
+                className="flex-1 min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--ring)]"
               />
               <Button size="sm" onClick={send} disabled={pendingMessage || draft.trim().length < 2} aria-label="Envoyer">
                 <Send size={16} />
               </Button>
+              {data.teacher && (
+                <AttachmentButton
+                  studentId={data.profile.id}
+                  disabled={pendingMessage}
+                  sendCode={sendStudentCodeMessage}
+                  sendImage={sendStudentImageMessage}
+                  onSent={addSent}
+                />
+              )}
             </div>
             {error && <p className="text-xs text-red-600 mt-2">{error}</p>}
           </Card>

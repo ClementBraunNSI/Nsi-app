@@ -7,8 +7,10 @@ import { checkExerciseSolution, type ExerciseCheckResult, type ExerciseSheetNav,
 import { supabase } from '@/lib/supabase';
 import { loadPythonPackages } from '@/lib/pyodide-packages';
 import { PYODIDE_SCRIPT_URL, pyodideIndexURL } from '@/lib/vendor-assets';
+import { inDesktopApp, localPython } from '@/lib/desktop-bridge';
 import {
   buildPythonCheckSource,
+  CHECK_TOO_LONG,
   everyTestPassed,
   parsePythonCheckResult,
   reportFromQuery,
@@ -134,7 +136,10 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
   const pendingQueueRef = useRef<Achievement[]>([]);
   const emptyLine = exercise.type === 'sql' ? 'Requête exécutée.' : '>>> Programme terminé.';
 
-  useEffect(() => {
+  // Application de bureau : Pyodide ne se charge que si le Python de l'ordinateur ne peut pas servir.
+  const pyodideStartedRef = useRef(false);
+  const startPyodide = () => {
+    pyodideStartedRef.current = true;
     const bootPyodide = async () => {
       try {
         // @ts-ignore
@@ -156,6 +161,16 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
       script.async = true;
       script.onload = () => { bootPyodide(); };
       document.body.appendChild(script);
+    }
+  };
+
+  useEffect(() => {
+    if (!inDesktopApp() || lockdown) {
+      startPyodide();
+    } else {
+      void localPython().then((local) => {
+        if (!local) startPyodide();
+      });
     }
 
     const loadSql = async () => {
@@ -240,6 +255,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
 
   const ensurePython = async () => {
     if (pyodideRef.current) return pyodideRef.current;
+    if (!pyodideStartedRef.current) startPyodide();
     setStatusLine('Chargement de Python');
     const started = Date.now();
     while (!pyodideRef.current && Date.now() - started < 20000) {
@@ -255,7 +271,34 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     setPendingInput(null);
   }, [code]);
 
+  /**
+   * Application de bureau : le Python de l'ordinateur exécute le même programme que Pyodide et rend le même rapport.
+   * `null` quand Pyodide doit prendre le relais (navigateur, épreuve, Python absent, modules manquants).
+   */
+  const runLocalPython = async (interactive?: { inputs: string[]; seed: number }): Promise<RunReport | null> => {
+    if (lockdown) return null;
+    const local = await localPython();
+    if (!local) return null;
+    setStatusLine(`Exécution avec le Python de l’ordinateur (${local.version})`);
+    const result = await local.run({
+      mode: 'execute',
+      user: codeRef.current,
+      inputs: interactive?.inputs ?? [],
+      seed: interactive?.seed ?? 0,
+      packages: exercise.pythonPackages ?? [],
+    });
+    if (result.ok) return parsePythonCheckResult(result.report);
+    if (result.reason === 'too-long') return unexpectedRunReport(CHECK_TOO_LONG);
+    if (result.reason === 'overflow') return unexpectedRunReport('Le programme affiche trop de texte : son exécution a été arrêtée.');
+    if (result.reason === 'crashed') {
+      return unexpectedRunReport([result.message, 'Python s\'est arrêté avant la fin du programme.'].filter(Boolean).join('\n'));
+    }
+    return null;
+  };
+
   const runPython = async (interactive?: { inputs: string[]; seed: number }) => {
+    const local = await runLocalPython(interactive);
+    if (local) return local;
     const pyodide = await ensurePython();
     if (exercise.pythonPackages?.length) {
       setStatusLine(`Chargement des modules : ${exercise.pythonPackages.join(', ')}`);

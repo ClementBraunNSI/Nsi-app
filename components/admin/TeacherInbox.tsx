@@ -4,6 +4,9 @@ import { useEffect, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { getTeacherInbox, getTeacherThread, sendTeacherMessage } from "@/app/actions/followup";
 import { Button } from "@/components/ui";
+import { sendTeacherCodeMessage, sendTeacherImageMessage } from "@/app/actions/messaging";
+import { AttachmentButton } from "@/components/messaging/AttachmentButton";
+import { MessageContent } from "@/components/messaging/MessageContent";
 
 type Inbox = NonNullable<Awaited<ReturnType<typeof getTeacherInbox>>>;
 type Thread = NonNullable<Awaited<ReturnType<typeof getTeacherThread>>>;
@@ -87,7 +90,7 @@ export function TeacherInbox() {
                         mine ? "bg-orange-500 text-white ml-auto" : "bg-slate-100 text-slate-800"
                       }`}
                     >
-                      <p>{item.body}</p>
+                      <MessageContent kind={item.kind} body={item.body} imageUrl={item.image_url} mine={mine} />
                       <p className={`text-[10px] mt-1 ${mine ? "text-white/70" : "text-slate-400"}`}>
                         {new Date(item.created_at).toLocaleString("fr-FR")}
                       </p>
@@ -115,9 +118,20 @@ export function TeacherInbox() {
                 onChange={(event) => setDraft(event.target.value)}
                 rows={2}
                 placeholder="Écrire un message"
-                className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm"
+                className="flex-1 min-w-0 rounded-xl border border-slate-200 px-3 py-2 text-sm"
               />
               <Button disabled={pending || draft.trim().length < 2}>Envoyer</Button>
+              <AttachmentButton
+                studentId={thread.student.id}
+                disabled={pending}
+                sendCode={(code) => sendTeacherCodeMessage(thread.student.id, code)}
+                sendImage={(path, caption) => sendTeacherImageMessage(thread.student.id, path, caption)}
+                onSent={() => {
+                  startTransition(async () => {
+                    setThread(await getTeacherThread(thread.student.id));
+                  });
+                }}
+              />
             </form>
           </>
         ) : (

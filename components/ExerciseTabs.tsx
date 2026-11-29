@@ -11,6 +11,7 @@ import { ExerciseWorkspace } from '@/components/lab/ExerciseWorkspace';
 import WrittenAnswer from './WrittenAnswer';
 import { PostItLayout } from '@/components/mdx/PostIt';
 import { levelGate } from '@/lib/exercise-gate';
+import { DIFFICULTY_LEVELS, getExerciseGroup, type ExerciseDifficulty } from '@/lib/exercise-groups';
 import { isElevatedUser } from '@/lib/course-access';
 
 interface TabProps {
@@ -19,10 +20,6 @@ interface TabProps {
   type?: string;
   children: React.ReactNode;
 }
-
-const DIFFICULTY_LEVELS = ['Pas à pas', 'Premiers pas', 'Introduction', 'Facile', 'Moyen', 'Avancé', 'Difficile', 'Expert', 'Mini-projet'] as const;
-
-type ExerciseDifficulty = (typeof DIFFICULTY_LEVELS)[number];
 
 const DIFFICULTY_COLORS: Record<ExerciseDifficulty, string> = {
   'Pas à pas': '#475569',
@@ -36,70 +33,8 @@ const DIFFICULTY_COLORS: Record<ExerciseDifficulty, string> = {
   'Mini-projet': '#0f766e',
 };
 
-function normalizeDifficultyText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
-
-function extractSectionNumber(label: string, id?: string): number | null {
-  const fromLabel = label.match(/^(\d+)\./);
-  if (fromLabel) return Number(fromLabel[1]);
-
-  const fromId = id?.match(/-(\d+)-\d+$/);
-  if (fromId) return Number(fromId[1]);
-
-  return null;
-}
-
-function difficultyFromSection(section: number): ExerciseDifficulty {
-  if (section <= 1) return 'Introduction';
-  if (section === 2) return 'Facile';
-  if (section === 3) return 'Moyen';
-  if (section === 4) return 'Avancé';
-  if (section === 5) return 'Difficile';
-  return 'Expert';
-}
-
-function getExerciseDifficulty(label: string, id?: string): ExerciseDifficulty {
-  // « 2.4 [Facile] - Moyenne de trois notes » : le niveau entre crochets prime sur les mots du titre.
-  const bracket = label.match(/\[([^\]]+)\]/)?.[1];
-  const tagged = bracket ? DIFFICULTY_LEVELS.find((level) => normalizeDifficultyText(level) === normalizeDifficultyText(bracket.trim())) : undefined;
-  if (tagged) return tagged;
-
-  const raw = normalizeDifficultyText(label);
-
-  // Mini-projet : des objectifs à atteindre plutôt que des consignes pas à pas.
-  if (/mini[\s-]?projet/.test(raw)) return 'Mini-projet';
-  if (raw.includes('introduction') || /\bintro\b/.test(raw)) return 'Introduction';
-  if (raw.includes('expert')) return 'Expert';
-  if (raw.includes('difficile') || raw.includes('hard')) return 'Difficile';
-  if (raw.includes('avance') || raw.includes('advanced')) return 'Avancé';
-  if (
-    raw.includes('moyen') ||
-    raw.includes('intermediaire') ||
-    raw.includes('medium') ||
-    /\bmed\b/.test(raw)
-  ) {
-    return 'Moyen';
-  }
-  if (raw.includes('facile') || raw.includes('easy')) return 'Facile';
-
-  const section = extractSectionNumber(label, id);
-  if (section !== null) return difficultyFromSection(section);
-
-  return 'Introduction';
-}
-
-/** Fiche de révision par thème : « 1.2 [Variables] - … » range l'exercice dans le groupe « Variables ». */
+/** Couleurs des groupes de thème (fiches de révision : « 1.2 [Variables] - … »). */
 const THEME_COLORS = ['#0ea5e9', '#16a34a', '#f59e0b', '#7c3aed', '#e11d48', '#0f766e'];
-
-function getExerciseGroup(label: string, id?: string): string {
-  const bracket = label.match(/^\s*\d+(?:\.\d+)*\s*\[([^\]]+)\]/)?.[1]?.trim();
-  const known = bracket && DIFFICULTY_LEVELS.some((level) => normalizeDifficultyText(level) === normalizeDifficultyText(bracket));
-  return bracket && !known ? bracket : getExerciseDifficulty(label, id);
-}
 
 function cleanExerciseLabel(label: string): string {
   return label

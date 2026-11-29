@@ -9,6 +9,8 @@ import { syncMyHomework } from '@/app/actions/homeworkCompletion';
 import { exerciseIdsForPage } from '@/lib/page-exercises';
 import { ACHIEVEMENTS, completedChapterNames } from '@/lib/achievements';
 import { ENQUETE_ACHIEVEMENTS } from '@/lib/enquetes/rewards';
+import { selectMessages } from '@/lib/messaging-server';
+import type { MessageKind } from '@/lib/message-attachments';
 
 export type EspaceHomework = {
   id: string;
@@ -37,6 +39,8 @@ export type EspaceMessage = {
   body: string;
   created_at: string;
   mine: boolean;
+  kind: MessageKind;
+  image_url: string | null;
 };
 
 export type EspaceExercise = {
@@ -205,21 +209,26 @@ export async function getStudentEspaceData(): Promise<EspaceData | null> {
 
   let messages: EspaceMessage[] = [];
   if (teacher) {
-    const { data: thread } = await supabase
-      .from('messages')
-      .select('id, sender_id, recipient_id, body, created_at')
-      .or(
-        `and(sender_id.eq.${userId},recipient_id.eq.${teacher.id}),and(sender_id.eq.${teacher.id},recipient_id.eq.${userId})`,
-      )
-      .order('created_at', { ascending: true })
-      .limit(50);
+    // Les 50 derniers messages, du plus ancien au plus récent.
+    const thread = await selectMessages(supabase, (columns) =>
+      supabase
+        .from('messages')
+        .select(columns)
+        .or(
+          `and(sender_id.eq.${userId},recipient_id.eq.${teacher.id}),and(sender_id.eq.${teacher.id},recipient_id.eq.${userId})`,
+        )
+        .order('created_at', { ascending: false })
+        .limit(50),
+    );
 
-    messages = (thread || []).map((row) => ({
+    messages = thread.reverse().map((row) => ({
       id: row.id,
       sender_id: row.sender_id,
       body: row.body,
       created_at: row.created_at,
       mine: row.sender_id === userId,
+      kind: row.kind,
+      image_url: row.image_url,
     }));
 
     await supabase

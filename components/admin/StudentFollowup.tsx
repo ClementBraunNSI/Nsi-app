@@ -17,6 +17,7 @@ import {
 } from "@/app/actions/followup";
 import { PageSuggest } from "@/components/admin/PageSuggest";
 import { Button } from "@/components/ui";
+import { MessageContent } from "@/components/messaging/MessageContent";
 
 type Followup = NonNullable<Awaited<ReturnType<typeof getStudentFollowup>>>;
 
@@ -413,10 +414,10 @@ export function StudentFollowup({ studentId }: { studentId: string }) {
             <p className="text-sm text-slate-400">Aucun message.</p>
           ) : (
             data.messages.map((item) => (
-              <p key={item.id} className="text-sm bg-slate-50 rounded-xl px-3 py-2">
+              <div key={item.id} className="text-sm bg-slate-50 rounded-xl px-3 py-2">
                 <span className="font-semibold">{item.sender_id === data.teacherId ? "Moi" : "Élève"} : </span>
-                {item.body}
-              </p>
+                {item.kind === "text" ? item.body : <MessageContent kind={item.kind} body={item.body} imageUrl={item.image_url} />}
+              </div>
             ))
           )}
         </div>
