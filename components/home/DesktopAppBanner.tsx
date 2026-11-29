@@ -20,7 +20,7 @@ const SYSTEMS: { system: DesktopSystem; label: string; hint: string }[] = [
   {
     system: "macos",
     label: "macOS",
-    hint: "Puces Apple et Intel. Glisser l'application dans Applications ; au premier lancement, Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».",
+    hint: "macOS 11 ou plus récent, puces Apple et Intel. Glisser l'application dans Applications ; au premier lancement, Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».",
   },
   {
     system: "linux",

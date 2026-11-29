@@ -13,5 +13,8 @@ export default defineConfig({
   server: { port: 1420, strictPort: true, host: '127.0.0.1' },
   build: { outDir: path.join(root, 'dist'), emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 6000 },
   worker: { format: 'es' },
+  // Configuration PostCSS vide et explicite : sans elle, Vite remonte jusqu'à celle du site (Tailwind),
+  // dont les modules ne sont pas installés dans desktop-rust. L'interface n'utilise pas Tailwind.
+  css: { postcss: { plugins: [] } },
   test: { include: ['src/**/*.test.ts'], environment: 'node' },
 });

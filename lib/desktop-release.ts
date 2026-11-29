@@ -41,7 +41,7 @@ type GitHubRelease = {
 
 const FILES: { file: string; system: DesktopSystem; main: boolean; label: string; detail: string }[] = [
   { file: 'taniere-du-code-windows-x64-setup.exe', system: 'windows', main: true, label: 'Windows', detail: 'Windows 10 et 11' },
-  { file: 'taniere-du-code-macos-universal.dmg', system: 'macos', main: true, label: 'macOS', detail: 'Puces Apple et Intel' },
+  { file: 'taniere-du-code-macos-universal.dmg', system: 'macos', main: true, label: 'macOS', detail: 'macOS 11 ou plus récent, puces Apple et Intel' },
   { file: 'taniere-du-code-linux-x86_64.AppImage', system: 'linux', main: true, label: 'Linux', detail: 'AppImage, toutes distributions' },
   { file: 'taniere-du-code-linux-amd64.deb', system: 'linux', main: false, label: 'Paquet .deb', detail: 'Debian, Ubuntu' },
 ];

@@ -133,7 +133,7 @@ jobs:
           Application de bureau « La tanière du code », version $VERSION.
 
           - Windows 10 et 11 : taniere-du-code-windows-x64-setup.exe
-          - macOS (puces Apple et Intel) : taniere-du-code-macos-universal.dmg
+          - macOS 11 ou plus récent (puces Apple et Intel) : taniere-du-code-macos-universal.dmg
           - Linux : taniere-du-code-linux-x86_64.AppImage, ou taniere-du-code-linux-amd64.deb pour Debian et Ubuntu
 
           Les installateurs ne sont pas signés : au premier lancement, Windows et macOS demandent une confirmation.
