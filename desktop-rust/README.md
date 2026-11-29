@@ -106,7 +106,7 @@ Le workflow `.github/workflows/application-bureau.yml` construit les trois insta
    - `taniere-du-code-linux-x86_64.AppImage` et `taniere-du-code-linux-amd64.deb`
    - `SHA256SUMS.txt`
 
-Sur l'accueil du site, le bandeau « Application de bureau » (entre les niveaux et « Un peu plus de renards ») propose ces fichiers. Il s'affiche une fois la première release publiée, au plus tard une heure après : le serveur du site lit la liste des releases (`/api/application-bureau`, `lib/desktop-release.ts`). Le navigateur de l'élève ne contacte GitHub qu'au téléchargement. Sur téléphone, le bandeau n'apparaît pas.
+Sur l'accueil du site, le bandeau « Application de bureau » (entre les niveaux et « Un peu plus de renards ») propose ces fichiers. Il s'affiche une fois la première release publiée, au plus tard dix minutes après : le serveur du site lit la liste des releases (`/api/application-bureau`, `lib/desktop-release.ts`). Le navigateur de l'élève ne contacte GitHub qu'au téléchargement. Sur téléphone, le bandeau n'apparaît pas.
 
 Pour retirer une version : supprimer la release sur GitHub. Le bandeau propose alors la précédente, ou disparaît s'il n'en reste aucune.
 

@@ -40,7 +40,14 @@ jobs:
         shell: bash
         working-directory: desktop-rust
     steps:
+      # Seuls les dossiers utiles : le dépôt contient encore des fichiers de node_modules dont les chemins
+      # dépassent la limite de Windows, ce qui fait échouer une copie complète.
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            desktop-rust
+            lib
+            public
 
       - uses: actions/setup-node@v4
         with:
@@ -103,6 +110,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop-rust/src-tauri
 
       - uses: actions/download-artifact@v4
         with:

@@ -2,7 +2,7 @@
  * Installateurs de l'application de bureau, publiés par .github/workflows/application-bureau.yml
  * dans une « Release » GitHub `bureau-v<version>` avec des noms de fichiers fixes.
  *
- * Le serveur du site lit la liste des releases (une fois par heure au plus) : le navigateur de l'élève ne contacte
+ * Le serveur du site lit la liste des releases (toutes les dix minutes au plus) : le navigateur de l'élève ne contacte
  * GitHub qu'au moment où il télécharge un fichier.
  */
 
@@ -74,7 +74,7 @@ export async function latestDesktopRelease(): Promise<DesktopRelease | null> {
   try {
     const response = await fetch(`https://api.github.com/repos/${DESKTOP_REPOSITORY}/releases?per_page=30`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'taniere-du-code-site' },
-      next: { revalidate: 3600 },
+      next: { revalidate: 600 },
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return null;
