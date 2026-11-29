@@ -111,17 +111,32 @@ Var Taniere.Echelle
 !insertmacro TANIERE_GUIINIT "un."
 
 ; Pages d'accueil et de fin de Modern UI : l'image, le titre et le texte sont leurs trois premiers contrôles Static.
+; La page est le dialogue enfant dont le premier Static est une image (SS_BITMAP) : à l'ouverture de la page de fin,
+; le dialogue de la page de progression existe encore et vient en premier.
 !macro TANIERE_PAGE NOM
-  FindWindow $0 "#32770" "" $HWNDPARENT
-  FindWindow $2 "Static" "" $0
-  ${NSD_SetStretchedImage} $2 "$PLUGINSDIR\taniere-${NOM}.bmp" $1
-  FindWindow $2 "Static" "" $0 $2
-  CreateFont $1 "Segoe UI Semibold" 18 600
-  SendMessage $2 ${WM_SETFONT} $1 0
-  SetCtlColors $2 "${TANIERE_ORANGE}" "${MUI_BGCOLOR}"
-  FindWindow $2 "Static" "" $0 $2
-  CreateFont $1 "Segoe UI" 10 400
-  SendMessage $2 ${WM_SETFONT} $1 0
+  StrCpy $0 0
+  ${Do}
+    FindWindow $0 "#32770" "" $HWNDPARENT $0
+    ${If} $0 == 0
+      ${ExitDo}
+    ${EndIf}
+    FindWindow $2 "Static" "" $0
+    System::Call 'user32::GetWindowLong(p r2, i -16) i .r1'
+    IntOp $1 $1 & 0x1F
+    ${If} $1 == 14
+      ${ExitDo}
+    ${EndIf}
+  ${Loop}
+  ${If} $0 != 0
+    ${NSD_SetStretchedImage} $2 "$PLUGINSDIR\taniere-${NOM}.bmp" $1
+    FindWindow $2 "Static" "" $0 $2
+    CreateFont $1 "Segoe UI Semibold" 18 600
+    SendMessage $2 ${WM_SETFONT} $1 0
+    SetCtlColors $2 "${TANIERE_ORANGE}" "${MUI_BGCOLOR}"
+    FindWindow $2 "Static" "" $0 $2
+    CreateFont $1 "Segoe UI" 10 400
+    SendMessage $2 ${WM_SETFONT} $1 0
+  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREFINISHPAGE

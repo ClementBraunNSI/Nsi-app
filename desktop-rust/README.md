@@ -83,13 +83,18 @@ Chaque système construit son installateur, sur sa propre machine :
 
 | Système | Commande | Résultat dans `target/release/bundle/` |
 |---|---|---|
-| Windows | `npm run build` (ou `npx tauri build --bundles nsis`) | `nsis/La tanière du code_0.1.0_x64-setup.exe` |
+| Windows | `npm run build` (ou `npx tauri build --bundles nsis`) | `nsis/La tanière du code_<version>_x64-setup.exe` |
 | macOS | `npm run build` sur un Mac | `dmg/…dmg` |
 | Linux | `npm run build` (paquets `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `patchelf` nécessaires) | `appimage/…AppImage`, `deb/…deb` |
 
 Avant une publication :
 - changer `version` dans `package.json`, `src-tauri/tauri.conf.json` et `Cargo.toml` (section `workspace.package`) ;
 - déployer d'abord le site avec les routes `/api/desktop` : sans elles, la connexion affiche « Le site … n'est pas encore prêt pour l'application de bureau ».
+
+**Apparence** : les installateurs reprennent les couleurs et les renards du site.
+- Windows : `src-tauri/installer/hooks.nsh` (police Segoe UI, couleurs, renard des pages d'accueil et de fin, tête de renard du bandeau, textes sans « vous ») et `src-tauri/installer/French.nsh` (messages propres à Tauri). Ce fichier « installerHooks » s'ajoute au modèle NSIS de Tauri sans le recopier : rien à reporter lors d'une mise à jour de Tauri.
+- macOS : fond de la fenêtre de l'image disque, avec la flèche vers Applications (`bundle.macOS.dmg` dans `tauri.conf.json`).
+- Images : `python scripts/installer-art.py` les redessine à partir des renards de `public/images` (Python 3 et Pillow, sous Windows pour la police du fond macOS), en quatre tailles pour les écrans à 100, 125, 150 et 200 %.
 
 **Signature** : pas de signature pour l'instant. Windows affiche « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires », puis « Exécuter quand même ». Sous macOS, ouvrir l'application depuis Réglages Système > Confidentialité et sécurité. Pour signer, voir la documentation Tauri (certificat Authenticode sous Windows, compte Apple Developer et notarisation sous macOS). Ne jamais mettre un certificat ni un mot de passe dans le dépôt : il est public.
 
