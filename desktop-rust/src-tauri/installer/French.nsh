@@ -1,5 +1,5 @@
-﻿; Textes du modèle NSIS de Tauri en français, sans « vous » (tauri.conf.json, bundle.windows.nsis.customLanguageFiles).
-; Mêmes clés que le fichier français fourni par Tauri. Enregistré en UTF-8 avec BOM.
+; Textes du modèle NSIS de Tauri en français, sans « vous » (tauri.conf.json, bundle.windows.nsis.customLanguageFiles).
+; Mêmes clés que le fichier français fourni par Tauri. Enregistré en UTF-8 sans BOM : Tauri en ajoute un en le copiant.
 LangString addOrReinstall ${LANG_FRENCH} "Réinstaller l'application"
 LangString alreadyInstalled ${LANG_FRENCH} "Déjà installée"
 LangString alreadyInstalledLong ${LANG_FRENCH} "${PRODUCTNAME} ${VERSION} est déjà installée. Choisir l'opération à effectuer, puis « Suivant »."
@@ -14,8 +14,8 @@ LangString dontUninstallDowngrade ${LANG_FRENCH} "Ne pas désinstaller (revenir 
 LangString failedToKillApp ${LANG_FRENCH} "${PRODUCTNAME} n'a pas pu être fermée : la fermer, puis réessayer."
 LangString installingWebview2 ${LANG_FRENCH} "Installation de WebView2…"
 LangString newerVersionInstalled ${LANG_FRENCH} "Une version plus récente de ${PRODUCTNAME} est déjà installée. Mieux vaut la désinstaller avant d'installer une version plus ancienne. Choisir l'opération à effectuer, puis « Suivant »."
-LangString older ${LANG_FRENCH} "ancienne"
-LangString olderOrUnknownVersionInstalled ${LANG_FRENCH} "La version $ExistingVersionKind de ${PRODUCTNAME} est installée. Mieux vaut la désinstaller avant d'installer celle-ci. Choisir l'opération à effectuer, puis « Suivant »."
+LangString older ${LANG_FRENCH} "plus ancienne"
+LangString olderOrUnknownVersionInstalled ${LANG_FRENCH} "Une version $ExistingVersionKind de ${PRODUCTNAME} est installée. Mieux vaut la désinstaller avant d'installer celle-ci. Choisir l'opération à effectuer, puis « Suivant »."
 LangString silentDowngrades ${LANG_FRENCH} "Revenir à une version antérieure n'est pas possible en installation silencieuse : lancer l'installateur normalement.$\n"
 LangString unableToUninstall ${LANG_FRENCH} "Désinstallation impossible."
 LangString uninstallApp ${LANG_FRENCH} "Désinstaller ${PRODUCTNAME}"
