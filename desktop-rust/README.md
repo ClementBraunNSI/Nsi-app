@@ -6,6 +6,7 @@ Application de bureau pour les élèves, en Rust avec Tauri 2. Ce n'est pas le s
 - **Bac à sable** : le code de l'élève ne voit aucun fichier de l'ordinateur (seulement la bibliothèque standard, en lecture), aucune variable d'environnement et aucun réseau. Temps de calcul et mémoire sont limités. `input()` fonctionne en direct, et l'affichage arrive au fil de l'exécution.
 - **Connexion** : avec l'identifiant et le mot de passe du site. L'application lit l'adresse Supabase et la clé publique sur le site (`/api/desktop/config`) : aucune clé dans l'application ni dans le dépôt.
 - **Vérification** : un premier résultat est calculé sur l'ordinateur avec le jeu de tests envoyé par le serveur (protégé, voir plus bas). Le code part ensuite au serveur, qui relance les tests et enregistre l'essai, comme le bouton « Vérifier » du site : carnet d'erreurs, validation, badges et succès.
+- **Messagerie** : la conversation avec l'enseignant, comme dans l'espace élève du site (texte, code, image). Les images sont contrôlées dans l'application, puis déposées avec le jeton de l'élève dans son dossier du bucket privé `message-images`. Un bouton de l'exercice envoie le code en cours à l'enseignant.
 - **Évaluations et défis surveillés** : absents de l'application. Ils restent sur le site, avec leur surveillance.
 
 ## Organisation
@@ -110,6 +111,9 @@ Sur l'accueil du site, le bandeau « Application de bureau » (entre les niveaux
 Pour retirer une version : supprimer la release sur GitHub. Le bandeau propose alors la précédente, ou disparaît s'il n'en reste aucune.
 
 ## Ce qui reste à faire
+
+Fonctions du site pas encore dans l'application : cours, exercices à réponse écrite, espace élève (annonces, devoirs, carnet d'erreurs, corrections de DS, entraînement), enquêtes, Sentier du Renard, Ren'Arts, signalement de bug, changement de mot de passe. Les évaluations et les défis surveillés restent sur le site par choix.
+
 
 - **Suivi de frappe** : l'application envoie l'essai sans l'historique de frappe que le site enregistre (`typingTrace: null`). L'enseignant voit le code, mais pas le résumé de frappe.
 - **Modules externes** (pandas, folium, Pillow) : absents du Python WebAssembly. Pour ces exercices, seule la vérification sur le serveur fonctionne.
