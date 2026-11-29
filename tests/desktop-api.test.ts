@@ -3,6 +3,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { desktopBearer } from '../lib/desktop-auth';
 import { localCheckPossible, shapeCatalogue, sheetMembers } from '../lib/desktop-catalogue';
+import { checkOutgoing } from '../lib/desktop-messages';
 import { openSealed, parseClientKey, rawPublicKey, sealContext, sealFor } from '../lib/desktop-seal';
 import type { CatalogExercise } from '../lib/exercise-catalog';
 import { compilePythonTests } from '../lib/run-exercise-check';
@@ -120,4 +121,24 @@ describe('compilation des tests pour l\'application', () => {
     expect(compiled?.code).toBeNull();
     expect(compiled?.broken).toContain('Erreur de syntaxe');
   }, 30_000);
+});
+
+describe('messagerie de l\'application', () => {
+  const student = '11111111-2222-4333-8444-555555555555';
+  const image = `${student}/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.png`;
+
+  it('applique les règles du site au texte, au code et aux images', () => {
+    expect(checkOutgoing({ kind: 'text', body: '  Bonjour  ' }, student)).toEqual({ ok: true, row: { kind: 'text', body: 'Bonjour', attachment_path: null } });
+    expect(checkOutgoing({ kind: 'text', body: 'a' }, student)).toEqual({ ok: false, error: 'empty' });
+    expect(checkOutgoing({ kind: 'text', body: 'x'.repeat(2001) }, student)).toEqual({ ok: false, error: 'too_long' });
+    expect(checkOutgoing({ kind: 'code', body: 'print(1)\r\n\r\n' }, student)).toEqual({ ok: true, row: { kind: 'code', body: 'print(1)', attachment_path: null } });
+    expect(checkOutgoing({ kind: 'image', body: 'Erreur', path: image }, student)).toEqual({ ok: true, row: { kind: 'image', body: 'Erreur', attachment_path: image } });
+  });
+
+  it('refuse une image rangée dans le dossier d\'un autre élève, et tout type inconnu', () => {
+    const other = `99999999-2222-4333-8444-555555555555/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee.png`;
+    expect(checkOutgoing({ kind: 'image', body: '', path: other }, student)).toEqual({ ok: false, error: 'invalid' });
+    expect(checkOutgoing({ kind: 'html', body: '<b>x</b>' }, student)).toEqual({ ok: false, error: 'invalid' });
+    expect(checkOutgoing(null, student)).toEqual({ ok: false, error: 'invalid' });
+  });
 });

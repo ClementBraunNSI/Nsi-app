@@ -5,5 +5,6 @@
 //! - [`api`] : connexion à Supabase et aux routes `/api/desktop` du site, sans aucune clé embarquée.
 
 pub mod api;
+pub mod messages;
 pub mod sandbox;
 pub mod seal;

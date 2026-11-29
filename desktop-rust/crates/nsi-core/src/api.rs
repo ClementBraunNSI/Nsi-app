@@ -42,6 +42,9 @@ pub enum ApiError {
     Incompatible,
     #[error("Le site {0} n'est pas encore prêt pour l'application de bureau : les routes /api/desktop doivent y être mises en ligne.")]
     SiteNotReady(String),
+    /// Envoi refusé par le site (message vide, trop long…) : le texte est déjà rédigé pour l'élève.
+    #[error("{0}")]
+    Refused(String),
     #[error("Le site ne répond pas comme prévu : {0}")]
     Server(String),
 }
@@ -163,6 +166,16 @@ impl SiteClient {
         self.get(token, "/api/desktop/exercice", &[("id", id)]).await
     }
 
+    /// Conversation avec l'enseignant (50 derniers messages) ; les messages reçus sont marqués lus.
+    pub async fn messages(&self, token: &str) -> Result<Value, ApiError> {
+        self.get(token, "/api/desktop/messages", &[]).await
+    }
+
+    /// Envoi d'un texte, d'un code, ou d'une image déjà déposée (`path`).
+    pub async fn send_message(&self, token: &str, body: &Value) -> Result<Value, ApiError> {
+        read_json(self.post(token, "/api/desktop/messages", body).await?).await
+    }
+
     /// Tous les exercices d'une fiche que l'élève peut ouvrir, en un seul aller-retour.
     pub async fn sheet(&self, token: &str, course_id: &str) -> Result<Vec<Value>, ApiError> {
         let value = self.get(token, "/api/desktop/exercice", &[("fiche", course_id)]).await?;
@@ -207,6 +220,18 @@ impl SiteClient {
     }
 }
 
+/// Refus de la messagerie, avec le message affiché à l'élève.
+fn refusal(code: &str) -> Option<&'static str> {
+    Some(match code {
+        "empty" => "Message vide.",
+        "too_long" => "Message trop long.",
+        "invalid" => "Message refusé.",
+        "missing_file" => "L'image n'a pas été reçue : la renvoyer.",
+        "no_teacher" => "Aucun enseignant à qui écrire pour l'instant.",
+        _ => return None,
+    })
+}
+
 async fn read_json<T: for<'de> Deserialize<'de>>(response: reqwest::Response) -> Result<T, ApiError> {
     let status = response.status();
     if !status.is_success() {
@@ -216,6 +241,7 @@ async fn read_json<T: for<'de> Deserialize<'de>>(response: reqwest::Response) ->
             (403, Some("must_change_password")) => ApiError::MustChangePassword,
             (403, _) => ApiError::Forbidden,
             (404, _) => ApiError::NotFound,
+            (400 | 409, Some(code)) if refusal(code).is_some() => ApiError::Refused(refusal(code).unwrap_or_default().into()),
             (_, code) => ApiError::Server(format!("HTTP {}{}", status.as_u16(), code.map(|c| format!(" ({c})")).unwrap_or_default())),
         });
     }
@@ -251,6 +277,33 @@ impl SupabaseAuth {
             return Err(ApiError::Server("Supabase sans HTTPS".into()));
         }
         Ok(Self { http: http_client(), url, anon_key: config.supabase_anon_key.clone() })
+    }
+
+    /// Dépôt d'une image de la messagerie dans le bucket privé, avec le jeton de l'élève (règles du bucket).
+    pub async fn upload_message_image(&self, access_token: &str, path: &str, bytes: Vec<u8>, mime: &str) -> Result<(), ApiError> {
+        let endpoint = self
+            .url
+            .join(&format!("/storage/v1/object/message-images/{path}"))
+            .map_err(|_| ApiError::Server("chemin d'image invalide".into()))?;
+        let response = self
+            .http
+            .post(endpoint)
+            .header("apikey", &self.anon_key)
+            .bearer_auth(access_token)
+            .header("content-type", mime)
+            .header("x-upsert", "false")
+            .header("cache-control", "3600")
+            .body(bytes)
+            .send()
+            .await
+            .map_err(|_| ApiError::Network)?;
+        match response.status().as_u16() {
+            200 | 201 => Ok(()),
+            401 => Err(ApiError::SessionExpired),
+            400 | 403 => Err(ApiError::Refused("Image refusée par le stockage du site.".into())),
+            413 => Err(ApiError::Refused("L'image dépasse 5 Mo.".into())),
+            status => Err(ApiError::Server(format!("dépôt de l'image : HTTP {status}"))),
+        }
     }
 
     async fn token(&self, grant: &str, body: Value) -> Result<Session, ApiError> {
