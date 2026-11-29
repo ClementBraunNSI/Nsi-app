@@ -1,0 +1,136 @@
+# Installateurs de l'application de bureau (desktop-rust) pour Windows, macOS et Linux.
+#
+# Lancement à la main seulement : onglet « Actions » du dépôt, « Application de bureau », « Run workflow ».
+# Chaque système construit son installateur sur sa propre machine, puis une « Release » GitHub
+# `bureau-v<version>` est créée avec des noms de fichiers fixes, que la page d'accueil du site propose.
+# La version vient de desktop-rust/src-tauri/tauri.conf.json : la changer avant chaque nouvelle publication.
+# Aucun secret n'est nécessaire : seul le jeton GitHub fourni à chaque exécution est utilisé.
+
+name: Application de bureau
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: application-bureau
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    name: Installateur ${{ matrix.systeme }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - systeme: windows
+            runner: windows-latest
+            options: --bundles nsis
+          - systeme: macos
+            runner: macos-latest
+            options: --target universal-apple-darwin --bundles dmg
+          - systeme: linux
+            runner: ubuntu-22.04
+            options: --bundles appimage,deb
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop-rust
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop-rust/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.systeme == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-rust
+
+      - name: Bibliothèques système (Linux)
+        if: matrix.systeme == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Python WebAssembly, programme de vérification, illustrations
+        run: npm run prepare-all
+
+      - name: Tests du bac à sable et du chiffrement
+        run: cargo test -p nsi-core --release
+
+      - name: Tests de l'interface
+        run: npm run ui:test
+
+      - name: Construction
+        run: npx tauri build ${{ matrix.options }}
+
+      - name: Noms de fichiers fixes
+        run: |
+          mkdir -p ../installateurs
+          case "${{ matrix.systeme }}" in
+            windows)
+              cp target/release/bundle/nsis/*-setup.exe ../installateurs/taniere-du-code-windows-x64-setup.exe ;;
+            macos)
+              cp target/universal-apple-darwin/release/bundle/dmg/*.dmg ../installateurs/taniere-du-code-macos-universal.dmg ;;
+            linux)
+              cp target/release/bundle/appimage/*.AppImage ../installateurs/taniere-du-code-linux-x86_64.AppImage
+              cp target/release/bundle/deb/*.deb ../installateurs/taniere-du-code-linux-amd64.deb ;;
+          esac
+          ls -l ../installateurs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installateur-${{ matrix.systeme }}
+          path: installateurs/*
+          if-no-files-found: error
+
+  publier:
+    name: Publication
+    needs: construire
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: installateurs
+          merge-multiple: true
+
+      - name: Release bureau-v<version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./desktop-rust/src-tauri/tauri.conf.json').version")
+          TAG="bureau-v$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "La release $TAG existe déjà : changer la version dans desktop-rust/src-tauri/tauri.conf.json." >&2
+            exit 1
+          fi
+          (cd installateurs && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          cat > notes.md <<NOTES
+          Application de bureau « La tanière du code », version $VERSION.
+
+          - Windows 10 et 11 : taniere-du-code-windows-x64-setup.exe
+          - macOS (puces Apple et Intel) : taniere-du-code-macos-universal.dmg
+          - Linux : taniere-du-code-linux-x86_64.AppImage, ou taniere-du-code-linux-amd64.deb pour Debian et Ubuntu
+
+          Les installateurs ne sont pas signés : au premier lancement, Windows et macOS demandent une confirmation.
+          Empreintes SHA-256 dans SHA256SUMS.txt.
+          NOTES
+          gh release create "$TAG" installateurs/* \
+            --target "$GITHUB_SHA" \
+            --title "Application de bureau $VERSION" \
+            --notes-file notes.md

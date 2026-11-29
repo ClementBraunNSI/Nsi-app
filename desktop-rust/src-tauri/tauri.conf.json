@@ -50,6 +50,10 @@
     },
     "windows": {
       "nsis": { "installMode": "currentUser", "languages": ["French"] }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "10.15"
     }
   }
 }

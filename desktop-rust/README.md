@@ -92,7 +92,22 @@ Avant une publication :
 
 **Signature** : pas de signature pour l'instant. Windows affiche « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires », puis « Exécuter quand même ». Sous macOS, ouvrir l'application depuis Réglages Système > Confidentialité et sécurité. Pour signer, voir la documentation Tauri (certificat Authenticode sous Windows, compte Apple Developer et notarisation sous macOS). Ne jamais mettre un certificat ni un mot de passe dans le dépôt : il est public.
 
-**GitHub Actions** : l'action officielle `tauri-apps/tauri-action` construit les trois systèmes. Elle doit lancer `npm run prepare-all` avant la construction. Rien n'est publié tant qu'aucun fichier de workflow n'est ajouté.
+## Publier les installateurs (Windows, macOS, Linux)
+
+Le workflow `.github/workflows/application-bureau.yml` construit les trois installateurs sur les machines de GitHub (un Mac pour macOS, un Linux pour Linux), lance les tests, puis crée une « Release » `bureau-v<version>` du dépôt. Il ne démarre qu'à la main et n'a besoin d'aucun secret.
+
+1. Changer la version dans `src-tauri/tauri.conf.json` (et, pour rester cohérent, `package.json` et `Cargo.toml`). Une version déjà publiée est refusée.
+2. Commiter et pousser sur `main`.
+3. Sur GitHub : onglet **Actions**, **Application de bureau**, **Run workflow**. Compter de 30 à 45 minutes (macOS construit pour les puces Apple et Intel).
+4. La release apparaît dans **Releases**, avec des noms de fichiers fixes :
+   - `taniere-du-code-windows-x64-setup.exe`
+   - `taniere-du-code-macos-universal.dmg`
+   - `taniere-du-code-linux-x86_64.AppImage` et `taniere-du-code-linux-amd64.deb`
+   - `SHA256SUMS.txt`
+
+Sur l'accueil du site, le bandeau « Application de bureau » (entre les niveaux et « Un peu plus de renards ») propose ces fichiers. Il s'affiche une fois la première release publiée, au plus tard une heure après : le serveur du site lit la liste des releases (`/api/application-bureau`, `lib/desktop-release.ts`). Le navigateur de l'élève ne contacte GitHub qu'au téléchargement. Sur téléphone, le bandeau n'apparaît pas.
+
+Pour retirer une version : supprimer la release sur GitHub. Le bandeau propose alors la précédente, ou disparaît s'il n'en reste aucune.
 
 ## Ce qui reste à faire
 

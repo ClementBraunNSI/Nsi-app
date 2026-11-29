@@ -1,0 +1,92 @@
+/**
+ * Installateurs de l'application de bureau, publiés par .github/workflows/application-bureau.yml
+ * dans une « Release » GitHub `bureau-v<version>` avec des noms de fichiers fixes.
+ *
+ * Le serveur du site lit la liste des releases (une fois par heure au plus) : le navigateur de l'élève ne contacte
+ * GitHub qu'au moment où il télécharge un fichier.
+ */
+
+export const DESKTOP_REPOSITORY = 'ClementBraunNSI/Nsi-app';
+export const DESKTOP_TAG_PREFIX = 'bureau-v';
+
+export type DesktopSystem = 'windows' | 'macos' | 'linux';
+
+export type DesktopDownload = {
+  system: DesktopSystem;
+  /** Fichier principal du système (le .deb de Linux est un second choix). */
+  main: boolean;
+  label: string;
+  detail: string;
+  file: string;
+  url: string;
+  size: number;
+};
+
+export type DesktopRelease = {
+  version: string;
+  pageUrl: string;
+  publishedAt: string | null;
+  downloads: DesktopDownload[];
+};
+
+type GitHubAsset = { name: string; size: number; browser_download_url: string };
+type GitHubRelease = {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  html_url: string;
+  published_at: string | null;
+  assets: GitHubAsset[];
+};
+
+const FILES: { file: string; system: DesktopSystem; main: boolean; label: string; detail: string }[] = [
+  { file: 'taniere-du-code-windows-x64-setup.exe', system: 'windows', main: true, label: 'Windows', detail: 'Windows 10 et 11' },
+  { file: 'taniere-du-code-macos-universal.dmg', system: 'macos', main: true, label: 'macOS', detail: 'Puces Apple et Intel' },
+  { file: 'taniere-du-code-linux-x86_64.AppImage', system: 'linux', main: true, label: 'Linux', detail: 'AppImage, toutes distributions' },
+  { file: 'taniere-du-code-linux-amd64.deb', system: 'linux', main: false, label: 'Paquet .deb', detail: 'Debian, Ubuntu' },
+];
+
+const DOWNLOAD_PREFIX = `https://github.com/${DESKTOP_REPOSITORY}/releases/download/`;
+
+/** Dernière release publiée de l'application, avec les fichiers attendus seulement. */
+export function pickDesktopRelease(releases: unknown): DesktopRelease | null {
+  if (!Array.isArray(releases)) return null;
+  const release = (releases as GitHubRelease[]).find(
+    (item) => item && !item.draft && !item.prerelease && typeof item.tag_name === 'string' && item.tag_name.startsWith(DESKTOP_TAG_PREFIX),
+  );
+  if (!release || !Array.isArray(release.assets)) return null;
+  const downloads = FILES.flatMap((expected): DesktopDownload[] => {
+    const asset = release.assets.find((item) => item?.name === expected.file);
+    // Seuls les fichiers de ce dépôt sont proposés au téléchargement.
+    if (!asset || typeof asset.browser_download_url !== 'string' || !asset.browser_download_url.startsWith(DOWNLOAD_PREFIX)) return [];
+    return [{ ...expected, url: asset.browser_download_url, size: Number(asset.size) || 0 }];
+  });
+  if (!downloads.some((item) => item.main)) return null;
+  return {
+    version: release.tag_name.slice(DESKTOP_TAG_PREFIX.length),
+    pageUrl: release.html_url,
+    publishedAt: release.published_at,
+    downloads,
+  };
+}
+
+export async function latestDesktopRelease(): Promise<DesktopRelease | null> {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${DESKTOP_REPOSITORY}/releases?per_page=30`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'taniere-du-code-site' },
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    return pickDesktopRelease(await response.json());
+  } catch {
+    return null;
+  }
+}
+
+/** « 19 Mo » : taille arrondie pour le bouton. */
+export function formatSize(bytes: number): string {
+  if (!bytes) return '';
+  const megabytes = bytes / (1024 * 1024);
+  return `${megabytes < 10 ? megabytes.toFixed(1).replace('.', ',') : Math.round(megabytes)} Mo`;
+}

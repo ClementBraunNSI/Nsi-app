@@ -10,6 +10,7 @@ import { getHomeDashboard, type HomeDashboard } from "@/app/actions/home";
 import { isAbortError } from "@/lib/is-abort-error";
 import SplashText from "@/components/SplashText";
 import { AnimatedFox } from "@/components/home/AnimatedFox";
+import { DesktopAppBanner } from "@/components/home/DesktopAppBanner";
 import ColleagueTeaser from "@/components/ColleagueTeaser";
 import { GAME_NAME } from "@/app/foxtest/academy/meta";
 import HomeMobile from "./HomeMobile";
@@ -377,6 +378,8 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
               })}
             </div>
           </section>
+
+          <DesktopAppBanner />
 
           <section className="mt-16">
             <h2 className="text-2xl font-semibold text-[var(--fg)] mb-5 tracking-tight">
