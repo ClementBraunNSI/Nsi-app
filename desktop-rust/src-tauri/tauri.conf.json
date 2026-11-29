@@ -57,7 +57,7 @@
         "sidebarImage": "installer/accueil-100.bmp",
         "headerImage": "installer/bandeau-100.bmp",
         "installerHooks": "installer/hooks.nsh",
-        "customLanguageFiles": { "French": "installer/French.nsh" }
+        "customLanguageFiles": { "French": "../installer/French.nsh" }
       }
     },
     "macOS": {

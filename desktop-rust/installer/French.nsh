@@ -1,4 +1,5 @@
-; Textes du modèle NSIS de Tauri en français, sans « vous » (tauri.conf.json, bundle.windows.nsis.customLanguageFiles).
+; Textes du modèle NSIS de Tauri en français, sans « vous », pour toutes les applications de la suite
+; (tauri.conf.json, bundle.windows.nsis.customLanguageFiles).
 ; Mêmes clés que le fichier français fourni par Tauri. Enregistré en UTF-8 sans BOM : Tauri en ajoute un en le copiant.
 LangString addOrReinstall ${LANG_FRENCH} "Réinstaller l'application"
 LangString alreadyInstalled ${LANG_FRENCH} "Déjà installée"

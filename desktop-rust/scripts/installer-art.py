@@ -1,9 +1,11 @@
-"""Images des installateurs de l'application de bureau, dessinées avec les renards du site (public/images).
+"""Images des applications de bureau de la suite (« La tanière du code », Plume), dessinées avec les renards du
+site (public/images).
 
 - Windows (NSIS) : panneau des pages d'accueil et de fin, image du bandeau des autres pages, en BMP 24 bits
   et en quatre tailles (affichage à 100, 125, 150 et 200 %). L'installateur prend la plus proche de la taille
-  réelle à l'écran (src-tauri/installer/hooks.nsh).
+  réelle à l'écran (installer/taniere.nsh). La bande du panneau prend la couleur de l'application.
 - macOS : fond de la fenêtre de l'image disque (.dmg), avec la flèche vers le dossier Applications.
+- Plume : logo de la fenêtre et renards de l'interface (plume/ui/public).
 
 Relancer après un changement : python desktop-rust/scripts/installer-art.py (Python 3 et Pillow).
 Les textes du fond de l'image disque utilisent Segoe UI, police de Windows.
@@ -17,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 IMAGES = ROOT / "public" / "images"
-OUT = ROOT / "desktop-rust" / "src-tauri" / "installer"
+BUREAU = ROOT / "desktop-rust"
 
 # Couleurs du site, thème clair (app/globals.css).
 FOND = (247, 244, 239)  # --bg
@@ -26,6 +28,13 @@ SURFACE_2 = (241, 236, 228)  # --surface-2
 TEXTE = (20, 17, 14)  # --fg
 DISCRET = (92, 86, 78)  # --muted
 ORANGE = (234, 88, 12)  # --accent
+BLEU_ENCRE = (37, 99, 235)  # bande de l'icône de Plume
+
+# Une entrée par application : dossier des images de l'installateur, nom affiché, couleur de la bande.
+APPLICATIONS = {
+    "taniere": {"dossier": BUREAU / "src-tauri" / "installer", "titre": "La tanière du code", "bande": ORANGE},
+    "plume": {"dossier": BUREAU / "plume" / "src-tauri" / "installer", "titre": "Plume", "bande": BLEU_ENCRE},
+}
 
 # Tailles à 100 %, mesurées dans l'installateur (police Segoe UI 9) : contrôles de Modern UI de 109 x 193 et
 # 100 x 38 unités de dialogue.
@@ -97,12 +106,12 @@ def coller(fond: Image.Image, motif: Image.Image, largeur: int, x: int, bas: int
     fond.paste(motif, (x - largeur // 2, bas - hauteur), motif)
 
 
-def panneau(taille: tuple[int, int], nom: str, largeur_renard: float) -> Image.Image:
-    """Panneau de gauche des pages d'accueil et de fin : renard du site sur une bande orange inclinée."""
+def panneau(taille: tuple[int, int], nom: str, largeur_renard: float, bande: tuple[int, int, int]) -> Image.Image:
+    """Panneau de gauche des pages d'accueil et de fin : renard du site sur une bande inclinée."""
     w, h = (v * SURECHANTILLON for v in taille)
     image = Image.new("RGB", (w, h), SURFACE_2)
     dessin = ImageDraw.Draw(image)
-    dessin.polygon([(0, round(h * 0.80)), (w, round(h * 0.71)), (w, h), (0, h)], fill=ORANGE)
+    dessin.polygon([(0, round(h * 0.80)), (w, round(h * 0.71)), (w, h), (0, h)], fill=bande)
     coller(image, renard(nom), round(w * largeur_renard), w // 2, round(h * 0.785))
     return image.resize(taille, Image.LANCZOS)
 
@@ -123,7 +132,7 @@ def police(nom: str, taille: int) -> ImageFont.FreeTypeFont:
         sys.exit(f"Police {nom} introuvable : lancer ce script sous Windows.")
 
 
-def fond_dmg() -> Image.Image:
+def fond_dmg(titre: str) -> Image.Image:
     """Fond de la fenêtre de l'image disque macOS : icônes placées par tauri.conf.json (bundle.macOS.dmg)."""
     s = SURECHANTILLON
     w, h = DMG
@@ -131,7 +140,6 @@ def fond_dmg() -> Image.Image:
     dessin = ImageDraw.Draw(image)
 
     tete = tete_de_renard(40 * s)
-    titre = "La tanière du code"
     police_titre = police("seguisb.ttf", 26 * s)
     largeur_titre = dessin.textlength(titre, font=police_titre)
     gauche = round((w * s - (tete.width + 14 * s + largeur_titre)) / 2)
@@ -159,15 +167,33 @@ def fond_dmg() -> Image.Image:
     return image.resize(DMG, Image.LANCZOS)
 
 
+def illustrations_plume() -> None:
+    """Logo de la fenêtre de Plume (son icône) et renards du site réduits pour l'interface."""
+    public = BUREAU / "plume" / "ui" / "public"
+    (public / "renards").mkdir(parents=True, exist_ok=True)
+    Image.open(BUREAU / "plume" / "src-tauri" / "icons" / "128x128@2x.png").save(public / "plume.png", optimize=True)
+    for nom, fichier, largeur in [
+        ("fox_1", "renard-assis", 360),
+        ("fox_2", "renard-face", 240),
+        ("fox_4", "renard-saut", 240),
+    ]:
+        image = renard(nom)
+        image.resize((largeur, round(image.height * largeur / image.width)), Image.LANCZOS).save(public / "renards" / f"{fichier}.png", optimize=True)
+
+
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for cle, echelle in ECHELLES.items():
-        taille_panneau = tuple(round(v * echelle) for v in PANNEAU)
-        panneau(taille_panneau, "fox_2", 0.80).save(OUT / f"accueil-{cle}.bmp")
-        panneau(taille_panneau, "fox_4", 0.92).save(OUT / f"fin-{cle}.bmp")
-        bandeau(tuple(round(v * echelle) for v in BANDEAU)).save(OUT / f"bandeau-{cle}.bmp")
-    fond_dmg().save(OUT / "fond-dmg.png", optimize=True)
-    print(f"Images écrites dans {OUT.relative_to(ROOT)}")
+    for application in APPLICATIONS.values():
+        dossier = application["dossier"]
+        dossier.mkdir(parents=True, exist_ok=True)
+        for cle, echelle in ECHELLES.items():
+            taille_panneau = tuple(round(v * echelle) for v in PANNEAU)
+            panneau(taille_panneau, "fox_2", 0.80, application["bande"]).save(dossier / f"accueil-{cle}.bmp")
+            panneau(taille_panneau, "fox_4", 0.92, application["bande"]).save(dossier / f"fin-{cle}.bmp")
+            bandeau(tuple(round(v * echelle) for v in BANDEAU)).save(dossier / f"bandeau-{cle}.bmp")
+        fond_dmg(application["titre"]).save(dossier / "fond-dmg.png", optimize=True)
+        print(f"Images écrites dans {dossier.relative_to(ROOT)}")
+    illustrations_plume()
+    print("Illustrations de Plume écrites dans desktop-rust/plume/ui/public")
 
 
 if __name__ == "__main__":

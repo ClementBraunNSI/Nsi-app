@@ -1,0 +1,3 @@
+# La CLI Tauri cherche tauri.conf.json sous le dossier courant : depuis desktop-rust, elle doit trouver celui de
+# « La tanière du code » (src-tauri), pas celui de Plume. Plume se construit avec scripts/plume.mjs.
+plume/

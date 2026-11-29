@@ -14,7 +14,12 @@
     "ui:test": "vitest run --config ui/vite.config.ts",
     "tauri": "tauri",
     "dev": "npm run prepare-all && tauri dev",
-    "build": "npm run prepare-all && tauri build"
+    "build": "npm run prepare-all && tauri build",
+    "plume:ui:dev": "vite --config plume/ui/vite.config.ts",
+    "plume:ui:build": "vite build --config plume/ui/vite.config.ts",
+    "plume:ui:test": "vitest run --config plume/ui/vite.config.ts",
+    "plume:dev": "node scripts/plume.mjs dev",
+    "plume:build": "node scripts/plume.mjs build"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

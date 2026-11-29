@@ -31,6 +31,12 @@
       "port": 1420
     },
     {
+      "name": "plume-interface",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "desktop-rust", "run", "plume:ui:dev"],
+      "port": 1421
+    },
+    {
       "name": "nsi-dev-en-cours",
       "url": "http://localhost:3000",
       "port": 3000

@@ -1,0 +1,589 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ACTIONS, RACCOURCIS } from './actions';
+import { api, IN_APP, type Doc } from './api';
+import { verifier, type Verdict } from './check';
+import { AIDE_MEMOIRE, DEFIS, LECONS, MODELES, type Defi } from './content';
+import { colorCodeBlocks, Editor, type EditorHandle } from './editor';
+import {
+  IconeCoche,
+  IconeDefis,
+  IconeEnregistrer,
+  IconeExporter,
+  IconeFermer,
+  IconeGuide,
+  IconeLune,
+  IconeModeles,
+  IconeNouveau,
+  IconeOuvrir,
+  IconeSoleil,
+} from './icons';
+import { pageHtml, renderMarkdown, stats } from './render';
+
+type Theme = 'clair' | 'sombre';
+type Tiroir = 'guide' | 'defis' | 'modeles' | null;
+type DefiEnCours = { id: string; texte: string; verdict: Verdict | null; indice: boolean };
+
+const CLE_DOCUMENT = 'plume.document';
+const CLE_THEME = 'plume.theme';
+const CLE_TAILLE = 'plume.taille';
+const CLE_DEFIS = 'plume.defis';
+
+const BIENVENUE = `# Bienvenue dans Plume
+
+Le texte s’écrit à **gauche**, en Markdown ; le rendu s’affiche à *droite*, au fil de la frappe.
+
+## Pour commencer
+
+- le **Guide** présente chaque notion avec un exemple à essayer ;
+- les **Défis** entraînent à reproduire un rendu donné ;
+- les **Modèles** donnent la base d’un README de projet ou d’un prompt pour une IA.
+
+## Un peu de code
+
+\`\`\`python
+print("Bonjour depuis Plume")
+\`\`\`
+
+> Modifier ce texte pour voir le rendu changer.
+`;
+
+const DOCUMENT_VIDE: Doc = { path: null, folder: null, name: 'sans titre.md', content: '' };
+
+function lire<T>(cle: string, defaut: T): T {
+  try {
+    const brut = localStorage.getItem(cle);
+    return brut === null ? defaut : (JSON.parse(brut) as T);
+  } catch {
+    return defaut;
+  }
+}
+
+/** Dernier état du document, gardé dans l'application : rien n'est perdu si la fenêtre se ferme. */
+function brouillon(): { doc: Doc; saved: string } {
+  const stocke = lire<{ doc?: Doc; saved?: string } | null>(CLE_DOCUMENT, null);
+  if (stocke?.doc && typeof stocke.doc.content === 'string') return { doc: stocke.doc, saved: stocke.saved ?? '' };
+  return { doc: { ...DOCUMENT_VIDE, content: BIENVENUE }, saved: BIENVENUE };
+}
+
+const nomSansExtension = (nom: string) => nom.replace(/\.(md|markdown|txt)$/i, '');
+
+export function App() {
+  const depart = useMemo(brouillon, []);
+  const [doc, setDoc] = useState<Doc>(depart.doc);
+  const [saved, setSaved] = useState(depart.saved);
+  const [theme, setTheme] = useState<Theme>(() => (lire<string>(CLE_THEME, 'clair') === 'sombre' ? 'sombre' : 'clair'));
+  const [taille, setTaille] = useState(() => Math.min(22, Math.max(12, Number(lire<number>(CLE_TAILLE, 15)) || 15)));
+  const [tiroir, setTiroir] = useState<Tiroir>(null);
+  const [lecon, setLecon] = useState<string | null>(LECONS[0].id);
+  const [defi, setDefi] = useState<DefiEnCours | null>(null);
+  const [reussis, setReussis] = useState<string[]>(() => lire<string[]>(CLE_DEFIS, []));
+  const [notice, setNotice] = useState<{ texte: string; erreur: boolean } | null>(null);
+  const editeur = useRef<EditorHandle>(null);
+  const apercu = useRef<HTMLElement>(null);
+
+  const modifie = doc.content !== saved;
+  const defiCourant = defi ? DEFIS.find((item) => item.id === defi.id) ?? null : null;
+  const texte = defi ? defi.texte : doc.content;
+
+  const montrer = useCallback((texteNotice: string, erreur = false) => setNotice({ texte: texteNotice, erreur }), []);
+  useEffect(() => {
+    if (!notice) return;
+    const minuterie = window.setTimeout(() => setNotice(null), notice.erreur ? 7000 : 3500);
+    return () => window.clearTimeout(minuterie);
+  }, [notice]);
+
+  // Rendu, recalculé peu après la frappe. En défi, les images se lisent dans l'application (renards du guide).
+  const image = useCallback((src: string) => api.imageSource(defi ? null : doc.folder, src), [defi, doc.folder]);
+  const [html, setHtml] = useState(() => renderMarkdown(texte, image));
+  useEffect(() => {
+    const minuterie = window.setTimeout(() => setHtml(renderMarkdown(texte, image)), 70);
+    return () => window.clearTimeout(minuterie);
+  }, [texte, image]);
+  useEffect(() => {
+    if (apercu.current) void colorCodeBlocks(apercu.current);
+  }, [html, theme]);
+  const cibleHtml = useMemo(() => (defiCourant ? renderMarkdown(defiCourant.cible, (src) => src) : ''), [defiCourant]);
+  const cible = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (cible.current) void colorCodeBlocks(cible.current);
+  }, [cibleHtml, theme]);
+
+  useEffect(() => api.setState(`${doc.name}${modifie ? ' •' : ''} — Plume`, modifie), [doc.name, modifie]);
+
+  useEffect(() => {
+    const minuterie = window.setTimeout(() => localStorage.setItem(CLE_DOCUMENT, JSON.stringify({ doc, saved })), 400);
+    return () => window.clearTimeout(minuterie);
+  }, [doc, saved]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem(CLE_THEME, JSON.stringify(theme));
+  }, [theme]);
+  useEffect(() => localStorage.setItem(CLE_TAILLE, JSON.stringify(taille)), [taille]);
+  useEffect(() => localStorage.setItem(CLE_DEFIS, JSON.stringify(reussis)), [reussis]);
+
+  const remplacer = useCallback((nouveau: Doc, contenuEnregistre = nouveau.content) => {
+    setDefi(null);
+    setDoc(nouveau);
+    setSaved(contenuEnregistre);
+  }, []);
+
+  // Fichier reçu au lancement (« Ouvrir avec Plume »).
+  useEffect(() => {
+    void api.initial().then((recu) => recu && remplacer(recu)).catch(() => {});
+  }, [remplacer]);
+
+  const modifieRef = useRef(modifie);
+  modifieRef.current = modifie;
+  const confirmerPerte = useCallback(
+    () => !modifieRef.current || window.confirm('Le document en cours n’est pas enregistré. Continuer sans l’enregistrer ?'),
+    [],
+  );
+
+  // Fichier glissé sur la fenêtre.
+  useEffect(
+    () =>
+      api.onIncomingFile(
+        (recu) => {
+          if (confirmerPerte()) remplacer(recu);
+        },
+        (message) => montrer(message, true),
+      ),
+    [confirmerPerte, remplacer, montrer],
+  );
+
+  const nouveau = () => {
+    if (confirmerPerte()) remplacer({ ...DOCUMENT_VIDE }, '');
+  };
+
+  const ouvrir = async () => {
+    if (!confirmerPerte()) return;
+    try {
+      const recu = await api.open();
+      if (recu) remplacer(recu);
+    } catch (erreur) {
+      montrer(String(erreur), true);
+    }
+  };
+
+  const enregistrer = async (sous = false) => {
+    if (defi) return;
+    const contenu = doc.content;
+    try {
+      const resultat = await api.save(doc, sous || !doc.path);
+      if (!resultat) return;
+      setDoc((avant) => ({ ...avant, name: resultat.name, path: resultat.path || avant.path, folder: resultat.folder || avant.folder }));
+      setSaved(contenu);
+      montrer(IN_APP ? `Enregistré : ${resultat.name}` : 'Fichier téléchargé.');
+    } catch (erreur) {
+      montrer(String(erreur), true);
+    }
+  };
+
+  const exporter = async () => {
+    const source = defiCourant ? defi!.texte : doc.content;
+    const titre = defiCourant ? defiCourant.titre : nomSansExtension(doc.name);
+    try {
+      const chemin = await api.exportHtml(`${nomSansExtension(defiCourant ? `defi-${defiCourant.id}` : doc.name)}.html`, pageHtml(titre, source));
+      if (chemin) montrer(IN_APP ? 'Page web enregistrée.' : 'Page web téléchargée.');
+    } catch (erreur) {
+      montrer(String(erreur), true);
+    }
+  };
+
+  const utiliserModele = (id: string) => {
+    const modele = MODELES.find((item) => item.id === id);
+    if (!modele || !confirmerPerte()) return;
+    remplacer({ path: null, folder: null, name: modele.nomFichier, content: modele.contenu }, '');
+    setTiroir(null);
+  };
+
+  const commencerDefi = (item: Defi) => {
+    setDefi({ id: item.id, texte: item.depart, verdict: null, indice: false });
+    setTiroir(null);
+  };
+
+  const verifierDefi = () => {
+    if (!defi || !defiCourant) return;
+    const verdict = verifier(defiCourant.cible, defi.texte);
+    setDefi({ ...defi, verdict });
+    if (verdict.ok) setReussis((avant) => (avant.includes(defi.id) ? avant : [...avant, defi.id]));
+  };
+
+  const defiSuivant = () => {
+    const index = DEFIS.findIndex((item) => item.id === defi?.id);
+    const suivant = DEFIS.slice(index + 1).find((item) => !reussis.includes(item.id)) ?? DEFIS[index + 1];
+    if (suivant) commencerDefi(suivant);
+    else {
+      setDefi(null);
+      montrer('Tous les défis sont terminés.');
+    }
+  };
+
+  const changerTexte = (valeur: string) => {
+    if (defi) setDefi((avant) => (avant ? { ...avant, texte: valeur, verdict: null } : avant));
+    else setDoc((avant) => ({ ...avant, content: valeur }));
+  };
+
+  // Défilement : le rendu suit l'éditeur.
+  const synchroniser = (ratio: number) => {
+    const zone = apercu.current?.parentElement;
+    if (zone && !defi) zone.scrollTop = ratio * (zone.scrollHeight - zone.clientHeight);
+  };
+
+  // Liens du rendu : ouverts dans le navigateur de l'ordinateur.
+  const clicRendu = (event: React.MouseEvent) => {
+    const lien = (event.target as HTMLElement).closest('a');
+    if (!lien) return;
+    event.preventDefault();
+    const adresse = lien.getAttribute('href') ?? '';
+    if (/^(https?:|mailto:)/i.test(adresse)) api.openLink(adresse);
+  };
+
+  const raccourcis = {
+    save: () => void enregistrer(),
+    open: () => void ouvrir(),
+    new: nouveau,
+    bold: () => editeur.current && RACCOURCIS.gras.lancer(editeur.current),
+    italic: () => editeur.current && RACCOURCIS.italique.lancer(editeur.current),
+    link: () => editeur.current && RACCOURCIS.lien.lancer(editeur.current),
+  };
+  const raccourcisRef = useRef(raccourcis);
+  raccourcisRef.current = raccourcis;
+  useEffect(() => {
+    const touche = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const cle = event.key.toLowerCase();
+      const action = cle === 's' ? 'save' : cle === 'o' ? 'open' : cle === 'n' ? 'new' : null;
+      if (!action) return;
+      event.preventDefault();
+      raccourcisRef.current[action]();
+    };
+    window.addEventListener('keydown', touche);
+    return () => window.removeEventListener('keydown', touche);
+  }, []);
+
+  const basculer = (cible: Exclude<Tiroir, null>) => setTiroir((avant) => (avant === cible ? null : cible));
+  const s = stats(texte);
+  const indexDefi = defiCourant ? DEFIS.indexOf(defiCourant) : -1;
+
+  return (
+    <div className="app">
+      <header className="barre">
+        <div className="marque">
+          <img src="/plume.png" alt="" />
+          <div>
+            <strong>Plume</strong>
+            <span>Écrire en Markdown</span>
+          </div>
+        </div>
+        <div className="fichier" title={doc.path ?? undefined}>
+          {defiCourant ? (
+            <>Défi : {defiCourant.titre}</>
+          ) : (
+            <>
+              {doc.name}
+              {modifie ? <span className="pastille" aria-label="modifications non enregistrées" /> : null}
+            </>
+          )}
+        </div>
+        <div className="groupe">
+          <button type="button" onClick={nouveau} title="Nouveau document (Ctrl+N)">
+            <IconeNouveau /> Nouveau
+          </button>
+          <button type="button" onClick={() => void ouvrir()} title="Ouvrir un fichier .md (Ctrl+O)">
+            <IconeOuvrir /> Ouvrir
+          </button>
+          <button type="button" onClick={() => void enregistrer()} disabled={Boolean(defi)} title="Enregistrer (Ctrl+S)">
+            <IconeEnregistrer /> Enregistrer
+          </button>
+          <button type="button" onClick={() => void exporter()} title="Enregistrer le rendu en page web (.html)">
+            <IconeExporter /> Exporter
+          </button>
+        </div>
+        <div className="groupe apprendre">
+          <button type="button" className={tiroir === 'guide' ? 'actif' : undefined} onClick={() => basculer('guide')}>
+            <IconeGuide /> Guide
+          </button>
+          <button type="button" className={tiroir === 'defis' ? 'actif' : undefined} onClick={() => basculer('defis')}>
+            <IconeDefis /> Défis <span className="compteur">{reussis.length}/{DEFIS.length}</span>
+          </button>
+          <button type="button" className={tiroir === 'modeles' ? 'actif' : undefined} onClick={() => basculer('modeles')}>
+            <IconeModeles /> Modèles
+          </button>
+        </div>
+        <button
+          type="button"
+          className="icone"
+          onClick={() => setTheme((avant) => (avant === 'clair' ? 'sombre' : 'clair'))}
+          title={theme === 'clair' ? 'Thème sombre' : 'Thème clair'}
+        >
+          {theme === 'clair' ? <IconeLune /> : <IconeSoleil />}
+        </button>
+      </header>
+
+      <div className="outils" role="toolbar" aria-label="Mise en forme">
+        {ACTIONS.map((groupe, index) => (
+          <div className="outils-groupe" key={index}>
+            {groupe.map((action) => (
+              <button
+                type="button"
+                key={action.id}
+                title={`${action.label} : ${action.syntaxe}`}
+                aria-label={action.label}
+                onClick={() => editeur.current && action.lancer(editeur.current)}
+              >
+                {action.icone}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="outils-fin">
+          <span className="discret">Taille du texte</span>
+          <button type="button" onClick={() => setTaille((t) => Math.max(12, t - 1))} aria-label="Texte plus petit">
+            A−
+          </button>
+          <button type="button" onClick={() => setTaille((t) => Math.min(22, t + 1))} aria-label="Texte plus grand">
+            A+
+          </button>
+        </div>
+      </div>
+
+      {defi && defiCourant ? (
+        <div className="defi-bandeau">
+          <div className="defi-texte">
+            <div className="surtitre">
+              Défi {indexDefi + 1} sur {DEFIS.length} · {defiCourant.titre}
+            </div>
+            <p>{defiCourant.consigne}</p>
+            {defi.indice ? <p className="indice">Indice : {defiCourant.indice}</p> : null}
+            {defi.verdict ? (
+              defi.verdict.ok ? (
+                <div className="verdict reussi">
+                  <img src="/renards/renard-saut.png" alt="" />
+                  <span>Défi réussi : le rendu correspond.</span>
+                  <button type="button" className="primaire" onClick={defiSuivant}>
+                    Défi suivant
+                  </button>
+                </div>
+              ) : (
+                <div className="verdict rate" role="alert">
+                  {defi.verdict.message}
+                </div>
+              )
+            ) : null}
+          </div>
+          <div className="defi-actions">
+            <button type="button" className="primaire" onClick={verifierDefi}>
+              Vérifier
+            </button>
+            <button type="button" onClick={() => setDefi({ ...defi, indice: !defi.indice })}>
+              {defi.indice ? 'Masquer l’indice' : 'Indice'}
+            </button>
+            <button type="button" onClick={() => setDefi({ ...defi, texte: defiCourant.depart, verdict: null })}>
+              Recommencer
+            </button>
+            <button type="button" className="discret" onClick={() => setDefi(null)}>
+              Quitter le défi
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <main className="plan">
+        {tiroir ? (
+          <aside className="tiroir" aria-label={tiroir === 'guide' ? 'Guide' : tiroir === 'defis' ? 'Défis' : 'Modèles'}>
+            <div className="tiroir-tete">
+              <h2>{tiroir === 'guide' ? 'Guide du Markdown' : tiroir === 'defis' ? 'Défis' : 'Modèles de documents'}</h2>
+              <button type="button" className="icone" onClick={() => setTiroir(null)} aria-label="Fermer">
+                <IconeFermer />
+              </button>
+            </div>
+            {tiroir === 'guide' ? (
+              <Guide
+                ouverte={lecon}
+                ouvrir={(id) => setLecon((avant) => (avant === id ? null : id))}
+                essayer={(exemple) => editeur.current?.insert(`${exemple}\n`)}
+              />
+            ) : null}
+            {tiroir === 'defis' ? (
+              <ListeDefis reussis={reussis} enCours={defi?.id ?? null} commencer={commencerDefi} remettre={() => setReussis([])} />
+            ) : null}
+            {tiroir === 'modeles' ? <Modeles utiliser={utiliserModele} /> : null}
+          </aside>
+        ) : null}
+
+        <section className="volet ecriture">
+          <div className="volet-titre">
+            Écriture <span>Markdown</span>
+          </div>
+          <Editor
+            ref={editeur}
+            value={texte}
+            onChange={changerTexte}
+            onScrollRatio={synchroniser}
+            fontSize={taille}
+            theme={theme}
+            shortcuts={raccourcis}
+          />
+        </section>
+
+        <section className="volet rendu">
+          {defiCourant ? (
+            <div className="rendu-defi">
+              <div className="volet-titre">Rendu attendu</div>
+              <div className="defilement">
+                <article className="apercu cible" ref={cible} dangerouslySetInnerHTML={{ __html: cibleHtml }} />
+              </div>
+              <div className="volet-titre">Rendu obtenu</div>
+              <div className="defilement">
+                <article className="apercu" ref={apercu} onClick={clicRendu} dangerouslySetInnerHTML={{ __html: html }} />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="volet-titre">Rendu</div>
+              <div className="defilement">
+                {texte.trim() ? (
+                  <article className="apercu" ref={apercu} onClick={clicRendu} dangerouslySetInnerHTML={{ __html: html }} />
+                ) : (
+                  <div className="vide">
+                    <img src="/renards/renard-assis.png" alt="" />
+                    <p>Le rendu du texte s’affiche ici, au fil de la frappe.</p>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </section>
+      </main>
+
+      <footer className="etat">
+        <span>
+          {s.mots} mot{s.mots > 1 ? 's' : ''} · {s.caracteres} caractère{s.caracteres > 1 ? 's' : ''} · {s.lignes} ligne{s.lignes > 1 ? 's' : ''}
+        </span>
+        <span>
+          {defiCourant
+            ? 'Défi en cours : le document est mis de côté'
+            : modifie
+              ? 'Modifications non enregistrées'
+              : doc.path
+                ? 'Enregistré'
+                : 'Nouveau document'}
+        </span>
+      </footer>
+
+      {notice ? (
+        <div className={`notice${notice.erreur ? ' erreur' : ''}`} role="status">
+          {notice.texte}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Guide({ ouverte, ouvrir, essayer }: { ouverte: string | null; ouvrir: (id: string) => void; essayer: (exemple: string) => void }) {
+  return (
+    <div className="tiroir-corps">
+      <p className="discret">Chaque notion avec son exemple. « Essayer » l’ajoute dans l’éditeur, à l’endroit du curseur.</p>
+      <details className="aide-memoire">
+        <summary>Aide-mémoire</summary>
+        <table>
+          <tbody>
+            {AIDE_MEMOIRE.map((ligne) => (
+              <tr key={ligne.syntaxe}>
+                <td>
+                  <code>{ligne.syntaxe}</code>
+                </td>
+                <td>{ligne.rendu}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+      {LECONS.map((item) => (
+        <div className={`lecon${ouverte === item.id ? ' ouverte' : ''}`} key={item.id}>
+          <button type="button" className="lecon-titre" onClick={() => ouvrir(item.id)} aria-expanded={ouverte === item.id}>
+            {item.titre}
+          </button>
+          {ouverte === item.id ? (
+            <div className="lecon-corps">
+              <p>{item.texte}</p>
+              <pre className="source">{item.exemple}</pre>
+              <div className="apercu mini" dangerouslySetInnerHTML={{ __html: renderMarkdown(item.exemple, (src) => src) }} />
+              <button type="button" className="primaire" onClick={() => essayer(item.exemple)}>
+                Essayer dans l’éditeur
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ListeDefis({
+  reussis,
+  enCours,
+  commencer,
+  remettre,
+}: {
+  reussis: string[];
+  enCours: string | null;
+  commencer: (defi: Defi) => void;
+  remettre: () => void;
+}) {
+  return (
+    <div className="tiroir-corps">
+      <div className="progression">
+        <img src="/renards/renard-face.png" alt="" />
+        <div>
+          <strong>
+            {reussis.length} défi{reussis.length > 1 ? 's' : ''} réussi{reussis.length > 1 ? 's' : ''} sur {DEFIS.length}
+          </strong>
+          <div className="jauge">
+            <span style={{ width: `${(reussis.length / DEFIS.length) * 100}%` }} />
+          </div>
+        </div>
+      </div>
+      <p className="discret">Reproduire le rendu attendu en écrivant le Markdown, puis « Vérifier ». Le document en cours est mis de côté le temps du défi.</p>
+      <ol className="defis">
+        {DEFIS.map((item) => (
+          <li key={item.id}>
+            <button type="button" className={enCours === item.id ? 'actif' : undefined} onClick={() => commencer(item)}>
+              <span className={`etat-defi${reussis.includes(item.id) ? ' fait' : ''}`}>{reussis.includes(item.id) ? <IconeCoche /> : null}</span>
+              <span>
+                <strong>{item.titre}</strong>
+                <small>{item.consigne}</small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      {reussis.length ? (
+        <button type="button" className="discret lien" onClick={() => window.confirm('Effacer la progression des défis ?') && remettre()}>
+          Effacer la progression
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function Modeles({ utiliser }: { utiliser: (id: string) => void }) {
+  return (
+    <div className="tiroir-corps">
+      <p className="discret">Un modèle ouvre un nouveau document, prêt à compléter.</p>
+      {MODELES.map((modele) => (
+        <div className="modele" key={modele.id}>
+          <div>
+            <strong>{modele.titre}</strong>
+            <p>{modele.description}</p>
+          </div>
+          <button type="button" className="primaire" onClick={() => utiliser(modele.id)}>
+            Utiliser
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
