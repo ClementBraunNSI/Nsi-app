@@ -48,7 +48,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
 
   if (!edition) {
     return (
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className={styles.page}>
         {header}
         <div className="mt-6">
           <EmptyState icon={<Rocket size={28} />} title="Le décollage approche" description="Le premier problème s'ouvre le 1er décembre à 7 h." />
@@ -68,7 +68,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
   const teacher = auth.isElevated;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <div className={styles.page}>
       {header}
 
       {edition.intro ? (
@@ -107,9 +107,9 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
           <span className={styles.legend}>Un jour s&apos;ouvre chaque matin à {edition.opensHour} h. Les jours passés restent disponibles.</span>
         </nav>
 
-        <section className={styles.panel} aria-live="polite">
-          {selected ? (
-            <>
+        {selected ? (
+          <>
+            <section className={styles.statement} aria-label={`Énoncé du jour ${selected.day}`}>
               <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
                 Jour {selected.day} : {selected.title}
               </h2>
@@ -122,6 +122,8 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
                 ) : null}
               </div>
               <DsMarkdown source={selected.statement} />
+            </section>
+            <section className={styles.ide} aria-label="Éditeur">
               <NyaocDayWork
                 key={`${niveau}-${selected.day}`}
                 year={edition.year}
@@ -133,11 +135,13 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
                 starterCode={code?.starter ?? ""}
                 teacher={teacher}
               />
-            </>
-          ) : (
+            </section>
+          </>
+        ) : (
+          <section className={styles.panel}>
             <EmptyState icon={<Rocket size={28} />} title="Le décollage approche" description="Le premier problème s'ouvre le 1er décembre à 7 h." />
-          )}
-        </section>
+          </section>
+        )}
       </div>
     </div>
   );

@@ -139,24 +139,73 @@
   color: #fff;
 }
 
-.layout {
-  display: grid;
-  gap: 1.5rem;
-  margin-top: 1.5rem;
+/* Page sur toute la largeur : calendrier à gauche, énoncé au milieu, éditeur à droite. */
+.page {
+  padding: 1.5rem 1rem 3rem;
 }
 
+@media (min-width: 640px) {
+  .page {
+    padding-inline: 1.5rem;
+  }
+}
+
+.layout {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+/* Sans cela, un bloc de code large élargit sa colonne au lieu de défiler. */
+.layout > * {
+  min-width: 0;
+}
+
+/* Tablette et petit écran d'ordinateur : calendrier et énoncé côte à côte, éditeur dessous. */
 @media (min-width: 1024px) {
   .layout {
-    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-columns: 240px minmax(0, 1fr);
     align-items: start;
+  }
+  .ide,
+  .panel {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Grand écran : trois colonnes collées sous l'en-tête du site, l'énoncé défile seul. */
+@media (min-width: 1280px) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .ide {
+    grid-column: auto;
+  }
+  .panel {
+    grid-column: 2 / -1;
+  }
+  .calendar,
+  .statement,
+  .ide {
+    position: sticky;
+    top: calc(var(--sticky-top) + 0.75rem);
+  }
+  .statement {
+    max-height: calc(100dvh - var(--sticky-top) - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ide :global(.sheet-ide .exercise-work) {
+    height: clamp(28rem, calc(100dvh - var(--sticky-top) - 3.4rem), 64rem);
   }
 }
 
 .calendar {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.4rem;
-  padding: 1rem;
+  gap: 0.3rem;
+  padding: 0.9rem;
+  align-self: start;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -219,11 +268,21 @@ a.cell:hover {
   color: var(--subtle);
 }
 
-.panel {
+.panel,
+.statement {
   padding: 1.5rem;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
+}
+
+.ide {
+  min-width: 0;
+}
+
+.ide :global(.sheet-ide) {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .dayMeta {
@@ -237,21 +296,13 @@ a.cell:hover {
 
 .work {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
+  gap: 0.75rem;
 }
-
-
-
 
 .message {
   font-size: 0.875rem;
   font-weight: 500;
 }
-
-
 
 .solved {
   padding: 0.8rem 1rem;
