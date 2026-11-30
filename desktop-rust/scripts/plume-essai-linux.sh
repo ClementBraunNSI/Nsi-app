@@ -54,6 +54,14 @@ attendre() { # pid, début, motif du titre, limite en s
   echo $(($(maintenant) - debut))
 }
 
+# Ce que montre l'écran et ce qui tourne encore, pour comprendre un échec.
+diagnostic() { # journal
+  local fenetres processus
+  fenetres=$(xdotool search --name '.' 2>/dev/null | while read -r id; do printf '« %s » ' "$(xdotool getwindowname "$id" 2>/dev/null)"; done)
+  processus=$(ps -eo comm= 2>/dev/null | grep -i -E 'plume|webkit|apprun' | sort | uniq -c | tr -s ' \n' ' ')
+  echo "Fenêtres : ${fenetres:-aucune}. Processus : ${processus:-aucun}. Fin du journal : $(tail -n 25 "$1" | tr '\n' ' ' | cut -c1-2500)"
+}
+
 arreter() { # pid : Plume et ses processus (WebKit, montage FUSE)
   kill -TERM -- "-$1" 2>/dev/null || true
   for _ in $(seq 50); do kill -0 "$1" 2>/dev/null || break; sleep 0.1; done
@@ -66,10 +74,14 @@ lancer() {
   debut=$(maintenant)
   setsid "$appimage" >"$journal" 2>&1 &
   pid=$!
-  if ! FENETRE=$(attendre "$pid" "$debut" 'Plume' 60) || ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); then
+  local etape="la fenêtre n'apparaît pas"
+  if ! FENETRE=$(attendre "$pid" "$debut" 'Plume' 60) || { etape="la fenêtre est ouverte, l'interface ne se charge pas"; ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); }; then
     capturer "$capture" 2>/dev/null || true
+    local constat
+    constat=$(diagnostic "$journal")
+    kill -0 "$pid" 2>/dev/null || etape="$etape (Plume s'est arrêté)"
     arreter "$pid"
-    annoncer error "Lancement $1 : l'interface n'apparaît pas. Fin du journal : $(tail -n 15 "$journal" | tr '\n' ' ' | cut -c1-900)"
+    annoncer error "Lancement $1 : $etape. $constat"
     return 1
   fi
   # Le temps que l'éditeur se charge, puis capture : une fenêtre restée vide n'a que quelques couleurs.

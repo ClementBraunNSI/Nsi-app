@@ -48,12 +48,12 @@ Mesures dans WebKit sur un Mac récent (un ordinateur de salle de classe est 3 �
 
 Le workflow `.github/workflows/plume.yml` construit Plume sur les machines de GitHub :
 
-- à chaque envoi sur `main` qui touche Plume : AppImage et paquet `.deb` pour Linux, essai de l'AppImage sur un écran virtuel, puis release `plume-v<version>` si cette version n'est pas encore publiée. L'essai sur Ubuntu 22.04 et 24.04 conditionne la publication ; ceux sur la dernière Ubuntu, Debian 12 (sans OpenGL ES) et 13 et Fedora (en conteneur, sans FUSE) renseignent sans bloquer ;
-- à la main (onglet **Actions**, **Plume**, **Run workflow**, « linux, windows, macos ») : aussi les installateurs Windows et macOS, ajoutés à la release de la version en cours.
+- à chaque envoi sur `main` qui touche Plume : AppImage et paquet `.deb` pour Linux, essai de l'AppImage sur un écran virtuel, et installateurs Windows et macOS s'ils manquent à la release `plume-v<version>`, donc pour chaque nouvelle version. La release est créée, ou complétée, avec ce qui a été construit dès que l'AppImage a passé ses essais : un installateur Windows ou macOS en échec y manquera, et sera ajouté par un envoi suivant. L'essai sur Ubuntu 22.04 et 24.04 conditionne la publication ; ceux sur la dernière Ubuntu, Debian 12 (sans OpenGL ES) et 13 et Fedora (en conteneur, sans FUSE) renseignent sans bloquer ;
+- à la main (onglet **Actions**, **Plume**, **Run workflow**) : Linux seul, ou les trois systèmes.
 
-Une version publiée n'est jamais remplacée : pour publier une correction, changer `version` dans `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`. La release n'est pas marquée « Latest » : la page du dépôt garde en avant l'application « La tanière du code ».
+Un fichier déjà publié n'est jamais remplacé : pour publier une correction, changer `version` dans `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`. La release n'est pas marquée « Latest » : la page du dépôt garde en avant l'application « La tanière du code ».
 
-Fichiers de la release : `plume-linux-x86_64.AppImage`, `plume-linux-amd64.deb`, à la demande `plume-windows-x64-setup.exe` et `plume-macos-universal.dmg`, et `SHA256SUMS.txt`. Le résumé de chaque essai (temps jusqu'à la fenêtre et jusqu'à l'interface, au premier et au second lancement) figure sur la page de l'exécution du workflow, et les captures d'écran dans ses artefacts.
+Fichiers de la release : `plume-linux-x86_64.AppImage`, `plume-linux-amd64.deb`, `plume-windows-x64-setup.exe`, `plume-macos-universal.dmg` et `SHA256SUMS.txt`. Le résumé de chaque essai (temps jusqu'à la fenêtre et jusqu'à l'interface, au premier et au second lancement) figure sur la page de l'exécution du workflow, et les captures d'écran dans ses artefacts.
 
 Sur sa propre machine : `npm run plume:build` (sous Linux, paquets `libwebkit2gtk-4.1-dev`, `librsvg2-dev` et `patchelf`).
 
@@ -70,3 +70,9 @@ En cas de problème :
 - **« AppImages require FUSE to run »** : lancer `./plume-linux-x86_64.AppImage --appimage-extract-and-run`. L'AppImage se décompresse alors à chaque lancement, ce qui prend quelques secondes de plus.
 - **Fenêtre vide** : avec le pilote NVIDIA propriétaire, Plume règle déjà `WEBKIT_DISABLE_DMABUF_RENDERER=1`, et sans OpenGL ES `WEBKIT_DISABLE_COMPOSITING_MODE=1`. Sur d'autres cartes graphiques ou dans une machine virtuelle, lancer `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./plume-linux-x86_64.AppImage`, puis, si le problème reste, `WEBKIT_DISABLE_COMPOSITING_MODE=1 ./plume-linux-x86_64.AppImage`.
 - **Parc de machines** : le paquet `.deb` installe Plume pour tous les comptes (`sudo apt install ./plume-linux-amd64.deb`). Il utilise le WebKitGTK du système, déjà chargé en mémoire : le lancement est plus rapide qu'avec l'AppImage.
+
+## Windows et macOS
+
+Les installateurs ne sont pas signés.
+- **Windows 10 et 11** : `plume-windows-x64-setup.exe` s'installe pour le compte en cours, sans droits d'administrateur. Au premier lancement, Windows affiche « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+- **macOS 11 ou plus récent** (puces Apple et Intel) : ouvrir `plume-macos-universal.dmg`, glisser Plume dans Applications. Au premier lancement, macOS refuse d'ouvrir l'application : l'autoriser dans Réglages Système, Confidentialité et sécurité, « Ouvrir quand même ».
