@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Essai de l'AppImage de Plume sur un écran virtuel (Xvfb), comme au premier lancement d'un élève : profil vierge,
+# puis second lancement. Mesure le temps jusqu'à la fenêtre, puis jusqu'à l'interface chargée (l'interface donne
+# alors son titre à la fenêtre : « sans titre.md — Plume »), et garde une capture d'écran de chaque lancement.
+# Au premier lancement, quelques lettres sont tapées au clavier : le titre doit passer à « sans titre.md • — Plume »
+# (modification non enregistrée), preuve que l'éditeur est chargé et que le texte arrive dans le document.
+#
+#   scripts/plume-essai-linux.sh <Plume.AppImage> <dossier des résultats> [nom de l'essai]
+#
+# Outils : Xvfb, xdotool, dbus-daemon, import (ImageMagick). Sans FUSE (conteneur), lancer avec
+# APPIMAGE_EXTRACT_AND_RUN=1 : l'AppImage se décompresse alors à chaque lancement.
+# Dans GitHub Actions, les mesures deviennent des annotations du job (lisibles sans être connecté).
+set -euo pipefail
+
+appimage=$(realpath "$1")
+sortie=$(realpath -m "$2")
+nom=${3:-$(. /etc/os-release && echo "$PRETTY_NAME")}
+mkdir -p "$sortie"
+chmod +x "$appimage"
+
+annoncer() { # niveau (notice, error), message
+  echo "$2"
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::$1 title=Plume, $nom::$2"; fi
+}
+
+# Écran virtuel, bus de session (comme sur un bureau) et profil vierge.
+export DISPLAY=:99
+Xvfb :99 -screen 0 1440x900x24 -nolisten tcp >/dev/null 2>&1 &
+for _ in $(seq 100); do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep 0.1; done
+HOME=$(mktemp -d)
+XDG_RUNTIME_DIR=$(mktemp -d)
+chmod 700 "$XDG_RUNTIME_DIR"
+export HOME XDG_RUNTIME_DIR
+DBUS_SESSION_BUS_ADDRESS=$(dbus-daemon --session --fork --print-address)
+export DBUS_SESSION_BUS_ADDRESS
+
+maintenant() { echo $(($(date +%s%N) / 1000000)); }
+
+# ImageMagick 7 (commande magick) ou 6 (import, convert).
+capturer() { if command -v magick >/dev/null; then magick import -window root "$1"; else import -window root "$1"; fi; }
+couleurs() { if command -v magick >/dev/null; then magick "$1" -format %k info:; else convert "$1" -format %k info:; fi; }
+
+# Attend une fenêtre dont le titre correspond, tant que Plume tourne ; affiche le temps écoulé en ms.
+attendre() { # pid, début, motif du titre, limite en s
+  local pid=$1 debut=$2 motif=$3 limite=$4
+  while ! xdotool search --onlyvisible --name "$motif" >/dev/null 2>&1; do
+    kill -0 "$pid" 2>/dev/null || return 1
+    (($(maintenant) - debut > limite * 1000)) && return 2
+    sleep 0.05
+  done
+  echo $(($(maintenant) - debut))
+}
+
+arreter() { # pid : Plume et ses processus (WebKit, montage FUSE)
+  kill -TERM -- "-$1" 2>/dev/null || true
+  for _ in $(seq 50); do kill -0 "$1" 2>/dev/null || break; sleep 0.1; done
+  kill -KILL -- "-$1" 2>/dev/null || true
+}
+
+# Lancement n° $1 (avec frappe au clavier si $2 vaut « frappe ») : temps dans FENETRE et INTERFACE (ms).
+lancer() {
+  local journal="$sortie/journal-$1.txt" capture="$sortie/capture-$1.png" debut pid nombre
+  debut=$(maintenant)
+  setsid "$appimage" >"$journal" 2>&1 &
+  pid=$!
+  if ! FENETRE=$(attendre "$pid" "$debut" 'Plume' 60) || ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); then
+    capturer "$capture" 2>/dev/null || true
+    arreter "$pid"
+    annoncer error "Lancement $1 : l'interface n'apparaît pas. Fin du journal : $(tail -n 15 "$journal" | tr '\n' ' ' | cut -c1-900)"
+    return 1
+  fi
+  # Le temps que l'éditeur se charge, puis capture : une fenêtre restée vide n'a que quelques couleurs.
+  sleep 3
+  if [ "${2:-}" = frappe ]; then
+    local fenetre titre limite
+    fenetre=$(xdotool search --onlyvisible --name 'sans titre' | head -n 1)
+    titre=$(xdotool getwindowname "$fenetre")
+    timeout 5 xdotool windowfocus --sync "$fenetre" || true
+    xdotool type --delay 80 'Plume'
+    limite=$(($(maintenant) + 10000))
+    while [ "$(xdotool getwindowname "$fenetre" 2>/dev/null)" = "$titre" ]; do
+      if (($(maintenant) > limite)) || ! kill -0 "$pid" 2>/dev/null; then
+        capturer "$capture" 2>/dev/null || true
+        arreter "$pid"
+        annoncer error "Lancement $1 : le texte tapé au clavier n'arrive pas dans l'éditeur (titre resté « $titre »)."
+        return 1
+      fi
+      sleep 0.1
+    done
+  fi
+  capturer "$capture"
+  nombre=$(couleurs "$capture")
+  arreter "$pid"
+  if ((nombre < 200)); then
+    annoncer error "Lancement $1 : fenêtre vide ($nombre couleurs sur la capture). Fin du journal : $(tail -n 15 "$journal" | tr '\n' ' ' | cut -c1-900)"
+    return 1
+  fi
+}
+
+mode=$([ -n "${APPIMAGE_EXTRACT_AND_RUN:-}" ] && echo 'sans FUSE (décompression à chaque lancement)' || echo 'avec FUSE')
+lancer 1 frappe
+fenetre1=$FENETRE interface1=$INTERFACE
+lancer 2
+fenetre2=$FENETRE interface2=$INTERFACE
+annoncer notice "AppImage $mode. Premier lancement (profil vierge) : fenêtre en ${fenetre1} ms, interface en ${interface1} ms, frappe dans l'éditeur reçue. Second lancement : fenêtre en ${fenetre2} ms, interface en ${interface2} ms."
+if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+  {
+    echo "### Plume, $nom ($mode)"
+    echo "| Lancement | Fenêtre | Interface |"
+    echo "| --- | --- | --- |"
+    echo "| Premier (profil vierge) | ${fenetre1} ms | ${interface1} ms |"
+    echo "| Second | ${fenetre2} ms | ${interface2} ms |"
+  } >>"$GITHUB_STEP_SUMMARY"
+fi

@@ -181,6 +181,15 @@ fn confirmer_fermeture(window: &tauri::Window) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Linux, pilote NVIDIA propriétaire : le rendu DMA-BUF de WebKitGTK y laisse souvent la fenêtre vide. Un réglage
+    // déjà présent sur l'ordinateur est respecté.
+    if cfg!(target_os = "linux")
+        && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none()
+        && Path::new("/proc/driver/nvidia/version").exists()
+    {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+    }
+
     let etat = Etat::default();
     // Windows et Linux : fichier passé en argument par « Ouvrir avec ».
     *etat.fichier_initial.lock().expect("état") =

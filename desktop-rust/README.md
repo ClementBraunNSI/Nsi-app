@@ -23,6 +23,7 @@ Application de bureau pour les élèves, en Rust avec Tauri 2. Ce n'est pas le s
 | `src-tauri/python/` | **généré** : `python.wasm` et `lib/python312.zip` (`npm run fetch-python`) |
 | `ui/` | interface (React, Vite, Monaco embarqué) |
 | `ui/public/site/` | **généré** : polices et illustrations copiées du site (`npm run copy-assets`) |
+| `plume/` | **Plume**, éditeur Markdown pour les élèves, publié à part (voir `plume/README.md`) |
 
 Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, tests, vérifier, messages, mot-de-passe, enseignant/messages), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
 
@@ -90,6 +91,8 @@ Chaque système construit son installateur, sur sa propre machine :
 Avant une publication :
 - changer `version` dans `package.json`, `src-tauri/tauri.conf.json` et `Cargo.toml` (section `workspace.package`) ;
 - déployer d'abord le site avec les routes `/api/desktop` : sans elles, la connexion affiche « Le site … n'est pas encore prêt pour l'application de bureau ».
+
+**Versions de Tauri** : la crate `tauri` (dans `Cargo.lock`) et les paquets npm `@tauri-apps/api` et `@tauri-apps/cli` doivent avoir les deux mêmes premiers numéros, sinon `tauri build` s'arrête (« Found version mismatched Tauri packages »). Les deux applications partagent `Cargo.lock`, et `tauri-plugin-dialog` 2.8, utilisé par Plume, dépend encore de gtk 0.18 : cargo garde donc `tauri` 2.12, et `package.json` demande `~2.12`. Quand une version du greffon passe à gtk 0.19, monter l'ensemble : `cargo update`, puis `npm install @tauri-apps/api@~2.13 @tauri-apps/cli@~2.13`.
 
 **Apparence** : les installateurs reprennent les couleurs et les renards du site.
 - Windows : `src-tauri/installer/hooks.nsh` (police Segoe UI, couleurs, renard des pages d'accueil et de fin, tête de renard du bandeau, textes sans « vous ») et `src-tauri/installer/French.nsh` (messages propres à Tauri). Ce fichier « installerHooks » s'ajoute au modèle NSIS de Tauri sans le recopier : rien à reporter lors d'une mise à jour de Tauri.

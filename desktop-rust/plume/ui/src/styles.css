@@ -69,6 +69,8 @@ body {
   overflow: hidden;
 }
 
+/* Barre, outils, bandeau du défi, volets, état. Chaque zone a sa ligne : sans défi, la ligne du bandeau reste vide,
+ * les volets prennent toute la hauteur et l'état reste en bas de la fenêtre. */
 .app {
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
@@ -243,6 +245,7 @@ button.lien {
 
 /* Défi en cours */
 .defi-bandeau {
+  grid-row: 3;
   display: flex;
   gap: 18px;
   align-items: flex-start;
@@ -303,6 +306,7 @@ button.lien {
 
 /* Les deux volets */
 .plan {
+  grid-row: 4;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -338,6 +342,17 @@ button.lien {
 .editeur-hote {
   flex: 1;
   min-height: 0;
+}
+/* Texte montré le temps que l'éditeur se charge : police, marges et fond de l'éditeur. */
+.editeur-attente {
+  margin: 0;
+  padding: 18px 24px 18px 37px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  color: var(--fg);
+  background: var(--page);
 }
 .defilement {
   flex: 1;
@@ -686,6 +701,7 @@ ol.defis small {
 
 /* Barre d'état et messages */
 .etat {
+  grid-row: 5;
   display: flex;
   justify-content: space-between;
   gap: 16px;

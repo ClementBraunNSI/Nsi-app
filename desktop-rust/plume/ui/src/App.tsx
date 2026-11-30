@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ACTIONS, RACCOURCIS } from './actions';
 import { api, IN_APP, type Doc } from './api';
+import { Apercu } from './apercu';
 import { verifier, type Verdict } from './check';
 import { AIDE_MEMOIRE, DEFIS, LECONS, MODELES, type Defi } from './content';
-import { colorCodeBlocks, Editor, type EditorHandle } from './editor';
+import type { EditorHandle } from './editor';
 import {
   IconeCoche,
   IconeDefis,
@@ -18,6 +19,11 @@ import {
   IconeSoleil,
 } from './icons';
 import { pageHtml, renderMarkdown, stats } from './render';
+
+// L'éditeur (Monaco, l'essentiel du poids de l'interface) se charge à part, dès maintenant : la fenêtre montre
+// aussitôt le texte et son rendu, l'éditeur prend la place du texte un instant plus tard. Pas de `lazy` ni de
+// `Suspense` : React attendrait 300 ms de plus avant d'afficher l'éditeur.
+const chargementEditeur = import('./editor');
 
 type Theme = 'clair' | 'sombre';
 type Tiroir = 'guide' | 'defis' | 'modeles' | null;
@@ -66,6 +72,16 @@ function brouillon(): { doc: Doc; saved: string } {
 }
 
 const nomSansExtension = (nom: string) => nom.replace(/\.(md|markdown|txt)$/i, '');
+const memeAdresse = (src: string) => src;
+
+/** Le texte tel qu'il apparaîtra dans l'éditeur, le temps que Monaco se charge. */
+function EditeurEnAttente({ texte, taille }: { texte: string; taille: number }) {
+  return (
+    <pre className="editeur-hote editeur-attente" style={{ fontSize: taille, lineHeight: `${Math.round(taille * 1.6)}px` }}>
+      {texte}
+    </pre>
+  );
+}
 
 export function App() {
   const depart = useMemo(brouillon, []);
@@ -79,7 +95,11 @@ export function App() {
   const [reussis, setReussis] = useState<string[]>(() => lire<string[]>(CLE_DEFIS, []));
   const [notice, setNotice] = useState<{ texte: string; erreur: boolean } | null>(null);
   const editeur = useRef<EditorHandle>(null);
-  const apercu = useRef<HTMLElement>(null);
+  const zoneRendu = useRef<HTMLDivElement>(null);
+  const [Editor, setEditor] = useState<typeof import('./editor').Editor | null>(null);
+  useEffect(() => {
+    void chargementEditeur.then((module) => setEditor(() => module.Editor));
+  }, []);
 
   const modifie = doc.content !== saved;
   const defiCourant = defi ? DEFIS.find((item) => item.id === defi.id) ?? null : null;
@@ -92,21 +112,10 @@ export function App() {
     return () => window.clearTimeout(minuterie);
   }, [notice]);
 
-  // Rendu, recalculé peu après la frappe. En défi, les images se lisent dans l'application (renards du guide).
-  const image = useCallback((src: string) => api.imageSource(defi ? null : doc.folder, src), [defi, doc.folder]);
-  const [html, setHtml] = useState(() => renderMarkdown(texte, image));
-  useEffect(() => {
-    const minuterie = window.setTimeout(() => setHtml(renderMarkdown(texte, image)), 70);
-    return () => window.clearTimeout(minuterie);
-  }, [texte, image]);
-  useEffect(() => {
-    if (apercu.current) void colorCodeBlocks(apercu.current);
-  }, [html, theme]);
-  const cibleHtml = useMemo(() => (defiCourant ? renderMarkdown(defiCourant.cible, (src) => src) : ''), [defiCourant]);
-  const cible = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (cible.current) void colorCodeBlocks(cible.current);
-  }, [cibleHtml, theme]);
+  // Rendu (composant Apercu), recalculé peu après la frappe. En défi, les images se lisent dans l'application
+  // (renards du guide).
+  const enDefi = Boolean(defi);
+  const image = useCallback((src: string) => api.imageSource(enDefi ? null : doc.folder, src), [enDefi, doc.folder]);
 
   useEffect(() => api.setState(`${doc.name}${modifie ? ' •' : ''} — Plume`, modifie), [doc.name, modifie]);
 
@@ -115,7 +124,8 @@ export function App() {
     return () => window.clearTimeout(minuterie);
   }, [doc, saved]);
 
-  useEffect(() => {
+  // Avant le premier affichage : pas d'éclair clair au lancement en thème sombre.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(CLE_THEME, JSON.stringify(theme));
   }, [theme]);
@@ -227,7 +237,7 @@ export function App() {
 
   // Défilement : le rendu suit l'éditeur.
   const synchroniser = (ratio: number) => {
-    const zone = apercu.current?.parentElement;
+    const zone = zoneRendu.current;
     if (zone && !defi) zone.scrollTop = ratio * (zone.scrollHeight - zone.clientHeight);
   };
 
@@ -264,7 +274,7 @@ export function App() {
   }, []);
 
   const basculer = (cible: Exclude<Tiroir, null>) => setTiroir((avant) => (avant === cible ? null : cible));
-  const s = stats(texte);
+  const s = useMemo(() => stats(texte), [texte]);
   const indexDefi = defiCourant ? DEFIS.indexOf(defiCourant) : -1;
 
   return (
@@ -417,15 +427,19 @@ export function App() {
           <div className="volet-titre">
             Écriture <span>Markdown</span>
           </div>
-          <Editor
-            ref={editeur}
-            value={texte}
-            onChange={changerTexte}
-            onScrollRatio={synchroniser}
-            fontSize={taille}
-            theme={theme}
-            shortcuts={raccourcis}
-          />
+          {Editor ? (
+            <Editor
+              ref={editeur}
+              value={texte}
+              onChange={changerTexte}
+              onScrollRatio={synchroniser}
+              fontSize={taille}
+              theme={theme}
+              shortcuts={raccourcis}
+            />
+          ) : (
+            <EditeurEnAttente texte={texte} taille={taille} />
+          )}
         </section>
 
         <section className="volet rendu">
@@ -433,19 +447,19 @@ export function App() {
             <div className="rendu-defi">
               <div className="volet-titre">Rendu attendu</div>
               <div className="defilement">
-                <article className="apercu cible" ref={cible} dangerouslySetInnerHTML={{ __html: cibleHtml }} />
+                <Apercu key={defiCourant.id} source={defiCourant.cible} image={memeAdresse} theme={theme} className="apercu cible" />
               </div>
               <div className="volet-titre">Rendu obtenu</div>
-              <div className="defilement">
-                <article className="apercu" ref={apercu} onClick={clicRendu} dangerouslySetInnerHTML={{ __html: html }} />
+              <div className="defilement" ref={zoneRendu}>
+                <Apercu source={texte} image={image} theme={theme} onClick={clicRendu} />
               </div>
             </div>
           ) : (
             <>
               <div className="volet-titre">Rendu</div>
-              <div className="defilement">
+              <div className="defilement" ref={zoneRendu}>
                 {texte.trim() ? (
-                  <article className="apercu" ref={apercu} onClick={clicRendu} dangerouslySetInnerHTML={{ __html: html }} />
+                  <Apercu source={texte} image={image} theme={theme} onClick={clicRendu} />
                 ) : (
                   <div className="vide">
                     <img src="/renards/renard-assis.png" alt="" />

@@ -102,16 +102,17 @@ const LANGAGES: Record<string, string> = {
   markdown: 'markdown',
 };
 
-/** Coloration des blocs de code du rendu, avec les couleurs de l'éditeur. */
-export async function colorCodeBlocks(root: HTMLElement) {
-  const blocs = root.querySelectorAll<HTMLElement>('pre > code[class*="language-"]');
+/** Coloration des blocs de code du rendu, avec les couleurs de l'éditeur (le thème de Monaco vaut pour toute la page). */
+export async function colorCodeBlocks(blocs: Iterable<HTMLElement>, theme: 'clair' | 'sombre') {
+  setEditorTheme(theme);
   await Promise.all(
     Array.from(blocs).map(async (code) => {
       const langage = /language-([\w+#-]+)/.exec(code.className)?.[1]?.toLowerCase() ?? '';
       const id = LANGAGES[langage];
       if (!id) return;
       try {
-        code.innerHTML = await monaco.editor.colorize(code.textContent ?? '', id, { tabSize: 4 });
+        // Sans le retour à la ligne final (ajouté par marked), qui deviendrait une ligne vide sous le code.
+        code.innerHTML = await monaco.editor.colorize((code.textContent ?? '').replace(/\n$/, ''), id, { tabSize: 4 });
         code.classList.add('colore');
       } catch {
         // Coloration impossible : le code reste affiché sans couleurs.
