@@ -5,12 +5,13 @@ import { DesktopDownloads } from '@/components/apps/DesktopDownloads';
 import { expectedDesktopRelease, latestDesktopRelease, type DesktopAppId } from '@/lib/desktop-release';
 import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
+import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
 import styles from './applications.module.css';
 
 export const metadata: Metadata = {
   title: 'Applications',
   description:
-    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, et Plume pour écrire en Markdown.',
+    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown et Pelage pour créer des pages web en HTML et CSS.',
   alternates: {
     canonical: '/applications',
   },
@@ -64,6 +65,22 @@ const APPLICATIONS: Application[] = [
       'Des défis : reproduire un rendu donné. La vérification explique le premier écart et la syntaxe à utiliser.',
       "Des modèles pour démarrer le README d'un projet ou un prompt pour une IA.",
       "Export en page web autonome. Les documents restent sur l'ordinateur.",
+    ],
+  },
+  {
+    id: 'pelage',
+    name: 'Pelage',
+    kind: 'Créer une page web',
+    access: 'Sans compte',
+    icon: '/images/applications/pelage.png',
+    version: pelageConfig.version,
+    description:
+      "Le HTML et le CSS s'écrivent à gauche, la page s'affiche à droite au fil de la frappe. Le HTML donne la structure de la page, le CSS lui donne son pelage.",
+    points: [
+      'Les erreurs expliquées en français : balise oubliée, « ; » manquant, propriété mal écrite, couleur en français…',
+      'Un guide de chaque balise et propriété, avec un exemple à essayer, et des défis : reproduire une page donnée.',
+      'Une page et ses feuilles de style dans des onglets, avec un aperçu ordinateur, tablette et téléphone.',
+      "Aucun JavaScript n'est exécuté. Les pages restent sur l'ordinateur et s'ouvrent dans tout navigateur.",
     ],
   },
 ];

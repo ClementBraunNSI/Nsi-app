@@ -71,6 +71,20 @@ describe('installateurs de l\'application de bureau', () => {
     expect(pickDesktopRelease([releases[0]], 'plume')).toBeNull();
   });
 
+  it('trouve les releases de Pelage', () => {
+    const pelage = (name: string) => asset(name, 4_000_000, 'pelage-v0.1.0');
+    const releases = [
+      release('plume-v0.1.2', [asset('plume-windows-x64-setup.exe', 4_000_000, 'plume-v0.1.2')]),
+      release('pelage-v0.1.0', [pelage('pelage-windows-x64-setup.exe'), pelage('pelage-linux-x86_64.AppImage')]),
+    ];
+    const picked = pickDesktopRelease(releases, 'pelage');
+    expect(picked?.version).toBe('0.1.0');
+    expect(picked?.downloads.map((item) => item.file)).toEqual(['pelage-windows-x64-setup.exe', 'pelage-linux-x86_64.AppImage']);
+    expect(expectedDesktopRelease('pelage', '0.1.0').downloads[2].url).toBe(
+      'https://github.com/ClementBraunNSI/Nsi-app/releases/download/pelage-v0.1.0/pelage-linux-x86_64.AppImage',
+    );
+  });
+
   it('construit les liens d\'une version connue quand GitHub ne répond pas', () => {
     const expected = expectedDesktopRelease('plume', '0.1.0');
     expect(expected.pageUrl).toBe('https://github.com/ClementBraunNSI/Nsi-app/releases/tag/plume-v0.1.0');

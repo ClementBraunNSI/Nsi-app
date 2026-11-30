@@ -1,6 +1,6 @@
 /**
  * Installateurs des applications de bureau, publiés par les workflows GitHub (application-bureau.yml pour
- * La tanière du code, plume.yml pour Plume) dans une « Release » `<préfixe><version>` avec des noms de fichiers fixes.
+ * La tanière du code, plume.yml pour Plume, pelage.yml pour Pelage) dans une « Release » `<préfixe><version>` avec des noms de fichiers fixes.
  *
  * Le serveur du site lit la liste des releases (toutes les dix minutes au plus) : le navigateur de l'élève ne contacte
  * GitHub qu'au moment où il télécharge un fichier.
@@ -12,6 +12,7 @@ export const DESKTOP_REPOSITORY = 'ClementBraunNSI/Nsi-app';
 export const DESKTOP_APPS = {
   taniere: { tagPrefix: 'bureau-v', filePrefix: 'taniere-du-code' },
   plume: { tagPrefix: 'plume-v', filePrefix: 'plume' },
+  pelage: { tagPrefix: 'pelage-v', filePrefix: 'pelage' },
 } as const;
 
 export type DesktopAppId = keyof typeof DESKTOP_APPS;
