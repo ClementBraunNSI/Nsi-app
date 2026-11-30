@@ -26,8 +26,9 @@ annoncer() { # niveau (notice, error), message
   if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::$1 title=${titre//:/%3A}::$2"; fi
 }
 
-# Écran virtuel, bus de session (comme sur un bureau) et profil vierge.
-export DISPLAY=:99
+# Écran virtuel, bus de session (comme sur un bureau) et profil vierge. Locale UTF-8 : xdotool lit sinon mal le titre
+# « sans titre.md — Plume » (conteneurs sans locale réglée).
+export DISPLAY=:99 LC_ALL=C.UTF-8
 Xvfb :99 -screen 0 1440x900x24 -nolisten tcp >/dev/null 2>&1 &
 for _ in $(seq 100); do xdotool getdisplaygeometry >/dev/null 2>&1 && break; sleep 0.1; done
 HOME=$(mktemp -d)
