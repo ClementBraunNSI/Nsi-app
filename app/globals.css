@@ -518,6 +518,10 @@ body::before {
 .home-stage::before { content: ""; position: absolute; width: 440px; height: 440px; border-radius: 50%; left: 50%; top: 52%; transform: translate(-50%, -50%); background: radial-gradient(circle, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%); }
 .home-stage-fox { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); height: 350px; width: auto; cursor: pointer; transition: transform 300ms var(--ease-out); }
 .home-stage:hover .home-stage-fox { transform: translateX(-50%) translateY(-6px) rotate(-2deg); }
+.home-stage-scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; cursor: pointer; animation: home-scene-in 700ms ease-out both; }
+.home-stage-scene > video, img.home-stage-scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dark .home-stage-scene { filter: brightness(0.88); }
+@keyframes home-scene-in { from { opacity: 0; } to { opacity: 1; } }
 .home-splash { position: absolute; top: 1.25rem; left: 1.25rem; z-index: 2; }
 .home-chip { position: absolute; display: flex; align-items: center; gap: 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.6rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: var(--fg); box-shadow: var(--shadow); }
 .home-chip small { display: block; font-weight: 500; color: var(--subtle); font-size: 0.75rem; }

@@ -341,10 +341,16 @@ fn regler_webkit() {
     if libre("WEBKIT_DISABLE_DMABUF_RENDERER") && Path::new("/proc/driver/nvidia/version").exists() {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
-    // WebKitGTK dessine avec OpenGL ES et s'arrête net si la bibliothèque manque, ce qui arrive sur des bureaux
-    // légers (Xfce, LXDE) : il dessine alors sans accélération graphique.
-    if libre("WEBKIT_DISABLE_COMPOSITING_MODE") && !bibliotheque_presente(c"libGLESv2.so.2") {
-        std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
+    // WebKitGTK dessine avec OpenGL ES, que certains bureaux légers (Xfce, LXDE) n'installent pas. Le premier appel
+    // à OpenGL ES arrête alors tout le programme (libepoxy ne trouve pas libGLESv2.so.2). Sans cette bibliothèque,
+    // tout se dessine sans accélération graphique : pas de composition, pas de rendu DMA-BUF (dont le test, au
+    // lancement, ouvre un contexte OpenGL ES dans la fenêtre même), et pages dessinées par le processeur (Skia).
+    if !bibliotheque_presente(c"libGLESv2.so.2") {
+        for variable in ["WEBKIT_DISABLE_COMPOSITING_MODE", "WEBKIT_DISABLE_DMABUF_RENDERER", "WEBKIT_SKIA_ENABLE_CPU_RENDERING"] {
+            if libre(variable) {
+                std::env::set_var(variable, "1");
+            }
+        }
     }
 }
 

@@ -9,7 +9,7 @@ import { getLandingPrivateCard, type LandingPrivateCard } from "@/app/actions/co
 import { getHomeDashboard, type HomeDashboard } from "@/app/actions/home";
 import { isAbortError } from "@/lib/is-abort-error";
 import SplashText from "@/components/SplashText";
-import { AnimatedFox } from "@/components/home/AnimatedFox";
+import { HomeStageFox } from "@/components/home/HomeStageFox";
 import { DesktopAppBanner } from "@/components/home/DesktopAppBanner";
 import ColleagueTeaser from "@/components/ColleagueTeaser";
 import { GAME_NAME } from "@/app/foxtest/academy/meta";
@@ -303,7 +303,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
 
           <div className="home-stage">
             <SplashText compact className="home-splash" />
-            <AnimatedFox className="home-stage-fox" seasonal />
+            <HomeStageFox className="home-stage-fox" sceneClassName="home-stage-scene" />
             {dashboard ? (
               <>
                 {dashboard.badges[0] ? (
