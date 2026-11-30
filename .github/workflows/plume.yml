@@ -17,7 +17,7 @@ on:
     paths:
       - desktop-rust/plume/**
       - desktop-rust/scripts/plume.mjs
-      - desktop-rust/scripts/plume-essai-linux.sh
+      - desktop-rust/scripts/essai-appimage-linux.sh
       - desktop-rust/installer/**
       - desktop-rust/package.json
       - desktop-rust/package-lock.json
@@ -143,7 +143,7 @@ jobs:
       # Une AppImage qui ne s'ouvre pas n'est pas publiée : l'erreur et la fin du journal deviennent des annotations.
       - name: Essai de l'AppImage (Ubuntu 22.04)
         if: matrix.systeme == 'linux'
-        run: bash scripts/plume-essai-linux.sh ../plume-installateurs/plume-linux-x86_64.AppImage ../plume-essai
+        run: bash scripts/essai-appimage-linux.sh ../plume-installateurs/plume-linux-x86_64.AppImage ../plume-essai
 
       - uses: actions/upload-artifact@v4
         if: always() && matrix.systeme == 'linux'
@@ -213,9 +213,9 @@ jobs:
       # d'un bureau ordinaire, que l'AppImage n'embarque pas (pilotes graphiques, polices, X11).
       - name: Essai
         run: |
-          cp desktop-rust/scripts/plume-essai-linux.sh essai/
+          cp desktop-rust/scripts/essai-appimage-linux.sh essai/
           if [ -z "${{ matrix.image }}" ]; then
-            bash essai/plume-essai-linux.sh essai/plume-linux-x86_64.AppImage essai/resultats
+            bash essai/essai-appimage-linux.sh essai/plume-linux-x86_64.AppImage essai/resultats
             exit 0
           fi
           apt=(xvfb xdotool imagemagick dbus procps util-linux libgl1 libegl1 libgl1-mesa-dri libgbm1 libdrm2 libwayland-client0
@@ -231,7 +231,7 @@ jobs:
           esac
           docker run --rm --shm-size=512m -e APPIMAGE_EXTRACT_AND_RUN=1 -e GITHUB_ACTIONS -e GITHUB_STEP_SUMMARY=/essai/resume.md \
             -v "$PWD/essai:/essai" "${{ matrix.image }}" \
-            bash -c "$installer >/dev/null && bash /essai/plume-essai-linux.sh /essai/plume-linux-x86_64.AppImage /essai/resultats '${{ matrix.nom }}'"
+            bash -c "$installer >/dev/null && bash /essai/essai-appimage-linux.sh /essai/plume-linux-x86_64.AppImage /essai/resultats '${{ matrix.nom }}'"
           cat essai/resume.md >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
