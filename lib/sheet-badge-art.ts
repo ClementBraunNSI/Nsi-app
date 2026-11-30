@@ -177,13 +177,17 @@ export const SHEET_FOX_ASSIGNMENTS: Record<string, SheetFoxArt> = {
   "c-tris-exos": { pose: "cheer", prop: "bars", scene: "night" },
 };
 
-/** Fiches dont le badge est généré par scripts/badge-illustrations.mjs (renard + accessoire). */
+/** Fiches qui ont une image dans public/images/badges/ sans entrée dans SHEET_FOX_ASSIGNMENTS. */
 export const GENERATED_SHEET_BADGES = new Set([
   "premiere_exercices",
   "premiere_exercices_poo",
   "terminale_exercices_fondamentaux",
   "paul-bases-python",
   "paul-bases-python-input",
+  "paul-conditions-comparer",
+  "paul-conditions-if",
+  "paul-conditions-elif",
+  "paul-conditions-logique",
   "premiere_projet",
   "programmation-fonctionnelle",
   "anatole-revision-poo",

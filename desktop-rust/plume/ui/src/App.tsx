@@ -146,7 +146,7 @@ export function App() {
   const modifieRef = useRef(modifie);
   modifieRef.current = modifie;
   const confirmerPerte = useCallback(
-    () => !modifieRef.current || window.confirm('Le document en cours n’est pas enregistré. Continuer sans l’enregistrer ?'),
+    async () => !modifieRef.current || api.confirm('Le document en cours n’est pas enregistré. Continuer sans l’enregistrer ?', 'Continuer sans enregistrer'),
     [],
   );
 
@@ -155,19 +155,21 @@ export function App() {
     () =>
       api.onIncomingFile(
         (recu) => {
-          if (confirmerPerte()) remplacer(recu);
+          void confirmerPerte().then((ok) => {
+            if (ok) remplacer(recu);
+          });
         },
         (message) => montrer(message, true),
       ),
     [confirmerPerte, remplacer, montrer],
   );
 
-  const nouveau = () => {
-    if (confirmerPerte()) remplacer({ ...DOCUMENT_VIDE }, '');
+  const nouveau = async () => {
+    if (await confirmerPerte()) remplacer({ ...DOCUMENT_VIDE }, '');
   };
 
   const ouvrir = async () => {
-    if (!confirmerPerte()) return;
+    if (!(await confirmerPerte())) return;
     try {
       const recu = await api.open();
       if (recu) remplacer(recu);
@@ -201,9 +203,9 @@ export function App() {
     }
   };
 
-  const utiliserModele = (id: string) => {
+  const utiliserModele = async (id: string) => {
     const modele = MODELES.find((item) => item.id === id);
-    if (!modele || !confirmerPerte()) return;
+    if (!modele || !(await confirmerPerte())) return;
     remplacer({ path: null, folder: null, name: modele.nomFichier, content: modele.contenu }, '');
     setTiroir(null);
   };
@@ -253,7 +255,7 @@ export function App() {
   const raccourcis = {
     save: () => void enregistrer(),
     open: () => void ouvrir(),
-    new: nouveau,
+    new: () => void nouveau(),
     bold: () => editeur.current && RACCOURCIS.gras.lancer(editeur.current),
     italic: () => editeur.current && RACCOURCIS.italique.lancer(editeur.current),
     link: () => editeur.current && RACCOURCIS.lien.lancer(editeur.current),
@@ -298,7 +300,7 @@ export function App() {
           )}
         </div>
         <div className="groupe">
-          <button type="button" onClick={nouveau} title="Nouveau document (Ctrl+N)">
+          <button type="button" onClick={() => void nouveau()} title="Nouveau document (Ctrl+N)">
             <IconeNouveau /> Nouveau
           </button>
           <button type="button" onClick={() => void ouvrir()} title="Ouvrir un fichier .md (Ctrl+O)">
@@ -419,7 +421,7 @@ export function App() {
             {tiroir === 'defis' ? (
               <ListeDefis reussis={reussis} enCours={defi?.id ?? null} commencer={commencerDefi} remettre={() => setReussis([])} />
             ) : null}
-            {tiroir === 'modeles' ? <Modeles utiliser={utiliserModele} /> : null}
+            {tiroir === 'modeles' ? <Modeles utiliser={(id) => void utiliserModele(id)} /> : null}
           </aside>
         ) : null}
 
@@ -575,7 +577,7 @@ function ListeDefis({
         ))}
       </ol>
       {reussis.length ? (
-        <button type="button" className="discret lien" onClick={() => window.confirm('Effacer la progression des défis ?') && remettre()}>
+        <button type="button" className="discret lien" onClick={() => void api.confirm('Effacer la progression des défis ?', 'Effacer').then((ok) => ok && remettre())}>
           Effacer la progression
         </button>
       ) : null}

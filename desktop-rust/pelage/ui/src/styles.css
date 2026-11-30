@@ -1,0 +1,931 @@
+/* Pelage : écrire une page web en HTML et CSS. Couleurs et renards du site (thème clair par défaut), même famille
+ * que Plume et « La tanière du code ». À gauche le code, à droite la page. */
+
+:root,
+[data-theme='clair'] {
+  --bg: #f7f4ef;
+  --bg-2: #efe9e0;
+  --panel: #fffcf8;
+  --page: #fffcf8;
+  --surface-2: #f1ece4;
+  --line: rgba(20, 17, 14, 0.1);
+  --line-strong: rgba(20, 17, 14, 0.22);
+  --fg: #14110e;
+  --muted: #5c564e;
+  --accent: #ea580c;
+  --accent-strong: #c2410c;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(234, 88, 12, 0.1);
+  --ink: #1d4ed8;
+  --ok: #15803d;
+  --ok-soft: rgba(21, 128, 61, 0.1);
+  --ko: #b91c1c;
+  --ko-soft: rgba(185, 28, 28, 0.08);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.1);
+  --ink-strong: #1d4ed8;
+  --ink-soft: rgba(29, 78, 216, 0.08);
+  --code-bg: #f1ece4;
+  --shadow: 0 18px 50px rgba(20, 17, 14, 0.18);
+  color-scheme: light;
+}
+
+[data-theme='sombre'] {
+  --bg: #07090d;
+  --bg-2: #0d1118;
+  --panel: #121722;
+  --page: #0d1118;
+  --surface-2: #181f2d;
+  --line: rgba(246, 241, 234, 0.1);
+  --line-strong: rgba(246, 241, 234, 0.22);
+  --fg: #f6f1ea;
+  --muted: #a8a196;
+  --accent: #fb923c;
+  --accent-strong: #fdba74;
+  --accent-ink: #1a1204;
+  --accent-soft: rgba(251, 146, 60, 0.12);
+  --ink: #93c5fd;
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.1);
+  --ko: #f87171;
+  --ko-soft: rgba(248, 113, 113, 0.1);
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --ink-strong: #3b82f6;
+  --ink-soft: rgba(147, 197, 253, 0.12);
+  --code-bg: #0b0e14;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Ubuntu, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* Barre, outils, bandeau du défi, volets, état. Chaque zone a sa ligne : sans défi, la ligne du bandeau reste vide,
+ * les volets prennent toute la hauteur et l'état reste en bas de la fenêtre. */
+.app {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  height: 100vh;
+}
+
+/* Boutons */
+button {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button.actif {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+button.primaire {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+button.primaire:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+  color: var(--accent-ink);
+}
+button.icone {
+  padding: 7px;
+}
+button.discret {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+button.lien {
+  padding: 4px 0;
+  text-decoration: underline;
+}
+.discret {
+  color: var(--muted);
+}
+
+/* Barre du haut */
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.marque img {
+  width: 36px;
+  height: 36px;
+}
+.marque strong {
+  display: block;
+  font-size: 17px;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+.marque span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fichier {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pastille {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.groupe {
+  display: flex;
+  gap: 6px;
+}
+.groupe.apprendre {
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.compteur {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* Barre de mise en forme */
+.outils {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 16px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.outils-groupe {
+  display: flex;
+  gap: 2px;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+.outils-groupe button {
+  border-color: transparent;
+  background: transparent;
+  padding: 6px 7px;
+  border-radius: 8px;
+}
+.outils-groupe button:hover {
+  background: var(--panel);
+}
+.icone-texte {
+  display: inline-block;
+  min-width: 18px;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+}
+.outils-fin {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.outils-fin button {
+  padding: 4px 8px;
+  font-weight: 700;
+}
+
+/* Défi en cours */
+.defi-bandeau {
+  grid-row: 3;
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 12px 16px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid var(--line);
+}
+.defi-texte {
+  flex: 1;
+  min-width: 0;
+}
+.defi-texte p {
+  margin: 4px 0 0;
+}
+.surtitre {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+.indice {
+  color: var(--muted);
+  font-style: italic;
+}
+.defi-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.verdict {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+}
+.verdict.rate {
+  background: var(--ko-soft);
+  color: var(--ko);
+  border: 1px solid color-mix(in srgb, var(--ko) 35%, transparent);
+}
+.verdict.reussi {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  font-weight: 600;
+}
+.verdict.reussi img {
+  width: 64px;
+  height: auto;
+}
+.verdict.reussi button {
+  margin-left: auto;
+}
+
+/* Les deux volets */
+.plan {
+  grid-row: 4;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.volet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.volet.ecriture {
+  border-right: 1px solid var(--line-strong);
+}
+.volet-titre {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.volet-titre span {
+  margin-left: 6px;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.editeur-hote {
+  flex: 1;
+  min-height: 0;
+}
+/* Texte montré le temps que l'éditeur se charge : police, marges et fond de l'éditeur. */
+.editeur-attente {
+  margin: 0;
+  padding: 18px 24px 18px 37px;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  color: var(--fg);
+  background: var(--page);
+}
+.rendu-defi {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+/* Tiroir : guide, défis, modèles */
+.tiroir {
+  position: absolute;
+  z-index: 5;
+  inset: 0 auto 0 0;
+  width: min(440px, 46vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  animation: entree 0.16s ease-out;
+}
+@keyframes entree {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+}
+.tiroir-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.tiroir-tete h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.tiroir-corps {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 16px 24px;
+}
+.tiroir-corps > p.discret {
+  margin: 0 0 12px;
+}
+.aide-memoire {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.aide-memoire summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.aide-memoire table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.aide-memoire td {
+  padding: 4px 6px;
+  border-top: 1px solid var(--line);
+}
+.aide-memoire code,
+pre.source {
+  font-family: 'Cascadia Code', Consolas, Menlo, monospace;
+}
+.lecon {
+  border-bottom: 1px solid var(--line);
+}
+.lecon-titre {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 11px 2px;
+  font-weight: 600;
+}
+.lecon-titre::after {
+  content: '+';
+  color: var(--muted);
+  font-weight: 400;
+}
+.lecon.ouverte .lecon-titre::after {
+  content: '–';
+}
+.lecon-corps {
+  padding: 0 2px 14px;
+}
+.lecon-corps p {
+  margin: 0 0 8px;
+}
+pre.source {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--code-bg);
+  border-radius: 10px;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+}
+.progression {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.progression img {
+  width: 64px;
+}
+.progression > div {
+  flex: 1;
+}
+.jauge {
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.jauge span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+ol.defis {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+ol.defis button {
+  width: 100%;
+  align-items: flex-start;
+  text-align: left;
+  white-space: normal;
+  gap: 10px;
+  padding: 9px 11px;
+}
+ol.defis strong {
+  display: block;
+}
+ol.defis small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.etat-defi {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+}
+.etat-defi.fait {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.modele {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.modele > div {
+  flex: 1;
+}
+.modele p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Barre d'état et messages */
+.etat {
+  grid-row: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.notice {
+  position: fixed;
+  z-index: 10;
+  right: 18px;
+  bottom: 40px;
+  max-width: 420px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fg);
+  color: var(--panel);
+  box-shadow: var(--shadow);
+  animation: entree 0.16s ease-out;
+}
+.notice.erreur {
+  background: var(--ko);
+  color: #fff;
+}
+
+/* Onglets des fichiers : la page, puis ses feuilles de style */
+.onglets {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 0 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.onglet {
+  gap: 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  padding: 8px 10px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.onglet:hover:not(:disabled) {
+  color: var(--fg);
+}
+.onglet.actif {
+  color: var(--fg);
+  background: transparent;
+  border-bottom-color: var(--accent);
+}
+.onglet .langage {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--accent-strong);
+}
+.onglet.css .langage {
+  background: var(--ink-strong);
+}
+.onglet .nouveau {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.onglet .pastille {
+  margin-left: 0;
+}
+.onglets-aide {
+  align-self: center;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.marque-probleme {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+}
+.marque-probleme.erreur {
+  background: var(--ko);
+}
+.marque-probleme.attention {
+  background: var(--warn);
+}
+.marque-probleme.conseil {
+  background: var(--ink);
+}
+
+/* Barre d'outils : icônes en texte (balises) et pastilles */
+.icone-texte.italique {
+  font-style: italic;
+  font-family: Georgia, serif;
+}
+.icone-couleur {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: conic-gradient(#ea580c, #facc15, #22c55e, #3b82f6, #a855f7, #ea580c);
+}
+.icone-couleur.fond {
+  border-radius: 4px;
+}
+.icone-bordure {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 2px solid currentColor;
+}
+.icone-bordure.arrondie {
+  border-radius: 6px;
+}
+.interrupteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 10px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.interrupteur input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+/* Volet de l'éditeur : la liste des problèmes s'ouvre par-dessus le bas du code */
+.volet.ecriture {
+  position: relative;
+}
+.problemes {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 45%;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-top: 1px solid var(--line-strong);
+  box-shadow: 0 -12px 30px rgba(20, 17, 14, 0.12);
+  animation: monte 0.14s ease-out;
+}
+@keyframes monte {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+.problemes-tete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.problemes-tete button {
+  margin-left: auto;
+}
+.problemes ul {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  overflow: auto;
+}
+.problemes li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 82px 150px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+  font-size: 13px;
+}
+.problemes li button:hover {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+.gravite {
+  justify-self: start;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+.gravite.erreur {
+  color: var(--ko);
+  background: var(--ko-soft);
+}
+.gravite.attention {
+  color: var(--warn);
+  background: var(--warn-soft);
+}
+.gravite.conseil {
+  color: var(--ink);
+  background: var(--ink-soft);
+}
+.problemes .lieu {
+  color: var(--muted);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.problemes .aucun {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--muted);
+}
+.resume-problemes {
+  gap: 6px;
+  padding: 1px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.resume-problemes.actif {
+  background: var(--accent-soft);
+}
+
+/* La page : un cadre sans JavaScript, sur fond blanc comme dans un navigateur */
+.rendu-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.titre-onglet {
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.ecrans {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+}
+.ecrans button {
+  padding: 3px 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.ecrans button.actif {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-color: transparent;
+}
+.apercu-cadres {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  background: #ffffff;
+}
+.apercu-cadres.simule {
+  padding: 14px;
+  overflow-x: auto;
+  background: var(--bg-2);
+}
+.apercu-ecran {
+  position: relative;
+  flex: 1 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  background: #ffffff;
+}
+.apercu-cadres.simule .apercu-ecran {
+  flex: none;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow);
+  overflow: hidden;
+}
+.apercu-ecran iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+  visibility: hidden;
+  pointer-events: none;
+}
+.apercu-ecran iframe.visible {
+  visibility: visible;
+  pointer-events: auto;
+}
+.apercu-cadres.cible {
+  box-shadow: inset 4px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.apercu-cadres.mini {
+  flex: none;
+  height: 170px;
+  margin: 8px 0 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Guide : parties HTML et CSS, exemples en deux couleurs */
+h3.partie {
+  margin: 16px 0 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+pre.source + pre.source {
+  margin-top: 6px;
+}
+pre.source.html {
+  border-left: 3px solid var(--accent);
+}
+pre.source.css {
+  border-left: 3px solid var(--ink-strong);
+}
+ol.defis .genre {
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 5px;
+  vertical-align: 1px;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+/* Fenêtre étroite : libellés des boutons masqués, icônes gardées */
+@media (max-width: 1280px) {
+  .groupe button {
+    font-size: 0;
+    gap: 0;
+    padding: 7px;
+  }
+  .groupe button svg {
+    width: 18px;
+    height: 18px;
+  }
+  .groupe button .compteur {
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  .marque span {
+    display: none;
+  }
+}

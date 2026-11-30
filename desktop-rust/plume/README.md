@@ -15,7 +15,7 @@ L'interface n'a accès ni aux fichiers ni au réseau : elle passe par les comman
 | `ui/src/check.ts` | vérification des défis (structure du Markdown, explication du premier écart) |
 | `ui/src/content.ts` | guide, défis et modèles |
 | `../scripts/plume.mjs` | lance la CLI Tauri sur Plume (et non sur « La tanière du code ») |
-| `../scripts/plume-essai-linux.sh` | essai de l'AppImage sur un écran virtuel, avec mesure du temps de lancement |
+| `../scripts/essai-appimage-linux.sh` | essai de l'AppImage sur un écran virtuel, avec mesure du temps de lancement |
 
 ## Lancer en développement
 

@@ -9,3 +9,5 @@ src-tauri/runner/runner.py
 ui/public/site/
 .cache/
 python-runner/runner.py
+pelage/ui/dist/
+pelage/src-tauri/gen/

@@ -145,6 +145,18 @@ async fn export_html(app: AppHandle, suggested: String, html: String) -> Result<
     Ok(Some(path.to_string_lossy().into_owned()))
 }
 
+/// Question oui / non, dans une boîte de dialogue du système. `window.confirm` ne convient pas : le module de
+/// dialogue de Tauri le remplace par une version asynchrone, dont la réponse arrive trop tard.
+#[tauri::command]
+async fn confirm(app: AppHandle, message: String, ok: String) -> bool {
+    app.dialog()
+        .message(message)
+        .title("Plume")
+        .kind(MessageDialogKind::Warning)
+        .buttons(MessageDialogButtons::OkCancelCustom(ok, "Annuler".into()))
+        .blocking_show()
+}
+
 /// Titre de la fenêtre et présence de modifications non enregistrées.
 #[tauri::command]
 fn set_document_state(window: tauri::Window, state: State<'_, Etat>, title: String, modified: bool) {
@@ -240,6 +252,7 @@ pub fn run() {
             initial_document,
             save_document,
             export_html,
+            confirm,
             set_document_state,
             open_link,
         ])

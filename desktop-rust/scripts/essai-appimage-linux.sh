@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Essai de l'AppImage de Plume sur un écran virtuel (Xvfb), comme au premier lancement d'un élève : profil vierge,
-# puis second lancement. Mesure le temps jusqu'à la fenêtre, puis jusqu'à l'interface chargée (l'interface donne
-# alors son titre à la fenêtre : « sans titre.md — Plume »), et garde une capture d'écran de chaque lancement.
+# Essai de l'AppImage d'une application de la suite (Plume, Pelage) sur un écran virtuel (Xvfb), comme au premier
+# lancement d'un élève : profil vierge, puis second lancement. Mesure le temps jusqu'à la fenêtre, puis jusqu'à
+# l'interface chargée (l'interface donne alors son titre à la fenêtre : « sans titre.md — Plume »,
+# « sans titre.html — Pelage »), et garde une capture d'écran de chaque lancement.
 # Au premier lancement, quelques lettres sont tapées au clavier : le titre doit passer à « sans titre.md • — Plume »
 # (modification non enregistrée), preuve que l'éditeur est chargé et que le texte arrive dans le document.
 #
-#   scripts/plume-essai-linux.sh <Plume.AppImage> <dossier des résultats> [nom de l'essai]
+#   APPLICATION=Pelage scripts/essai-appimage-linux.sh <AppImage> <dossier des résultats> [nom de l'essai]
+#
+# APPLICATION vaut Plume par défaut. Pelage ouvre au premier lancement sa page d'accueil, « sans titre.html ».
 #
 # Outils : Xvfb, xdotool, dbus-daemon, import (ImageMagick). Sans FUSE (conteneur), lancer avec
 # APPIMAGE_EXTRACT_AND_RUN=1 : l'AppImage se décompresse alors à chaque lancement.
@@ -15,13 +18,14 @@ set -euo pipefail
 appimage=$(realpath "$1")
 sortie=$(realpath -m "$2")
 nom=${3:-$(. /etc/os-release && echo "$PRETTY_NAME")}
+application=${APPLICATION:-Plume}
 mkdir -p "$sortie"
 chmod +x "$appimage"
 
 annoncer() { # niveau (notice, error), message
   echo "$2"
   # Titre d'annotation : virgules et deux-points codés, sinon GitHub coupe le titre.
-  local titre="Plume sur $nom"
+  local titre="$application sur $nom"
   titre=${titre//,/%2C}
   if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::$1 title=${titre//:/%3A}::$2"; fi
 }
@@ -44,7 +48,7 @@ maintenant() { echo $(($(date +%s%N) / 1000000)); }
 capturer() { if command -v magick >/dev/null; then magick import -window root "$1"; else import -window root "$1"; fi; }
 couleurs() { if command -v magick >/dev/null; then magick "$1" -format %k info:; else convert "$1" -format %k info:; fi; }
 
-# Attend une fenêtre dont le titre correspond, tant que Plume tourne ; affiche le temps écoulé en ms.
+# Attend une fenêtre dont le titre correspond, tant que l'application tourne ; affiche le temps écoulé en ms.
 attendre() { # pid, début, motif du titre, limite en s
   local pid=$1 debut=$2 motif=$3 limite=$4
   while ! xdotool search --onlyvisible --name "$motif" >/dev/null 2>&1; do
@@ -59,11 +63,11 @@ attendre() { # pid, début, motif du titre, limite en s
 diagnostic() { # journal
   local fenetres processus
   fenetres=$(xdotool search --name '.' 2>/dev/null | while read -r id; do printf '« %s » ' "$(xdotool getwindowname "$id" 2>/dev/null)"; done)
-  processus=$(ps -eo comm= 2>/dev/null | grep -i -E 'plume|webkit|apprun' | sort | uniq -c | tr -s ' \n' ' ')
+  processus=$(ps -eo comm= 2>/dev/null | grep -i -E "$application|webkit|apprun" | sort | uniq -c | tr -s ' \n' ' ')
   echo "Fenêtres : ${fenetres:-aucune}. Processus : ${processus:-aucun}. Fin du journal : $(tail -n 25 "$1" | tr '\n' ' ' | cut -c1-2500)"
 }
 
-arreter() { # pid : Plume et ses processus (WebKit, montage FUSE)
+arreter() { # pid : l'application et ses processus (WebKit, montage FUSE)
   kill -TERM -- "-$1" 2>/dev/null || true
   for _ in $(seq 50); do kill -0 "$1" 2>/dev/null || break; sleep 0.1; done
   kill -KILL -- "-$1" 2>/dev/null || true
@@ -76,11 +80,11 @@ lancer() {
   setsid "$appimage" >"$journal" 2>&1 &
   pid=$!
   local etape="la fenêtre n'apparaît pas"
-  if ! FENETRE=$(attendre "$pid" "$debut" 'Plume' 60) || { etape="la fenêtre est ouverte, l'interface ne se charge pas"; ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); }; then
+  if ! FENETRE=$(attendre "$pid" "$debut" "$application" 60) || { etape="la fenêtre est ouverte, l'interface ne se charge pas"; ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); }; then
     capturer "$capture" 2>/dev/null || true
     local constat
     constat=$(diagnostic "$journal")
-    kill -0 "$pid" 2>/dev/null || etape="$etape (Plume s'est arrêté)"
+    kill -0 "$pid" 2>/dev/null || etape="$etape ($application s'est arrêtée)"
     arreter "$pid"
     annoncer error "Lancement $1 : $etape. $constat"
     return 1
@@ -92,7 +96,7 @@ lancer() {
     fenetre=$(xdotool search --onlyvisible --name 'sans titre' | head -n 1)
     titre=$(xdotool getwindowname "$fenetre")
     timeout 5 xdotool windowfocus --sync "$fenetre" || true
-    xdotool type --delay 80 'Plume'
+    xdotool type --delay 80 'Renard'
     limite=$(($(maintenant) + 10000))
     while [ "$(xdotool getwindowname "$fenetre" 2>/dev/null)" = "$titre" ]; do
       if (($(maintenant) > limite)) || ! kill -0 "$pid" 2>/dev/null; then
@@ -121,7 +125,7 @@ fenetre2=$FENETRE interface2=$INTERFACE
 annoncer notice "AppImage $mode. Premier lancement (profil vierge) : fenêtre en ${fenetre1} ms, interface en ${interface1} ms, frappe dans l'éditeur reçue. Second lancement : fenêtre en ${fenetre2} ms, interface en ${interface2} ms."
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {
-    echo "### Plume, $nom ($mode)"
+    echo "### $application, $nom ($mode)"
     echo "| Lancement | Fenêtre | Interface |"
     echo "| --- | --- | --- |"
     echo "| Premier (profil vierge) | ${fenetre1} ms | ${interface1} ms |"

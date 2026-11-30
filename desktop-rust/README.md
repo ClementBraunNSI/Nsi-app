@@ -24,6 +24,7 @@ Application de bureau pour les élèves, en Rust avec Tauri 2. Ce n'est pas le s
 | `ui/` | interface (React, Vite, Monaco embarqué) |
 | `ui/public/site/` | **généré** : polices et illustrations copiées du site (`npm run copy-assets`) |
 | `plume/` | **Plume**, éditeur Markdown pour les élèves, publié à part (voir `plume/README.md`) |
+| `pelage/` | **Pelage**, éditeur de pages web (HTML et CSS, sans JavaScript) pour les élèves, publié à part (voir `pelage/README.md`) |
 
 Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, tests, vérifier, messages, mot-de-passe, enseignant/messages), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
 

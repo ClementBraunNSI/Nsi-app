@@ -49,6 +49,11 @@ export const api = {
     return invoke<string | null>('export_html', { suggested: nom, html });
   },
 
+  /** Question oui / non. Dans l'application, `window.confirm` n'attend pas la réponse (voir `confirm` côté Rust). */
+  confirm(message: string, ok: string): Promise<boolean> {
+    return IN_APP ? invoke<boolean>('confirm', { message, ok }).catch(() => false) : Promise.resolve(window.confirm(message));
+  },
+
   setState(title: string, modified: boolean) {
     if (IN_APP) void invoke('set_document_state', { title, modified }).catch(() => {});
     else document.title = title;

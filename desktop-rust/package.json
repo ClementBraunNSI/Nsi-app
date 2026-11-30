@@ -19,7 +19,12 @@
     "plume:ui:build": "vite build --config plume/ui/vite.config.ts",
     "plume:ui:test": "vitest run --config plume/ui/vite.config.ts",
     "plume:dev": "node scripts/plume.mjs dev",
-    "plume:build": "node scripts/plume.mjs build"
+    "plume:build": "node scripts/plume.mjs build",
+    "pelage:ui:dev": "vite --config pelage/ui/vite.config.ts",
+    "pelage:ui:build": "vite build --config pelage/ui/vite.config.ts",
+    "pelage:ui:test": "vitest run --config pelage/ui/vite.config.ts",
+    "pelage:dev": "node scripts/pelage.mjs dev",
+    "pelage:build": "node scripts/pelage.mjs build"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.12.5",

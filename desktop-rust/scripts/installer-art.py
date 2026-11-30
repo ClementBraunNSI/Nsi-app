@@ -1,14 +1,15 @@
-"""Images des applications de bureau de la suite (« La tanière du code », Plume), dessinées avec les renards du
-site (public/images).
+"""Images des applications de bureau de la suite (« La tanière du code », Plume, Pelage), dessinées avec les renards
+du site (public/images).
 
 - Windows (NSIS) : panneau des pages d'accueil et de fin, image du bandeau des autres pages, en BMP 24 bits
   et en quatre tailles (affichage à 100, 125, 150 et 200 %). L'installateur prend la plus proche de la taille
   réelle à l'écran (installer/taniere.nsh). La bande du panneau prend la couleur de l'application.
 - macOS : fond de la fenêtre de l'image disque (.dmg), avec la flèche vers le dossier Applications.
-- Plume : logo de la fenêtre et renards de l'interface (plume/ui/public).
+- Plume et Pelage : logo de la fenêtre et renards de l'interface (<app>/ui/public).
 
-Relancer après un changement : python desktop-rust/scripts/installer-art.py (Python 3 et Pillow).
-Les textes du fond de l'image disque utilisent Segoe UI, police de Windows.
+Relancer après un changement : python desktop-rust/scripts/installer-art.py [application…] (Python 3 et Pillow),
+par exemple `python desktop-rust/scripts/installer-art.py pelage` pour une seule application.
+Les textes du fond de l'image disque utilisent Segoe UI, police de Windows ; ailleurs, Arial la remplace.
 """
 
 import re
@@ -29,11 +30,18 @@ TEXTE = (20, 17, 14)  # --fg
 DISCRET = (92, 86, 78)  # --muted
 ORANGE = (234, 88, 12)  # --accent
 BLEU_ENCRE = (37, 99, 235)  # bande de l'icône de Plume
+SAUGE = (133, 191, 143)  # fond de l’icône de Pelage
 
 # Une entrée par application : dossier des images de l'installateur, nom affiché, couleur de la bande.
 APPLICATIONS = {
     "taniere": {"dossier": BUREAU / "src-tauri" / "installer", "titre": "La tanière du code", "bande": ORANGE},
     "plume": {"dossier": BUREAU / "plume" / "src-tauri" / "installer", "titre": "Plume", "bande": BLEU_ENCRE},
+    "pelage": {"dossier": BUREAU / "pelage" / "src-tauri" / "installer", "titre": "Pelage", "bande": SAUGE},
+}
+# Polices de remplacement hors de Windows (macOS), pour Segoe UI et Segoe UI Semibold.
+REMPLACEMENTS = {
+    "segoeui.ttf": "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "seguisb.ttf": "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
 }
 
 # Tailles à 100 %, mesurées dans l'installateur (police Segoe UI 9) : contrôles de Modern UI de 109 x 193 et
@@ -126,10 +134,12 @@ def bandeau(taille: tuple[int, int]) -> Image.Image:
 
 
 def police(nom: str, taille: int) -> ImageFont.FreeTypeFont:
-    try:
-        return ImageFont.truetype(nom, taille)
-    except OSError:
-        sys.exit(f"Police {nom} introuvable : lancer ce script sous Windows.")
+    for fichier in (nom, REMPLACEMENTS.get(nom)):
+        try:
+            return ImageFont.truetype(fichier, taille)
+        except (OSError, TypeError):
+            continue
+    sys.exit(f"Police {nom} introuvable : lancer ce script sous Windows.")
 
 
 def fond_dmg(titre: str) -> Image.Image:
@@ -167,11 +177,11 @@ def fond_dmg(titre: str) -> Image.Image:
     return image.resize(DMG, Image.LANCZOS)
 
 
-def illustrations_plume() -> None:
-    """Logo de la fenêtre de Plume (son icône) et renards du site réduits pour l'interface."""
-    public = BUREAU / "plume" / "ui" / "public"
+def illustrations(application: str) -> None:
+    """Logo de la fenêtre de Plume ou de Pelage (son icône) et renards du site réduits pour l'interface."""
+    public = BUREAU / application / "ui" / "public"
     (public / "renards").mkdir(parents=True, exist_ok=True)
-    Image.open(BUREAU / "plume" / "src-tauri" / "icons" / "128x128@2x.png").save(public / "plume.png", optimize=True)
+    Image.open(BUREAU / application / "src-tauri" / "icons" / "128x128@2x.png").save(public / f"{application}.png", optimize=True)
     for nom, fichier, largeur in [
         ("fox_1", "renard-assis", 360),
         ("fox_2", "renard-face", 240),
@@ -182,7 +192,9 @@ def illustrations_plume() -> None:
 
 
 def main() -> None:
-    for application in APPLICATIONS.values():
+    choisies = sys.argv[1:] or list(APPLICATIONS)
+    for nom in choisies:
+        application = APPLICATIONS[nom]
         dossier = application["dossier"]
         dossier.mkdir(parents=True, exist_ok=True)
         for cle, echelle in ECHELLES.items():
@@ -192,8 +204,9 @@ def main() -> None:
             bandeau(tuple(round(v * echelle) for v in BANDEAU)).save(dossier / f"bandeau-{cle}.bmp")
         fond_dmg(application["titre"]).save(dossier / "fond-dmg.png", optimize=True)
         print(f"Images écrites dans {dossier.relative_to(ROOT)}")
-    illustrations_plume()
-    print("Illustrations de Plume écrites dans desktop-rust/plume/ui/public")
+        if nom != "taniere":
+            illustrations(nom)
+            print(f"Illustrations de {application['titre']} écrites dans desktop-rust/{nom}/ui/public")
 
 
 if __name__ == "__main__":
