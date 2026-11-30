@@ -7,7 +7,7 @@ import { NSI_LEVEL_ORDER, coursePath } from "@/lib/nsi-levels";
 
 const SITE_ORIGIN = "https://www.clementbraun.info";
 
-const STATIC_PATHS = ["/", "/a-propos", "/autres-cours-nsi", "/cours/snt", "/cours/1nsi", "/cours/tnsi"];
+const STATIC_PATHS = ["/", "/applications", "/a-propos", "/autres-cours-nsi", "/cours/snt", "/cours/1nsi", "/cours/tnsi"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const courses = NSI_LEVEL_ORDER.filter((level) => level !== "particuliers").flatMap((level) =>

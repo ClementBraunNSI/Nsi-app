@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FoxHead } from "@/components/ui/FoxHead";
-import { CalendarDays, ClipboardCheck, Eye, House, Info, LayoutDashboard, LogIn, LogOut, Megaphone, Menu, X } from "lucide-react";
+import { AppWindow, CalendarDays, ClipboardCheck, Eye, House, Info, LayoutDashboard, LogIn, LogOut, Megaphone, Menu, X } from "lucide-react";
 import AccessibilityMenu from "./AccessibilityMenu";
 import MobileMenu, { type MenuLink } from "./MobileMenu";
 import { useFoxEasterEgg } from "./FoxEasterEggProvider";
@@ -28,6 +28,7 @@ type Props = {
 
 const NAV: MenuLink[] = [
   { href: "/", label: "Accueil", icon: House, match: (path: string) => path === "/" },
+  { href: "/applications", label: "Applications", icon: AppWindow, match: (path: string) => path === "/applications" },
   { href: "/a-propos", label: "À propos", icon: Info, match: (path: string) => path === "/a-propos" },
 ];
 

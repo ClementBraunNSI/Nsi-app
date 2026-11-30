@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatSize, pickDesktopRelease } from '../lib/desktop-release';
+import { expectedDesktopRelease, formatSize, pickDesktopRelease } from '../lib/desktop-release';
 
-const asset = (name: string, size = 20_000_000) => ({
+const asset = (name: string, size = 20_000_000, tag = 'bureau-v0.2.0') => ({
   name,
   size,
-  browser_download_url: `https://github.com/ClementBraunNSI/Nsi-app/releases/download/bureau-v0.2.0/${name}`,
+  browser_download_url: `https://github.com/ClementBraunNSI/Nsi-app/releases/download/${tag}/${name}`,
 });
 
 const release = (tag: string, assets = [asset('taniere-du-code-windows-x64-setup.exe')], extra = {}) => ({
@@ -44,6 +44,43 @@ describe('installateurs de l\'application de bureau', () => {
     expect(pickDesktopRelease([])).toBeNull();
     expect(pickDesktopRelease({ message: 'API rate limit exceeded' })).toBeNull();
     expect(pickDesktopRelease([release('bureau-v0.2.0', [asset('autre.zip')])])).toBeNull();
+  });
+
+  it('sépare les releases de Plume et celles de La tanière du code', () => {
+    const plume = (name: string) => asset(name, 4_000_000, 'plume-v0.1.0');
+    const releases = [
+      release('bureau-v0.3.0', [asset('taniere-du-code-windows-x64-setup.exe')]),
+      release('plume-v0.1.0', [
+        plume('plume-windows-x64-setup.exe'),
+        plume('plume-macos-universal.dmg'),
+        plume('plume-linux-x86_64.AppImage'),
+        plume('plume-linux-amd64.deb'),
+        // Un fichier de l'autre application dans la release de Plume n'est pas proposé.
+        plume('taniere-du-code-windows-x64-setup.exe'),
+      ]),
+    ];
+    const picked = pickDesktopRelease(releases, 'plume');
+    expect(picked?.version).toBe('0.1.0');
+    expect(picked?.downloads.map((item) => item.file)).toEqual([
+      'plume-windows-x64-setup.exe',
+      'plume-macos-universal.dmg',
+      'plume-linux-x86_64.AppImage',
+      'plume-linux-amd64.deb',
+    ]);
+    expect(pickDesktopRelease(releases)?.version).toBe('0.3.0');
+    expect(pickDesktopRelease([releases[0]], 'plume')).toBeNull();
+  });
+
+  it('construit les liens d\'une version connue quand GitHub ne répond pas', () => {
+    const expected = expectedDesktopRelease('plume', '0.1.0');
+    expect(expected.pageUrl).toBe('https://github.com/ClementBraunNSI/Nsi-app/releases/tag/plume-v0.1.0');
+    expect(expected.downloads[0]).toMatchObject({
+      system: 'windows',
+      main: true,
+      url: 'https://github.com/ClementBraunNSI/Nsi-app/releases/download/plume-v0.1.0/plume-windows-x64-setup.exe',
+      size: 0,
+    });
+    expect(expected.downloads).toHaveLength(4);
   });
 
   it('écrit la taille en Mo', () => {
