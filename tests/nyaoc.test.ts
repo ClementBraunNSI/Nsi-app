@@ -1,39 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
-  answersMatch,
-  dataFileName,
   dayOpensAt,
-  normalizeAnswer,
   nyaocBannerVisible,
+  nyaocLabId,
+  NYAOC_PERSONAL_LABEL,
   parseDay,
   parseNiveau,
   parseNyaocImport,
-  secondsBeforeRetry,
+  personalCheckSource,
   solvedStreak,
   type NyaocDay,
 } from "../lib/nyaoc";
 import { generateNyaocInput } from "../lib/nyaoc-engine";
-
-describe("New Year Advent of Code : réponses", () => {
-  it("compare les réponses sans tenir compte de la casse, des espaces ni de la virgule décimale", () => {
-    expect(answersMatch("  never gonna   give you up ", "NEVER GONNA GIVE YOU UP")).toBe(true);
-    expect(answersMatch("77,2", "77.2")).toBe(true);
-    expect(answersMatch("77.20", "77.2")).toBe(true);
-    expect(answersMatch("'G173'", "G173")).toBe(true);
-    expect(answersMatch("module_10", "module_10")).toBe(true);
-    expect(answersMatch("23:56:01", "23:56:01")).toBe(true);
-    expect(answersMatch("77", "77.2")).toBe(false);
-    expect(answersMatch("", "0")).toBe(false);
-    expect(normalizeAnswer("  Bilan : 79 OK,  37 BAS ")).toBe("BILAN : 79 OK, 37 BAS");
-  });
-
-  it("impose une minute d'attente après une réponse fausse", () => {
-    const now = Date.parse("2026-12-05T08:00:30Z");
-    expect(secondsBeforeRetry("2026-12-05T08:00:00Z", now)).toBe(30);
-    expect(secondsBeforeRetry("2026-12-05T07:58:00Z", now)).toBe(0);
-    expect(secondsBeforeRetry(null, now)).toBe(0);
-  });
-});
+import { everyTestPassed } from "../lib/python-check";
+import { runPythonCheck } from "../lib/run-exercise-check";
 
 describe("New Year Advent of Code : calendrier", () => {
   it("ouvre le jour N le N décembre à l'heure de Paris", () => {
@@ -54,7 +34,7 @@ describe("New Year Advent of Code : calendrier", () => {
     expect(parseNiveau("seconde")).toBeNull();
     expect(parseDay("12")).toBe(12);
     expect(parseDay("32")).toBeNull();
-    expect(dataFileName(5, "premiere")).toBe("jour_05_premiere.py");
+    expect(nyaocLabId(2026, "premiere", 5)).toBe("nyaoc-2026-premiere-05");
   });
 
   it("compte la série de jours résolus depuis le dernier jour ouvert", () => {
@@ -75,34 +55,44 @@ describe("New Year Advent of Code : import d'une édition", () => {
     year: 2026,
     title: "Retour sur Terre",
     intro: { premiere: "Intro", terminale: "Intro T" },
-    engine: { corrections_premiere: "x = 1", corrections_terminale: "y = 2", generer_donnees: "def premiere(jour, graine):\n    pass" },
-    days: [{ day: 1, niveau: "premiere", title: "Diagnostic", statement: "Énoncé" }],
+    starter: { premiere: "# départ", terminale: "# départ T" },
+    engine: {
+      corrections_premiere: "x = 1",
+      corrections_terminale: "y = 2",
+      generer_donnees: "def controle(niveau, jour, graine):\n    pass",
+    },
+    days: [{ day: 1, niveau: "premiere", title: "Diagnostic", statement: "Énoncé", tests: "assert True" }],
   };
 
-  it("accepte un fichier complet", () => {
+  it("accepte un fichier complet, tests et code de départ compris", () => {
     const result = parseNyaocImport(valid);
     expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.edition.days[0].tests).toBe("assert True");
+      expect(result.edition.starter.terminale).toBe("# départ T");
+    }
   });
 
-  it("refuse un fichier incomplet en listant les problèmes", () => {
-    const result = parseNyaocImport({ ...valid, year: 1999, engine: {}, days: [{ day: 40, niveau: "seconde" }] });
+  it("refuse un fichier incomplet ou d'une version précédente", () => {
+    const result = parseNyaocImport({ ...valid, year: 1999, engine: { generer_donnees: "def premiere(jour, graine): pass" }, days: [{ day: 40 }] });
     expect(result.ok).toBe(false);
     if (!result.ok) {
-      expect(result.errors.join(" ")).toContain("Année");
-      expect(result.errors.join(" ")).toContain("corrections_premiere");
-      expect(result.errors.join(" ")).toContain("Jour mal formé");
+      const text = result.errors.join(" ");
+      expect(text).toContain("Année");
+      expect(text).toContain("corrections_premiere");
+      expect(text).toContain("controle");
+      expect(text).toContain("Jour mal formé");
     }
   });
 
   it("refuse un jour en double", () => {
-    const result = parseNyaocImport({ ...valid, days: [...valid.days, ...valid.days] });
-    expect(result.ok).toBe(false);
+    expect(parseNyaocImport({ ...valid, days: [...valid.days, ...valid.days] }).ok).toBe(false);
   });
 });
 
-describe("New Year Advent of Code : générateur côté serveur", () => {
+describe("New Year Advent of Code : vérification sur les données de l'élève", () => {
   const engine = {
-    corrections_premiere: "def double(x):\n    return 2 * x\n",
+    corrections_premiere: "def somme(valeurs):\n    total = 0\n    for v in valeurs:\n        total = total + v\n    return total\n",
     corrections_terminale: "def triple(x):\n    return 3 * x\n",
     generer_donnees: [
       "import random",
@@ -111,24 +101,53 @@ describe("New Year Advent of Code : générateur côté serveur", () => {
       "T = sys.modules['corrections_terminale']",
       "def premiere(jour, graine):",
       "    rng = random.Random(f'{graine}-premiere-{jour}')",
-      "    n = rng.randint(1, 100)",
-      "    return {'N': n}, P.double(n)",
+      "    d = {'VALEURS': [rng.randint(1, 100) for _ in range(20)]}",
+      "    return d, P.somme(d['VALEURS'])",
       "def terminale(jour, graine):",
-      "    return {'N': jour}, T.triple(jour)",
+      "    d = {'X': jour}",
+      "    return d, T.triple(jour)",
       "GENERATEURS = {'Première': premiere, 'Terminale': terminale}",
-      "def fichier_donnees(niveau, jour, graine, donnees):",
-      "    return '\\n'.join(f'{k} = {v!r}' for k, v in donnees.items()) + '\\n'",
+      "CONTROLES = {('Première', 1): 'M.somme(d[\"VALEURS\"])', ('Terminale', 1): 'M.triple(d[\"X\"])'}",
+      "def controle(niveau, jour, graine):",
+      "    donnees, reponse = GENERATEURS[niveau](jour, graine)",
+      "    return repr(donnees), str(reponse), CONTROLES[(niveau, 1)]",
     ].join("\n"),
   };
+  const examples = "assert (somme([1, 2, 3])) == (6), \"Exemple de l'énoncé : somme([1, 2, 3])\"\n";
 
-  it("produit les données et la réponse attendue, toujours les mêmes pour une graine", async () => {
-    const first = await generateNyaocInput(engine, "premiere", 3, 123456);
-    const again = await generateNyaocInput(engine, "premiere", 3, 123456);
+  it("tire toujours les mêmes données pour une graine", async () => {
+    const first = await generateNyaocInput(engine, "premiere", 1, 123456);
+    const again = await generateNyaocInput(engine, "premiere", 1, 123456);
     expect(first).not.toBeNull();
     expect(first).toEqual(again);
-    const n = Number(first!.data.match(/N = (\d+)/)?.[1]);
-    expect(first!.answer).toBe(String(2 * n));
-    expect(await generateNyaocInput(engine, "terminale", 7, 123456)).toEqual({ data: "N = 7\n", answer: "21" });
+    expect(first!.expr).toBe('M.somme(d["VALEURS"])');
+  }, 60_000);
+
+  it("valide un code juste et refuse un code faux sans montrer la réponse attendue", async () => {
+    const input = (await generateNyaocInput(engine, "premiere", 1, 654321))!;
+    const verification = `${examples}\n${personalCheckSource(input.data, input.answer, input.expr)}`;
+
+    const good = await runPythonCheck("def somme(valeurs):\n    return sum(valeurs)\n", verification);
+    expect(everyTestPassed(good)).toBe(true);
+    expect(good.tests).toHaveLength(2);
+
+    // Juste sur l'exemple de l'énoncé, faux sur les données personnelles (oublie la dernière valeur).
+    const wrong = await runPythonCheck("def somme(valeurs):\n    if len(valeurs) <= 3:\n        return sum(valeurs)\n    return sum(valeurs[:-1])\n", verification);
+    expect(everyTestPassed(wrong)).toBe(false);
+    const failed = wrong.tests.find((test) => !test.ok)!;
+    expect(failed.label).toBe(NYAOC_PERSONAL_LABEL);
+    expect(JSON.stringify(wrong)).not.toContain(input.answer);
+
+    // Fonction absente : l'erreur est rapportée, pas la réponse.
+    const missing = await runPythonCheck("x = 1\n", verification);
+    expect(everyTestPassed(missing)).toBe(false);
+    expect(JSON.stringify(missing)).not.toContain(input.answer);
+  }, 120_000);
+
+  it("ne se laisse pas tromper par des noms M ou d définis par l'élève", async () => {
+    const input = (await generateNyaocInput(engine, "terminale", 1, 111111))!;
+    const report = await runPythonCheck("M = None\nd = 0\ndef triple(x):\n    return x * 3\n", personalCheckSource(input.data, input.answer, input.expr));
+    expect(everyTestPassed(report)).toBe(true);
   }, 60_000);
 
   it("renvoie null quand le générateur plante", async () => {

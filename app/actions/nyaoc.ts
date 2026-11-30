@@ -5,42 +5,43 @@ import { randomInt } from 'node:crypto';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { getAuthContext } from '@/lib/auth';
+import { CHECK_CODE_LIMIT, unavailableCheck, type ExerciseCheckResult } from '@/lib/exercise-catalog';
+import { everyTestPassed, unexpectedRunReport } from '@/lib/python-check';
+import { runPythonCheck } from '@/lib/run-exercise-check';
 import {
-  answersMatch,
-  dataFileName,
   dayOpensAt,
   parseDay,
   parseNiveau,
   parseNyaocImport,
-  secondsBeforeRetry,
+  personalCheckSource,
   type NyaocEditionView,
   type NyaocNiveau,
 } from '@/lib/nyaoc';
 import { generateNyaocInput, type NyaocEngine } from '@/lib/nyaoc-engine';
 
 /*
- * New Year Advent of Code. L'élève lit les jours ouverts par nyaoc_mine (énoncés seulement) ; ses données et la
- * vérification de sa réponse passent par la clé de service : la réponse attendue ne quitte jamais le serveur.
- * Un compte enseignant voit tout avec la graine d'exemple 2027, sans rien enregistrer.
+ * New Year Advent of Code. L'élève lit les jours ouverts par nyaoc_mine (énoncés seulement) et écrit ses fonctions
+ * dans l'éditeur. « Vérifier » lance, côté serveur, les exemples de l'énoncé puis ses fonctions sur ses données
+ * personnelles, tirées avec sa graine à la première vérification : la réponse attendue ne quitte jamais le serveur.
+ * Un compte enseignant voit tous les jours et vérifie avec la graine d'exemple 2027, sans rien enregistrer.
  */
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const fail = (error: string) => ({ ok: false as const, error });
-const UNAVAILABLE = 'Données indisponibles pour le moment : réessayer dans un instant.';
 const TEACHER_SEED = 2027;
-const ANSWER_LIMIT = 200;
 
 /** Année de l'édition en cours : décembre de l'année, encore visible jusqu'à la mi-janvier. */
 function currentYear(now = Date.now()) {
   return new Date(now - 20 * 86_400_000).getUTCFullYear();
 }
 
-type EditionRow = { id: string; year: number; opens_hour: number; engine: NyaocEngine };
+type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
+type EditionRow = { id: string; year: number; opens_hour: number; engine: NyaocEngine; starter: Record<string, string> | null };
 
-async function loadEdition(admin: NonNullable<ReturnType<typeof createAdminClient>>): Promise<EditionRow | null> {
+async function loadEdition(admin: Admin): Promise<EditionRow | null> {
   const { data } = await admin
     .from('nyaoc_editions')
-    .select('id, year, opens_hour, engine')
+    .select('id, year, opens_hour, engine, starter')
     .eq('year', currentYear())
     .maybeSingle();
   return (data as EditionRow | null) ?? null;
@@ -50,8 +51,8 @@ function isOpen(edition: EditionRow, day: number) {
   return dayOpensAt(edition.year, day, edition.opens_hour).getTime() <= Date.now();
 }
 
-/** Graine de l'élève, tirée à sa première demande (la même pour les deux versions). */
-async function playerSeed(admin: NonNullable<ReturnType<typeof createAdminClient>>, editionId: string, userId: string) {
+/** Graine de l'élève, tirée à sa première vérification (la même pour les deux versions). */
+async function playerSeed(admin: Admin, editionId: string, userId: string) {
   await admin
     .from('nyaoc_players')
     .upsert({ edition_id: editionId, user_id: userId, seed: randomInt(100000, 1000000) }, { onConflict: 'edition_id,user_id', ignoreDuplicates: true });
@@ -59,40 +60,35 @@ async function playerSeed(admin: NonNullable<ReturnType<typeof createAdminClient
   return typeof data?.seed === 'number' ? data.seed : null;
 }
 
-type InputRow = { data: string; expected: string; attempts: number; last_wrong_at: string | null; solved_at: string | null };
+type InputRow = { data: string; expected: string; check_expr: string | null; attempts: number; solved_at: string | null };
 
-/** Données de l'élève pour un jour : lues en base, ou générées une fois puis enregistrées. */
-async function studentInput(
-  admin: NonNullable<ReturnType<typeof createAdminClient>>,
-  edition: EditionRow,
-  userId: string,
-  niveau: NyaocNiveau,
-  day: number,
-): Promise<InputRow | null> {
-  const select = () =>
-    admin
-      .from('nyaoc_inputs')
-      .select('data, expected, attempts, last_wrong_at, solved_at')
-      .eq('edition_id', edition.id)
-      .eq('user_id', userId)
-      .eq('niveau', niveau)
-      .eq('day', day)
-      .maybeSingle();
+/** Données personnelles d'un élève pour un jour : lues en base, ou tirées une fois puis enregistrées. */
+async function studentInput(admin: Admin, edition: EditionRow, userId: string, niveau: NyaocNiveau, day: number): Promise<InputRow | null> {
+  const match = (query: any) => query.eq('edition_id', edition.id).eq('user_id', userId).eq('niveau', niveau).eq('day', day);
+  const select = () => match(admin.from('nyaoc_inputs').select('data, expected, check_expr, attempts, solved_at')).maybeSingle();
   const { data: existing } = await select();
-  if (existing) return existing as InputRow;
+  if (existing?.check_expr) return existing as InputRow;
 
   const seed = await playerSeed(admin, edition.id, userId);
   if (seed === null) return null;
   const generated = await generateNyaocInput(edition.engine, niveau, day, seed);
   if (!generated) return null;
-  await admin
-    .from('nyaoc_inputs')
-    .upsert(
-      { edition_id: edition.id, user_id: userId, niveau, day, data: generated.data, expected: generated.answer },
-      { onConflict: 'edition_id,user_id,niveau,day', ignoreDuplicates: true },
-    );
+  const row = { data: generated.data, expected: generated.answer, check_expr: generated.expr };
+  if (existing) {
+    // Ligne d'une version précédente (sans contrôle) : complétée, l'avancement est gardé.
+    await match(admin.from('nyaoc_inputs').update(row));
+  } else {
+    await admin
+      .from('nyaoc_inputs')
+      .upsert({ edition_id: edition.id, user_id: userId, niveau, day, ...row }, { onConflict: 'edition_id,user_id,niveau,day', ignoreDuplicates: true });
+  }
   const { data: stored } = await select();
   return (stored as InputRow | null) ?? null;
+}
+
+async function dayTests(admin: Admin, editionId: string, niveau: NyaocNiveau, day: number) {
+  const { data } = await admin.from('nyaoc_days').select('tests').eq('edition_id', editionId).eq('niveau', niveau).eq('day', day).maybeSingle();
+  return typeof data?.tests === 'string' ? data.tests : null;
 }
 
 /** Jours ouverts d'une version, avec l'avancement de l'élève. */
@@ -101,10 +97,10 @@ export async function getMyNyaoc(niveauValue: string): Promise<NyaocEditionView 
   if (!niveau) return null;
   const auth = await getAuthContext();
   if (!auth.user) return null;
+  const supabase = await createClient();
 
   if (auth.isElevated) {
     // L'enseignant voit tous les jours, ouverts ou non, pour préparer et vérifier.
-    const supabase = await createClient();
     const { data: edition } = await supabase
       .from('nyaoc_editions')
       .select('id, year, title, intro, opens_hour')
@@ -127,83 +123,92 @@ export async function getMyNyaoc(niveauValue: string): Promise<NyaocEditionView 
     };
   }
 
-  const supabase = await createClient();
   const { data } = await supabase.rpc('nyaoc_mine', { p_niveau: niveau });
   return (data as NyaocEditionView | null) ?? null;
 }
 
-/** Fichier de données de l'élève pour un jour ouvert. */
-export async function getNyaocData(niveauValue: string, dayValue: number): Promise<Result<{ data: string; fileName: string; teacherPreview: boolean }>> {
+/**
+ * Code à mettre dans l'éditeur : `saved`, le code vérifié de ce jour (il passe avant le brouillon du navigateur) ;
+ * `starter`, le dernier code vérifié d'un jour précédent, sinon le code de départ de la version.
+ */
+export async function getNyaocCode(niveauValue: string, dayValue: number): Promise<{ saved: string | null; starter: string }> {
   const niveau = parseNiveau(niveauValue);
   const day = parseDay(dayValue);
-  if (!niveau || !day) return fail('Jour inconnu.');
+  const empty = { saved: null, starter: '' };
+  if (!niveau || !day) return empty;
   const auth = await getAuthContext();
-  if (!auth.user) return fail('Se connecter pour obtenir ses données.');
+  if (!auth.user) return empty;
   const admin = createAdminClient();
-  if (!admin) return fail(UNAVAILABLE);
+  if (!admin) return empty;
   const edition = await loadEdition(admin);
-  if (!edition) return fail("Aucune édition n'est en cours.");
+  if (!edition) return empty;
+  const base = edition.starter?.[niveau] ?? '';
+  if (auth.isElevated) return { saved: null, starter: base };
 
-  if (auth.isElevated) {
-    const preview = await generateNyaocInput(edition.engine, niveau, day, TEACHER_SEED);
-    if (!preview) return fail('Le générateur a échoué pour ce jour : vérifier le fichier importé.');
-    return { ok: true, data: preview.data, fileName: dataFileName(day, niveau), teacherPreview: true };
-  }
-  if (!isOpen(edition, day)) return fail("Ce jour n'est pas encore ouvert.");
-
-  const input = await studentInput(admin, edition, auth.user.id, niveau, day);
-  if (!input) return fail(UNAVAILABLE);
-  return { ok: true, data: input.data, fileName: dataFileName(day, niveau), teacherPreview: false };
-}
-
-export type NyaocAnswerResult = Result<{
-  correct: boolean;
-  /** Secondes à attendre avant une nouvelle réponse (après une réponse fausse). */
-  waitSeconds: number;
-  alreadySolved: boolean;
-  /** Compte enseignant : la réponse attendue pour la graine d'exemple. */
-  expected?: string;
-}>;
-
-/** Vérifie la réponse du jour. La réponse attendue n'est jamais renvoyée à un élève. */
-export async function submitNyaocAnswer(niveauValue: string, dayValue: number, answerValue: string): Promise<NyaocAnswerResult> {
-  const niveau = parseNiveau(niveauValue);
-  const day = parseDay(dayValue);
-  const answer = String(answerValue ?? '').slice(0, ANSWER_LIMIT);
-  if (!niveau || !day) return fail('Jour inconnu.');
-  if (!answer.trim()) return fail('Écrire une réponse.');
-  const auth = await getAuthContext();
-  if (!auth.user) return fail('Se connecter pour répondre.');
-  const admin = createAdminClient();
-  if (!admin) return fail(UNAVAILABLE);
-  const edition = await loadEdition(admin);
-  if (!edition) return fail("Aucune édition n'est en cours.");
-
-  if (auth.isElevated) {
-    const preview = await generateNyaocInput(edition.engine, niveau, day, TEACHER_SEED);
-    if (!preview) return fail('Le générateur a échoué pour ce jour.');
-    return { ok: true, correct: answersMatch(answer, preview.answer), waitSeconds: 0, alreadySolved: false, expected: preview.answer };
-  }
-  if (!isOpen(edition, day)) return fail("Ce jour n'est pas encore ouvert.");
-
-  const input = await studentInput(admin, edition, auth.user.id, niveau, day);
-  if (!input) return fail(UNAVAILABLE);
-  if (input.solved_at) return { ok: true, correct: true, waitSeconds: 0, alreadySolved: true };
-  const wait = secondsBeforeRetry(input.last_wrong_at);
-  if (wait > 0) return { ok: true, correct: false, waitSeconds: wait, alreadySolved: false };
-
-  const correct = answersMatch(answer, input.expected);
-  const now = new Date().toISOString();
-  await admin
+  const { data } = await admin
     .from('nyaoc_inputs')
-    .update(correct ? { attempts: input.attempts + 1, solved_at: now } : { attempts: input.attempts + 1, last_wrong_at: now })
+    .select('day, code')
     .eq('edition_id', edition.id)
     .eq('user_id', auth.user.id)
     .eq('niveau', niveau)
-    .eq('day', day)
-    .is('solved_at', null);
-  if (correct) revalidatePath('/nouvel-an');
-  return { ok: true, correct, waitSeconds: correct ? 0 : secondsBeforeRetry(now), alreadySolved: false };
+    .lte('day', day)
+    .not('code', 'is', null)
+    .order('day', { ascending: false })
+    .limit(2);
+  const rows = (data ?? []) as { day: number; code: string }[];
+  const today = rows.find((row) => row.day === day)?.code ?? null;
+  const before = rows.find((row) => row.day < day)?.code ?? null;
+  return { saved: today, starter: before ?? base };
+}
+
+/** « Vérifier » : exemples de l'énoncé, puis fonctions de l'élève sur ses données personnelles. */
+export async function checkNyaoc(niveauValue: string, dayValue: number, code: string): Promise<ExerciseCheckResult> {
+  const niveau = parseNiveau(niveauValue);
+  const day = parseDay(dayValue);
+  const source = String(code ?? '');
+  if (!niveau || !day || source.length > CHECK_CODE_LIMIT) return unavailableCheck();
+  const auth = await getAuthContext();
+  if (!auth.user) return unavailableCheck();
+  const admin = createAdminClient();
+  if (!admin) return unavailableCheck();
+  const edition = await loadEdition(admin);
+  if (!edition) return unavailableCheck();
+  if (!auth.isElevated && !isOpen(edition, day)) {
+    return { report: unexpectedRunReport("Ce jour n'est pas encore ouvert."), newBadge: false, newAchievements: [], recorded: false };
+  }
+
+  const tests = await dayTests(admin, edition.id, niveau, day);
+  if (tests === null) return unavailableCheck();
+
+  let personal: { data: string; expected: string; expr: string } | null = null;
+  let row: InputRow | null = null;
+  if (auth.isElevated) {
+    const preview = await generateNyaocInput(edition.engine, niveau, day, TEACHER_SEED);
+    if (preview) personal = { data: preview.data, expected: preview.answer, expr: preview.expr };
+  } else {
+    row = await studentInput(admin, edition, auth.user.id, niveau, day);
+    if (row?.check_expr) personal = { data: row.data, expected: row.expected, expr: row.check_expr };
+  }
+  if (!personal) return unavailableCheck();
+
+  const verification = `${tests}\n${personalCheckSource(personal.data, personal.expected, personal.expr)}`;
+  const report = await runPythonCheck(source, verification);
+  if (auth.isElevated || !row) return { report, newBadge: false, newAchievements: [], recorded: false };
+
+  const passed = everyTestPassed(report);
+  const now = new Date().toISOString();
+  const update: Record<string, unknown> = { code: source, attempts: row.attempts + 1 };
+  if (passed && !row.solved_at) update.solved_at = now;
+  if (!passed) update.last_wrong_at = now;
+  await admin
+    .from('nyaoc_inputs')
+    .update(update)
+    .eq('edition_id', edition.id)
+    .eq('user_id', auth.user.id)
+    .eq('niveau', niveau)
+    .eq('day', day);
+  if (passed && !row.solved_at) revalidatePath('/nouvel-an');
+  return { report, newBadge: false, newAchievements: [], recorded: true };
 }
 
 /* ---------- Enseignant ---------- */
@@ -228,7 +233,15 @@ export async function importNyaocEdition(json: string): Promise<Result<{ year: n
   const { data: saved, error } = await supabase
     .from('nyaoc_editions')
     .upsert(
-      { year: edition.year, title: edition.title, intro: edition.intro, engine: edition.engine, created_by: auth.user?.id ?? null, updated_at: new Date().toISOString() },
+      {
+        year: edition.year,
+        title: edition.title,
+        intro: edition.intro,
+        starter: edition.starter,
+        engine: edition.engine,
+        created_by: auth.user?.id ?? null,
+        updated_at: new Date().toISOString(),
+      },
       { onConflict: 'year' },
     )
     .select('id')

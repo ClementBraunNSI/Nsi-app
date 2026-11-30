@@ -4,7 +4,8 @@ import type { NyaocNiveau } from "./nyaoc";
 /*
  * Générateur de données du New Year Advent of Code, côté serveur seulement.
  * Les sources (corrections des deux versions et generer_donnees.py) viennent de la base ; elles tournent dans le
- * processus Pyodide isolé des vérifications. Le résultat : le fichier de données de l'élève et la réponse attendue.
+ * processus Pyodide isolé des vérifications. Résultat pour une graine : les données de l'élève (littéral Python),
+ * la réponse attendue et l'expression de contrôle qui appelle les fonctions de l'élève sur ces données.
  */
 
 export type NyaocEngine = { corrections_premiere: string; corrections_terminale: string; generer_donnees: string };
@@ -30,15 +31,13 @@ def _nsi_run(user, tests):
     _nsi_module("corrections_terminale", sources["corrections_terminale"])
     generateur = _nsi_module("generer_donnees", sources["generer_donnees"])
     niveau = "Première" if demande["niveau"] == "premiere" else "Terminale"
-    jour = int(demande["jour"])
-    graine = int(demande["graine"])
-    donnees, reponse = generateur.GENERATEURS[niveau](jour, graine)
-    return {"data": generateur.fichier_donnees(niveau, jour, graine, donnees), "answer": str(reponse)}
+    donnees, reponse, expression = generateur.controle(niveau, int(demande["jour"]), int(demande["graine"]))
+    return {"data": donnees, "answer": reponse, "expr": expression}
 `;
 
-export type NyaocInput = { data: string; answer: string };
+export type NyaocInput = { data: string; answer: string; expr: string };
 
-/** Données et réponse attendue d'une graine pour un jour et une version ; null si le générateur échoue. */
+/** Données, réponse attendue et contrôle d'une graine pour un jour et une version ; null si le générateur échoue. */
 export async function generateNyaocInput(engine: NyaocEngine, niveau: NyaocNiveau, day: number, seed: number): Promise<NyaocInput | null> {
   const result = await runTrustedPython(
     NYAOC_RUNNER,
@@ -46,7 +45,7 @@ export async function generateNyaocInput(engine: NyaocEngine, niveau: NyaocNivea
     JSON.stringify(engine),
   );
   if (!result || typeof result !== "object") return null;
-  const { data, answer } = result as Record<string, unknown>;
-  if (typeof data !== "string" || typeof answer !== "string" || !data.trim() || !answer.trim()) return null;
-  return { data, answer: answer.trim() };
+  const { data, answer, expr } = result as Record<string, unknown>;
+  if (typeof data !== "string" || typeof answer !== "string" || typeof expr !== "string" || !data.trim() || !expr.trim()) return null;
+  return { data, answer: answer.trim(), expr };
 }

@@ -17,7 +17,7 @@ export default async function AdminNyaocPage() {
       <PageHeader
         eyebrow="Événement de décembre"
         title="New Year Advent of Code"
-        description="Un problème par jour du 1er au 31 décembre, ouvert à 7 h, en version Première ou Terminale au choix de l'élève. Énoncés, générateur et corrections restent en base ; chaque élève reçoit ses propres données."
+        description="Un problème par jour du 1er au 31 décembre, ouvert à 7 h, en version Première ou Terminale au choix de l'élève. Énoncés, tests, générateur et corrections restent en base ; à chaque vérification, les fonctions de l'élève sont testées sur les exemples puis sur ses données personnelles."
       />
 
       <section className="mt-6 grid gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Rocket } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { getMyNyaoc } from "@/app/actions/nyaoc";
+import { getMyNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { DsMarkdown } from "@/components/ds/DsMarkdown";
 import NyaocDayWork from "@/components/nyaoc/NyaocDayWork";
@@ -27,7 +27,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
     <PageHeader
       eyebrow="Du 1er au 31 décembre"
       title={edition?.title ?? "New Year Advent of Code"}
-      description="Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème par jour, une réponse à trouver avec ses propres données. Chaque version peut être choisie librement."
+      description="Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
       media={<Image src="/images/fox_astronaute.png" alt="" width={160} height={151} priority />}
       actions={
         <nav className={styles.levels} aria-label="Version">
@@ -62,6 +62,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
   const requested = parseDay(params.jour);
   const selectedDay = requested && byDay.has(requested) ? requested : latest;
   const selected = selectedDay ? byDay.get(selectedDay) ?? null : null;
+  const code = selected ? await getNyaocCode(niveau, selected.day) : null;
   const solvedCount = edition.days.filter((day) => day.mine?.solvedAt).length;
   const streak = solvedStreak(edition.days);
   const teacher = auth.isElevated;
@@ -123,10 +124,13 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
               <DsMarkdown source={selected.statement} />
               <NyaocDayWork
                 key={`${niveau}-${selected.day}`}
+                year={edition.year}
                 niveau={niveau}
                 day={selected.day}
+                title={selected.title}
                 solved={Boolean(selected.mine?.solvedAt)}
-                lastWrongAt={selected.mine?.lastWrongAt ?? null}
+                savedCode={code?.saved ?? null}
+                starterCode={code?.starter ?? ""}
                 teacher={teacher}
               />
             </>

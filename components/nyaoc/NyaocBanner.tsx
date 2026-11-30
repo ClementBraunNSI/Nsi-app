@@ -17,8 +17,8 @@ export default function NyaocBanner({ className = "" }: { className?: string }) 
           New Year Advent of Code : retour sur Terre
         </span>
         <span className={styles.bannerText}>
-          Six astronautes doivent quitter la station Aurore et se poser avant minuit. Un problème Python par jour, avec ses
-          propres données. Chaque version est ouverte à tous.
+          Six astronautes doivent quitter la station Aurore et se poser avant minuit. Un problème Python par jour, à
+          résoudre dans l&apos;éditeur du site. Chaque version est ouverte à tous.
         </span>
       </span>
       <span className={styles.bannerButtons}>

@@ -243,51 +243,15 @@ a.cell:hover {
   border-top: 1px solid var(--border);
 }
 
-.dataBox {
-  width: 100%;
-  min-height: 9rem;
-  max-height: 16rem;
-  padding: 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--fg);
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.75rem;
-  white-space: pre;
-  overflow: auto;
-}
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-}
 
-.input {
-  flex: 1 1 14rem;
-  min-width: 0;
-  padding: 0.6rem 0.8rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 0.9rem;
-}
 
 .message {
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-.message.isGood {
-  color: #15803d;
-}
 
-.message.isBad {
-  color: #b91c1c;
-}
 
 .solved {
   padding: 0.8rem 1rem;
