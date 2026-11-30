@@ -11,6 +11,8 @@ import type { HomeDashboard } from "@/app/actions/home";
 import SplashText from "@/components/SplashText";
 import { AnimatedFox } from "@/components/home/AnimatedFox";
 import { GAME_NAME } from "@/app/foxtest/academy/meta";
+import NyaocBanner from "@/components/nyaoc/NyaocBanner";
+import { nyaocBannerVisible } from "@/lib/nyaoc";
 import type { HomeLevel } from "./HomeView";
 
 export type HomeSearch = {
@@ -277,6 +279,9 @@ export default function HomeMobile({ levels, dashboard, signedIn = false, privat
           })}
         </ol>
       </section>
+
+      {/* New Year Advent of Code : élève connecté, de fin novembre à mi-janvier. */}
+      {signedIn && nyaocBannerVisible() ? <NyaocBanner className="hm-section" /> : null}
 
       <section className="hm-section">
         <h2 className="hm-h2">

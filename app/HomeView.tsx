@@ -16,6 +16,8 @@ import { GAME_NAME } from "@/app/foxtest/academy/meta";
 import HomeMobile from "./HomeMobile";
 import { BugReportButton } from "@/components/bugs/BugReportButton";
 import { RenartSubmitButton } from "@/components/chasse/RenartSubmitButton";
+import NyaocBanner from "@/components/nyaoc/NyaocBanner";
+import { nyaocBannerVisible } from "@/lib/nyaoc";
 
 export type HomeLevel = {
   folder: string;
@@ -378,6 +380,9 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
               })}
             </div>
           </section>
+
+          {/* New Year Advent of Code : élève connecté, de fin novembre à mi-janvier. */}
+          {signedIn && nyaocBannerVisible() ? <NyaocBanner /> : null}
 
           <section className="mt-16">
             <h2 className="text-2xl font-semibold text-[var(--fg)] mb-5 tracking-tight">

@@ -135,7 +135,14 @@ async function takeRunner(): Promise<Runner> {
   return runner;
 }
 
-function runPythonProcess(userCode: string, verification: string, packages: string[], runner: Runner, mode: 'check' | 'compile' = 'check'): Promise<string> {
+function runPythonProcess(
+  userCode: string,
+  verification: string,
+  packages: string[],
+  runner: Runner,
+  mode: 'check' | 'compile' = 'check',
+  runnerSource: string = PYTHON_CHECK_RUNNER,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const { child } = runner;
     const chunks: Buffer[] = [];
@@ -175,8 +182,25 @@ function runPythonProcess(userCode: string, verification: string, packages: stri
       if (code === 0) finish(null, stdout);
       else finish(new Error('python'), stdout);
     });
-    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages, mode }));
+    child.stdin.end(JSON.stringify({ runner: runnerSource, user: userCode, tests: verification, packages, mode }));
   });
+}
+
+/**
+ * Programme Python de confiance (écrit par l'enseignant, jamais par un élève) lancé dans le même processus isolé :
+ * `runnerSource` doit importer json et définir `_nsi_run(user, tests)`, dont le résultat est renvoyé en JSON.
+ * Sert au générateur de données du New Year Advent of Code. Renvoie null si le programme échoue.
+ */
+export async function runTrustedPython(runnerSource: string, user: string, tests: string): Promise<unknown> {
+  const runner = await takeRunner();
+  try {
+    const stdout = await runPythonProcess(user, tests, [], runner, 'check', runnerSource);
+    return JSON.parse(stdout.trim());
+  } catch {
+    return null;
+  } finally {
+    if (runner.child.exitCode === null) runner.child.kill('SIGKILL');
+  }
 }
 
 export async function runPythonCheck(
