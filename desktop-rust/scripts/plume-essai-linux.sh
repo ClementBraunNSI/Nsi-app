@@ -20,7 +20,10 @@ chmod +x "$appimage"
 
 annoncer() { # niveau (notice, error), message
   echo "$2"
-  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::$1 title=Plume, $nom::$2"; fi
+  # Titre d'annotation : virgules et deux-points codés, sinon GitHub coupe le titre.
+  local titre="Plume sur $nom"
+  titre=${titre//,/%2C}
+  if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::$1 title=${titre//:/%3A}::$2"; fi
 }
 
 # Écran virtuel, bus de session (comme sur un bureau) et profil vierge.

@@ -48,7 +48,7 @@ Mesures dans WebKit sur un Mac récent (un ordinateur de salle de classe est 3 �
 
 Le workflow `.github/workflows/plume.yml` construit Plume sur les machines de GitHub :
 
-- à chaque envoi sur `main` qui touche Plume : AppImage et paquet `.deb` pour Linux, essai de l'AppImage sur un écran virtuel, puis release `plume-v<version>` si cette version n'est pas encore publiée. L'essai sur Ubuntu 22.04 et 24.04 conditionne la publication ; ceux sur la dernière Ubuntu, Debian 12 et 13 et Fedora (en conteneur, sans FUSE) renseignent sans bloquer ;
+- à chaque envoi sur `main` qui touche Plume : AppImage et paquet `.deb` pour Linux, essai de l'AppImage sur un écran virtuel, puis release `plume-v<version>` si cette version n'est pas encore publiée. L'essai sur Ubuntu 22.04 et 24.04 conditionne la publication ; ceux sur la dernière Ubuntu, Debian 12 (sans OpenGL ES) et 13 et Fedora (en conteneur, sans FUSE) renseignent sans bloquer ;
 - à la main (onglet **Actions**, **Plume**, **Run workflow**, « linux, windows, macos ») : aussi les installateurs Windows et macOS, ajoutés à la release de la version en cours.
 
 Une version publiée n'est jamais remplacée : pour publier une correction, changer `version` dans `src-tauri/tauri.conf.json` et `src-tauri/Cargo.toml`. La release n'est pas marquée « Latest » : la page du dépôt garde en avant l'application « La tanière du code ».
@@ -64,9 +64,9 @@ Un seul fichier, sans installation ni droits d'administrateur :
 2. le rendre exécutable : clic droit, Propriétés, « Autoriser l'exécution du fichier comme un programme », ou `chmod +x plume-linux-x86_64.AppImage` ;
 3. l'ouvrir d'un double clic.
 
-Conditions : processeur x86_64, Ubuntu 22.04, Debian 12 ou plus récent (glibc 2.35), et FUSE, présent sur les bureaux Linux. Le brouillon en cours, le thème et les défis réussis sont gardés dans `~/.local/share/info.clementbraun.taniere.plume/`.
+Conditions : processeur x86_64, Ubuntu 22.04, Debian 12 ou plus récent (glibc 2.35), FUSE et les bibliothèques graphiques `libEGL` et `libGL`, présents sur tout bureau Linux. Si OpenGL ES (`libGLESv2`) manque, comme sur certains bureaux légers (Xfce, LXDE), Plume dessine sans accélération graphique au lieu de s'arrêter. Le brouillon en cours, le thème et les défis réussis sont gardés dans `~/.local/share/info.clementbraun.taniere.plume/`.
 
 En cas de problème :
 - **« AppImages require FUSE to run »** : lancer `./plume-linux-x86_64.AppImage --appimage-extract-and-run`. L'AppImage se décompresse alors à chaque lancement, ce qui prend quelques secondes de plus.
-- **Fenêtre vide** : avec le pilote NVIDIA propriétaire, Plume règle déjà `WEBKIT_DISABLE_DMABUF_RENDERER=1`. Sur d'autres cartes graphiques ou dans une machine virtuelle, lancer `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./plume-linux-x86_64.AppImage`, puis, si le problème reste, `WEBKIT_DISABLE_COMPOSITING_MODE=1 ./plume-linux-x86_64.AppImage`.
+- **Fenêtre vide** : avec le pilote NVIDIA propriétaire, Plume règle déjà `WEBKIT_DISABLE_DMABUF_RENDERER=1`, et sans OpenGL ES `WEBKIT_DISABLE_COMPOSITING_MODE=1`. Sur d'autres cartes graphiques ou dans une machine virtuelle, lancer `WEBKIT_DISABLE_DMABUF_RENDERER=1 ./plume-linux-x86_64.AppImage`, puis, si le problème reste, `WEBKIT_DISABLE_COMPOSITING_MODE=1 ./plume-linux-x86_64.AppImage`.
 - **Parc de machines** : le paquet `.deb` installe Plume pour tous les comptes (`sudo apt install ./plume-linux-amd64.deb`). Il utilise le WebKitGTK du système, déjà chargé en mémoire : le lancement est plus rapide qu'avec l'AppImage.

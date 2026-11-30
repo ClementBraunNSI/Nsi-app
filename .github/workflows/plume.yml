@@ -147,15 +147,20 @@ jobs:
           - nom: Ubuntu (dernière version)
             image: ubuntu:latest
             paquets: apt
-          - nom: Debian 12
+            gles: true
+          # Bureau léger sans OpenGL ES : Plume doit dessiner sans accélération graphique.
+          - nom: Debian 12 sans OpenGL ES
             image: debian:12
             paquets: apt
+            gles: false
           - nom: Debian 13
             image: debian:13
             paquets: apt
+            gles: true
           - nom: Fedora
             image: fedora:latest
             paquets: dnf
+            gles: true
     steps:
       - uses: actions/checkout@v4
         with:
@@ -166,11 +171,12 @@ jobs:
           name: plume-linux
           path: essai
 
+      # L'image de GitHub est celle d'un serveur : bibliothèques graphiques d'un bureau Ubuntu ajoutées.
       - name: Outils (Ubuntu 24.04)
         if: ${{ !matrix.image }}
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb xdotool imagemagick
+          sudo apt-get install -y xvfb xdotool imagemagick libegl1 libgl1 libgles2
           command -v fusermount >/dev/null || command -v fusermount3 >/dev/null || sudo apt-get install -y fuse3
 
       # Dans un conteneur, sans FUSE : l'AppImage se décompresse à chaque lancement. Les paquets installés sont ceux
@@ -188,6 +194,7 @@ jobs:
           dnf=(xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon procps-ng util-linux mesa-libGL mesa-libEGL mesa-dri-drivers
             mesa-libgbm libdrm libwayland-client libX11-xcb harfbuzz fribidi fontconfig freetype expat gmp libgpg-error libcom_err
             dejavu-sans-fonts)
+          if [ "${{ matrix.gles }}" = true ]; then apt+=(libgles2); dnf+=(libglvnd-gles); fi
           case "${{ matrix.paquets }}" in
             apt) installer="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ${apt[*]}" ;;
             dnf) installer="dnf -y -q install ${dnf[*]}" ;;

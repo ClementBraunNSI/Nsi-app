@@ -179,16 +179,43 @@ fn confirmer_fermeture(window: &tauri::Window) {
         });
 }
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
-    // Linux, pilote NVIDIA propriétaire : le rendu DMA-BUF de WebKitGTK y laisse souvent la fenêtre vide. Un réglage
-    // déjà présent sur l'ordinateur est respecté.
-    if cfg!(target_os = "linux")
-        && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none()
-        && Path::new("/proc/driver/nvidia/version").exists()
-    {
+/// Bibliothèque que l'ordinateur sait charger (chemins habituels du système).
+#[cfg(unix)]
+fn bibliotheque_presente(nom: &std::ffi::CStr) -> bool {
+    // SAFETY : la bibliothèque est seulement chargée puis libérée, aucune de ses fonctions n'est appelée.
+    unsafe {
+        let poignee = libc::dlopen(nom.as_ptr(), libc::RTLD_LAZY | libc::RTLD_LOCAL);
+        if poignee.is_null() {
+            return false;
+        }
+        libc::dlclose(poignee);
+    }
+    true
+}
+
+/// Linux : réglages de WebKitGTK selon l'ordinateur, avant l'ouverture de la fenêtre. Un réglage déjà présent dans
+/// l'environnement est respecté.
+#[cfg(unix)]
+fn regler_webkit() {
+    if !cfg!(target_os = "linux") {
+        return;
+    }
+    let libre = |variable: &str| std::env::var_os(variable).is_none();
+    // Pilote NVIDIA propriétaire : le rendu DMA-BUF y laisse souvent la fenêtre vide.
+    if libre("WEBKIT_DISABLE_DMABUF_RENDERER") && Path::new("/proc/driver/nvidia/version").exists() {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
+    // WebKitGTK dessine avec OpenGL ES et s'arrête net si la bibliothèque manque, ce qui arrive sur des bureaux
+    // légers (Xfce, LXDE) : il dessine alors sans accélération graphique.
+    if libre("WEBKIT_DISABLE_COMPOSITING_MODE") && !bibliotheque_presente(c"libGLESv2.so.2") {
+        std::env::set_var("WEBKIT_DISABLE_COMPOSITING_MODE", "1");
+    }
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    #[cfg(unix)]
+    regler_webkit();
 
     let etat = Etat::default();
     // Windows et Linux : fichier passé en argument par « Ouvrir avec ».
