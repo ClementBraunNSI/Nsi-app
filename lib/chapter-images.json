@@ -6,29 +6,29 @@
     "representation_de_base": "/images/chapitres/0/chap_representation-de-base.png"
   },
   "1": {
-    "donnees structurees": "/images/chapitres/1/chap_donnees-structurees.png",
+    "donnees structurees": "/images/chapitres/1/chap_donnees-structurees-v2.png",
     "intelligence artificielle": "/images/chapitres/1/chap_intelligence-artificielle.png",
     "internet": "/images/chapitres/1/chap_internet.png",
     "localisation": "/images/chapitres/1/chap_localisation.png",
-    "micro-controleurs": "/images/chapitres/1/chap_micro-controleurs.png",
-    "photographie numerique": "/images/chapitres/1/chap_photographie-numerique.png",
+    "micro-controleurs": "/images/chapitres/1/chap_micro-controleurs-v2.png",
+    "photographie numerique": "/images/chapitres/1/chap_photographie-numerique-v2.png",
     "programmation python": "/images/chapitres/1/chap_programmation-python.png",
     "reseaux sociaux": "/images/chapitres/1/chap_reseaux-sociaux.png",
     "web": "/images/chapitres/1/chap_web.png"
   },
   "2": {
-    "algorithmique": "/images/chapitres/2/chap_algorithmique.png",
-    "architecture materielle": "/images/chapitres/2/chap_architecture-materielle.png",
-    "dictionnaires et tables": "/images/chapitres/2/chap_dictionnaires-et-tables.png",
+    "algorithmique": "/images/chapitres/2/chap_algorithmique-v2.png",
+    "architecture materielle": "/images/chapitres/2/chap_architecture-materielle-v2.png",
+    "dictionnaires et tables": "/images/chapitres/2/chap_dictionnaires-et-tables-v2.png",
     "histoire": "/images/chapitres/2/chap_histoire.png",
     "introduction a python": "/images/chapitres/2/chap_introduction-a-python.png",
-    "programmation orientee objet": "/images/chapitres/2/chap_programmation-orientee-objet.png",
+    "programmation orientee objet": "/images/chapitres/2/chap_programmation-orientee-objet-v2.png",
     "projets": "/images/chapitres/2/chap_projets.png",
-    "representation des donnees": "/images/chapitres/2/chap_representation-des-donnees.png",
-    "reseaux et internet": "/images/chapitres/2/chap_reseaux-et-internet.png",
-    "structures de donnees lineaires": "/images/chapitres/2/chap_structures-de-donnees-lineaires.png",
-    "systemes d'exploitation": "/images/chapitres/2/chap_systemes-d-exploitation.png",
-    "web et interaction": "/images/chapitres/2/chap_web-et-interaction.png"
+    "representation des donnees": "/images/chapitres/2/chap_representation-des-donnees-v2.png",
+    "reseaux et internet": "/images/chapitres/2/chap_reseaux-et-internet-v2.png",
+    "structures de donnees lineaires": "/images/chapitres/2/chap_structures-de-donnees-lineaires-v2.png",
+    "systemes d'exploitation": "/images/chapitres/2/chap_systemes-d-exploitation-v2.png",
+    "web et interaction": "/images/chapitres/2/chap_web-et-interaction-v2.png"
   },
   "3": {
     "algorithmique": "/images/chapitres/3/chap_algorithmique.png",
@@ -56,6 +56,6 @@
   "particuliers": {
     "bases de python": "/images/chapitres/particuliers/chap_bases-de-python.png",
     "programmation fonctionnelle": "/images/chapitres/particuliers/chap_programmation-fonctionnelle.png",
-    "programmation orientee objet": "/images/chapitres/particuliers/chap_programmation-orientee-objet.png"
+    "programmation orientee objet": "/images/chapitres/particuliers/chap_programmation-orientee-objet-v2.png"
   }
 }

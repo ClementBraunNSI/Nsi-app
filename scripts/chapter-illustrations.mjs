@@ -127,12 +127,22 @@ const prop = (name) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><g transform="translate(-58 -224) scale(1.4)">${PROPS[name]()}</g></svg>`,
   );
 
+// Une image redessinée prend un nouveau nom (chap_<slug>-v2.png…) pour que les caches ne servent plus l'ancienne :
+// on garde le nom déjà inscrit dans le manifeste tant que son fichier existe.
+const MANIFEST = path.join(ROOT, 'lib', 'chapter-images.json');
+const previous = fs.existsSync(MANIFEST) ? JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) : {};
+
 const manifest = {};
 for (const [folder, chapters] of Object.entries(CHAPTERS)) {
   const fox = await levelFox(folder);
   fs.mkdirSync(path.join(OUT, folder), { recursive: true });
   manifest[folder] = {};
   for (const [name, propName] of Object.entries(chapters)) {
+    const kept = previous[folder]?.[name];
+    if (!FORCE && kept && fs.existsSync(path.join(ROOT, 'public', kept))) {
+      manifest[folder][name] = kept;
+      continue;
+    }
     const file = `chap_${slug(name)}.png`;
     manifest[folder][name] = `/images/chapitres/${folder}/${file}`;
     if (!FORCE && fs.existsSync(path.join(OUT, folder, file))) continue;
@@ -147,4 +157,4 @@ for (const [folder, chapters] of Object.entries(CHAPTERS)) {
   console.log('ok niveau', folder, Object.keys(chapters).length);
 }
 
-fs.writeFileSync(path.join(ROOT, 'lib', 'chapter-images.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+fs.writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
