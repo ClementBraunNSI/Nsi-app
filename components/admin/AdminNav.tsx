@@ -36,6 +36,7 @@ export const ADMIN_MORE: { path: string; label: string; count?: keyof AdminNavCo
   { path: "/evaluations", label: "Toutes les évaluations" },
   { path: "/evaluations/ds", label: "Corrections de DS" },
   { path: "/defis", label: "Tous les défis" },
+  { path: "/nouvel-an", label: "New Year Advent of Code" },
   { path: "/annonces", label: "Annonces" },
   { path: "/devoirs", label: "Devoirs et dates" },
   { path: "/corrections", label: "Réponses écrites", count: "corrections" },

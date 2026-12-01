@@ -36,6 +36,12 @@ const nextConfig = {
       './node_modules/pyodide/**/*',
       './node_modules/sql.js/dist/sql-asm.js',
     ],
+    // New Year Advent of Code : le générateur de données de chaque élève tourne avec Pyodide.
+    '/nouvel-an': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-extra-packages.cjs',
+      './node_modules/pyodide/**/*',
+    ],
     // Application de bureau : compilation des tests et vérification qui enregistre.
     '/api/desktop/tests': [
       './lib/pyodide-check-child.cjs',
@@ -55,6 +61,11 @@ const nextConfig = {
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
       './node_modules/sql.js/dist/sql-asm.js',
+    ],
+    '/admin/nouvel-an': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-extra-packages.cjs',
+      './node_modules/pyodide/**/*',
     ],
     '/admin/defis/[id]': [
       './lib/pyodide-check-child.cjs',

@@ -1,0 +1,148 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Rocket } from "lucide-react";
+import { requireUser } from "@/lib/auth";
+import { getMyNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
+import { EmptyState, PageHeader } from "@/components/ui";
+import { DsMarkdown } from "@/components/ds/DsMarkdown";
+import NyaocDayWork from "@/components/nyaoc/NyaocDayWork";
+import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, parseDay, parseNiveau, solvedStreak, type NyaocNiveau } from "@/lib/nyaoc";
+import styles from "@/components/nyaoc/Nyaoc.module.css";
+
+export const dynamic = "force-dynamic";
+// Les données de l'élève sont produites par Python dans un processus séparé.
+export const maxDuration = 60;
+export const metadata = { title: "New Year Advent of Code", robots: { index: false } };
+
+type SearchParams = Promise<{ niveau?: string; jour?: string }>;
+
+export default async function NyaocPage({ searchParams }: { searchParams: SearchParams }) {
+  const auth = await requireUser("/nouvel-an");
+  const params = await searchParams;
+  const fallback: NyaocNiveau = auth.classe?.toUpperCase().startsWith("T") ? "terminale" : "premiere";
+  const niveau = parseNiveau(params.niveau) ?? fallback;
+  const edition = await getMyNyaoc(niveau);
+
+  const header = (
+    <PageHeader
+      eyebrow="Du 1er au 31 décembre"
+      title={edition?.title ?? "New Year Advent of Code"}
+      description="Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
+      media={<Image src="/images/fox_astronaute.png" alt="" width={160} height={151} priority />}
+      actions={
+        <nav className={styles.levels} aria-label="Version">
+          {NYAOC_NIVEAUX.map((item) => (
+            <Link
+              key={item}
+              href={`/nouvel-an?niveau=${item}`}
+              className={`${styles.level} ${item === niveau ? styles.isActive : ""}`}
+              aria-current={item === niveau ? "page" : undefined}
+            >
+              {NYAOC_LABELS[item]}
+            </Link>
+          ))}
+        </nav>
+      }
+    />
+  );
+
+  if (!edition) {
+    return (
+      <div className={styles.page}>
+        {header}
+        <div className="mt-6">
+          <EmptyState icon={<Rocket size={28} />} title="Le décollage approche" description="Le premier problème s'ouvre le 1er décembre à 7 h." />
+        </div>
+      </div>
+    );
+  }
+
+  const byDay = new Map(edition.days.map((day) => [day.day, day]));
+  const latest = edition.days.length ? edition.days[edition.days.length - 1].day : null;
+  const requested = parseDay(params.jour);
+  const selectedDay = requested && byDay.has(requested) ? requested : latest;
+  const selected = selectedDay ? byDay.get(selectedDay) ?? null : null;
+  const code = selected ? await getNyaocCode(niveau, selected.day) : null;
+  const solvedCount = edition.days.filter((day) => day.mine?.solvedAt).length;
+  const streak = solvedStreak(edition.days);
+  const teacher = auth.isElevated;
+
+  return (
+    <div className={styles.page}>
+      {header}
+
+      {edition.intro ? (
+        <details className={styles.intro}>
+          <summary>Règles et outils de la version {NYAOC_LABELS[niveau]}</summary>
+          <div className="mt-3">
+            <DsMarkdown source={edition.intro} />
+          </div>
+        </details>
+      ) : null}
+
+      <div className={styles.layout}>
+        <nav className={styles.calendar} aria-label="Jours de décembre">
+          <span className={styles.calendarTitle}>
+            {teacher ? "Tous les jours (aperçu enseignant)" : `${solvedCount} étoile${solvedCount > 1 ? "s" : ""}${streak > 1 ? `, ${streak} jours d'affilée` : ""}`}
+          </span>
+          {Array.from({ length: NYAOC_DAYS }, (_, index) => index + 1).map((number) => {
+            const day = byDay.get(number);
+            const classes = `${styles.cell} ${day?.mine?.solvedAt ? styles.isSolved : ""} ${number === selectedDay ? styles.isCurrent : ""}`;
+            return day ? (
+              <Link
+                key={number}
+                href={`/nouvel-an?niveau=${niveau}&jour=${number}`}
+                className={classes}
+                aria-current={number === selectedDay ? "page" : undefined}
+                aria-label={`Jour ${number}${day.mine?.solvedAt ? ", résolu" : ""}`}
+              >
+                {number}
+              </Link>
+            ) : (
+              <span key={number} className={`${styles.cell} ${styles.isLocked}`} aria-label={`Jour ${number}, pas encore ouvert`}>
+                {number}
+              </span>
+            );
+          })}
+          <span className={styles.legend}>Un jour s&apos;ouvre chaque matin à {edition.opensHour} h. Les jours passés restent disponibles.</span>
+        </nav>
+
+        {selected ? (
+          <>
+            <section className={styles.statement} aria-label={`Énoncé du jour ${selected.day}`}>
+              <h2 className="text-2xl font-semibold tracking-tight text-[var(--fg)]">
+                Jour {selected.day} : {selected.title}
+              </h2>
+              <div className={styles.dayMeta}>
+                <span>Version {NYAOC_LABELS[niveau]}</span>
+                {edition.classe ? (
+                  <span>
+                    {selected.classSolved} élève{selected.classSolved > 1 ? "s" : ""} de la classe {selected.classSolved > 1 ? "l'ont" : "l'a"} résolu
+                  </span>
+                ) : null}
+              </div>
+              <DsMarkdown source={selected.statement} />
+            </section>
+            <section className={styles.ide} aria-label="Éditeur">
+              <NyaocDayWork
+                key={`${niveau}-${selected.day}`}
+                year={edition.year}
+                niveau={niveau}
+                day={selected.day}
+                title={selected.title}
+                solved={Boolean(selected.mine?.solvedAt)}
+                savedCode={code?.saved ?? null}
+                starterCode={code?.starter ?? ""}
+                teacher={teacher}
+              />
+            </section>
+          </>
+        ) : (
+          <section className={styles.panel}>
+            <EmptyState icon={<Rocket size={28} />} title="Le décollage approche" description="Le premier problème s'ouvre le 1er décembre à 7 h." />
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

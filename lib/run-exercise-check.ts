@@ -142,6 +142,7 @@ function runPythonProcess(
   packages: string[],
   runner: Runner,
   mode: 'check' | 'compile' = 'check',
+  runnerSource: string = PYTHON_CHECK_RUNNER,
   files: ExerciseFile[] = [],
 ): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -183,8 +184,25 @@ function runPythonProcess(
       if (code === 0) finish(null, stdout);
       else finish(new Error('python'), stdout);
     });
-    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages, mode, files }));
+    child.stdin.end(JSON.stringify({ runner: runnerSource, user: userCode, tests: verification, packages, mode, files }));
   });
+}
+
+/**
+ * Programme Python de confiance (écrit par l'enseignant, jamais par un élève) lancé dans le même processus isolé :
+ * `runnerSource` doit importer json et définir `_nsi_run(user, tests)`, dont le résultat est renvoyé en JSON.
+ * Sert au générateur de données du New Year Advent of Code. Renvoie null si le programme échoue.
+ */
+export async function runTrustedPython(runnerSource: string, user: string, tests: string): Promise<unknown> {
+  const runner = await takeRunner();
+  try {
+    const stdout = await runPythonProcess(user, tests, [], runner, 'check', runnerSource);
+    return JSON.parse(stdout.trim());
+  } catch {
+    return null;
+  } finally {
+    if (runner.child.exitCode === null) runner.child.kill('SIGKILL');
+  }
 }
 
 export async function runPythonCheck(
@@ -195,7 +213,7 @@ export async function runPythonCheck(
 ): Promise<RunReport> {
   const runner = await takeRunner();
   try {
-    const stdout = await runPythonProcess(userCode, verification, packages, runner, 'check', options.files);
+    const stdout = await runPythonProcess(userCode, verification, packages, runner, 'check', PYTHON_CHECK_RUNNER, options.files);
     return reportFromStdout(stdout, options.keepSources) ?? unexpectedRunReport(UNAVAILABLE);
   } catch (error) {
     const stdout = error && typeof error === 'object' && 'stdout' in error && typeof error.stdout === 'string'

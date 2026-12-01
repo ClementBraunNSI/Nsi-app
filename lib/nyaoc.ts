@@ -1,0 +1,164 @@
+/*
+ * New Year Advent of Code : un problème par jour du 1er au 31 décembre, en version Première ou Terminale.
+ * L'élève écrit ses fonctions dans l'éditeur ; la vérification lance les exemples de l'énoncé, puis ses fonctions
+ * sur des données personnelles tirées avec sa graine. Fonctions pures partagées par les pages et les actions serveur.
+ */
+
+export type NyaocNiveau = "premiere" | "terminale";
+export const NYAOC_NIVEAUX: NyaocNiveau[] = ["premiere", "terminale"];
+export const NYAOC_LABELS: Record<NyaocNiveau, string> = { premiere: "Première", terminale: "Terminale" };
+export const NYAOC_DAYS = 31;
+
+export type NyaocDay = {
+  day: number;
+  title: string;
+  statement: string;
+  mine: { attempts: number; solvedAt: string | null; lastWrongAt: string | null } | null;
+  classSolved: number;
+};
+
+export type NyaocEditionView = {
+  year: number;
+  title: string;
+  intro: string | null;
+  opensHour: number;
+  classe: string | null;
+  days: NyaocDay[];
+};
+
+export function parseNiveau(value: unknown): NyaocNiveau | null {
+  return value === "premiere" || value === "terminale" ? value : null;
+}
+
+/** Numéro de jour valide (1 à 31), ou null. */
+export function parseDay(value: unknown): number | null {
+  const day = Number(value);
+  return Number.isInteger(day) && day >= 1 && day <= NYAOC_DAYS ? day : null;
+}
+
+/** Instant d'ouverture du jour N : le N décembre de l'année à `hour` heures, heure de Paris (UTC+1 en décembre). */
+export function dayOpensAt(year: number, day: number, hour: number) {
+  return new Date(Date.UTC(year, 11, day, hour - 1, 0, 0));
+}
+
+/** Le bandeau de l'accueil est montré de fin novembre à mi-janvier. */
+export function nyaocBannerVisible(now = new Date()) {
+  const month = now.getMonth();
+  const date = now.getDate();
+  return (month === 10 && date >= 25) || month === 11 || (month === 0 && date <= 15);
+}
+
+/** Série de jours résolus d'affilée en remontant depuis le dernier jour ouvert. */
+export function solvedStreak(days: NyaocDay[]) {
+  const sorted = [...days].sort((a, b) => b.day - a.day);
+  let streak = 0;
+  for (const day of sorted) {
+    if (!day.mine?.solvedAt) break;
+    streak += 1;
+  }
+  return streak;
+}
+
+/** Identifiant de l'éditeur d'un jour (sert aussi de clé au brouillon gardé dans le navigateur). */
+export function nyaocLabId(year: number, niveau: NyaocNiveau, day: number) {
+  return `nyaoc-${year}-${niveau}-${String(day).padStart(2, "0")}`;
+}
+
+export const NYAOC_PERSONAL_LABEL = "Données personnelles de l'élève : les fonctions ne donnent pas le bon résultat.";
+
+/**
+ * Test sur les données personnelles, ajouté après les exemples de l'énoncé. L'expression de contrôle du générateur
+ * appelle les fonctions de `M` sur les données `d` : ici `M` est le code de l'élève. La comparaison passe par une
+ * fonction, pour que le rapport n'affiche ni la valeur attendue ni la valeur obtenue.
+ */
+export function personalCheckSource(dataLiteral: string, expected: string, expression: string) {
+  const call = expression.replace(/(?<![\w.])M\./g, "_nyaoc_M.").replace(/(?<![\w.])d\[/g, "_nyaoc_d[");
+  return [
+    "# Données personnelles de l'élève, tirées avec sa graine",
+    "import types as _nyaoc_types",
+    "",
+    "def _nyaoc_meme(obtenu, attendu):",
+    "    def forme(valeur):",
+    "        return ' '.join(str(valeur).split()).upper()",
+    "    return forme(obtenu) == forme(attendu)",
+    "",
+    "_nyaoc_M = _nyaoc_types.SimpleNamespace(**dict(globals()))",
+    `_nyaoc_d = ${dataLiteral}`,
+    `assert _nyaoc_meme(${call}, ${JSON.stringify(expected)}), ${JSON.stringify(NYAOC_PERSONAL_LABEL)}`,
+    "",
+  ].join("\n");
+}
+
+/* ---------- Import d'une édition (fichier préparé hors du dépôt) ---------- */
+
+export type NyaocImport = {
+  year: number;
+  title: string;
+  intro: Record<NyaocNiveau, string>;
+  starter: Record<NyaocNiveau, string>;
+  engine: { corrections_premiere: string; corrections_terminale: string; generer_donnees: string };
+  days: { day: number; niveau: NyaocNiveau; title: string; statement: string; tests: string }[];
+};
+
+const ENGINE_KEYS = ["corrections_premiere", "corrections_terminale", "generer_donnees"] as const;
+
+/** Vérifie le fichier d'édition envoyé par l'enseignant ; renvoie l'édition ou la liste des problèmes. */
+export function parseNyaocImport(raw: unknown): { ok: true; edition: NyaocImport } | { ok: false; errors: string[] } {
+  const errors: string[] = [];
+  if (!raw || typeof raw !== "object") return { ok: false, errors: ["Le fichier ne contient pas d'objet JSON."] };
+  const data = raw as Record<string, unknown>;
+  const year = Number(data.year);
+  if (!Number.isInteger(year) || year < 2024 || year > 2100) errors.push("Année absente ou invalide.");
+  const title = typeof data.title === "string" ? data.title.trim() : "";
+  if (!title || title.length > 200) errors.push("Titre absent ou trop long.");
+
+  const introRaw = (data.intro ?? {}) as Record<string, unknown>;
+  const intro = { premiere: String(introRaw.premiere ?? ""), terminale: String(introRaw.terminale ?? "") };
+  const starterRaw = (data.starter ?? {}) as Record<string, unknown>;
+  const starter = { premiere: String(starterRaw.premiere ?? ""), terminale: String(starterRaw.terminale ?? "") };
+
+  const engineRaw = (data.engine ?? {}) as Record<string, unknown>;
+  for (const key of ENGINE_KEYS) {
+    if (typeof engineRaw[key] !== "string" || !(engineRaw[key] as string).trim()) errors.push(`Source Python manquante : ${key}.`);
+  }
+  if (typeof engineRaw.generer_donnees === "string" && !/def controle\(niveau, jour, graine\)/.test(engineRaw.generer_donnees)) {
+    errors.push("generer_donnees ne définit pas controle(niveau, jour, graine) : fichier d'une version précédente ?");
+  }
+
+  const days: NyaocImport["days"] = [];
+  const seen = new Set<string>();
+  for (const item of Array.isArray(data.days) ? data.days : []) {
+    const entry = (item ?? {}) as Record<string, unknown>;
+    const day = parseDay(entry.day);
+    const niveau = parseNiveau(entry.niveau);
+    const dayTitle = typeof entry.title === "string" ? entry.title.trim() : "";
+    const statement = typeof entry.statement === "string" ? entry.statement : "";
+    const tests = typeof entry.tests === "string" ? entry.tests : "";
+    if (!day || !niveau || !dayTitle || !statement.trim() || statement.length > 60000 || dayTitle.length > 200 || tests.length > 60000) {
+      errors.push(`Jour mal formé : ${JSON.stringify({ day: entry.day, niveau: entry.niveau })}.`);
+      continue;
+    }
+    const key = `${niveau}-${day}`;
+    if (seen.has(key)) errors.push(`Jour en double : ${day} (${niveau}).`);
+    seen.add(key);
+    days.push({ day, niveau, title: dayTitle, statement, tests });
+  }
+  if (days.length === 0) errors.push("Aucun jour dans le fichier.");
+
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    edition: {
+      year,
+      title,
+      intro,
+      starter,
+      engine: {
+        corrections_premiere: String(engineRaw.corrections_premiere),
+        corrections_terminale: String(engineRaw.corrections_terminale),
+        generer_donnees: String(engineRaw.generer_donnees),
+      },
+      days,
+    },
+  };
+}
