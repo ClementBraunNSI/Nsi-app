@@ -11,6 +11,7 @@ import {
   reportForClient,
   reportFromQuery,
   unexpectedRunReport,
+  type ExerciseFile,
   type RunReport,
 } from './python-check';
 import { PYTHON_CHECK_RUNNER } from './python-check-runner';
@@ -135,7 +136,14 @@ async function takeRunner(): Promise<Runner> {
   return runner;
 }
 
-function runPythonProcess(userCode: string, verification: string, packages: string[], runner: Runner, mode: 'check' | 'compile' = 'check'): Promise<string> {
+function runPythonProcess(
+  userCode: string,
+  verification: string,
+  packages: string[],
+  runner: Runner,
+  mode: 'check' | 'compile' = 'check',
+  files: ExerciseFile[] = [],
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const { child } = runner;
     const chunks: Buffer[] = [];
@@ -175,7 +183,7 @@ function runPythonProcess(userCode: string, verification: string, packages: stri
       if (code === 0) finish(null, stdout);
       else finish(new Error('python'), stdout);
     });
-    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages, mode }));
+    child.stdin.end(JSON.stringify({ runner: PYTHON_CHECK_RUNNER, user: userCode, tests: verification, packages, mode, files }));
   });
 }
 
@@ -183,11 +191,11 @@ export async function runPythonCheck(
   userCode: string,
   verification: string,
   packages: string[] = [],
-  options: { keepSources?: boolean } = {},
+  options: { keepSources?: boolean; files?: ExerciseFile[] } = {},
 ): Promise<RunReport> {
   const runner = await takeRunner();
   try {
-    const stdout = await runPythonProcess(userCode, verification, packages, runner);
+    const stdout = await runPythonProcess(userCode, verification, packages, runner, 'check', options.files);
     return reportFromStdout(stdout, options.keepSources) ?? unexpectedRunReport(UNAVAILABLE);
   } catch (error) {
     const stdout = error && typeof error === 'object' && 'stdout' in error && typeof error.stdout === 'string'
