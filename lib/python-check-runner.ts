@@ -441,6 +441,27 @@ def _nsi_run_prepared(user_code, prepared, inputs=None, seed=None):
     )
 
 
+_NSI_FILE_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$")
+
+
+def _nsi_write_files(files):
+    """Fichiers de l'exercice (<Fichier>) : réécrits avant chaque exécution, le programme part des mêmes données."""
+    if not isinstance(files, list):
+        return
+    for item in files[:20]:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        content = item.get("content")
+        if not isinstance(name, str) or not isinstance(content, str) or not _NSI_FILE_NAME.match(name):
+            continue
+        try:
+            with open(name, "w", encoding="utf-8", newline="") as handle:
+                handle.write(content)
+        except OSError:
+            pass
+
+
 def _nsi_entry(payload):
     try:
         user = ""
@@ -448,6 +469,7 @@ def _nsi_entry(payload):
         if isinstance(payload, dict):
             user = payload.get("user") or ""
             tests = payload.get("tests") or ""
+            _nsi_write_files(payload.get("files"))
             inputs = payload.get("inputs")
             return _nsi_run(user, tests, inputs if isinstance(inputs, list) else None, payload.get("seed"))
         return _nsi_run(user, tests)

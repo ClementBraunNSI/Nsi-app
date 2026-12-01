@@ -3,6 +3,8 @@
  * Dans un navigateur, `window.taniereDesktop` n'existe pas et tout passe par Pyodide, comme avant.
  */
 
+import type { ExerciseFile } from './python-check';
+
 export type DesktopRunPayload = {
   mode: 'execute' | 'check';
   user: string;
@@ -10,6 +12,8 @@ export type DesktopRunPayload = {
   inputs?: string[];
   seed?: number;
   packages?: string[];
+  /** Fichiers de l'exercice : seulement si `LocalPython.files` (application en version 2 au moins). */
+  files?: ExerciseFile[];
 };
 
 export type DesktopRunResult =
@@ -40,6 +44,8 @@ export function inDesktopApp(): boolean {
 
 export type LocalPython = {
   version: string;
+  /** L'application écrit les fichiers de l'exercice avant le programme (pont en version 2 et plus). */
+  files: boolean;
   run: (payload: DesktopRunPayload) => Promise<DesktopRunResult>;
 };
 
@@ -50,7 +56,7 @@ export async function localPython(): Promise<LocalPython | null> {
   try {
     const info = await desktop.python.info();
     if (!info?.available) return null;
-    return { version: info.version ?? '', run: (payload) => desktop.python.run(payload) };
+    return { version: info.version ?? '', files: desktop.version >= 2, run: (payload) => desktop.python.run(payload) };
   } catch {
     return null;
   }

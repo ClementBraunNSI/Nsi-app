@@ -170,23 +170,20 @@ Les lignes ont cette forme, une par événement :
 2026-03-12 08:04:00 INFO arret
 ```
 
-Sur ce fichier, on attend 6 lignes, dont 3 `INFO`, 1 `WARN` et 2 `ERROR`. Le mot `disque` apparaît 2 fois, et la première erreur est à `08:02:10`.
+Sur ce fichier, on attend 6 lignes, dont 3 `INFO`, 1 `WARN` et 2 `ERROR`. Le mot `disque` apparaît 2 fois, et la première erreur est à `08:02:10`. Dans l'éditeur du site, il est déjà fourni sous le nom `systeme.log`.
 
 <ExerciseTabs courseId="term_mini_logs" courseTitle="Analyse de logs">
   <ExerciseSection id="mini-logs-1" label="Une passe" type="python">
-    <CodeDepart>
-    ```python
-    # Le fichier d'exemple est créé ici pour pouvoir tester dans l'éditeur.
-    with open("systeme.log", "w", encoding="utf-8") as f:
-        f.write("""2026-03-12 08:01:02 INFO demarrage
+    <Fichier nom="systeme.log">
+    ```text
+    2026-03-12 08:01:02 INFO demarrage
     2026-03-12 08:01:05 WARN disque
     2026-03-12 08:02:10 ERROR reseau
     2026-03-12 08:02:11 INFO requete
     2026-03-12 08:03:40 ERROR disque
     2026-03-12 08:04:00 INFO arret
-    """)
     ```
-    </CodeDepart>
+    </Fichier>
     <Enonce>
       Écrire `analyser(chemin)` qui ouvre le fichier et, en une seule lecture, remplit un dictionnaire :
 

@@ -26,7 +26,7 @@ export function levelFoxFromNiveau(niveaux: string): string | null {
   return NSI_LEVELS[folder as NsiLevelId].image;
 }
 
-/** Illustration d'un chapitre (renard du niveau + accessoire, générée par scripts/chapter-illustrations.mjs). */
+/** Illustration d'un chapitre (renard du niveau dans une scène du thème, voir scripts/chapter-illustrations.mjs). */
 export function chapterImageFromData(niveaux: string, chapterName: string): string | null {
   const folder = contentFolderFromParam(niveaux.trim());
   const images = folder ? (CHAPTER_IMAGES as Record<string, Record<string, string>>)[folder] : undefined;

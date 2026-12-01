@@ -15,12 +15,7 @@ audience: public
 Le but de ce projet est de créer un jeu inspiré de Pokémon en utilisant Python.
 Cette première partie porte sur la création du Pokédex et la mise en place du système de combat.
 
-**Ressources :**
-- [Code source principal](resources/pokensi_main.py)
-- [Base de données Pokedex](resources/pokedex.csv)
-- [Base de données Attaques](resources/attaques.csv)
-
-Dans l'éditeur du site, le code de départ crée une version courte de ces deux fichiers (quatre Pokémon, cinq attaques). `attaques.csv` a deux colonnes : `nom` et `puissance`.
+Le projet lit deux fichiers, `pokedex.csv` et `attaques.csv`. Dans l'éditeur du site, une version courte de ces deux fichiers (quatre Pokémon, cinq attaques) est déjà fournie : leurs onglets s'affichent à côté de `main.py`. `attaques.csv` a deux colonnes : `nom` et `puissance`.
 
 ## 1. Le Pokédex <Icone nom="smartphone" />
 
@@ -56,26 +51,25 @@ Le Pokédex est une base de données qui contient tous les Pokémon du jeu. Chaq
   </ExerciseSection>
 
   <ExerciseSection id="poke-dex-2" label="Import CSV" type="python">
-    <CodeDepart>
-    ```python
-    # Les fichiers du projet, en version courte, créés ici pour tester dans l'éditeur.
-    with open("pokedex.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,hp,atq,def,attaques,evolution,niveau_evolution
+    <Fichier nom="pokedex.csv">
+    ```csv
+    nom,hp,atq,def,attaques,evolution,niveau_evolution
     Pikachu,35,55,40,Charge;Tonnerre,Raichu,20
     Bulbizarre,45,49,49,Charge;Fouet Lianes,Herbizarre,16
     Salameche,39,52,43,Charge;Flammeche,Reptincel,16
     Carapuce,44,48,65,Charge;Pistolet a O,Carabaffe,16
-    """)
-    with open("attaques.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,puissance
+    ```
+    </Fichier>
+    <Fichier nom="attaques.csv">
+    ```csv
+    nom,puissance
     Charge,10
     Tonnerre,40
     Flammeche,25
     Fouet Lianes,25
     Pistolet a O,25
-    """)
     ```
-    </CodeDepart>
+    </Fichier>
     <Enonce>
       On dispose de la fonction `remplir_pokedex` suivante. Elle permet de récupérer toutes les informations des pokemons pour en faire une liste de dictionnaires.
 
@@ -191,26 +185,25 @@ L'ensemble des attaques est disponible dans `attaques.csv`.
 
 <ExerciseTabs courseId="proj_poke_fight" courseTitle="Système de Combat">
   <ExerciseSection id="poke-fight-1" label="Charger les attaques" type="python">
-    <CodeDepart>
-    ```python
-    # Les fichiers du projet, en version courte, créés ici pour tester dans l'éditeur.
-    with open("pokedex.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,hp,atq,def,attaques,evolution,niveau_evolution
+    <Fichier nom="pokedex.csv">
+    ```csv
+    nom,hp,atq,def,attaques,evolution,niveau_evolution
     Pikachu,35,55,40,Charge;Tonnerre,Raichu,20
     Bulbizarre,45,49,49,Charge;Fouet Lianes,Herbizarre,16
     Salameche,39,52,43,Charge;Flammeche,Reptincel,16
     Carapuce,44,48,65,Charge;Pistolet a O,Carabaffe,16
-    """)
-    with open("attaques.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,puissance
+    ```
+    </Fichier>
+    <Fichier nom="attaques.csv">
+    ```csv
+    nom,puissance
     Charge,10
     Tonnerre,40
     Flammeche,25
     Fouet Lianes,25
     Pistolet a O,25
-    """)
     ```
-    </CodeDepart>
+    </Fichier>
     <Enonce>
       Créer une fonction `charger_attaques()` similaire à `remplir_pokedex` qui lit `attaques.csv` et renvoie un dictionnaire où :
       *   Clé = Nom de l'attaque
@@ -367,25 +360,27 @@ L'ensemble des attaques est disponible dans `attaques.csv`.
 
 <ExerciseTabs courseId="proj_poke_sim" courseTitle="Simulation">
   <ExerciseSection id="poke-sim-1" label="Duel" type="python">
-    <CodeDepart>
-    ```python
-    # Les fichiers du projet, en version courte, créés ici pour tester dans l'éditeur.
-    with open("pokedex.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,hp,atq,def,attaques,evolution,niveau_evolution
+    <Fichier nom="pokedex.csv">
+    ```csv
+    nom,hp,atq,def,attaques,evolution,niveau_evolution
     Pikachu,35,55,40,Charge;Tonnerre,Raichu,20
     Bulbizarre,45,49,49,Charge;Fouet Lianes,Herbizarre,16
     Salameche,39,52,43,Charge;Flammeche,Reptincel,16
     Carapuce,44,48,65,Charge;Pistolet a O,Carabaffe,16
-    """)
-    with open("attaques.csv", "w", encoding="utf-8") as f:
-        f.write("""nom,puissance
+    ```
+    </Fichier>
+    <Fichier nom="attaques.csv">
+    ```csv
+    nom,puissance
     Charge,10
     Tonnerre,40
     Flammeche,25
     Fouet Lianes,25
     Pistolet a O,25
-    """)
-
+    ```
+    </Fichier>
+    <CodeDepart>
+    ```python
     import csv
 
     def remplir_pokedex(filename):

@@ -279,6 +279,8 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     if (lockdown) return null;
     const local = await localPython();
     if (!local) return null;
+    // Application trop ancienne pour écrire les fichiers de l'exercice : Pyodide prend le relais.
+    if (exercise.files?.length && !local.files) return null;
     setStatusLine(`Exécution avec le Python de l’ordinateur (${local.version})`);
     const result = await local.run({
       mode: 'execute',
@@ -286,6 +288,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
       inputs: interactive?.inputs ?? [],
       seed: interactive?.seed ?? 0,
       packages: exercise.pythonPackages ?? [],
+      ...(exercise.files?.length ? { files: exercise.files } : {}),
     });
     if (result.ok) return parsePythonCheckResult(result.report);
     if (result.reason === 'too-long') return unexpectedRunReport(CHECK_TOO_LONG);
@@ -307,7 +310,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     const leaked: string[] = [];
     pyodide.setStdout({ batched: (msg: string) => leaked.push(String(msg)) });
     pyodide.setStderr({ batched: (msg: string) => leaked.push(String(msg)) });
-    const raw = await pyodide.runPythonAsync(buildPythonCheckSource(codeRef.current, null, interactive));
+    const raw = await pyodide.runPythonAsync(buildPythonCheckSource(codeRef.current, null, interactive, exercise.files));
     const next = parsePythonCheckResult(raw);
     if (!next.prints.trim() && leaked.length > 0) next.prints = leaked.join('\n');
     return next;

@@ -30,6 +30,15 @@ export type RunReport = {
   inputPrompt?: string;
 };
 
+/**
+ * <Fichier nom="…"> d'un exercice : écrit dans le dossier courant de Python juste avant le code de l'élève,
+ * à chaque exécution et à chaque vérification. Le programme part toujours des mêmes données.
+ */
+export type ExerciseFile = { name: string; content: string };
+
+/** Nom simple, sans dossier : le fichier se crée à côté du programme. */
+export const EXERCISE_FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
+
 export const SAVE_WARNING = 'La validation n\'a pas pu être enregistrée.';
 
 /** Le serveur n'a pas pu exécuter la vérification : ce n'est pas une erreur de l'élève. */
@@ -43,11 +52,17 @@ export const CHECK_TOO_LONG =
  * `interactive` (exécution libre seulement) : les réponses déjà données à input(), et la graine du hasard de cette
  * exécution. Sans réponse disponible, le programme s'arrête et le rapport indique la question posée.
  */
-export function buildPythonCheckSource(userCode: string, verification: string | null, interactive?: { inputs: string[]; seed: number }): string {
+export function buildPythonCheckSource(
+  userCode: string,
+  verification: string | null,
+  interactive?: { inputs: string[]; seed: number },
+  files?: ExerciseFile[],
+): string {
   const payload = JSON.stringify({
     user: userCode ?? '',
     tests: verification ?? '',
     ...(interactive ? { inputs: interactive.inputs, seed: interactive.seed } : {}),
+    ...(files?.length ? { files } : {}),
   });
   return `${PYTHON_CHECK_RUNNER}
 __nsi_out = json.dumps(_nsi_entry(json.loads(${JSON.stringify(payload)})), ensure_ascii=False)

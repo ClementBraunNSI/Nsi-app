@@ -53,14 +53,15 @@ function stripRepeatedTitle(enonce: string, label: string) {
   return enonce.trim();
 }
 
-/** Drop solution, test source and editor starter code before markdown is sent to the browser. The énoncé stays. */
+/** Drop solution, test source, editor starter code and exercise files before markdown is sent to the browser. The énoncé stays. */
 export function stripHiddenExerciseBlocks(markdown: string, options: { keepCorrection?: boolean } = {}) {
   // La correction n'est gardée que pour le mode projection d'un compte enseignant (révélée au clic).
   const withoutCorrection = options.keepCorrection ? (markdown || '') : (markdown || '').replace(/<Correction>[\s\S]*?<\/Correction>/gi, '');
   return withoutCorrection
     .replace(/<Verification>[\s\S]*?<\/Verification>/gi, '')
     .replace(/<CodeDepart>[\s\S]*?<\/CodeDepart>/gi, '')
-    .replace(/<BaseSQL>[\s\S]*?<\/BaseSQL>/gi, '');
+    .replace(/<BaseSQL>[\s\S]*?<\/BaseSQL>/gi, '')
+    .replace(/<Fichier\b[^>]*>[\s\S]*?<\/Fichier>/gi, '');
 }
 
 /**

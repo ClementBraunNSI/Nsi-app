@@ -3,7 +3,8 @@
  *
  * Pour chaque exercice python ou sql :
  * - la correction doit passer la vérification, avec le même programme que le site ;
- * - un code vide doit échouer, sinon la vérification ne teste rien.
+ * - un code vide doit échouer, sinon la vérification ne teste rien ;
+ * - un fichier que le programme ouvre doit être fourni par un bloc <Fichier nom="…"> (écrit avant chaque exécution).
  *
  * Usage : node scripts/audit-exercises.mjs [filtre-de-chemin] [--json fichier]
  */
@@ -48,6 +49,17 @@ const stripFences = (code) => code
   .replace(/^```\s*\n?/, '')
   .replace(/\n?```\s*$/, '')
   .trim();
+
+// Même lecture que lib/exercise-files.ts.
+const FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
+function exerciseFiles(body) {
+  return [...body.matchAll(/<Fichier\s+nom="([^"]*)"\s*>([\s\S]*?)<\/Fichier>/g)].map(([, name, raw]) => {
+    const text = dedent(raw);
+    const fenced = text.match(/^```[\w-]*[ \t]*\n([\s\S]*?)\n?```$/);
+    const content = fenced ? dedent(fenced[1]) : text;
+    return { name, content: content ? `${content}\n` : '' };
+  });
+}
 
 /** Tous les blocs de code de la correction, mis bout à bout. */
 function correctionCode(block, lang) {
@@ -102,6 +114,7 @@ function collect() {
         starter: starter ? stripFences(dedent(starter)) : '',
         sqlSetup: setup ? stripFences(dedent(setup)) : '',
         packages: [...new Set(packages)],
+        files: exerciseFiles(body),
         usesInput: /\binput\s*\(/.test(body),
       });
     }
@@ -130,6 +143,12 @@ async function main() {
     else if (!TYPES.has(s.type)) add(s, 'type-inconnu', s.type);
     // L'IDE affiche le bloc <Enonce> : seuls les exercices python et sql en ont besoin.
     if (!s.hasEnonce && (s.type === 'python' || s.type === 'sql')) add(s, 'enonce-manquant');
+    for (const file of s.files) {
+      if (!FILE_NAME.test(file.name)) add(s, 'fichier-nom-invalide', file.name);
+    }
+    if (s.files.length > 0 && s.type !== 'python') add(s, 'fichier-hors-python');
+    // Données écrites par le code de départ : l'élève peut les effacer avec lui. Les mettre dans un <Fichier>.
+    if (/\bopen\(\s*["'][^"']+["']\s*,\s*["'][wa]/.test(s.starter)) add(s, 'fichier-cree-par-le-code-de-depart');
   }
   for (const [id, list] of ids) {
     if (list.length > 1) list.forEach((s) => add(s, 'id-en-double', `${id} ×${list.length}`));
@@ -148,12 +167,15 @@ async function main() {
   // Même chargement des modules que le vérificateur du site, roues de lib/pyodide-wheels comprises.
   const { loadExercisePackagesInto } = require('../lib/pyodide-extra-packages.cjs');
   const loaded = new Set();
-  const runPython = async (user, tests, packages) => {
+  const runPython = async (user, tests, packages, files = []) => {
     await loadExercisePackagesInto(pyodide, packages, loaded);
+    // Dossier vidé à chaque fois : un fichier laissé par un autre exercice ne masque pas un <Fichier> manquant.
+    for (const name of fs.readdirSync(bac)) fs.rmSync(path.join(bac, name), { recursive: true, force: true });
     // Chaque exercice dans un espace de noms neuf, comme le processus séparé du site.
     pyodide.globals.set('__nsi_user', user);
     pyodide.globals.set('__nsi_tests', tests);
-    return JSON.parse(pyodide.runPython('json.dumps(_nsi_run(__nsi_user, __nsi_tests), ensure_ascii=False)'));
+    pyodide.globals.set('__nsi_files', JSON.stringify(files));
+    return JSON.parse(pyodide.runPython('_nsi_write_files(json.loads(__nsi_files))\njson.dumps(_nsi_run(__nsi_user, __nsi_tests), ensure_ascii=False)'));
   };
 
   const initSqlJs = require('sql.js/dist/sql-asm.js');
@@ -192,10 +214,11 @@ async function main() {
     try {
       if (s.type === 'python') {
         if (s.usesInput && !/^\s*ENTREES\s*=/m.test(s.verification)) add(s, 'input-sans-ENTREES');
-        const ok = await runPython(code, s.verification, s.packages);
+        const ok = await runPython(code, s.verification, s.packages, s.files);
         if (ok.status !== 'success' || (ok.tests || []).some((t) => !t.ok)) add(s, 'correction-refusee', summary(ok));
+        if (/FileNotFoundError/.test(`${ok.error ?? ''} ${ok.errorDetail ?? ''}`)) add(s, 'fichier-introuvable', summary(ok));
         if ((ok.tests || []).length === 0) add(s, 'aucun-test-compte', summary(ok));
-        const empty = await runPython(s.starter, s.verification, s.packages);
+        const empty = await runPython(s.starter, s.verification, s.packages, s.files);
         if (empty.status === 'success' && (empty.tests || []).every((t) => t.ok)) add(s, 'code-vide-accepte');
       } else {
         if (!s.sqlSetup && !/\bcreate\s+table\b/i.test(code)) add(s, 'sql-sans-BaseSQL');

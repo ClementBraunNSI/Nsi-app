@@ -220,6 +220,8 @@ Notre-Dame de Paris,Victor Hugo,1831,Roman,978456
 
 L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas relire ce qu'a écrit `DictWriter`. Dans un CSV, tout est enregistré sous forme de texte : au chargement, il faut donc reconvertir `annee_publication` en `int`.
 
+Dans l'éditeur du site, les exercices *Chargement* et *Menu interactif* fournissent un `bibliotheque.csv` déjà rempli, au même format, avec six livres. Son onglet s'affiche à côté de `main.py`. Il est remis dans son état de départ à chaque exécution.
+
 <ExerciseTabs courseId="proj_lib_data" courseTitle="Persistance des Données">
   <ExerciseSection id="lib-data-1" label="Sauvegarde" type="python">
     <CodeDepart>
@@ -271,6 +273,17 @@ L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas
   </ExerciseSection>
 
   <ExerciseSection id="lib-data-2" label="Chargement" type="python">
+    <Fichier nom="bibliotheque.csv">
+    ```csv
+    titre,auteur,annee_publication,genre,isbn
+    Les Misérables,Victor Hugo,1862,Roman,978123
+    Notre-Dame de Paris,Victor Hugo,1831,Roman,978456
+    L'Étranger,Albert Camus,1942,Roman,978789
+    Le Petit Prince,Antoine de Saint-Exupéry,1943,Conte,978321
+    Les Fleurs du mal,Charles Baudelaire,1857,Poésie,978654
+    Fondation,Isaac Asimov,1951,Science-fiction,978987
+    ```
+    </Fichier>
     <CodeDepart>
     ```python
     import csv
@@ -290,13 +303,6 @@ L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas
             if str(livre[critere]) == valeur:
                 trouves.append(livre)
         return trouves
-
-    bibliotheque = [
-        {"titre": "Les Misérables", "auteur": "Victor Hugo", "annee_publication": 1862, "genre": "Roman", "isbn": "978123"},
-        {"titre": "Notre-Dame de Paris", "auteur": "Victor Hugo", "annee_publication": 1831, "genre": "Roman", "isbn": "978456"},
-    ]
-
-    sauvegarder(bibliotheque, "bibliotheque.csv")
     ```
     </CodeDepart>
     <Enonce>
@@ -304,7 +310,7 @@ L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas
 
       Si le fichier n'existe pas, renvoyer `[]` sans message d'erreur bloquant. Le programme démarre quand même. S'il existe, le lire avec `DictReader` et reconstruire la liste. Convertir `annee_publication` en `int` à ce moment-là.
 
-      Pour tester, sauvegarder, repartir de `bibliotheque = []`, puis recharger le fichier. `rechercher_livres(..., "auteur", "Victor Hugo")` retrouve les deux livres, et `annee_publication` supporte une comparaison avec l'entier `1862`.
+      Pour tester, charger le fichier fourni `bibliotheque.csv` (six livres). `rechercher_livres(..., "auteur", "Victor Hugo")` retrouve les deux livres de Victor Hugo, et `annee_publication` supporte une comparaison avec l'entier `1862`.
 
     <Correction>
     ```python
@@ -394,6 +400,17 @@ L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas
   </ExerciseSection>
 
   <ExerciseSection id="lib-ui-1" label="Menu interactif" type="python">
+    <Fichier nom="bibliotheque.csv">
+    ```csv
+    titre,auteur,annee_publication,genre,isbn
+    Les Misérables,Victor Hugo,1862,Roman,978123
+    Notre-Dame de Paris,Victor Hugo,1831,Roman,978456
+    L'Étranger,Albert Camus,1942,Roman,978789
+    Le Petit Prince,Antoine de Saint-Exupéry,1943,Conte,978321
+    Les Fleurs du mal,Charles Baudelaire,1857,Poésie,978654
+    Fondation,Isaac Asimov,1951,Science-fiction,978987
+    ```
+    </Fichier>
     <CodeDepart>
     ```python
     def ajouter_livre(bibliotheque, titre, auteur, annee, genre, isbn):
@@ -454,7 +471,7 @@ L'en-tête est obligatoire : sans ces noms de colonnes, `DictReader` ne peut pas
     ```
     </CodeDepart>
     <Enonce>
-      Écrire `menu_principal`. Au début de la fonction, charger les données avec `bibliotheque = charger("bibliotheque.csv")`.
+      Écrire `menu_principal`. Au début de la fonction, charger les données avec `bibliotheque = charger("bibliotheque.csv")`. Le fichier est fourni : au lancement, le choix `3` affiche ses six livres.
 
       ```text
       --- MA BIBLIOTHÈQUE ---

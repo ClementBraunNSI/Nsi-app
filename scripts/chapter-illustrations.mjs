@@ -1,7 +1,10 @@
 /**
- * Illustrations des chapitres : le renard du niveau (public/images/fox_<niveau>) à gauche, avec son fond,
- * et un accessoire en facettes à droite. Écrit aussi lib/chapter-images.json, lu par lib/chapter-utils.ts.
- * Usage : node scripts/chapter-illustrations.mjs
+ * Illustrations des chapitres. Depuis décembre 2026, elles sont dessinées avec ElevenLabs (flow « Chapitres –
+ * illustrations renards » : Seedream 4.5 avec le renard du niveau en référence, puis fond blanc détouré) : le script
+ * ne touche plus aux images existantes. Pour un nouveau chapitre, il compose une illustration provisoire (renard du
+ * niveau à gauche, accessoire en facettes à droite), en attendant la vraie. `--force` recompose tout.
+ * Écrit aussi lib/chapter-images.json, lu par lib/chapter-utils.ts.
+ * Usage : node scripts/chapter-illustrations.mjs [--force]
  */
 import fs from 'fs';
 import path from 'path';
@@ -12,6 +15,7 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public', 'images', 'chapitres');
 const WIDTH = 640;
 const HEIGHT = 480;
+const FORCE = process.argv.includes('--force');
 
 const LEVEL_FOX = {
   0: 'fox_0.png',
@@ -130,11 +134,12 @@ for (const [folder, chapters] of Object.entries(CHAPTERS)) {
   manifest[folder] = {};
   for (const [name, propName] of Object.entries(chapters)) {
     const file = `chap_${slug(name)}.png`;
+    manifest[folder][name] = `/images/chapitres/${folder}/${file}`;
+    if (!FORCE && fs.existsSync(path.join(OUT, folder, file))) continue;
     await sharp({ create: { width: WIDTH, height: HEIGHT, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
       .composite([fox, { input: prop(propName), left: 0, top: 0 }])
       .png()
       .toFile(path.join(OUT, folder, file));
-    manifest[folder][name] = `/images/chapitres/${folder}/${file}`;
   }
   for (const used of chapterNames(folder)) {
     if (!chapters[used]) console.warn(`niveau ${folder} : chapitre sans illustration « ${used} »`);

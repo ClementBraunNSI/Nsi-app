@@ -44,6 +44,18 @@ describe('exécution', () => {
   });
 });
 
+describe('fichiers de l\'exercice', () => {
+  it('écrit les fichiers avant le programme, à chaque exécution', async () => {
+    const files = [{ name: 'villes.csv', content: 'nom;population\nLille;236000\n' }];
+    const user = 'import csv\nwith open("villes.csv", encoding="utf-8") as f:\n    print(list(csv.DictReader(f, delimiter=";"))[0]["nom"])';
+    const next = await report({ mode: 'execute', user, inputs: [], seed: 1, files });
+    expect(next.status).toBe('success');
+    expect(next.prints).toBe('Lille\n');
+    const checked = await report({ mode: 'check', user: 'lignes = open("villes.csv", encoding="utf-8").read().splitlines()', tests: 'assert lignes[1] == "Lille;236000"', files });
+    expect(checked.validated).toBe(true);
+  });
+});
+
 describe('jeu de tests', () => {
   const user = 'def carre(x):\n    return x * x\n';
 
@@ -153,6 +165,20 @@ describe('isolation', () => {
       program: 'print("remplacé")',
     });
     expect(payload).toEqual({ mode: 'execute', user: '', tests: 'assert True', packages: ['pandas'], inputs: ['1', 'deux'], seed: 0 });
+  });
+
+  it('ne garde que les fichiers au nom simple', () => {
+    const payload = sanitizePayload({
+      mode: 'execute',
+      user: '',
+      files: [
+        { name: 'villes.csv', content: 'nom\nLille\n' },
+        { name: '../evil.py', content: 'x' },
+        { name: 'sous/dossier.csv', content: 'x' },
+        { name: 'nombre.txt', content: 42 },
+      ],
+    });
+    expect(payload.files).toEqual([{ name: 'villes.csv', content: 'nom\nLille\n' }]);
   });
 });
 

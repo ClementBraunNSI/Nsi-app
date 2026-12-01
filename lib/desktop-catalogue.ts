@@ -13,7 +13,7 @@ export type DesktopExerciseSummary = {
   label: string;
   type: 'python' | 'sql';
   hasVerification: boolean;
-  /** Vérification possible dans le Python de l'application (Python sans module externe). */
+  /** Vérification possible dans le Python de l'application (Python sans module externe ni fichier fourni). */
   localCheck: boolean;
 };
 
@@ -45,10 +45,12 @@ export function viewerOf(auth: AuthContext): CourseViewer {
   };
 }
 
-export function localCheckPossible(exercise: Pick<CatalogExercise, 'type' | 'verificationCode' | 'pythonPackages'>): boolean {
+export function localCheckPossible(exercise: Pick<CatalogExercise, 'type' | 'verificationCode' | 'pythonPackages' | 'files'>): boolean {
+  // Le bac à sable de l'application n'a pas de dossier où écrire les <Fichier> : la vérification passe par le site.
   return exercise.type === 'python'
     && Boolean(exercise.verificationCode?.trim())
-    && (exercise.pythonPackages?.length ?? 0) === 0;
+    && (exercise.pythonPackages?.length ?? 0) === 0
+    && (exercise.files?.length ?? 0) === 0;
 }
 
 /** Fiches accessibles à l'élève, dans l'ordre du catalogue, avec leurs exercices dans l'ordre de la fiche. */

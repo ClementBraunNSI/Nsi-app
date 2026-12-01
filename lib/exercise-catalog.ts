@@ -12,8 +12,9 @@ import type { AuthContext } from '@/lib/auth';
 import { contentRoot } from '@/lib/content-path';
 import { acceptsWrittenAnswer, isEditorExercise, readExerciseType } from '@/lib/exercise-type';
 import { stripHiddenExerciseBlocks } from '@/lib/exercise-statement';
+import { readExerciseFiles } from '@/lib/exercise-files';
 import { coursePath } from '@/lib/nsi-levels';
-import { CHECK_UNAVAILABLE, SAVE_WARNING, everyTestPassed, testsUnavailableReport, unexpectedRunReport, type RunReport } from '@/lib/python-check';
+import { CHECK_UNAVAILABLE, SAVE_WARNING, everyTestPassed, testsUnavailableReport, unexpectedRunReport, type ExerciseFile, type RunReport } from '@/lib/python-check';
 import { runPythonCheck, runSqlCheck } from '@/lib/run-exercise-check';
 import { recordSubmission } from '@/lib/submissions';
 import { sanitizeTrace, summarizeTrace } from '@/lib/typing-trace';
@@ -31,6 +32,8 @@ export interface LabExercise {
   /** <BaseSQL> : tables et lignes chargées avant chaque requête, dans le navigateur comme pour la vérification. */
   sqlSetup?: string;
   pythonPackages?: string[]; // Pyodide packages to load before execution
+  /** <Fichier nom="…"> : fichiers créés à côté du programme avant chaque exécution et chaque vérification. */
+  files?: ExerciseFile[];
   chapter: string;
   level: string;
   fileName: string;
@@ -85,6 +88,7 @@ export function toPublicExercise(ex: CatalogExercise): LabExercise {
     starterCode: ex.starterCode,
     sqlSetup: ex.sqlSetup,
     pythonPackages: ex.pythonPackages,
+    files: ex.files,
     chapter: ex.chapter,
     level: ex.level,
     fileName: ex.fileName,
@@ -262,6 +266,8 @@ function scanExerciseCatalog(): ExerciseCatalog {
             ? dedent(setupMatch[1]).replace(/^```(sql)?\s*\n?/, '').replace(/\n?```\s*$/, '').trim()
             : '';
 
+          const files = writtenType === 'python' ? readExerciseFiles(rawContent) : [];
+
           exerciseContent = stripHiddenExerciseBlocks(exerciseContent);
           
           // One final trim
@@ -311,6 +317,7 @@ function scanExerciseCatalog(): ExerciseCatalog {
             verificationCode: verificationCode,
             correctionCode: correctionCode || undefined,
             pythonPackages: pythonPackages.length > 0 ? pythonPackages : undefined,
+            files: files.length > 0 ? files : undefined,
             chapter: data.chapter || 'Divers',
             level: normalizedLevel,
             fileName: fileName.replace(/\.mdx?$/, ''),
@@ -376,7 +383,7 @@ export async function runCatalogCheck(exercise: CatalogExercise, source: string)
   try {
     return exercise.type === 'sql'
       ? await runSqlCheck(source, verification, exercise.sqlSetup ?? '')
-      : await runPythonCheck(source, verification, exercise.pythonPackages ?? []);
+      : await runPythonCheck(source, verification, exercise.pythonPackages ?? [], { files: exercise.files });
   } catch {
     return unexpectedRunReport(CHECK_UNAVAILABLE);
   }

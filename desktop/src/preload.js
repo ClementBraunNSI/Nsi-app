@@ -5,8 +5,9 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Version 2 : python.run accepte les fichiers de l'exercice (`files`).
 contextBridge.exposeInMainWorld('taniereDesktop', {
-  version: 1,
+  version: 2,
   python: {
     info: () => ipcRenderer.invoke('python:info'),
     run: (payload) => ipcRenderer.invoke('python:run', payload),

@@ -86,6 +86,14 @@ function sanitizePayload(raw) {
     payload.inputs = asStringList(data.inputs, 500).map((item) => item.slice(0, 10_000));
     payload.seed = Number.isInteger(data.seed) ? data.seed : 0;
   }
+  // Fichiers de l'exercice (<Fichier>) : le runner les écrit dans le dossier temporaire, avant le programme.
+  // Un nom simple seulement : rien ne sort du dossier.
+  if (Array.isArray(data.files)) {
+    payload.files = data.files
+      .slice(0, 20)
+      .filter((file) => file && typeof file.name === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/.test(file.name) && typeof file.content === 'string')
+      .map((file) => ({ name: file.name, content: file.content.slice(0, 2_000_000) }));
+  }
   return payload;
 }
 

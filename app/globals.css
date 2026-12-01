@@ -3362,6 +3362,71 @@ input, textarea {
   color: #d4d4d8;
 }
 
+/* Fichiers fournis par l'exercice (<Fichier>) : onglets à côté de main.py, contenu en lecture seule sur l'éditeur. */
+.exercise-file-tabs {
+  display: flex;
+  min-width: 0;
+  gap: 2px;
+  margin-right: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.exercise-file-tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.4rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: #a1a1aa;
+  transition: background-color 150ms, color 150ms;
+}
+
+.exercise-file-tab:hover {
+  color: #fafafa;
+}
+
+.exercise-file-tab[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fafafa;
+}
+
+.exercise-datafile {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  background: var(--ex-dark);
+}
+
+.exercise-datafile-note {
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid var(--ex-dark-line);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+
+.exercise-datafile-note code {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  color: #fdba74;
+}
+
+.exercise-datafile pre {
+  margin: 0;
+  padding: 0.9rem;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  white-space: pre;
+  color: #e4e4e7;
+}
+
 .exercise-icon-button {
   display: grid;
   width: 1.9rem;

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Editor from "@monaco-editor/react";
 import "@/lib/monaco-loader";
-import { RotateCcw } from "lucide-react";
+import { FileText, RotateCcw } from "lucide-react";
 import type { LabExercise } from "@/app/actions/getExercises";
 import { CodeArea } from "@/components/lab/CodeArea";
 import { useProjectionScale } from "@/components/projection/ProjectionShell";
@@ -39,11 +39,39 @@ export function LabEditor({ exercise, code, busy, onCodeChange, onReset, beforeM
   // En projection, le code suit la taille du texte choisie par l'enseignant.
   const scale = useProjectionScale();
   const language = exercise.type === "sql" ? "sql" : "python";
+  const mainFile = language === "sql" ? "main.sql" : "main.py";
+  const files = exercise.files ?? [];
+  // Fichier fourni affiché à la place du code (lecture seule) ; null : le programme.
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => setShown(null), [exercise.id]);
+  const shownFile = files.find((file) => file.name === shown) ?? null;
 
   return (
     <div className="exercise-editor">
       <div className="exercise-editor-bar">
-        <span className="exercise-file">{language === "sql" ? "main.sql" : "main.py"}</span>
+        {files.length > 0 ? (
+          <div className="exercise-file-tabs" role="tablist" aria-label="Fichiers de l'exercice">
+            <button type="button" role="tab" className="exercise-file-tab" aria-selected={!shownFile} onClick={() => setShown(null)}>
+              {mainFile}
+            </button>
+            {files.map((file) => (
+              <button
+                key={file.name}
+                type="button"
+                role="tab"
+                className="exercise-file-tab"
+                aria-selected={shownFile?.name === file.name}
+                onClick={() => setShown(file.name)}
+                title={`Fichier fourni : ${file.name}`}
+              >
+                <FileText size={12} aria-hidden />
+                {file.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="exercise-file">{mainFile}</span>
+        )}
         {barActions}
         <button
           type="button"
@@ -84,6 +112,15 @@ export function LabEditor({ exercise, code, busy, onCodeChange, onReset, beforeM
             }}
           />
         )}
+        {shownFile ? (
+          <div className="exercise-datafile" role="tabpanel" aria-label={shownFile.name}>
+            <p className="exercise-datafile-note">
+              Fichier fourni, en lecture seule. Le programme l&apos;ouvre avec <code>open(&quot;{shownFile.name}&quot;)</code> : il est
+              recréé tel quel à chaque exécution et à chaque vérification.
+            </p>
+            <pre>{shownFile.content}</pre>
+          </div>
+        ) : null}
       </div>
     </div>
   );
