@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<title>Renard 3D : avant / après</title>
+<style>
+  body { margin: 0; background: #d4d4d6; font: 14px system-ui, sans-serif; color: #14110e; }
+  canvas { display: block; width: 100vw; height: 50vw;  }
+  p { text-align: center; margin: 0.4rem; color: #5c564e; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="views"></canvas>
+<p id="legend"></p>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+  import { poseFox } from './pose.js';
+
+  // ?rows=avant,apres  ?pose=debout|marche|assis  ?phase=1.2
+  const q = new URLSearchParams(location.search);
+  const rows = (q.get('rows') ?? 'avant,apres').split(',');
+  const pose = q.get('pose') ?? 'debout';
+  const phase = Number(q.get('phase') ?? 0.9);
+  const files = { avant: 'renard-geometrique-avant.glb', apres: '/public/images/renard-geometrique.glb', jeu: '/public/images/foxtest/academy/3d/renard.glb' };
+  document.getElementById('legend').textContent = `Lignes : ${rows.join(' puis ')} — pose : ${pose} — vues : face, trois-quarts, profil, dos.`;
+
+  const canvas = document.getElementById('views');
+  const allAngles = [0, -0.65, -Math.PI / 2, Math.PI];
+  const angles = (q.get('views') ?? '0,1,2,3').split(',').map((i) => allAngles[Number(i)]);
+  const zoom = Number(q.get('zoom') ?? 1);
+  const ty = Number(q.get('y') ?? 0.37), tz = Number(q.get('z') ?? -0.12);
+  canvas.style.height = `${(rows.length * 100) / angles.length}vw`;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#d4d4d6');
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  // Même éclairage que le musée (jour) : ciel blanc, sol brun.
+  scene.add(new THREE.HemisphereLight('#ffffff', '#886644', 1));
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.12 }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.001;
+  shadow.scale.set(0.55, 1.25, 1);
+  scene.add(shadow);
+
+  const models = {};
+  const loader = new GLTFLoader();
+  await Promise.all(rows.map(async (r) => {
+    const gltf = await loader.loadAsync(files[r] + '?' + Date.now());
+    gltf.scene.traverse((o) => {
+      if (o.isMesh && o.geometry.attributes.color) o.material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8 });
+    });
+    const nodes = new Map();
+    gltf.scene.traverse((o) => nodes.set(o.name, o));
+    const spare = new THREE.Object3D();
+    models[r] = { root: gltf.scene, b: (n) => nodes.get(n) ?? spare };
+  }));
+  window.__models = models;
+
+  const cam = new THREE.OrthographicCamera(-0.5, 0.5, 0.5, -0.5, 0.01, 10);
+  const clock = new THREE.Clock();
+  function render() {
+    const t = q.has('t') ? Number(q.get('t')) : clock.getElapsedTime();
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    renderer.setScissorTest(true);
+    const cw = w / angles.length, rh = h / rows.length;
+    rows.forEach((r, ri) => {
+      for (const m of Object.values(models)) m.root.visible = false;
+      const m = models[r];
+      m.root.visible = true;
+      if (!scene.children.includes(m.root)) scene.add(m.root);
+      if (r !== 'avant') poseFox(m.b, {
+        walkPhase: pose === 'marche' ? phase + (q.has('t') ? 0 : t * 7) : 0,
+        walkWeight: pose === 'marche' ? 1 : 0,
+        sit: pose === 'assis' ? 1 : 0, t, calm: q.has('t') ? 0 : 1,
+      });
+      angles.forEach((a, i) => {
+        const half = 0.5 / zoom;
+        cam.left = -half * (cw / rh); cam.right = half * (cw / rh); cam.top = half; cam.bottom = -half;
+        const oz = r === 'avant' ? 0 : tz;
+        cam.position.set(Math.sin(a) * 3, ty, Math.cos(a) * 3 + oz);
+        cam.lookAt(0, ty, oz);
+        cam.updateProjectionMatrix();
+        const y = h - (ri + 1) * rh;
+        renderer.setViewport(i * cw, y, cw, rh);
+        renderer.setScissor(i * cw, y, cw, rh);
+        renderer.render(scene, cam);
+      });
+    });
+    requestAnimationFrame(render);
+  }
+  render();
+</script>
+</body>
+</html>
