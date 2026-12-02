@@ -29,6 +29,7 @@ const SHEETS = [
   "3/exercices_poo.md",
   "3/exercices_terminale_fondamentaux.md",
   "3/structures_lineaires_exercices.md",
+  "3/prog_recursivite_exercices.md",
   "particuliers/anatole/exercices-revision-poo.md",
 ];
 
@@ -46,6 +47,7 @@ const FIRST_STEPS_SHEETS = [
   "2/python_exercices_comprehension.md",
   "2/python_exercices_listes_2d.md",
   "3/structures_lineaires_exercices.md",
+  "3/prog_recursivite_exercices.md",
 ];
 
 /** Fiche de révision par thème (« 2.3 [Conditions] - … ») : cinq exercices par thème, un post-it de cours chacun. */
