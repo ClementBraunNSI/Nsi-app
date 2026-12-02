@@ -381,8 +381,8 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
             </div>
           </section>
 
-          {/* New Year Advent of Code : élève connecté, de fin novembre à mi-janvier. */}
-          {signedIn && nyaocBannerVisible() ? <NyaocBanner /> : null}
+          {/* New Year Advent of Code : de fin novembre à mi-janvier, énoncés lisibles sans compte. */}
+          {nyaocBannerVisible() ? <NyaocBanner /> : null}
 
           <section className="mt-16">
             <h2 className="text-2xl font-semibold text-[var(--fg)] mb-5 tracking-tight">

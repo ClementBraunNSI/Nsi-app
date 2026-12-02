@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExerciseWorkspace } from "@/components/lab/ExerciseWorkspace";
 import { checkNyaoc } from "@/app/actions/nyaoc";
@@ -19,15 +19,42 @@ type Props = {
   /** Code de départ : dernier code vérifié d'un jour précédent, ou code de départ de la version. */
   starterCode: string;
   teacher: boolean;
+  /** Visiteur sans compte : jeu de données et réussite gardés dans ce navigateur, rien en base. */
+  guest?: boolean;
 };
 
-/** Éditeur du jour : « Exécuter » dans le navigateur, « Vérifier » sur le serveur avec les données de l'élève. */
-export default function NyaocDayWork({ year, niveau, day, title, solved: solvedAtStart, savedCode, starterCode, teacher }: Props) {
+function readLocal(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeLocal(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* stockage indisponible : le visiteur repartira d'un autre jeu de données */
+  }
+}
+
+/** Éditeur du jour : « Exécuter » dans le navigateur, « Vérifier » sur le serveur avec des données personnelles. */
+export default function NyaocDayWork({ year, niveau, day, title, solved: solvedAtStart, savedCode, starterCode, teacher, guest = false }: Props) {
   const router = useRouter();
   const [solved, setSolved] = useState(solvedAtStart);
+  const labId = nyaocLabId(year, niveau, day);
+  const dataKey = `nyaoc-donnees-${labId}`;
+  const solvedKey = `nyaoc-reussi-${labId}`;
+
+  // Visiteur : la réussite est gardée par le navigateur.
+  useEffect(() => {
+    if (guest && readLocal(solvedKey) === "1") setSolved(true);
+  }, [guest, solvedKey]);
+
   const lab = useMemo<LabExercise>(
     () => ({
-      id: nyaocLabId(year, niveau, day),
+      id: labId,
       label: `Jour ${day} : ${title}`,
       courseId: "nouvel-an",
       courseTitle: `New Year Advent of Code (${NYAOC_LABELS[niveau]})`,
@@ -39,8 +66,15 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
       type: "python",
       hasVerification: true,
     }),
-    [year, niveau, day, title, starterCode],
+    [labId, niveau, day, title, starterCode],
   );
+
+  const check = async (code: string) => {
+    if (!guest) return checkNyaoc(niveau, day, code);
+    const result = await checkNyaoc(niveau, day, code, readLocal(dataKey));
+    if (result.guestToken) writeLocal(dataKey, result.guestToken);
+    return result;
+  };
 
   return (
     <div className={styles.work}>
@@ -49,7 +83,10 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
           Compte enseignant : tous les jours sont ouverts, la vérification utilise la graine d&apos;exemple 2027 et rien n&apos;est enregistré.
         </p>
       ) : solved ? (
-        <p className={styles.solved}>Jour résolu. Le code reste modifiable ; le jour suivant s&apos;ouvre demain à 7 h.</p>
+        <p className={styles.solved}>
+          Jour résolu.{" "}
+          {guest ? "La réussite est gardée dans ce navigateur." : "Le code reste modifiable ; le jour suivant s'ouvre demain à 7 h."}
+        </p>
       ) : null}
       <ExerciseWorkspace
         exercise={lab}
@@ -57,12 +94,12 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
         embedded
         initialCode={savedCode ?? undefined}
         resultsKey={lab.id}
-        checker={(code) => checkNyaoc(niveau, day, code)}
+        checker={check}
         onCompleted={() => {
-          if (!teacher && !solved) {
-            setSolved(true);
-            router.refresh();
-          }
+          if (teacher || solved) return;
+          setSolved(true);
+          if (guest) writeLocal(solvedKey, "1");
+          else router.refresh();
         }}
       />
     </div>

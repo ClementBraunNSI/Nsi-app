@@ -280,8 +280,8 @@ export default function HomeMobile({ levels, dashboard, signedIn = false, privat
         </ol>
       </section>
 
-      {/* New Year Advent of Code : élève connecté, de fin novembre à mi-janvier. */}
-      {signedIn && nyaocBannerVisible() ? <NyaocBanner className="hm-section" /> : null}
+      {/* New Year Advent of Code : de fin novembre à mi-janvier, énoncés lisibles sans compte. */}
+      {nyaocBannerVisible() ? <NyaocBanner className="hm-section" /> : null}
 
       <section className="hm-section">
         <h2 className="hm-h2">

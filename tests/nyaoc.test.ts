@@ -12,6 +12,7 @@ import {
   type NyaocDay,
 } from "../lib/nyaoc";
 import { generateNyaocInput } from "../lib/nyaoc-engine";
+import { readGuestRef, signGuestRef } from "../lib/nyaoc-guest";
 import { everyTestPassed } from "../lib/python-check";
 import { runPythonCheck } from "../lib/run-exercise-check";
 
@@ -154,4 +155,33 @@ describe("New Year Advent of Code : vérification sur les données de l'élève"
     const broken = { ...engine, generer_donnees: "raise ValueError('cassé')" };
     expect(await generateNyaocInput(broken, "premiere", 1, 123456)).toBeNull();
   }, 60_000);
+});
+
+describe("New Year Advent of Code : visiteur sans compte", () => {
+  const key = Buffer.from("cle-de-test-pour-la-signature-0123456789");
+  const ref = { year: 2026, niveau: "terminale" as const, day: 2, seed: 482915 };
+
+  it("retrouve le même jeu de données grâce à la référence gardée par le navigateur", () => {
+    const token = signGuestRef(ref, key)!;
+    expect(token).toMatch(/^[\w-]+\.[\w-]+$/);
+    expect(readGuestRef(token, key)).toEqual(ref);
+  });
+
+  it("refuse une référence modifiée, signée avec une autre clé ou mal formée", () => {
+    const token = signGuestRef(ref, key)!;
+    const [payload, sig] = token.split(".");
+    const other = Buffer.from(JSON.stringify([2026, "terminale", 2, 111111])).toString("base64url");
+    expect(readGuestRef(`${other}.${sig}`, key)).toBeNull();
+    expect(readGuestRef(token, Buffer.from("autre-cle"))).toBeNull();
+    expect(readGuestRef(`${payload}.`, key)).toBeNull();
+    expect(readGuestRef("n'importe quoi", key)).toBeNull();
+    expect(readGuestRef(null, key)).toBeNull();
+    const badDay = Buffer.from(JSON.stringify([2026, "terminale", 40, 1])).toString("base64url");
+    expect(readGuestRef(signGuestRef({ ...ref, day: 2 }, key)!.replace(/^[^.]+/, badDay), key)).toBeNull();
+  });
+
+  it("ne signe rien sans clé", () => {
+    expect(signGuestRef(ref, null)).toBeNull();
+    expect(readGuestRef("a.b", null)).toBeNull();
+  });
 });

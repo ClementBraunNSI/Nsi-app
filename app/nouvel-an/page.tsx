@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import nextDynamic from "next/dynamic";
 import { Rocket } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { getAuthContext } from "@/lib/auth";
 import { getMyNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { DsMarkdown } from "@/components/ds/DsMarkdown";
-import NyaocDayWork from "@/components/nyaoc/NyaocDayWork";
 import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, parseDay, parseNiveau, solvedStreak, type NyaocNiveau } from "@/lib/nyaoc";
 import styles from "@/components/nyaoc/Nyaoc.module.css";
+
+const NyaocDayWork = nextDynamic(() => import("@/components/nyaoc/NyaocDayWork"));
 
 export const dynamic = "force-dynamic";
 // Les données de l'élève sont produites par Python dans un processus séparé.
@@ -17,7 +19,8 @@ export const metadata = { title: "New Year Advent of Code", robots: { index: fal
 type SearchParams = Promise<{ niveau?: string; jour?: string }>;
 
 export default async function NyaocPage({ searchParams }: { searchParams: SearchParams }) {
-  const auth = await requireUser("/nouvel-an");
+  const auth = await getAuthContext();
+  const signedIn = Boolean(auth.user);
   const params = await searchParams;
   const fallback: NyaocNiveau = auth.classe?.toUpperCase().startsWith("T") ? "terminale" : "premiere";
   const niveau = parseNiveau(params.niveau) ?? fallback;
@@ -27,7 +30,11 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
     <PageHeader
       eyebrow="Du 1er au 31 décembre"
       title={edition?.title ?? "New Year Advent of Code"}
-      description="Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
+      description={
+        signedIn
+          ? "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
+          : "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur, avec ou sans compte. Connecte-toi pour enregistrer ton avancement et ton code."
+      }
       media={<Image src="/images/fox_astronaute.png" alt="" width={160} height={151} priority />}
       actions={
         <nav className={styles.levels} aria-label="Version">
@@ -66,6 +73,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
   const solvedCount = edition.days.filter((day) => day.mine?.solvedAt).length;
   const streak = solvedStreak(edition.days);
   const teacher = auth.isElevated;
+  const loginNext = `/nouvel-an?niveau=${niveau}${selectedDay ? `&jour=${selectedDay}` : ""}`;
 
   return (
     <div className={styles.page}>
@@ -83,7 +91,11 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
       <div className={styles.layout}>
         <nav className={styles.calendar} aria-label="Jours de décembre">
           <span className={styles.calendarTitle}>
-            {teacher ? "Tous les jours (aperçu enseignant)" : `${solvedCount} étoile${solvedCount > 1 ? "s" : ""}${streak > 1 ? `, ${streak} jours d'affilée` : ""}`}
+            {teacher
+              ? "Tous les jours (aperçu enseignant)"
+              : signedIn
+                ? `${solvedCount} étoile${solvedCount > 1 ? "s" : ""}${streak > 1 ? `, ${streak} jours d'affilée` : ""}`
+                : "Jours ouverts"}
           </span>
           {Array.from({ length: NYAOC_DAYS }, (_, index) => index + 1).map((number) => {
             const day = byDay.get(number);
@@ -122,6 +134,16 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
                 ) : null}
               </div>
               <DsMarkdown source={selected.statement} />
+              {!signedIn ? (
+                <p className={styles.signin}>
+                  <span className={styles.signinFox} aria-hidden />
+                  <span>
+                    Sans compte, le code et le jeu de données restent dans ce navigateur. Connecte-toi pour enregistrer ton
+                    avancement et compter dans ta classe.
+                  </span>
+                  <Link href={`/connexion?next=${encodeURIComponent(loginNext)}`}>Se connecter</Link>
+                </p>
+              ) : null}
             </section>
             <section className={styles.ide} aria-label="Éditeur">
               <NyaocDayWork
@@ -134,6 +156,7 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
                 savedCode={code?.saved ?? null}
                 starterCode={code?.starter ?? ""}
                 teacher={teacher}
+                guest={!signedIn}
               />
             </section>
           </>
