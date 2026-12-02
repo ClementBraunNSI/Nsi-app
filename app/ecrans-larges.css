@@ -1,0 +1,90 @@
+/*
+ * Écrans larges (au-delà de 1440 px). Chargé après globals.css : à sélecteur égal, ces règles passent devant.
+ * Trois paliers progressifs :
+ *  - 1440 px : le conteneur principal (max-w-7xl) passe de 80 à 88rem, l'accueil grandit un peu.
+ *  - 1920 px : le texte passe à 17 px et le conteneur à 96rem (1632 px).
+ *  - 2400 px : le texte passe à 18 px et le conteneur à 100rem (1800 px).
+ * Le texte de base est en pourcentage : il suit le réglage de taille de police du navigateur.
+ * Les paragraphes des cours restent limités en caractères (72ch dans globals.css) : en agrandissant la police,
+ * ils gardent la même longueur de ligne. Ce sont les marges, les grilles, les illustrations et les blocs
+ * (code, tableaux, activités) qui prennent la place gagnée.
+ * Les requêtes média en rem se mesurent toujours sur 16 px : changer la taille du texte ne les décale pas.
+ */
+
+/* ---------- Palier 1 : 1440 px ---------- */
+@media (min-width: 90rem) {
+  :root {
+    /* Utilisé par max-w-7xl (Tailwind) : accueil, cours, liste des niveaux, projets, pied de page. */
+    --container-7xl: 88rem;
+  }
+
+  /* L'en-tête s'aligne sur le contenu de l'accueil (conteneur moins ses 2 × 2rem de marge). */
+  .site-header-inner {
+    max-width: calc(var(--container-7xl) - 4rem);
+  }
+
+  /* Cours (hors fiches d'exercices, voir app/cours/fiche-large.css) : la colonne garde ses 80rem, qui grandissent
+     avec la police aux paliers suivants. Une carte plus large n'ajouterait que du vide autour du texte. */
+  .course-shell:not(.course-sheet-page) .course-wrap {
+    max-width: 80rem;
+  }
+  /* Le lien de retour s'aligne sur le cours au lieu de rester sur 64rem. */
+  .course-topnav-inner {
+    max-width: 80rem;
+  }
+  /* Blocs (code, tableaux, activités) : 1120 px exprimés en rem, pour suivre la police. Paragraphes : 72ch. */
+  .course-prose-wide {
+    max-width: 70rem;
+  }
+
+  /* Liste d'un niveau : la colonne des chapitres en rem (280 px avant), pour que les titres longs y tiennent. */
+  .lvl-layout { grid-template-columns: 19rem minmax(0, 1fr); }
+
+  /* Admin : la barre du haut s'aligne sur le contenu (110rem moins 2 × 1,5rem de marge), elle était calée sur 81rem. */
+  .admin-top { padding-inline: max(1.5rem, calc((100% - 107rem) / 2)); }
+
+  /* Accueil : illustration, tuiles des niveaux et dessins des renards en rem, pour suivre la taille du texte. */
+  .home-hero { gap: 4rem; padding: 4.5rem 0 3.5rem; }
+  .home-stage { height: 31rem; }
+  .home-stage::before { width: 29rem; height: 29rem; }
+  .home-stage-fox { height: 23.5rem; }
+
+  .home-bento { grid-auto-rows: 11.5rem; gap: 1rem; }
+  .home-bt-plate { width: 9.5rem; height: 9.5rem; }
+  .home-bt-plate img { width: 7.25rem; height: 7.25rem; }
+  .home-bt.is-big .home-bt-plate { width: 20rem; height: 20rem; }
+  .home-bt.is-big .home-bt-plate img { width: 16rem; height: 16rem; }
+  .home-bt.is-big h3 { font-size: 2.85rem; }
+  .home-bt.is-big .home-bt-desc { max-width: 26rem; }
+}
+
+/* ---------- Palier 2 : 1920 px ---------- */
+@media (min-width: 120rem) {
+  html {
+    font-size: 106.25%;
+  }
+
+  :root {
+    --container-7xl: 96rem;
+  }
+
+  .home-title { font-size: 5.1rem; }
+  .home-lead { max-width: 36rem; font-size: 1.2rem; }
+  .home-stage { height: 33rem; }
+  .home-stage-fox { height: 25rem; }
+  .home-bento { grid-auto-rows: 12rem; }
+  .home-bt.is-big h3 { font-size: 3.1rem; }
+}
+
+/* ---------- Palier 3 : 2400 px (écrans 27 pouces et plus) ---------- */
+@media (min-width: 150rem) {
+  html {
+    font-size: 112.5%;
+  }
+
+  :root {
+    --container-7xl: 100rem;
+  }
+
+  .home-title { font-size: 5.4rem; }
+}
