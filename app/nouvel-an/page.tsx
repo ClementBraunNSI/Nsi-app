@@ -4,9 +4,9 @@ import nextDynamic from "next/dynamic";
 import { Rocket } from "lucide-react";
 import { getAuthContext } from "@/lib/auth";
 import { getMyNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { EmptyState } from "@/components/ui";
 import { DsMarkdown } from "@/components/ds/DsMarkdown";
-import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, parseDay, parseNiveau, solvedStreak, type NyaocNiveau } from "@/lib/nyaoc";
+import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, nyaocDayArt, parseDay, parseNiveau, solvedStreak, type NyaocNiveau } from "@/lib/nyaoc";
 import styles from "@/components/nyaoc/Nyaoc.module.css";
 
 const NyaocDayWork = nextDynamic(() => import("@/components/nyaoc/NyaocDayWork"));
@@ -26,22 +26,34 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
   const niveau = parseNiveau(params.niveau) ?? fallback;
   const edition = await getMyNyaoc(niveau);
 
+  // Jour affiché : celui demandé dans l'adresse, sinon le dernier jour ouvert.
+  const byDay = new Map((edition?.days ?? []).map((day) => [day.day, day]));
+  const latest = edition?.days.length ? edition.days[edition.days.length - 1].day : null;
+  const requested = parseDay(params.jour);
+  const selectedDay = requested && byDay.has(requested) ? requested : latest;
+  const selected = selectedDay ? byDay.get(selectedDay) ?? null : null;
+  const art = nyaocDayArt(selected?.day ?? null);
+
   const header = (
-    <PageHeader
-      eyebrow="Du 1er au 31 décembre"
-      title={edition?.title ?? "New Year Advent of Code"}
-      description={
-        signedIn
-          ? "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
-          : "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur, avec ou sans compte. Connecte-toi pour enregistrer ton avancement et ton code."
-      }
-      media={<Image src="/images/fox_astronaute.png" alt="" width={160} height={151} priority />}
-      actions={
+    <header className={styles.hero}>
+      <div className={styles.heroText}>
+        <span className={styles.heroEyebrow}>Du 1er au 31 décembre</span>
+        <h1 className={styles.heroTitle}>{edition?.title ?? "New Year Advent of Code"}</h1>
+        {selected ? (
+          <p className={styles.heroDay}>
+            Jour {selected.day} : {selected.title}
+          </p>
+        ) : null}
+        <p className={styles.heroDesc}>
+          {signedIn
+            ? "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur : les fonctions sont vérifiées sur des données propres à chaque élève. Chaque version peut être choisie librement."
+            : "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre. Un problème Python par jour, à résoudre dans l'éditeur, avec ou sans compte. Connecte-toi pour enregistrer ton avancement et ton code."}
+        </p>
         <nav className={styles.levels} aria-label="Version">
           {NYAOC_NIVEAUX.map((item) => (
             <Link
               key={item}
-              href={`/nouvel-an?niveau=${item}`}
+              href={`/nouvel-an?niveau=${item}${selectedDay ? `&jour=${selectedDay}` : ""}`}
               className={`${styles.level} ${item === niveau ? styles.isActive : ""}`}
               aria-current={item === niveau ? "page" : undefined}
             >
@@ -49,8 +61,11 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
             </Link>
           ))}
         </nav>
-      }
-    />
+      </div>
+      <div className={`${styles.heroArt} ${art.scene ? styles.isScene : ""}`}>
+        <Image src={art.src} alt={art.alt} width={art.width} height={art.height} priority sizes="(max-width: 900px) 100vw, 60vw" />
+      </div>
+    </header>
   );
 
   if (!edition) {
@@ -64,11 +79,6 @@ export default async function NyaocPage({ searchParams }: { searchParams: Search
     );
   }
 
-  const byDay = new Map(edition.days.map((day) => [day.day, day]));
-  const latest = edition.days.length ? edition.days[edition.days.length - 1].day : null;
-  const requested = parseDay(params.jour);
-  const selectedDay = requested && byDay.has(requested) ? requested : latest;
-  const selected = selectedDay ? byDay.get(selectedDay) ?? null : null;
   const code = selected ? await getNyaocCode(niveau, selected.day) : null;
   const solvedCount = edition.days.filter((day) => day.mine?.solvedAt).length;
   const streak = solvedStreak(edition.days);
