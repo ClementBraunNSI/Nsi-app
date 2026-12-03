@@ -1611,15 +1611,6 @@ print(puissance_rapide(2, 10))   # 1024
 print(puissance_rapide(3, 5))    # 243
 ```
 
-<PostIt>
-
-- `n % 2 == 0` : `n` est pair
-- `n // 2` : la moitié de `n`, arrondie en dessous, qui vaut aussi $(n-1)/2$ quand $n$ est impair
-- `moitie = f(x, n // 2)` : un seul appel, gardé dans une variable
-- `moitie * moitie` : le carré
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1726,15 +1717,6 @@ noms = ["Ada", "Alan", "Grace", "Linus", "Margaret"]
 print(dichotomie(noms, "Grace", 0, 4))   # 2
 print(dichotomie(noms, "Tim", 0, 4))     # -1
 ```
-
-<PostIt>
-
-- `milieu = (debut + fin) // 2`
-- `"Ada" < "Alan"` : les chaînes se comparent dans l'ordre alphabétique
-- `debut > fin` : il ne reste aucun nom à examiner
-- deux appels récursifs sont écrits, un seul s'exécute
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1850,15 +1832,6 @@ courses = ["pain", ["pommes", "poires", ["lait", "yaourts"]], "café", []]
 ```python
 print(aplatir(courses))   # ['pain', 'pommes', 'poires', 'lait', 'yaourts', 'café']
 ```
-
-<PostIt>
-
-- `type(x) == list` : vrai si `x` est une liste
-- `[x] + liste` : `x` ajouté au début de la liste
-- `liste1 + liste2` : les deux listes mises bout à bout
-- aplatir une liste vide donne `[]`
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1980,15 +1953,6 @@ documents = {
 print(taille(documents))          # 58230
 print(taille(documents["cours"]))  # 10
 ```
-
-<PostIt>
-
-- `for nom in dossier:` : parcourt les noms du dossier
-- `dossier[nom]` : la valeur associée à ce nom
-- `type(v) == dict` : vrai pour un sous-dossier
-- un dossier vide pèse 0 Ko
-
-</PostIt>
 
 <Indices>
 <Indice>
