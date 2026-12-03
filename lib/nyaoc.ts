@@ -59,6 +59,23 @@ export function solvedStreak(days: NyaocDay[]) {
   return streak;
 }
 
+/**
+ * Illustrations des jours, dans public/images/nyaoc/jour-NN.webp (scènes sur fond bleu nuit, renard astronaute).
+ * À compléter quand un jour reçoit la sienne ; sans illustration, l'en-tête montre le renard astronaute.
+ */
+const DAY_ART: Record<number, string> = {
+  1: "Le renard astronaute vérifie les voyants des modules de la station",
+  2: "Le renard astronaute se réveille dans sa cabine, l'horloge sur 7 h 30",
+  3: "Le renard astronaute remplace une cellule abîmée du panneau solaire",
+};
+
+export function nyaocDayArt(day: number | null) {
+  if (day && DAY_ART[day]) {
+    return { src: `/images/nyaoc/jour-${String(day).padStart(2, "0")}.webp`, alt: DAY_ART[day], width: 1280, height: 720, scene: true };
+  }
+  return { src: "/images/fox_astronaute.png", alt: "", width: 623, height: 587, scene: false };
+}
+
 /** Identifiant de l'éditeur d'un jour (sert aussi de clé au brouillon gardé dans le navigateur). */
 export function nyaocLabId(year: number, niveau: NyaocNiveau, day: number) {
   return `nyaoc-${year}-${niveau}-${String(day).padStart(2, "0")}`;

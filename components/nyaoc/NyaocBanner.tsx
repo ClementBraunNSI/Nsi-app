@@ -4,7 +4,8 @@ import { ArrowRight } from "lucide-react";
 import styles from "./Nyaoc.module.css";
 
 /**
- * Bandeau du New Year Advent of Code sur l'accueil (élève connecté, de fin novembre à mi-janvier).
+ * Bandeau du New Year Advent of Code sur l'accueil (de fin novembre à mi-janvier).
+ * Les énoncés sont lisibles sans compte ; l'éditeur est réservé aux élèves connectés.
  * Les deux versions sont ouvertes à tous : un élève de Première peut tenter la Terminale, et inversement.
  */
 export default function NyaocBanner({ className = "" }: { className?: string }) {
@@ -18,7 +19,7 @@ export default function NyaocBanner({ className = "" }: { className?: string }) 
         </span>
         <span className={styles.bannerText}>
           Six astronautes doivent quitter la station Aurore et se poser avant minuit. Un problème Python par jour, à
-          résoudre dans l&apos;éditeur du site. Chaque version est ouverte à tous.
+          résoudre dans l&apos;éditeur, avec ou sans compte. Chaque version est ouverte à tous.
         </span>
       </span>
       <span className={styles.bannerButtons}>

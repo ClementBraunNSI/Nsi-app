@@ -11,7 +11,7 @@ audience: public
 
 # Rédiger en Markdown avec Plume
 
-Les réponses d'un assistant d'IA arrivent avec des titres, du gras, des listes et parfois des tableaux. Le modèle ne produit pourtant que du texte, caractère après caractère. La mise en forme est écrite avec quelques symboles : `#` pour un titre, `**` autour d'un mot en gras, `-` en début de ligne pour une liste. L'application de discussion lit ces symboles et affiche le texte mis en forme. Ce format s'appelle le **Markdown**. Une réponse copiée dans un champ de texte simple laisse d'ailleurs souvent voir ces symboles.
+Les réponses d'un assistant d'IA arrivent avec des titres, du gras, des listes et parfois des tableaux. Le modèle ne produit pourtant que du texte, caractère après caractère. La mise en forme est écrite avec quelques symboles : <code className="not-prose">\#</code> pour un titre, <code className="not-prose">\*\*</code> autour d'un mot en gras, <code className="not-prose">\-</code> en début de ligne pour une liste. L'application de discussion lit ces symboles et affiche le texte mis en forme. Ce format s'appelle le **Markdown**. Une réponse copiée dans un champ de texte simple laisse d'ailleurs souvent voir ces symboles.
 
 Le Markdown sert aussi dans l'autre sens. Un prompt découpé en parties titrées, avec les contraintes en liste, est plus clair pour l'IA comme pour la personne qui le relit. Un texte structuré se lit bien par un humain et se traite facilement par un programme, qui sait où commence chaque partie.
 
@@ -28,7 +28,7 @@ Le Markdown sert aussi dans l'autre sens. Un prompt découpé en parties titrée
 
 Le TP se fait dans **Plume**, l'application de La tanière du code pour écrire en Markdown. Elle est gratuite et se télécharge sur la page [Applications](/applications#plume) du site, pour Windows, macOS et Linux.
 
-Créer un dossier `TP-Markdown` dans son espace personnel : tous les fichiers du TP y seront enregistrés.
+Créer un dossier <code className="not-prose">TP\-Markdown</code> dans son espace personnel : tous les fichiers du TP y seront enregistrés.
 
 ## Découvrir Plume
 
@@ -71,12 +71,12 @@ Une **IA générative** produit un contenu *nouveau* à partir d'une consigne.
 
 | Symbole écrit | Effet dans le rendu |
 |---------------|---------------------|
-| `##` en début de ligne | |
-| `###` en début de ligne | |
-| `**` autour d'un mot | |
-| `*` autour d'un mot | |
-| `1.` en début de ligne | |
-| `>` en début de ligne | |
+| <code className="not-prose">\#\#</code> en début de ligne | |
+| <code className="not-prose">\#\#\#</code> en début de ligne | |
+| <code className="not-prose">\*\*</code> autour d'un mot | |
+| <code className="not-prose">\*</code> autour d'un mot | |
+| <code className="not-prose">1\.</code> en début de ligne | |
+| <code className="not-prose">\></code> en début de ligne | |
 
 3. Sous la phrase « Une **IA générative**… », revenir à la ligne et écrire une deuxième phrase, sans laisser de ligne vide. Que se passe-t-il dans le rendu ? Comment obtenir deux paragraphes séparés ?
 4. Expliquer en deux phrases pourquoi un assistant d'IA écrit ses réponses en Markdown plutôt qu'en texte sans mise en forme.
@@ -85,20 +85,20 @@ Une **IA générative** produit un contenu *nouveau* à partir d'une consigne.
 
 Chaque étape commence par un ou plusieurs défis de Plume, puis un exercice dans un document. Ouvrir le Guide à la notion correspondante en cas de doute.
 
-Pour les exercices, cliquer sur **Nouveau**, puis **Enregistrer** et nommer le fichier `entrainement.md` dans le dossier `TP-Markdown`. Chaque exercice s'ajoute à la suite du précédent, dans ce même fichier.
+Pour les exercices, cliquer sur **Nouveau**, puis **Enregistrer** et nommer le fichier <code className="not-prose">entrainement\.md</code> dans le dossier <code className="not-prose">TP\-Markdown</code>. Chaque exercice s'ajoute à la suite du précédent, dans ce même fichier.
 
 ## Étape 1 : Titres et paragraphes
 
-Un titre commence par un ou plusieurs `#` suivis d'une espace : `#` pour le titre principal, unique dans le document, `##` pour une partie, `###` pour une sous-partie, et ainsi de suite jusqu'à six `#`. Deux paragraphes sont séparés par une ligne vide.
+Un titre commence par un ou plusieurs <code className="not-prose">\#</code> suivis d'une espace : <code className="not-prose">\#</code> pour le titre principal, unique dans le document, <code className="not-prose">\#\#</code> pour une partie, <code className="not-prose">\#\#\#</code> pour une sous-partie, et ainsi de suite jusqu'à six <code className="not-prose">\#</code>. Deux paragraphes sont séparés par une ligne vide.
 
 **Défis :** « Un titre, un paragraphe » et « Trois niveaux de titres ».
 
-**Exercice 2.** Dans `entrainement.md`, écrire le plan d'une fiche sur les IA génératives : le titre principal « Les IA génératives », deux parties « Ce qu'elles savent faire » et « Leurs limites », et dans la seconde partie une sous-partie « Les hallucinations ». Sous chaque titre, écrire un paragraphe d'une ou deux phrases.
+**Exercice 2.** Dans <code className="not-prose">entrainement\.md</code>, écrire le plan d'une fiche sur les IA génératives : le titre principal « Les IA génératives », deux parties « Ce qu'elles savent faire » et « Leurs limites », et dans la seconde partie une sous-partie « Les hallucinations ». Sous chaque titre, écrire un paragraphe d'une ou deux phrases.
 
 <details>
 <summary>Aide</summary>
 
-Trois niveaux : `#` pour le titre principal, `##` pour les deux parties, `###` pour la sous-partie.
+Trois niveaux : <code className="not-prose">\#</code> pour le titre principal, <code className="not-prose">\#\#</code> pour les deux parties, <code className="not-prose">\#\#\#</code> pour la sous-partie.
 
 Une hallucination est une réponse fausse donnée avec assurance par une IA. Le cours sur l'IA générative en donne des exemples.
 
@@ -106,7 +106,7 @@ Une hallucination est une réponse fausse donnée avec assurance par une IA. Le 
 
 ## Étape 2 : Gras et italique
 
-Un mot entre deux astérisques, `*mot*`, s'affiche en italique ; entre deux paires d'astérisques, `**mot**`, en gras. Deux tildes de chaque côté, `~~mot~~`, barrent le texte.
+Un mot entre deux astérisques, <code className="not-prose">\*mot\*</code>, s'affiche en italique ; entre deux paires d'astérisques, <code className="not-prose">\*\*mot\*\*</code>, en gras. Deux tildes de chaque côté, <code className="not-prose">\~\~mot\~\~</code>, barrent le texte.
 
 **Défi :** « Gras et italique ».
 
@@ -114,7 +114,7 @@ Un mot entre deux astérisques, `*mot*`, s'affiche en italique ; entre deux pair
 
 ## Étape 3 : Listes
 
-Chaque élément d'une liste à puces commence par un tiret suivi d'une espace, `- élément`, et chaque élément d'une liste numérotée par un nombre, un point et une espace, `1. élément`. Une ligne décalée de deux espaces se range sous l'élément du dessus et forme une sous-liste. Dans une liste, `[ ]` après le tiret donne une case à cocher vide, `[x]` une case cochée.
+Chaque élément d'une liste à puces commence par un tiret suivi d'une espace, <code className="not-prose">\- élément</code>, et chaque élément d'une liste numérotée par un nombre, un point et une espace, <code className="not-prose">1\. élément</code>. Une ligne décalée de deux espaces se range sous l'élément du dessus et forme une sous-liste. Dans une liste, <code className="not-prose">\[ \]</code> après le tiret donne une case à cocher vide, <code className="not-prose">\[x\]</code> une case cochée.
 
 **Défis :** « Une liste à puces », « Des étapes dans l'ordre », « Une liste dans une liste » et « Une liste de tâches ».
 
@@ -124,25 +124,25 @@ Dans la partie « Leurs limites », ajouter une liste numérotée des trois éta
 
 ## Étape 4 : Liens et images
 
-Un lien s'écrit `[texte du lien](https://adresse)` : le texte entre crochets, l'adresse entre parenthèses, collés l'un à l'autre. Une image s'écrit de la même façon, précédée d'un point d'exclamation : `![description](renard.png)`. La description sert aux personnes qui ne voient pas l'image, elle ne reste donc jamais vide.
+Un lien s'écrit <code className="not-prose">\[texte du lien\]\(https\:\/\/adresse\)</code> : le texte entre crochets, l'adresse entre parenthèses, collés l'un à l'autre. Une image s'écrit de la même façon, précédée d'un point d'exclamation : <code className="not-prose">\!\[description\]\(renard\.png\)</code>. La description sert aux personnes qui ne voient pas l'image, elle ne reste donc jamais vide.
 
 **Défi :** « Un lien et une image ».
 
 **Exercice 5.**
 
-1. À la fin de la partie « Leurs limites », ajouter une phrase avec un lien vers la page de la CNIL sur l'intelligence artificielle : `https://www.cnil.fr/fr/intelligence-artificielle`.
-2. Faire un clic droit sur l'image du renard ci-dessous, choisir « Enregistrer l'image sous… », l'enregistrer dans le dossier `TP-Markdown` sous le nom `renard.png`.
+1. À la fin de la partie « Leurs limites », ajouter une phrase avec un lien vers la page de la CNIL sur l'intelligence artificielle : <code className="not-prose">https\:\/\/www\.cnil\.fr\/fr\/intelligence\-artificielle</code>.
+2. Faire un clic droit sur l'image du renard ci-dessous, choisir « Enregistrer l'image sous… », l'enregistrer dans le dossier <code className="not-prose">TP\-Markdown</code> sous le nom <code className="not-prose">renard\.png</code>.
 3. Sous le titre principal du document, afficher cette image avec une description.
 
 ![Un renard roux assis, la mascotte de La tanière du code](/images/fox_1.png)
 
-Plume affiche les images qui se trouvent dans le même dossier que le document. Si l'image ne s'affiche pas, vérifier que le document est bien enregistré dans `TP-Markdown` et que le nom écrit est exactement `renard.png`. Une image en ligne, dont l'adresse commence par `https://`, s'affiche aussi.
+Plume affiche les images qui se trouvent dans le même dossier que le document. Si l'image ne s'affiche pas, vérifier que le document est bien enregistré dans <code className="not-prose">TP\-Markdown</code> et que le nom écrit est exactement <code className="not-prose">renard\.png</code>. Une image en ligne, dont l'adresse commence par <code className="not-prose">https\:\/\/</code>, s'affiche aussi.
 
 Les liens du rendu s'ouvrent dans le navigateur de l'ordinateur : cliquer sur le lien pour le tester.
 
 ## Étape 5 : Tableaux
 
-Les colonnes d'un tableau sont séparées par `|`. Sous la ligne d'en-tête, une ligne de tirets, `| --- | --- |`, la sépare du reste du tableau. Le bouton Tableau de la barre de mise en forme écrit un petit tableau à compléter.
+Les colonnes d'un tableau sont séparées par <code className="not-prose">\|</code>. Sous la ligne d'en-tête, une ligne de tirets, <code className="not-prose">\| \-\-\- \| \-\-\- \|</code>, la sépare du reste du tableau. Le bouton Tableau de la barre de mise en forme écrit un petit tableau à compléter.
 
 **Défi :** « Un tableau ».
 
@@ -150,11 +150,11 @@ Les colonnes d'un tableau sont séparées par `|`. Sous la ligne d'en-tête, une
 
 ## Étape 6 : Citations et code
 
-Une ligne qui commence par `>` est une citation. Dans une phrase, un mot de code s'écrit entre accents graves : `` `print` ``. Un programme entier s'entoure de deux lignes de trois accents graves, avec le nom du langage après les trois premiers.
+Une ligne qui commence par <code className="not-prose">\></code> est une citation. Dans une phrase, un mot de code s'écrit entre accents graves : <code className="not-prose">\`print\`</code>. Un programme entier s'entoure de deux lignes de trois accents graves, avec le nom du langage après les trois premiers.
 
 **Défis :** « Du code dans le texte » et « Une citation ».
 
-**Exercice 7.** Terminer la partie « Leurs limites » par une citation qui donne le conseil le plus important de la fiche. Ajouter ensuite une phrase qui explique que la fonction `print` de Python affiche un texte, avec `print` écrit comme du code.
+**Exercice 7.** Terminer la partie « Leurs limites » par une citation qui donne le conseil le plus important de la fiche. Ajouter ensuite une phrase qui explique que la fonction <code className="not-prose">print</code> de Python affiche un texte, avec <code className="not-prose">print</code> écrit comme du code.
 
 ## Étape 7 : Réparer et structurer
 
@@ -166,7 +166,7 @@ Le second défi reprend la structure d'un bon prompt vue en cours : rôle, tâch
 
 1. Cliquer sur **Modèles**, puis « Utiliser » sur le modèle **Prompt pour une IA**. Un nouveau document s'ouvre, déjà découpé en parties.
 2. Le compléter pour demander à une IA une explication de ce qu'est un deepfake, adaptée à un élève de Seconde, en dix lignes au plus, avec un exemple et un conseil pour en repérer un.
-3. L'enregistrer sous le nom `prompt.md` dans le dossier `TP-Markdown`.
+3. L'enregistrer sous le nom <code className="not-prose">prompt\.md</code> dans le dossier <code className="not-prose">TP\-Markdown</code>.
 4. Avec une IA indiquée en classe, envoyer ce prompt. Observer la réponse : quels éléments de Markdown contient-elle ?
 
 **Pour aller plus loin :** le défi « Le README complet » rassemble toutes les notions. Le README est le fichier qui présente un projet informatique, écrit en Markdown.
@@ -184,7 +184,7 @@ Rédiger une fiche de présentation sur **un** des thèmes suivants :
 - l'IA dans les jeux vidéo ;
 - les hallucinations des assistants d'IA.
 
-Cliquer sur **Nouveau**, puis enregistrer le document dans `TP-Markdown` sous le nom `fiche-ia.md`.
+Cliquer sur **Nouveau**, puis enregistrer le document dans <code className="not-prose">TP\-Markdown</code> sous le nom <code className="not-prose">fiche\-ia\.md</code>.
 
 **La fiche doit contenir :**
 
@@ -204,8 +204,8 @@ Le texte est rédigé avec ses propres mots. Si une IA a servi à trouver des id
 ## Rendre le travail
 
 1. Enregistrer une dernière fois la fiche (Ctrl+S).
-2. Cliquer sur **Exporter** : Plume enregistre le rendu en page web (`fiche-ia.html`), lisible dans n'importe quel navigateur.
-3. Déposer `fiche-ia.md` et `fiche-ia.html` à l'endroit indiqué en classe. Si la fiche contient une image enregistrée dans le dossier, la déposer aussi.
+2. Cliquer sur **Exporter** : Plume enregistre le rendu en page web (<code className="not-prose">fiche\-ia\.html</code>), lisible dans n'importe quel navigateur.
+3. Déposer <code className="not-prose">fiche\-ia\.md</code> et <code className="not-prose">fiche\-ia\.html</code> à l'endroit indiqué en classe. Si la fiche contient une image enregistrée dans le dossier, la déposer aussi.
 
 ## Grille d'auto-vérification
 
@@ -213,33 +213,33 @@ Avant de rendre la fiche, vérifier chaque point et cocher la dernière colonne.
 
 | Critère | Comment le vérifier | Fait |
 |---------|---------------------|------|
-| **Un seul titre principal** | Une seule ligne commence par `# ` | |
-| **Au moins trois parties** | Au moins trois lignes commencent par `## ` | |
-| **Une sous-partie** | Au moins une ligne commence par `### ` | |
+| **Un seul titre principal** | Une seule ligne commence par <code className="not-prose">\# </code> | |
+| **Au moins trois parties** | Au moins trois lignes commencent par <code className="not-prose">\#\# </code> | |
+| **Une sous-partie** | Au moins une ligne commence par <code className="not-prose">\#\#\# </code> | |
 | **Des paragraphes séparés** | Dans le rendu, les paragraphes ne sont pas collés en un seul bloc | |
 | **Gras et italique utiles** | Le gras marque quelques mots importants, pas des phrases entières | |
 | **Deux sortes de listes** | Le rendu montre des puces et des numéros | |
-| **Un tableau lisible** | Le rendu montre un vrai tableau, pas des lignes avec des `\|` | |
+| **Un tableau lisible** | Le rendu montre un vrai tableau, pas des lignes avec des <code className="not-prose">\|</code> | |
 | **Une image décrite** | L'image s'affiche, et le texte entre crochets la décrit | |
 | **Une citation** | Le rendu montre la citation dans un encadré, avec une barre colorée à gauche | |
 | **Des sources cliquables** | Chaque lien de la partie « Sources » ouvre la bonne page | |
 | **La bonne longueur** | Entre 250 et 500 mots d'après le compteur de Plume | |
-| **Aucun symbole visible** | Aucun `#`, `*` ou `>` ne reste affiché dans le rendu | |
-| **Les fichiers à rendre** | `fiche-ia.md` et `fiche-ia.html` sont dans `TP-Markdown` | |
+| **Aucun symbole visible** | Aucun <code className="not-prose">\#</code>, <code className="not-prose">\*</code> ou <code className="not-prose">\></code> ne reste affiché dans le rendu | |
+| **Les fichiers à rendre** | <code className="not-prose">fiche\-ia\.md</code> et <code className="not-prose">fiche\-ia\.html</code> sont dans <code className="not-prose">TP\-Markdown</code> | |
 
 <Correction>
 **Exercice 1.**
 
 | Symbole écrit | Effet dans le rendu |
 |---------------|---------------------|
-| `##` en début de ligne | titre de niveau 2 (une partie) |
-| `###` en début de ligne | titre de niveau 3 (une sous-partie) |
-| `**` autour d'un mot | gras |
-| `*` autour d'un mot | italique |
-| `1.` en début de ligne | élément d'une liste numérotée |
-| `>` en début de ligne | citation |
+| <code className="not-prose">\#\#</code> en début de ligne | titre de niveau 2 (une partie) |
+| <code className="not-prose">\#\#\#</code> en début de ligne | titre de niveau 3 (une sous-partie) |
+| <code className="not-prose">\*\*</code> autour d'un mot | gras |
+| <code className="not-prose">\*</code> autour d'un mot | italique |
+| <code className="not-prose">1\.</code> en début de ligne | élément d'une liste numérotée |
+| <code className="not-prose">\></code> en début de ligne | citation |
 
-Question 3 : les deux phrases se suivent dans le même paragraphe, comme si le retour à la ligne n'existait pas. Pour deux paragraphes, laisser une ligne vide entre les deux. Pour revenir à la ligne sans changer de paragraphe, terminer la première ligne par une barre oblique inversée `\`.
+Question 3 : les deux phrases se suivent dans le même paragraphe, comme si le retour à la ligne n'existait pas. Pour deux paragraphes, laisser une ligne vide entre les deux. Pour revenir à la ligne sans changer de paragraphe, terminer la première ligne par une barre oblique inversée <code className="not-prose">\\</code>.
 
 Question 4 : le modèle ne produit que du texte ; le Markdown lui permet d'indiquer titres, listes et gras avec de simples caractères, que l'application affiche ensuite mis en forme. Une réponse structurée se lit plus vite.
 
