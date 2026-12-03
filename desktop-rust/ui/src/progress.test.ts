@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Sheet } from './api';
-import { chaptersByLevel, exerciseMarker, nextMission, rankOf, sheetLock, sheetProgress, stripMarker } from './progress';
+import { chaptersByLevel, exerciseMarker, levelLabel, nextMission, rankOf, sheetLock, sheetProgress, stripMarker } from './progress';
 
 const sheet = (courseId: string, chapter: string, ids: string[], level = '2'): Sheet => ({
   courseId,
@@ -71,5 +71,22 @@ describe('verrou « Pas à pas »', () => {
 
   it('laisse ouverte une fiche sans verrou', () => {
     expect(sheetLock(sheet('a', 'Listes', ['a1', 'a2']), new Set()).locked.size).toBe(0);
+  });
+});
+
+describe('catalogue du site', () => {
+  it('range les niveaux envoyés par le site (SNT, 1NSI…) dans l\'ordre et avec leur nom', () => {
+    const levels = chaptersByLevel([sheet('t', 'Récursivité', ['t1'], 'TNSI'), sheet('p', 'Listes', ['p1'], '1NSI'), sheet('s', 'Python', ['s1'], 'SNT')]);
+    expect([...levels.keys()]).toEqual(['SNT', '1NSI', 'TNSI']);
+    expect([...levels.keys()].map(levelLabel)).toEqual(['SNT', 'Première NSI', 'Terminale NSI']);
+  });
+
+  it('compte les réponses écrites validées d\'une fiche qui n\'a qu\'elles, pas celles d\'une fiche avec des exercices', () => {
+    const written = { ...sheet('tp', 'IA', []), exercises: [{ id: 'w1', label: 'Rendre', type: 'reponse' as const, hasVerification: false, localCheck: false }] };
+    expect(sheetProgress(written, new Set())).toEqual({ done: 0, total: 1, ratio: 0, complete: false });
+    expect(sheetProgress(written, new Set(['w1']))).toMatchObject({ done: 1, total: 1, complete: true });
+    const mixed = { ...sheet('m', 'IA', ['e1']), exercises: [...sheet('m', 'IA', ['e1']).exercises, ...written.exercises] };
+    expect(sheetProgress(mixed, new Set(['e1']))).toMatchObject({ done: 1, total: 1, complete: true });
+    expect(nextMission({ sheets: [written], done: [] })).toBeNull();
   });
 });

@@ -1,13 +1,15 @@
 // Arène : énoncé, éditeur, console en direct et tests. « Exécuter » lance le programme dans le Python de
 // l'application ; « Vérifier » donne d'abord le résultat calculé sur l'ordinateur, puis l'enregistre sur le serveur.
+// Exercice à réponse écrite : l'énoncé et la réponse à rendre, à la place de l'éditeur.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, errorMessage, type Catalogue, type Exercise, type LocalCheck, type RunReport, type ServerCheck, type Sheet } from '../api';
-import { renderStatement } from '../markdown';
 import { exerciseMarker, sheetLock, stripMarker } from '../progress';
 import { IconBack, IconCheck, IconLock, IconNext, IconPlay, IconShield, IconStop } from '../icons';
 import { CRASHED, ConsolePanel, IDLE, OVERFLOW, TOO_LONG, linesFromReport, useLiveRun } from '../liveRun';
 import { CodeEditor } from './CodeEditor';
 import { lockReason } from './Parcours';
+import { Statement } from './Statement';
+import { WrittenAnswer } from './WrittenAnswer';
 
 const draftKey = (id: string) => `code-brouillon-${id}`;
 
@@ -81,9 +83,8 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
     // La fiche ne change pas pour un même exercice : seul l'identifiant relance le chargement.
   }, [exerciseId]);
 
-  const statement = useMemo(() => (exercise ? renderStatement(exercise.content, site) : ''), [exercise, site]);
   const position = sheet ? sheet.exercises.findIndex((item) => item.id === exerciseId) : -1;
-  const nextExercise = sheet && position >= 0 ? sheet.exercises.slice(position + 1).find((item) => item.type === 'python') : undefined;
+  const nextExercise = sheet && position >= 0 ? sheet.exercises.slice(position + 1).find((item) => item.type === 'python' || item.type === 'reponse') : undefined;
   const missingModules = exercise?.type === 'python' && (exercise.pythonPackages?.length ?? 0) > 0;
   const canRun = exercise?.type === 'python' && !missingModules;
   const busy = live.running || phase === 'local' || phase === 'server';
@@ -219,7 +220,7 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
 
       <div className="arena-body">
         {exercise ? (
-          <article className="statement" dangerouslySetInnerHTML={{ __html: statement }} />
+          <Statement exercise={exercise} site={site} />
         ) : (
           <article className="statement">
             <div className="loading-statement"><span className="spinner" /> Chargement de l’exercice</div>
@@ -227,6 +228,9 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
           </article>
         )}
 
+        {exercise?.type === 'reponse' ? (
+          <WrittenAnswer exerciseId={exercise.id} canAnswer={catalogue.user.role === 'student' || catalogue.user.role === 'invite'} />
+        ) : (
         <section className="workbench">
           {exercise ? <CodeEditor value={code} onChange={changeCode} fontSize={fontSize} /> : <div className="editor-host" />}
 
@@ -301,6 +305,7 @@ export function Arena({ exerciseId, sheet, catalogue, site, fontSize, onBack, on
             </div>
           </div>
         </section>
+        )}
       </div>
     </div>
   );

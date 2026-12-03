@@ -7,7 +7,8 @@ export type AppInfo = { version: string; site: string; python: string };
 export type ExerciseSummary = {
   id: string;
   label: string;
-  type: 'python' | 'sql';
+  /** `reponse` : exercice sans éditeur, rendu par écrit et validé par l'enseignant. */
+  type: 'python' | 'sql' | 'reponse';
   hasVerification: boolean;
   localCheck: boolean;
 };
@@ -63,20 +64,42 @@ export type StudentCard = { id: string; fullName: string | null; classe: string 
 
 export type TeacherThread = { student: StudentCard; messages: Message[] };
 
+/** Énoncé découpé par le site, comme dans son éditeur (lib/exercise-statement.ts). */
+export type StatementParts = {
+  enonce: string;
+  consignes?: string;
+  indice?: string;
+  indiceTitle?: string;
+  exemples?: string;
+  /** Indices révélés un par un ; le dernier donne le pseudo-code. */
+  hints?: string[];
+  /** Pense-bêtes de syntaxe, à côté de l'énoncé. */
+  postIts?: string[];
+};
+
 export type Exercise = {
   id: string;
   label: string;
   courseId: string;
   courseTitle: string;
   content: string;
+  /** Absent d'un site plus ancien : `content` est alors affiché tel quel. */
+  statement?: StatementParts;
   starterCode?: string;
   pythonPackages?: string[];
   chapter: string;
   level: string;
-  type: 'python' | 'sql';
+  type: 'python' | 'sql' | 'reponse';
   hasVerification: boolean;
   localCheck: boolean;
 };
+
+export type AnswerStatus = 'auto' | 'en_attente' | 'validee' | 'a_revoir';
+
+/** Dernière réponse écrite rendue, avec la décision et le retour de l'enseignant. */
+export type Answer = { status: AnswerStatus; feedback: string | null; content: string; createdAt: string };
+
+export type AnswerSent = { ok: true; createdAt: string } | { ok: false; error: string };
 
 export type RunTest = {
   ok: boolean;
@@ -168,6 +191,8 @@ const realApi = {
   runForget: (run: number) => invoke<void>('run_forget', { run }),
   checkLocal: (id: string, code: string) => invoke<LocalCheck>('check_local', { id, code }),
   checkServer: (id: string, code: string) => invoke<ServerCheck>('check_server', { id, code }),
+  answerLast: (id: string) => invoke<{ last: Answer | null }>('answer_last', { id }),
+  answerSend: (id: string, content: string) => invoke<AnswerSent>('answer_send', { id, content }),
 };
 
 // Démonstration de l'interface (développement seulement, adresse terminée par ?demo).

@@ -88,7 +88,8 @@ export function Parcours({ catalogue, site, chapter, onChapter, onPlay }: Props)
                             <span>
                               {stripMarker(exercise.label)}
                               {exercise.type === 'sql' ? <span className="pill" style={{ marginLeft: 10 }}>SQL</span> : null}
-                              {!exercise.hasVerification ? <span className="pill" style={{ marginLeft: 10 }}>Entraînement</span> : null}
+                              {exercise.type === 'reponse' ? <span className="pill" style={{ marginLeft: 10 }}>Réponse écrite</span> : null}
+                              {!exercise.hasVerification && exercise.type !== 'reponse' ? <span className="pill" style={{ marginLeft: 10 }}>Entraînement</span> : null}
                             </span>
                             {locked && !preview ? <IconLock size={14} /> : <IconPlay size={14} />}
                           </button>

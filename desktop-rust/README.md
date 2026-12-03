@@ -26,7 +26,7 @@ Application de bureau pour les élèves, en Rust avec Tauri 2. Ce n'est pas le s
 | `plume/` | **Plume**, éditeur Markdown pour les élèves, publié à part (voir `plume/README.md`) |
 | `pelage/` | **Pelage**, éditeur de pages web (HTML et CSS, sans JavaScript) pour les élèves, publié à part (voir `pelage/README.md`) |
 
-Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, tests, vérifier, messages, mot-de-passe, enseignant/messages), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
+Côté site (même dépôt) : `app/api/desktop/*` (config, catalogue, exercice, réponse, tests, vérifier, messages, mot-de-passe, enseignant/messages), `lib/desktop-auth.ts`, `lib/desktop-seal.ts`, `lib/desktop-catalogue.ts`, `lib/exercise-catalog.ts`. Les routes ne servent qu'à l'application : le site dans le navigateur fonctionne comme avant.
 
 ## Protection des tests
 
@@ -125,17 +125,18 @@ Choix de l'enseignant (29 novembre 2026) : tout le site est refait dans l'interf
 
 Déjà dans l'application :
 - exercices Python des fiches (vérification locale, puis validation par le serveur), verrou « Pas à pas » ;
+- énoncés découpés comme dans l'éditeur du site (pense-bêtes, consignes, exemples, indices à ouvrir un par un) : le site envoie `statement` (lib/exercise-statement.ts) ;
+- exercices à réponse écrite des fiches (`/api/desktop/reponse`), rendus puis validés par l'enseignant ; une fiche faite seulement de réponses écrites donne son badge quand toutes sont validées. Le site ne les envoie qu'aux versions qui les demandent (`reponses=1`) ;
 - messagerie, côté élève (`/espace`) et côté enseignant (`/admin/messages`) : texte, code, images ;
 - choix du mot de passe à la première connexion (`/mot-de-passe`) ;
 - bac à sable Python, collection de badges et de succès.
 
 À refaire, dans cet ordre. Côté élève :
 1. Espace élève (`/espace`) : annonces de la classe et page « Ma classe » (`/espace/classe`), devoirs et dates, cours particuliers (`/espace/cours`).
-2. Exercices à réponse écrite des fiches (corrigés ensuite par l'enseignant).
-3. Carnet d'erreurs (`/espace/carnet`) et entraînement chronométré (`/espace/entrainement`).
-4. Corrections de DS (`/espace/ds`).
-5. Pages de cours (`/cours/[niveau]/…`) : MDX avec KaTeX, Blockly, cartes Leaflet, scènes three.js. C'est la partie la plus lourde.
-6. Enquêtes SQL (`/enquetes`), Sentier du Renard (`/fox`), Chasse aux Ren'Arts (`/projets/chasse-aux-renards`), signalement de bug.
+2. Carnet d'erreurs (`/espace/carnet`) et entraînement chronométré (`/espace/entrainement`).
+3. Corrections de DS (`/espace/ds`).
+4. Pages de cours (`/cours/[niveau]/…`) : MDX avec KaTeX, Blockly, cartes Leaflet, scènes three.js. C'est la partie la plus lourde.
+5. Enquêtes SQL (`/enquetes`), Sentier du Renard (`/fox`), Chasse aux Ren'Arts (`/projets/chasse-aux-renards`), signalement de bug.
 
 Côté enseignant (menu de l'administration) :
 1. Classes (`/admin/classes`) et fiche d'un élève (`/admin/eleves/[id]`).
@@ -151,4 +152,5 @@ Limites actuelles :
 - **Suivi de frappe** : l'application envoie l'essai sans l'historique de frappe que le site enregistre (`typingTrace: null`). L'enseignant voit le code, mais pas le résumé de frappe.
 - **Modules externes** (pandas, folium, Pillow) : absents du Python WebAssembly. Pour ces exercices, seule la vérification sur le serveur fonctionne.
 - **Exercices SQL** : vérification sur le serveur seulement, pas d'exécution locale.
+- **Formules** (`$…$`) : affichées en texte, sans KaTeX, dans les énoncés de l'application.
 - **Mises à jour automatiques** : plugin `tauri-plugin-updater` à ajouter, avec une clé de signature des mises à jour.

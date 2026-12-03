@@ -1,16 +1,26 @@
 // Progression façon jeu : rang du renard, niveaux, prochaine mission. Fonctions pures, testées dans progress.test.ts.
 import type { Catalogue, ExerciseSummary, Sheet } from './api';
 
-export const LEVELS: Record<string, { label: string; short: string }> = {
-  '0': { label: 'SNI', short: 'SNI' },
-  '1': { label: 'SNT', short: '2de' },
-  '2': { label: 'Première NSI', short: '1re' },
-  '3': { label: 'Terminale NSI', short: 'Tle' },
-  '4': { label: 'BTS SIO', short: 'BTS' },
+// Le site envoie le code du niveau (« SNT », « 1NSI »…) ; la démonstration garde les numéros de dossier.
+export const LEVELS: Record<string, { label: string; short: string; order: number }> = {
+  '0': { label: 'SNI', short: 'SNI', order: 0 },
+  '1': { label: 'SNT', short: '2de', order: 1 },
+  '2': { label: 'Première NSI', short: '1re', order: 2 },
+  '3': { label: 'Terminale NSI', short: 'Tle', order: 3 },
+  '4': { label: 'BTS SIO', short: 'BTS', order: 4 },
+  SNI: { label: 'SNI', short: 'SNI', order: 0 },
+  SNT: { label: 'SNT', short: '2de', order: 1 },
+  '1NSI': { label: 'Première NSI', short: '1re', order: 2 },
+  TNSI: { label: 'Terminale NSI', short: 'Tle', order: 3 },
+  SIO: { label: 'BTS SIO', short: 'BTS', order: 4 },
 };
 
 export function levelLabel(level: string): string {
-  return LEVELS[level]?.label ?? `Niveau ${level}`;
+  return LEVELS[level]?.label ?? (level === 'particuliers' ? 'Cours particuliers' : `Niveau ${level}`);
+}
+
+function levelOrder(level: string): number {
+  return LEVELS[level]?.order ?? 9;
 }
 
 export const RANKS = [
@@ -41,8 +51,15 @@ export function playable(exercise: ExerciseSummary): boolean {
 
 export type SheetProgress = { done: number; total: number; ratio: number; complete: boolean };
 
+/**
+ * Ce qui compte pour le badge, comme sur le site : les exercices vérifiés ; dans une fiche faite seulement de
+ * réponses écrites, ces réponses, une fois validées par l'enseignant.
+ */
 export function sheetProgress(sheet: Sheet, done: Set<string>): SheetProgress {
-  const counted = sheet.exercises.filter((exercise) => exercise.hasVerification);
+  const verified = sheet.exercises.filter((exercise) => exercise.hasVerification);
+  const counted = verified.length > 0 || sheet.exercises.some((exercise) => exercise.type !== 'reponse')
+    ? verified
+    : sheet.exercises;
   const total = counted.length;
   const finished = counted.filter((exercise) => done.has(exercise.id)).length;
   return { done: finished, total, ratio: total === 0 ? 0 : finished / total, complete: total > 0 && finished === total };
@@ -91,7 +108,7 @@ export function chaptersByLevel(sheets: Sheet[]): Map<string, Chapter[]> {
     chapter.sheets.push(sheet);
     levels.set(sheet.level, chapters);
   }
-  return new Map([...levels.entries()].sort(([a], [b]) => a.localeCompare(b)));
+  return new Map([...levels.entries()].sort(([a], [b]) => levelOrder(a) - levelOrder(b) || a.localeCompare(b)));
 }
 
 export type Mission = { sheet: Sheet; exercise: ExerciseSummary };
