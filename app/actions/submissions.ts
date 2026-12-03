@@ -5,7 +5,7 @@ import { createAdminClient } from "@/utils/supabase/admin";
 import { getAuthContext } from "@/lib/auth";
 import { findWrittenExercise, listExerciseLabels } from "@/app/actions/getExercises";
 import { awardExercise } from "@/app/actions/progress";
-import { recordSubmission, SUBMISSION_LIMIT, type SubmissionKind, type SubmissionStatus } from "@/lib/submissions";
+import { saveWrittenAnswer, type SubmissionKind, type SubmissionStatus, type WrittenAnswerResult } from "@/lib/submissions";
 
 export type Submission = {
   id: string;
@@ -45,31 +45,16 @@ const COLUMNS = "id, user_id, exercise_id, course_id, kind, content, passed, sta
 export async function submitWrittenAnswer(
   exerciseId: string,
   content: string,
-): Promise<{ ok: true; createdAt: string } | { ok: false; error: string }> {
+): Promise<WrittenAnswerResult> {
   const auth = await getAuthContext();
   if (!auth.user) return { ok: false, error: "Se connecter pour rendre une réponse." };
   if (auth.role !== "student" && auth.role !== "invite") {
     return { ok: false, error: "Seul un compte élève rend une réponse." };
   }
-  const text = String(content ?? "").trim();
-  if (!text) return { ok: false, error: "La réponse est vide." };
-  if (text.length > SUBMISSION_LIMIT) return { ok: false, error: "La réponse est trop longue." };
-
   const exercise = await findWrittenExercise(exerciseId);
-  if (!exercise) return { ok: false, error: "Cet exercice n'accepte pas de réponse écrite." };
-
-  const saved = await recordSubmission({
-    userId: auth.user.id,
-    exerciseId: exercise.id,
-    courseId: exercise.courseId,
-    kind: "reponse",
-    content: text,
-    passed: null,
-    status: "en_attente",
-  });
-  if (!saved) return { ok: false, error: "La réponse n'a pas pu être enregistrée." };
-  revalidatePath("/admin");
-  return { ok: true, createdAt: new Date().toISOString() };
+  const result = await saveWrittenAnswer({ userId: auth.user.id, role: auth.role, exercise, content });
+  if (result.ok) revalidatePath("/admin");
+  return result;
 }
 
 async function describe(rows: Row[]): Promise<Submission[]> {

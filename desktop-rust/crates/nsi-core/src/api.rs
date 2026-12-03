@@ -158,12 +158,24 @@ impl SiteClient {
         self.http.post(self.endpoint(path)).bearer_auth(token).json(body).send().await.map_err(|_| ApiError::Network)
     }
 
+    /// `reponses=1` : l'application sait afficher les exercices à réponse écrite (le site ne les envoie qu'à elle).
     pub async fn catalogue(&self, token: &str) -> Result<Value, ApiError> {
-        self.get(token, "/api/desktop/catalogue", &[]).await
+        self.get(token, "/api/desktop/catalogue", &[("reponses", "1")]).await
     }
 
     pub async fn exercise(&self, token: &str, id: &str) -> Result<Value, ApiError> {
-        self.get(token, "/api/desktop/exercice", &[("id", id)]).await
+        self.get(token, "/api/desktop/exercice", &[("id", id), ("reponses", "1")]).await
+    }
+
+    /// Dernière réponse écrite rendue à un exercice, avec le retour de l'enseignant.
+    pub async fn answer(&self, token: &str, id: &str) -> Result<Value, ApiError> {
+        self.get(token, "/api/desktop/reponse", &[("id", id)]).await
+    }
+
+    /// Réponse écrite rendue, en attente de correction ; un refus revient dans `ok: false` avec son message.
+    pub async fn send_answer(&self, token: &str, exercise_id: &str, content: &str) -> Result<Value, ApiError> {
+        let body = serde_json::json!({ "exerciseId": exercise_id, "content": content });
+        read_json(self.post(token, "/api/desktop/reponse", &body).await?).await
     }
 
     /// Conversation avec l'enseignant (50 derniers messages) ; les messages reçus sont marqués lus.
@@ -193,7 +205,7 @@ impl SiteClient {
 
     /// Tous les exercices d'une fiche que l'élève peut ouvrir, en un seul aller-retour.
     pub async fn sheet(&self, token: &str, course_id: &str) -> Result<Vec<Value>, ApiError> {
-        let value = self.get(token, "/api/desktop/exercice", &[("fiche", course_id)]).await?;
+        let value = self.get(token, "/api/desktop/exercice", &[("fiche", course_id), ("reponses", "1")]).await?;
         match value.get("exercises") {
             Some(Value::Array(list)) => Ok(list.clone()),
             _ => Err(ApiError::Server("fiche illisible".into())),

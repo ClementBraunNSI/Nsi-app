@@ -1,5 +1,5 @@
 import { desktopAuth, desktopError, DESKTOP_HEADERS } from '@/lib/desktop-auth';
-import { knownAchievement, shapeCatalogue, viewerOf, type DesktopAchievement } from '@/lib/desktop-catalogue';
+import { knownAchievement, shapeCatalogue, viewerOf, wantsWrittenAnswers, type DesktopAchievement } from '@/lib/desktop-catalogue';
 import { buildExerciseCatalog } from '@/lib/exercise-catalog';
 import { canOpenExerciseIde } from '@/lib/exercise-type';
 
@@ -16,7 +16,8 @@ export async function GET(request: Request) {
   const { auth, supabase } = session;
   if (!canOpenExerciseIde(auth.role)) return desktopError('forbidden');
 
-  const sheets = shapeCatalogue(buildExerciseCatalog().exercises, viewerOf(auth));
+  const catalog = buildExerciseCatalog();
+  const sheets = shapeCatalogue(catalog.exercises, viewerOf(auth), wantsWrittenAnswers(request) ? catalog.written : undefined);
   const [progress, badges, achievements, unread] = await Promise.all([
     supabase.from('user_progress').select('exercise_id').eq('user_id', auth.user.id),
     supabase.from('badges').select('course_id').eq('user_id', auth.user.id),

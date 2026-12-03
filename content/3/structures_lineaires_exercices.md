@@ -2413,200 +2413,7 @@ assert ".elements" not in corps, "Utiliser les méthodes de la pile et de la fil
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-4" label="2.4 [Facile] - Le bouton Précédent" type="python">
-<Enonce>
-### Le bouton Précédent
-
-Un navigateur garde dans une pile les pages déjà visitées. La navigation commence sur la page `"accueil"`. La file `actions` contient, dans l'ordre, ce que fait l'utilisateur :
-
-- un nom de page, par exemple `"cours"`, signifie que l'utilisateur ouvre cette page ;
-- `"retour"` signifie qu'il clique sur le bouton Précédent, qui ramène à la page visitée juste avant. S'il n'y a pas de page précédente, rien ne se passe.
-
-Écrire la fonction `naviguer(actions)`, qui renvoie la page affichée à la fin. La file `actions` peut être vidée par la fonction.
-
-Exemples : si `actions` contient `"cours" | "exercices" | "retour"`, la tête à gauche, `naviguer(actions)` renvoie `"cours"`. Si `actions` contient seulement `"retour"`, la fonction renvoie `"accueil"`.
-
-<PostIt>
-
-- `courante` : la page affichée, au départ `"accueil"`
-- `while not actions.est_vide():`, puis `action = actions.defiler()`
-- ouvrir une page : empiler `courante`, puis changer de page
-- `"retour"` : la page précédente est le sommet de la pile, si elle n'est pas vide
-
-</PostIt>
-
-<Indices>
-<Indice>
-
-La pile ne contient pas la page affichée, seulement celles qui ont été quittées.
-
-</Indice>
-<Indice>
-
-À l'ouverture d'une page, la page affichée est empilée. Au retour, la page affichée devient le sommet dépilé.
-
-</Indice>
-<Indice>
-
-```text
-FONCTION naviguer(actions)
-    p ← nouvelle Pile ; courante ← "accueil"
-    TANT QUE actions n'est pas vide
-        action ← defiler(actions)
-        SI action = "retour" ALORS
-            SI p n'est pas vide ALORS courante ← depiler(p)
-        SINON
-            empiler courante sur p ; courante ← action
-    RENVOYER courante
-```
-
-</Indice>
-</Indices>
-
-<Correction>
-
-```python
-class Pile:
-    def __init__(self):
-        self.elements = []
-
-    def est_vide(self):
-        return len(self.elements) == 0
-
-    def empiler(self, x):
-        self.elements.append(x)
-
-    def depiler(self):
-        if self.est_vide():
-            raise IndexError("pile vide")
-        return self.elements.pop()
-
-    def sommet(self):
-        if self.est_vide():
-            raise IndexError("pile vide")
-        return self.elements[-1]
-
-    def taille(self):
-        return len(self.elements)
-
-
-class File:
-    def __init__(self):
-        self.elements = []
-
-    def est_vide(self):
-        return len(self.elements) == 0
-
-    def enfiler(self, x):
-        self.elements.append(x)
-
-    def defiler(self):
-        if self.est_vide():
-            raise IndexError("file vide")
-        return self.elements.pop(0)
-
-    def premier(self):
-        if self.est_vide():
-            raise IndexError("file vide")
-        return self.elements[0]
-
-    def taille(self):
-        return len(self.elements)
-
-
-def naviguer(actions):
-    p = Pile()
-    courante = "accueil"
-    while not actions.est_vide():
-        action = actions.defiler()
-        if action == "retour":
-            if not p.est_vide():
-                courante = p.depiler()
-        else:
-            p.empiler(courante)
-            courante = action
-    return courante
-```
-
-</Correction>
-</Enonce>
-<CodeDepart>
-
-```python
-class Pile:
-    def __init__(self):
-        self.elements = []
-
-    def est_vide(self):
-        return len(self.elements) == 0
-
-    def empiler(self, x):
-        self.elements.append(x)
-
-    def depiler(self):
-        if self.est_vide():
-            raise IndexError("pile vide")
-        return self.elements.pop()
-
-    def sommet(self):
-        if self.est_vide():
-            raise IndexError("pile vide")
-        return self.elements[-1]
-
-    def taille(self):
-        return len(self.elements)
-
-
-class File:
-    def __init__(self):
-        self.elements = []
-
-    def est_vide(self):
-        return len(self.elements) == 0
-
-    def enfiler(self, x):
-        self.elements.append(x)
-
-    def defiler(self):
-        if self.est_vide():
-            raise IndexError("file vide")
-        return self.elements.pop(0)
-
-    def premier(self):
-        if self.est_vide():
-            raise IndexError("file vide")
-        return self.elements[0]
-
-    def taille(self):
-        return len(self.elements)
-
-
-def naviguer(actions):
-    ...
-```
-
-</CodeDepart>
-<Verification>
-
-```python
-corps = PROGRAMME.split("def naviguer", 1)[-1].split("\nclass ", 1)[0].split("\ndef ", 1)[0]
-def file_de(elements):
-    f = File()
-    for x in elements:
-        f.enfiler(x)
-    return f
-assert naviguer(file_de(["cours", "exercices", "retour"])) == "cours", "Un retour ramène de exercices à cours."
-assert naviguer(file_de(["retour"])) == "accueil" and naviguer(File()) == "accueil", "Sans page précédente, on reste sur accueil."
-assert naviguer(file_de(["cours", "exercices", "retour", "retour", "retour"])) == "accueil", "Trois retours : le dernier ne fait rien."
-assert naviguer(file_de(["cours", "exercices", "retour", "corrections", "retour"])) == "cours", "Après un retour, une nouvelle page est empilée normalement."
-assert "Pile()" in corps and ".defiler()" in corps, "Lire les actions dans la file et garder les pages quittées dans une pile."
-assert ".elements" not in corps, "Utiliser les méthodes de la pile et de la file, sans toucher à elements."
-```
-
-</Verification>
-</ExerciseSection>
-
-<ExerciseSection id="tnsi-pf-2-5" label="2.5 [Facile] - Faire tourner une file" type="python">
+<ExerciseSection id="tnsi-pf-2-4" label="2.4 [Facile] - Faire tourner une file" type="python">
 <Enonce>
 ### Faire tourner une file
 
@@ -2737,7 +2544,7 @@ assert ".elements" not in corps, "Utiliser defiler et enfiler, sans toucher à e
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-6" label="2.6 [Facile] - Parenthèses" type="python">
+<ExerciseSection id="tnsi-pf-2-5" label="2.5 [Facile] - Parenthèses" type="python">
 <Enonce>
 ### Parenthèses
 
@@ -2871,7 +2678,7 @@ assert "Pile()" in corps and ".empiler(" in corps, "Utiliser une pile."
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-7" label="2.7 [Facile] - Alterner deux files" type="python">
+<ExerciseSection id="tnsi-pf-2-6" label="2.6 [Facile] - Alterner deux files" type="python">
 <Enonce>
 ### Alterner deux files
 
@@ -3006,7 +2813,7 @@ assert ".elements" not in corps, "Utiliser les méthodes des files, sans toucher
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-8" label="2.8 [Facile] - Compter sans abîmer" type="python">
+<ExerciseSection id="tnsi-pf-2-7" label="2.7 [Facile] - Compter sans abîmer" type="python">
 <Enonce>
 ### Compter sans abîmer
 
@@ -4134,6 +3941,199 @@ assert reduire("azxxzy") == "ay", "\"azxxzy\" : xx, puis zz, il reste \"ay\"."
 assert reduire("aaa") == "a", "\"aaa\" : une paire s'efface, il reste \"a\"."
 assert "Pile()" in corps and ".elements" not in corps, "Passer par une pile et ses méthodes."
 assert "replace" not in corps, "Sans replace."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="tnsi-pf-3-7" label="3.7 [Moyen] - Le bouton Précédent" type="python">
+<Enonce>
+### Le bouton Précédent
+
+Un navigateur garde dans une pile les pages déjà visitées. La navigation commence sur la page `"accueil"`. La file `actions` contient, dans l'ordre, ce que fait l'utilisateur :
+
+- un nom de page, par exemple `"cours"`, signifie que l'utilisateur ouvre cette page ;
+- `"retour"` signifie qu'il clique sur le bouton Précédent, qui ramène à la page visitée juste avant. S'il n'y a pas de page précédente, rien ne se passe.
+
+Écrire la fonction `naviguer(actions)`, qui renvoie la page affichée à la fin. La file `actions` peut être vidée par la fonction.
+
+Exemples : si `actions` contient `"cours" | "exercices" | "retour"`, la tête à gauche, `naviguer(actions)` renvoie `"cours"`. Si `actions` contient seulement `"retour"`, la fonction renvoie `"accueil"`.
+
+<PostIt>
+
+- `courante` : la page affichée, au départ `"accueil"`
+- `while not actions.est_vide():`, puis `action = actions.defiler()`
+- ouvrir une page : empiler `courante`, puis changer de page
+- `"retour"` : la page précédente est le sommet de la pile, si elle n'est pas vide
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+La pile ne contient pas la page affichée, seulement celles qui ont été quittées.
+
+</Indice>
+<Indice>
+
+À l'ouverture d'une page, la page affichée est empilée. Au retour, la page affichée devient le sommet dépilé.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION naviguer(actions)
+    p ← nouvelle Pile ; courante ← "accueil"
+    TANT QUE actions n'est pas vide
+        action ← defiler(actions)
+        SI action = "retour" ALORS
+            SI p n'est pas vide ALORS courante ← depiler(p)
+        SINON
+            empiler courante sur p ; courante ← action
+    RENVOYER courante
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+class Pile:
+    def __init__(self):
+        self.elements = []
+
+    def est_vide(self):
+        return len(self.elements) == 0
+
+    def empiler(self, x):
+        self.elements.append(x)
+
+    def depiler(self):
+        if self.est_vide():
+            raise IndexError("pile vide")
+        return self.elements.pop()
+
+    def sommet(self):
+        if self.est_vide():
+            raise IndexError("pile vide")
+        return self.elements[-1]
+
+    def taille(self):
+        return len(self.elements)
+
+
+class File:
+    def __init__(self):
+        self.elements = []
+
+    def est_vide(self):
+        return len(self.elements) == 0
+
+    def enfiler(self, x):
+        self.elements.append(x)
+
+    def defiler(self):
+        if self.est_vide():
+            raise IndexError("file vide")
+        return self.elements.pop(0)
+
+    def premier(self):
+        if self.est_vide():
+            raise IndexError("file vide")
+        return self.elements[0]
+
+    def taille(self):
+        return len(self.elements)
+
+
+def naviguer(actions):
+    p = Pile()
+    courante = "accueil"
+    while not actions.est_vide():
+        action = actions.defiler()
+        if action == "retour":
+            if not p.est_vide():
+                courante = p.depiler()
+        else:
+            p.empiler(courante)
+            courante = action
+    return courante
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+class Pile:
+    def __init__(self):
+        self.elements = []
+
+    def est_vide(self):
+        return len(self.elements) == 0
+
+    def empiler(self, x):
+        self.elements.append(x)
+
+    def depiler(self):
+        if self.est_vide():
+            raise IndexError("pile vide")
+        return self.elements.pop()
+
+    def sommet(self):
+        if self.est_vide():
+            raise IndexError("pile vide")
+        return self.elements[-1]
+
+    def taille(self):
+        return len(self.elements)
+
+
+class File:
+    def __init__(self):
+        self.elements = []
+
+    def est_vide(self):
+        return len(self.elements) == 0
+
+    def enfiler(self, x):
+        self.elements.append(x)
+
+    def defiler(self):
+        if self.est_vide():
+            raise IndexError("file vide")
+        return self.elements.pop(0)
+
+    def premier(self):
+        if self.est_vide():
+            raise IndexError("file vide")
+        return self.elements[0]
+
+    def taille(self):
+        return len(self.elements)
+
+
+def naviguer(actions):
+    ...
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+corps = PROGRAMME.split("def naviguer", 1)[-1].split("\nclass ", 1)[0].split("\ndef ", 1)[0]
+def file_de(elements):
+    f = File()
+    for x in elements:
+        f.enfiler(x)
+    return f
+assert naviguer(file_de(["cours", "exercices", "retour"])) == "cours", "Un retour ramène de exercices à cours."
+assert naviguer(file_de(["retour"])) == "accueil" and naviguer(File()) == "accueil", "Sans page précédente, on reste sur accueil."
+assert naviguer(file_de(["cours", "exercices", "retour", "retour", "retour"])) == "accueil", "Trois retours : le dernier ne fait rien."
+assert naviguer(file_de(["cours", "exercices", "retour", "corrections", "retour"])) == "cours", "Après un retour, une nouvelle page est empilée normalement."
+assert "Pile()" in corps and ".defiler()" in corps, "Lire les actions dans la file et garder les pages quittées dans une pile."
+assert ".elements" not in corps, "Utiliser les méthodes de la pile et de la file, sans toucher à elements."
 ```
 
 </Verification>

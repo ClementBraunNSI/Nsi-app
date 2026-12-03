@@ -2,12 +2,12 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { desktopBearer } from '../lib/desktop-auth';
-import { localCheckPossible, shapeCatalogue, sheetMembers } from '../lib/desktop-catalogue';
+import { desktopExercise, desktopWrittenExercise, localCheckPossible, shapeCatalogue, sheetMembers } from '../lib/desktop-catalogue';
 import { checkOutgoing, shapeStudentCard, shapeTeacherThread } from '../lib/desktop-messages';
 import { buildTeacherThreads } from '../lib/teacher-inbox';
 import { checkNewPassword, passwordUpdateError, updatePasswordWithToken } from '../lib/temporary-password';
 import { openSealed, parseClientKey, rawPublicKey, sealContext, sealFor } from '../lib/desktop-seal';
-import type { CatalogExercise } from '../lib/exercise-catalog';
+import type { CatalogExercise, WrittenExercise } from '../lib/exercise-catalog';
 import { compilePythonTests } from '../lib/run-exercise-check';
 
 function clientPair() {
@@ -104,6 +104,42 @@ describe('catalogue', () => {
     expect(sheetMembers(visible, 'listes', student).map((item) => item.id)).toEqual(['l-1', 'l-2']);
     expect(sheetMembers(visible, 'prive', student)).toEqual([]);
     expect(sheetMembers(visible, 'prive', { ...student, classe: 'TG2' }).map((item) => item.id)).toEqual(['p-1']);
+  });
+});
+
+describe('réponses écrites et énoncés dans l\'application', () => {
+  const base = { courseTitle: 'TP', chapter: 'Intelligence artificielle', level: 'SNT', fileName: 'tp.md', content: 'Énoncé', pagePath: '/cours/snt/tp', audience: 'public' };
+  const editor = [
+    { ...base, id: 'e-1', label: '1. Coder', courseId: 'mixte', type: 'python', verificationCode: 'assert True', position: 0 },
+    { ...base, id: 'e-2', label: '3. Coder encore', courseId: 'mixte', type: 'python', verificationCode: 'assert True', position: 2 },
+  ] as unknown as CatalogExercise[];
+  const written = [
+    { ...base, id: 'w-1', label: '2. Expliquer', courseId: 'mixte', position: 1 },
+    { ...base, id: 'w-2', label: 'Rendre la fiche', courseId: 'tp-ecrit', position: 3 },
+  ] as unknown as WrittenExercise[];
+  const viewer = { isElevated: false, isAuthenticated: true };
+
+  it('ne les envoie qu\'aux applications qui les demandent, à leur place dans la fiche', () => {
+    expect(shapeCatalogue(editor, viewer).map((sheet) => sheet.courseId)).toEqual(['mixte']);
+    const sheets = shapeCatalogue(editor, viewer, written);
+    expect(sheets.map((sheet) => sheet.courseId)).toEqual(['mixte', 'tp-ecrit']);
+    expect(sheets[0].exercises.map((item) => `${item.id}:${item.type}`)).toEqual(['e-1:python', 'w-1:reponse', 'e-2:python']);
+    expect(sheets[1].exercises).toEqual([{ id: 'w-2', label: 'Rendre la fiche', type: 'reponse', hasVerification: false, localCheck: false }]);
+  });
+
+  it('trouve l\'illustration du chapitre à partir du dossier de la page', () => {
+    const [sheet] = shapeCatalogue(editor, viewer);
+    expect(sheet.art).toBe('/images/chapitres/1/chap_intelligence-artificielle.png');
+  });
+
+  it('découpe l\'énoncé comme le site : pense-bête et indices à part', () => {
+    const content = 'Écrire `f`.\n\n<PostIt>\n`def f():`\n</PostIt>\n\n<Indices>\n  <Indice>Premier</Indice>\n  <Indice>Second</Indice>\n</Indices>';
+    const exercise = { ...editor[0], content } as CatalogExercise;
+    const shaped = desktopExercise(exercise, exercise);
+    expect(shaped.statement.enonce).toBe('Écrire `f`.');
+    expect(shaped.statement.postIts).toEqual(['`def f():`']);
+    expect(shaped.statement.hints).toEqual(['Premier', 'Second']);
+    expect(desktopWrittenExercise({ ...written[1], content: 'Coller la fiche.' }).statement.enonce).toBe('Coller la fiche.');
   });
 });
 
