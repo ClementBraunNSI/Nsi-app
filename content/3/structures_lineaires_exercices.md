@@ -2413,7 +2413,7 @@ assert ".elements" not in corps, "Utiliser les méthodes de la pile et de la fil
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-4" label="2.4 [Facile] - Faire tourner une file" type="python">
+<ExerciseSection id="tnsi-pf-2-5" label="2.4 [Facile] - Faire tourner une file" type="python">
 <Enonce>
 ### Faire tourner une file
 
@@ -2544,7 +2544,7 @@ assert ".elements" not in corps, "Utiliser defiler et enfiler, sans toucher à e
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-5" label="2.5 [Facile] - Parenthèses" type="python">
+<ExerciseSection id="tnsi-pf-2-6" label="2.5 [Facile] - Parenthèses" type="python">
 <Enonce>
 ### Parenthèses
 
@@ -2678,7 +2678,7 @@ assert "Pile()" in corps and ".empiler(" in corps, "Utiliser une pile."
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-6" label="2.6 [Facile] - Alterner deux files" type="python">
+<ExerciseSection id="tnsi-pf-2-7" label="2.6 [Facile] - Alterner deux files" type="python">
 <Enonce>
 ### Alterner deux files
 
@@ -2813,7 +2813,7 @@ assert ".elements" not in corps, "Utiliser les méthodes des files, sans toucher
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-2-7" label="2.7 [Facile] - Compter sans abîmer" type="python">
+<ExerciseSection id="tnsi-pf-2-8" label="2.7 [Facile] - Compter sans abîmer" type="python">
 <Enonce>
 ### Compter sans abîmer
 
@@ -3946,7 +3946,7 @@ assert "replace" not in corps, "Sans replace."
 </Verification>
 </ExerciseSection>
 
-<ExerciseSection id="tnsi-pf-3-7" label="3.7 [Moyen] - Le bouton Précédent" type="python">
+<ExerciseSection id="tnsi-pf-2-4" label="3.7 [Moyen] - Le bouton Précédent" type="python">
 <Enonce>
 ### Le bouton Précédent
 
