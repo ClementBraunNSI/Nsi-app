@@ -399,15 +399,6 @@ assert nb_chiffres(1000000) == 7, "nb_chiffres(1000000) vaut 7."
 
 `temperature` peut être un nombre à virgule.
 
-<PostIt>
-
-- `if` / `elif` / `else` : le premier test vrai l'emporte
-- `<` : strictement inférieur
-- une température à virgule (24,5 °C) doit aussi trouver sa case
-- `return` arrête la fonction
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -469,15 +460,6 @@ Un parking est gratuit pendant la première heure. Ensuite, chaque heure **comme
 Écrire une fonction `tarif_parking(minutes)` qui renvoie le prix à payer (un entier) pour une durée en minutes.
 
 Exemples : `tarif_parking(45)` renvoie `0` ; `tarif_parking(61)` renvoie `2` ; `tarif_parking(120)` renvoie `2` ; `tarif_parking(121)` renvoie `4`.
-
-<PostIt>
-
-- `//` : quotient entier, arrondi vers le bas, ex. `61 // 60` → `1`
-- `%` : reste, ex. `61 % 60` → `1`
-- un reste non nul signale une heure commencée
-- tester les exemples de l'énoncé un par un
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -542,15 +524,6 @@ assert tarif_parking(300) == 8, "5 h : quatre heures payantes, 8 €."
 - `hypotenuse(a, b)` renvoie la longueur de l'hypoténuse d'un triangle rectangle de côtés `a` et `b` (théorème de Pythagore), **arrondie au centième**, en appelant `somme_carres`.
 
 Exemple : `hypotenuse(3, 4)` renvoie `5.0`.
-
-<PostIt>
-
-- une fonction peut en appeler une autre déjà définie : `f(x) + f(y)`
-- l'ordre des définitions : la fonction appelée s'écrit au-dessus
-- `x ** 0.5` : racine carrée
-- `round(x, 2)` : arrondi au centième
-
-</PostIt>
 
 <Indices>
 <Indice>

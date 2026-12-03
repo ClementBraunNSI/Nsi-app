@@ -391,16 +391,6 @@ audience: public
       print(lettre_vers_decalage('Z'))  # 25
       ```
 
-
-      <PostIt>
-
-      - une fonction peut simplement renvoyer le résultat d'une autre
-      - `return f(x)` : renvoie ce que renvoie `f`
-      - l'indice de `'A'` est 0, celui de `'Z'` 25
-      - ce décalage sert ensuite pour Vigenère
-
-      </PostIt>
-
       <Correction>
       ```python
       def lettre_vers_decalage(lettre):
@@ -455,15 +445,6 @@ audience: public
                   indice_clef = (indice_clef + 1) % len(clef)
           renvoyer res
       ```
-
-      <PostIt>
-
-      - `cle[j]` : lettre d'indice `j` de la clé
-      - `(j + 1) % len(cle)` : avance d'un cran et revient à 0 en fin de clé
-      - l'indice dans la clé n'avance que sur une lettre du message
-      - `ALPHABET[(a + b) % 26]` : lettre décalée
-
-      </PostIt>
 
       <Correction>
       ```python

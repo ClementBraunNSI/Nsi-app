@@ -553,18 +553,6 @@ Exemples : `racine_entiere(17)` renvoie `4`, `racine_entiere(16)` renvoie `4`.
 
 Contrainte : sans `**`, `sqrt` ni `math`.
 
-<PostIt>
-
-```python
-while condition:
-    ...
-```
-- répète tant que la condition est vraie
-- la condition doit finir par devenir fausse
-- `**`, `sqrt` et `math` sont interdits ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -622,15 +610,6 @@ Un palindrome se lit de la même façon dans les deux sens (`"kayak"`, `"ressass
 Écrire une fonction `est_palindrome(mot)` qui renvoie `True` si `mot` en est un.
 
 Contrainte : comparer les lettres avec leurs indices, sans `[::-1]` ni `reversed`.
-
-<PostIt>
-
-- `len(mot)` : nombre de caractères
-- `mot[0]` : premier caractère ; `mot[len(mot) - 1]` : dernier
-- `n // 2` : moitié entière
-- `return False` dans la boucle l'arrête aussitôt
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -692,15 +671,6 @@ Exemple : `somme_chiffres(2026)` renvoie `10`.
 
 Contrainte : par le calcul, sans convertir `n` en texte.
 
-<PostIt>
-
-- `n % 10` : dernier chiffre, ex. `2026 % 10` → `6`
-- `n // 10` : enlève le dernier chiffre, ex. `2026 // 10` → `202`
-- `while n > 0:` : répète tant que `n` est positif
-- convertir en texte est interdit ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -758,15 +728,6 @@ assert "str(" not in PROGRAMME, "Sans conversion en texte."
 Écrire une fonction `alterner(texte)` qui renvoie le texte avec les caractères d'indice pair en majuscules et ceux d'indice impair en minuscules.
 
 Exemple : `alterner("renard")` renvoie `"ReNaRd"`.
-
-<PostIt>
-
-- `range(len(texte))` : tous les indices
-- `i % 2 == 0` : `i` est pair
-- `c.upper()` / `c.lower()` : majuscule / minuscule
-- `t = t + c` : ajoute un caractère à la fin
-
-</PostIt>
 
 <Indices>
 <Indice>

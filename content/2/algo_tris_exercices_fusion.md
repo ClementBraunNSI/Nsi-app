@@ -589,15 +589,6 @@ Le tri à bulles répète des passages jusqu'à ce que la liste soit triée. Un 
 
 Écrire une fonction `tri_bulles(t)` qui trie `t` sur place et renvoie le **nombre de passages** effectués (le dernier passage, sans échange, compte).
 
-<PostIt>
-
-- `while drapeau:` : répète tant que le booléen vaut `True`
-- un booléen peut noter qu'un événement a eu lieu pendant un tour
-- `t[i], t[i + 1] = t[i + 1], t[i]` : échange deux voisins
-- un compteur s'incrémente à chaque tour de `while`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -671,15 +662,6 @@ Le tri doit être **stable** : deux élèves du même âge gardent leur ordre de
 
 Contrainte : adapter le tri par insertion, sans `sort` ni `sorted`.
 
-<PostIt>
-
-- `eleves[j][1]` : l'âge (deuxième élément) du tuple d'indice `j`
-- comparer seulement les âges, pas les tuples entiers
-- `>` strict : deux âges égaux ne s'échangent pas
-- `sort` et `sorted` sont interdits ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -743,15 +725,6 @@ assert not re.search(r"\bsorted\s*\(|\.sort\s*\(", PROGRAMME), "Sans sort ni sor
 Exemple : `union([1, 3, 5], [3, 4, 5, 8])` renvoie `[1, 3, 4, 5, 8]`.
 
 Contrainte : en un seul parcours, comme une fusion.
-
-<PostIt>
-
-- deux indices `i` et `j`, un par liste
-- `if` / `elif` / `else` : plus petit, plus grand ou égal
-- `liste[k:]` : ce qui reste d'une liste à partir de `k`
-- `resultat.append(x)` : ajoute à la fin
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -825,15 +798,6 @@ Le coût d'un tri se mesure en nombre de **comparaisons** entre éléments.
 Écrire une fonction `comparaisons_insertion(t)` qui trie une **copie** de `t` par insertion et renvoie le nombre de comparaisons `t[j - 1] > t[j]` effectuées.
 
 Pour une liste de `n` éléments déjà triée, le tri par insertion n'en fait que `n - 1`. Dans l'ordre inverse, il en fait `n(n - 1) / 2`.
-
-<PostIt>
-
-- `list(t)` : copie de la liste `t`
-- un compteur placé juste avant une comparaison compte chaque comparaison
-- `while j > 0:` puis un `if` à l'intérieur : la comparaison est faite même si elle est fausse
-- `break` : quitte la boucle en cours
-
-</PostIt>
 
 <Indices>
 <Indice>

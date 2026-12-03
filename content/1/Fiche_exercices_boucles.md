@@ -559,18 +559,6 @@ Un livret rapporte 3 % par an : chaque année, le capital est multiplié par `1.
 
 Demander le capital de départ et calculer dans `annees` le nombre d'années nécessaires pour qu'il **double** au moins.
 
-<PostIt>
-
-```python
-while condition:
-    ...
-```
-- répète tant que la condition est vraie ; le nombre de tours n'est pas connu d'avance
-- la condition doit finir par devenir fausse
-- `x = x * 1.03` : augmente `x` de 3 %
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -631,15 +619,6 @@ assert "while" in PROGRAMME, "Une boucle while s'impose : le nombre de tours est
 Demander une note sur 20. Tant que la note saisie n'est pas entre 0 et 20, afficher `Note invalide` et la redemander.
 
 À la fin, `note` contient la note valide et `essais` le nombre total de saisies.
-
-<PostIt>
-
-- `while condition:` : répète tant que la condition est vraie
-- `or` : vrai si au moins une des conditions est vraie
-- la variable testée doit exister avant le `while`
-- `x = x + 1` : ajoute 1 à un compteur
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -703,15 +682,6 @@ assert autre["note"] == 0 and autre["essais"] == 2, "20,5 est refusé, 0 est acc
 Demander combien de scores seront saisis (au moins un), puis chaque score (un entier, parfois négatif). Ranger dans `record` le plus grand et dans `position` son numéro de saisie (1 pour le premier). En cas d'égalité, garder la première position.
 
 Contrainte : sans `max`.
-
-<PostIt>
-
-- `range(a, b)` : de `a` à `b - 1`
-- `>` (strict) ou `>=` : choisir selon le cas d'égalité demandé
-- plusieurs variables peuvent être mises à jour dans le même `if`
-- `max` est interdit ici
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -786,15 +756,6 @@ assert not re.search(r"\bmax\s*\(", PROGRAMME), "Sans la fonction max."
 Demander un entier positif ou nul et ranger dans `chiffres` son nombre de chiffres.
 
 Contrainte : par des divisions, sans transformer le nombre en texte. (0 s'écrit avec un chiffre.)
-
-<PostIt>
-
-- `n // 10` : enlève le dernier chiffre, ex. `347 // 10` → `34`
-- `while condition:` : répète tant que la condition est vraie
-- un compteur : `c = c + 1`
-- transformer le nombre en texte est interdit ici
-
-</PostIt>
 
 <Indices>
 <Indice>

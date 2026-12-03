@@ -573,15 +573,6 @@ assert population_totale(table, "67") == 11873 and population_totale(table, "01"
 
 Contrainte : sans trier la table.
 
-<PostIt>
-
-- `table[0]` : première ligne, un premier candidat
-- `ligne["altitude"]` : valeur à comparer
-- garder la ligne entière permet de renvoyer son `"nom"`
-- trier la table est interdit ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -643,15 +634,6 @@ assert "sort" not in PROGRAMME, "Sans tri."
 
 Écrire une fonction `trier(table, cle, decroissant)` qui renvoie une nouvelle table triée selon la colonne `cle`, dans l'ordre décroissant si `decroissant` vaut `True`.
 
-<PostIt>
-
-- `sorted(liste)` : nouvelle liste triée, l'originale ne change pas
-- `sorted(liste, key=f)` : trie selon la valeur `f(element)`
-- `lambda ligne: ligne["nom"]` : petite fonction écrite sur place
-- `reverse=True` : ordre décroissant
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -705,15 +687,6 @@ assert table[0]["nom"] == "Colmar", "La table d'origine n'est pas modifiée."
 ### Projection
 
 Une **projection** ne garde que certaines colonnes. Écrire une fonction `projection(table, cles)` qui renvoie une nouvelle table dont chaque ligne ne contient que les colonnes de la liste `cles`.
-
-<PostIt>
-
-- `nouvelle = {}` : un dictionnaire vide par ligne
-- `nouvelle[cle] = ligne[cle]` : recopie une colonne
-- `for cle in cles:` : parcourt les colonnes à garder
-- deux boucles imbriquées : lignes, puis colonnes
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -775,15 +748,6 @@ assert "population" in table[0], "La table d'origine garde toutes ses colonnes."
 ### Population par département
 
 Écrire une fonction `par_departement(table)` qui renvoie un dictionnaire associant à chaque département la population cumulée de ses communes.
-
-<PostIt>
-
-- `d.get(cle, 0)` : valeur de `cle`, ou `0` si la clé est absente
-- `d[cle] = ...` : crée ou remplace la valeur
-- `ligne["departement"]` : la clé du regroupement
-- `for ligne in table:` : parcourt les lignes
-
-</PostIt>
 
 <Indices>
 <Indice>

@@ -573,15 +573,6 @@ Exemple : `milieu(7, 2, 5)` renvoie `5`.
 
 Contrainte : sans `sorted`, `sort`, `min` ni `max`.
 
-<PostIt>
-
-- `a <= b <= c` : comparaison enchaînée
-- `or` : au moins une des conditions vraie
-- avec trois valeurs, il y a 6 ordres possibles
-- `sorted`, `sort`, `min` et `max` sont interdits ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -642,15 +633,6 @@ assert not re.search(r"\b(sorted|sort|min|max)\s*\(", PROGRAMME), "Sans sorted, 
 
 Rappel : un triangle est rectangle si le carré du plus grand côté est égal à la somme des carrés des deux autres.
 
-<PostIt>
-
-- `x ** 2` : `x` au carré
-- `==` : égalité ; `or` : au moins une condition vraie
-- `return condition` renvoie directement `True` ou `False`
-- le plus grand côté peut être `a`, `b` ou `c`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -698,15 +680,6 @@ assert est_rectangle(2, 3, 4) is False and est_rectangle(1, 1, 1) is False, "2, 
 ### Frais de port
 
 Écrire une fonction `frais_port(poids, express)` : `poids` est en kg (un flottant), `express` un booléen. Le tarif normal est de 5 € jusqu'à 1 kg, 8 € jusqu'à 5 kg et 12 € au-delà. L'envoi express coûte le double.
-
-<PostIt>
-
-- `<=` : jusqu'à ... inclus
-- `if express:` suffit pour tester un booléen (inutile d'écrire `== True`)
-- deux `if` à la suite sont indépendants
-- une variable peut être modifiée après coup : `x = x * 2`
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -770,15 +743,6 @@ assert frais_port(0.5, True) == 10 and frais_port(3, True) == 16 and frais_port(
 Écrire une fonction `jour_suivant(jour)` qui renvoie le nom du jour qui suit `jour` (en minuscules) : `"lundi"` donne `"mardi"`, `"dimanche"` donne `"lundi"`.
 
 Contrainte : sans liste.
-
-<PostIt>
-
-- `==` : comparaison de deux textes
-- `if` / `elif` / … / `else` : un seul cas retenu
-- les jours sont en minuscules, sans accent manquant : `"mercredi"`
-- les listes sont interdites ici
-
-</PostIt>
 
 <Indices>
 <Indice>

@@ -602,15 +602,6 @@ assert str(h) == "00:10", "Passage de minuit."
 - a une méthode `plus(autre)` qui renvoie une **nouvelle** `Fraction`, somme des deux ;
 - a une méthode `__str__` qui renvoie `"-3/4"`, ou seulement `"2"` si le dénominateur vaut 1.
 
-<PostIt>
-
-- `from math import gcd` : `gcd(a, b)` donne le PGCD de `a` et `b`
-- `a, b = -a, -b` : change les deux signes en une ligne
-- `Fraction(n, d)` appelé dans une méthode crée un nouvel objet
-- `def __str__(self):` : texte affiché par `print`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -695,16 +686,6 @@ assert (a.num, a.den) == (1, 2), "plus ne modifie pas la fraction de départ."
 - `total()` renvoie le prix total, arrondi au centime ;
 - `nb_objets()` renvoie le nombre total d'objets.
 
-<PostIt>
-
-- `self.articles = {}` : dictionnaire vide
-- `cle in d` : la clé existe-t-elle ?
-- `d[cle] = (a, b)` : range un tuple sous la clé
-- `d.pop(cle, None)` : retire la clé, sans erreur si elle est absente
-- `for nom, (p, q) in d.items():` : déplie aussi le tuple
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -780,16 +761,6 @@ assert p.total() == 3.5 and p.nb_objets() == 10, "Le pain est retiré ; le lait 
 Une **pile** range des éléments les uns sur les autres : on ne peut ajouter ou retirer qu'au sommet (comme une pile d'assiettes).
 
 Écrire une classe `Pile` avec les méthodes `empiler(x)`, `depiler()` (retire et renvoie le sommet, ou `None` si la pile est vide), `sommet()` (renvoie le sommet sans le retirer, ou `None`), `est_vide()` et `taille()`.
-
-<PostIt>
-
-- un attribut liste peut stocker les éléments : `self.elements = []`
-- `liste.append(x)` : ajoute à la fin
-- `liste.pop()` : retire et renvoie le dernier élément
-- `liste[-1]` : dernier élément, sans le retirer
-- une méthode peut en appeler une autre : `self.est_vide()`
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -870,15 +841,6 @@ assert p.est_vide() is False, "Il reste un élément."
 - `fois(k)` : renvoie un nouveau vecteur multiplié par le nombre `k` ;
 - `scalaire(autre)` : renvoie le produit scalaire `x × x' + y × y'` ;
 - `norme()` : renvoie la longueur du vecteur.
-
-<PostIt>
-
-- `Vecteur(a, b)` dans une méthode : crée et renvoie un nouvel objet
-- `autre.x` : attribut de l'autre vecteur
-- `x ** 0.5` : racine carrée
-- la longueur d'un vecteur : racine de `x² + y²`
-
-</PostIt>
 
 <Indices>
 <Indice>

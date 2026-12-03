@@ -3148,15 +3148,6 @@ Une expression peut maintenant contenir des parenthèses `( )`, des crochets `[ 
 
 Exemples : `"{[(a)(b)]}"` est bien formée, mais pas `"([)]"`, car le crochet se ferme avant la parenthèse.
 
-<PostIt>
-
-- `c in "([{"` : vrai si `c` est un ouvrant, `c in ")]}"` si c'est un fermant
-- une petite fonction `associes(ouvrant, fermant)` dit si deux symboles vont ensemble
-- un fermant : `associes(p.depiler(), c)` doit être vrai
-- à la fin, `p.est_vide()`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -3290,15 +3281,6 @@ Exemples, la tête à gauche :
 
 - si `f` contient `3 | 4 | "+" | 2 | "*"`, `evaluer_npi(f)` renvoie `14` ;
 - si `f` contient `7 | 2 | "-"`, `evaluer_npi(f)` renvoie `5`.
-
-<PostIt>
-
-- `morceau = f.defiler()` : le morceau suivant de l'expression
-- un entier est empilé
-- un opérateur : dépiler `b`, puis `a`, et empiler `a op b`
-- à la fin, le résultat est le seul élément de la pile
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -3492,15 +3474,6 @@ Avec une liste Python, `defiler` utilise `pop(0)`, qui décale toutes les cases.
 
 La classe n'utilise que les méthodes des deux piles, sans toucher à leur attribut `elements`.
 
-<PostIt>
-
-- `self.entree = Pile()` et `self.sortie = Pile()` dans `__init__`
-- transvaser : `while not a.est_vide(): b.empiler(a.depiler())`
-- transvaser retourne l'ordre : le plus ancien arrive au sommet
-- ne transvaser que si `sortie` est vide
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -3660,15 +3633,6 @@ Exemples, la tête à gauche :
 
 - si `actions` contient `"+Bon" | "+jour" | "annuler" | "+soir"`, `editer(actions)` renvoie `"Bonsoir"` ;
 - si `actions` contient `"+a" | "+b" | "annuler" | "annuler" | "retablir"`, `editer(actions)` renvoie `"a"`.
-
-<PostIt>
-
-- `action = actions.defiler()` ; `action[0] == "+"` repère une écriture, et `action[1:]` est le texte écrit
-- écrire : empiler le texte actuel dans `historique`
-- annuler : empiler le texte actuel dans `annules`, reprendre le sommet d'`historique`
-- une écriture vide la pile `annules` : `annules = Pile()`
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -3862,15 +3826,6 @@ La fonction utilise une pile auxiliaire et les méthodes de la file.
 
 Exemple : si `f` contient `1 | 2 | 3 | 4 | 5`, la tête à gauche, après `inverser_debut(f, 3)` elle contient `3 | 2 | 1 | 4 | 5`.
 
-<PostIt>
-
-- défiler les `k` premiers éléments et les empiler
-- les dépiler pour les enfiler : leur ordre est inversé
-- ils se retrouvent alors derrière les autres
-- faire passer les autres, un par un, de la tête à la queue
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -4062,15 +4017,6 @@ Dans un mot, deux lettres identiques placées côte à côte s'effacent. L'effac
 Exemples : `reduire("abbaca")` renvoie `"ca"`, `reduire("aabb")` renvoie `""` et `reduire("abc")` renvoie `"abc"`.
 
 Contrainte : sans `replace`.
-
-<PostIt>
-
-- parcourir le mot lettre par lettre
-- comparer la lettre au sommet de la pile
-- égale au sommet : dépiler ; sinon : empiler
-- à la fin, dépiler en ajoutant chaque lettre **devant** le résultat
-
-</PostIt>
 
 <Indices>
 <Indice>

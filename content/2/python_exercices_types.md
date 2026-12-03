@@ -524,15 +524,6 @@ En Python, `0.1 + 0.2 == 0.3` vaut `False` : les flottants sont des valeurs appr
 
 Écrire une fonction `presque_egaux(a, b)` qui renvoie `True` si les flottants `a` et `b` diffèrent de moins de `1e-9` (un milliardième).
 
-<PostIt>
-
-- `abs(x)` : valeur absolue, ex. `abs(-0.5)` → `0.5`
-- `1e-9` : notation scientifique pour `0.000000001`
-- `a - b` peut être négatif selon l'ordre de `a` et `b`
-- `return condition` renvoie `True` ou `False`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -583,15 +574,6 @@ assert presque_egaux(2.0, 2.0) is True, "Deux valeurs identiques."
 Écrire une fonction `chrono(secondes)` qui renvoie la durée sous la forme `"HH:MM:SS"`, chaque nombre sur deux chiffres.
 
 Exemple : `chrono(3725)` renvoie `"01:02:05"`. La durée reste sous 100 heures.
-
-<PostIt>
-
-- `//` : quotient entier ; `%` : reste
-- 1 h = 3 600 s ; 1 min = 60 s
-- `f"{x:02d}"` : écrit l'entier `x` sur deux chiffres, ex. `5` → `"05"`
-- `f"{a}:{b}"` : insère des valeurs dans un texte
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -650,15 +632,6 @@ assert chrono(359999) == "99:59:59", "359999 s : 99:59:59."
 
 Exemples : `dans_intervalle(5, 1, 10)` et `dans_intervalle(5, 10, 1)` renvoient `True`.
 
-<PostIt>
-
-- `a <= x <= b` : comparaison enchaînée, vraie si `x` est entre `a` et `b` inclus
-- `min(a, b)` et `max(a, b)` : le plus petit et le plus grand
-- `and` / `or` pour combiner des conditions
-- `return condition` renvoie un booléen
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -709,15 +682,6 @@ assert dans_intervalle(-2.5, -3, -2) is True, "Avec des négatifs."
 Écrire une fonction `coller(a, b)` qui renvoie l'**entier** obtenu en écrivant les chiffres de `b` à la suite de ceux de `a` (deux entiers positifs).
 
 Exemple : `coller(12, 345)` renvoie `12345`.
-
-<PostIt>
-
-- `str(12)` → `"12"` : entier vers texte
-- `int("345")` → `345` : texte vers entier
-- `"12" + "345"` → `"12345"` ; `12 + 345` → `357`
-- le résultat attendu est un `int`, pas un texte
-
-</PostIt>
 
 <Indices>
 <Indice>

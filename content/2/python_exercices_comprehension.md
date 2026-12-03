@@ -1132,15 +1132,6 @@ Exemple : `grille(2, 3, 0)` renvoie `[[0, 0, 0], [0, 0, 0]]`.
 
 Les lignes doivent être **indépendantes** : modifier `g[0][0]` ne change pas `g[1][0]`. L'écriture `[[valeur] * m] * n` ne convient pas, car elle répète `n` fois la même ligne.
 
-<PostIt>
-
-- `[expression for i in range(n)]` : `n` valeurs
-- l'expression peut elle-même être une liste par compréhension : `[[...] for i in range(n)]`
-- `g[i][j]` : la case de la ligne `i`, colonne `j`
-- chaque tour de la compréhension extérieure crée une nouvelle ligne
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1195,14 +1186,6 @@ assert re.search(r"\[\s*\[.*\bfor\b.*\]\s*for\b.*\]", PROGRAMME), "Une compréhe
 
 Exemple : `table_pythagore(3)` renvoie `[[1, 2, 3], [2, 4, 6], [3, 6, 9]]`.
 
-<PostIt>
-
-- `[[expression for j in ...] for i in ...]` : une ligne par `i`, une valeur par `j` dans chaque ligne
-- l'expression intérieure peut utiliser `i` et `j`
-- `range(1, n + 1)` : de 1 à `n` inclus
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1255,19 +1238,6 @@ assert re.search(r"\[\s*\[.*\bfor\b.*\]\s*for\b.*\]", PROGRAMME), "Une compréhe
 Écrire une fonction `aplatir(tableau)` qui reçoit une liste de listes et renvoie la liste de tous leurs éléments, ligne après ligne, avec **une seule** compréhension à deux `for`.
 
 Exemple : `aplatir([[1, 2], [3], [4, 5, 6]])` renvoie `[1, 2, 3, 4, 5, 6]`.
-
-<PostIt>
-
-Deux `for` dans une même compréhension :
-
-```python
-[x for ligne in tableau for x in ligne]
-```
-
-- se lit comme deux boucles imbriquées, dans le même ordre : d'abord `for ligne in tableau`, puis `for x in ligne`
-- une seule paire de crochets, car le résultat est une liste sans sous-listes
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1322,15 +1292,6 @@ Un tableau est une liste de lignes de même longueur. Écrire, chacune avec une 
 - `diagonale(tableau)` : pour un tableau carré, renvoie la liste des valeurs `tableau[0][0]`, `tableau[1][1]`, … jusqu'au coin en bas à droite.
 
 Exemple, avec `t = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]` : `colonne(t, 1)` renvoie `[2, 5, 8]` et `diagonale(t)` renvoie `[1, 5, 9]`.
-
-<PostIt>
-
-- `tableau[i][j]` : ligne `i`, colonne `j`
-- `for ligne in tableau` : chaque ligne du tableau, de haut en bas
-- `ligne[j]` : la valeur de la colonne `j` dans cette ligne
-- `range(len(tableau))` : les indices des lignes
-
-</PostIt>
 
 <Indices>
 <Indice>

@@ -592,15 +592,6 @@ Demander trois nombres et ranger le plus grand dans `maximum`.
 
 Contrainte : sans utiliser la fonction `max`.
 
-<PostIt>
-
-- plusieurs `if` à la suite : chacun est testé, indépendamment des autres
-- une variable peut être remplacée par une valeur plus intéressante : `x = y`
-- `>` : strictement supérieur
-- `max` est interdit ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -664,15 +655,6 @@ Le magasin du village ouvre du lundi au samedi, de 9 h à 19 h (il ferme à 19 h
 
 Demander le jour (en minuscules, par exemple `mardi`) puis l'heure (un entier de 0 à 23), et ranger dans `ouvert` le booléen `True` ou `False`.
 
-<PostIt>
-
-- `and` : vrai si les deux conditions sont vraies
-- `!=` : différent de
-- une comparaison donne un booléen : `5 > 3` → `True`
-- un booléen peut se ranger directement : `ok = x > 3`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -729,15 +711,6 @@ Demander un entier positif et ranger dans `reponse` :
 - `"Fizz"` s'il est divisible seulement par 3 ;
 - `"Buzz"` s'il est divisible seulement par 5 ;
 - le nombre lui-même, sous forme de texte, sinon.
-
-<PostIt>
-
-- `n % d == 0` : `n` est divisible par `d`
-- `and` : les deux conditions doivent être vraies
-- dans une chaîne `elif`, le cas le plus précis se teste en premier
-- `str(n)` : convertit le nombre en texte, ex. `str(7)` → `"7"`
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -801,15 +774,6 @@ for n, r in [(9, "Fizz"), (10, "Buzz"), (7, "7"), (30, "FizzBuzz"), (1, "1")]:
 Une année est bissextile si elle est divisible par 4 mais pas par 100, **ou** si elle est divisible par 400.
 
 Demander une année et ranger dans `bissextile` le booléen `True` ou `False`.
-
-<PostIt>
-
-- `and` : les deux vraies ; `or` : au moins une vraie
-- `!=` : différent de ; `%` : reste de la division
-- les parenthèses regroupent : `(A and B) or C`
-- une condition donne directement `True` ou `False`
-
-</PostIt>
 
 <Indices>
 <Indice>

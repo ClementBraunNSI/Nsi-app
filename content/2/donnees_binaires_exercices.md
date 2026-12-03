@@ -133,16 +133,6 @@ Effectuer les opérations suivantes sans convertir en décimal (poser les opéra
 1. $1101_{2} \times 101_{2}$
 2. $1111_{2} \times 10_{2}$
 
-<PostIt>
-
-- addition : `0 + 0 = 0`, `0 + 1 = 1`, `1 + 1 = 10` (0, retenue 1), `1 + 1 + 1 = 11`
-- soustraction : `0 - 1` emprunte 1 au rang de gauche (`10 - 1 = 1`)
-- multiplication : comme en décimal, avec des tables de 0 et 1
-- multiplier par `10₂` décale tous les chiffres d'un rang vers la gauche
-- aligner les chiffres à droite avant de poser l'opération
-
-</PostIt>
-
 </Enonce>
 <Correction>
 
