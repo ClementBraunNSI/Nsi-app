@@ -1,11 +1,11 @@
-"""Images des applications de bureau de la suite (« La tanière du code », Plume, Pelage), dessinées avec les renards
+"""Images des applications de bureau de la suite (« La tanière du code », Plume, Pelage, Terrier), dessinées avec les renards
 du site (public/images).
 
 - Windows (NSIS) : panneau des pages d'accueil et de fin, image du bandeau des autres pages, en BMP 24 bits
   et en quatre tailles (affichage à 100, 125, 150 et 200 %). L'installateur prend la plus proche de la taille
   réelle à l'écran (installer/taniere.nsh). La bande du panneau prend la couleur de l'application.
 - macOS : fond de la fenêtre de l'image disque (.dmg), avec la flèche vers le dossier Applications.
-- Plume et Pelage : logo de la fenêtre et renards de l'interface (<app>/ui/public).
+- Plume, Pelage et Terrier : logo de la fenêtre et renards de l'interface (<app>/ui/public).
 
 Relancer après un changement : python desktop-rust/scripts/installer-art.py [application…] (Python 3 et Pillow),
 par exemple `python desktop-rust/scripts/installer-art.py pelage` pour une seule application.
@@ -31,12 +31,14 @@ DISCRET = (92, 86, 78)  # --muted
 ORANGE = (234, 88, 12)  # --accent
 BLEU_ENCRE = (37, 99, 235)  # bande de l'icône de Plume
 SAUGE = (133, 191, 143)  # fond de l’icône de Pelage
+SARCELLE = (31, 138, 138)  # fond de l’icône de Terrier
 
 # Une entrée par application : dossier des images de l'installateur, nom affiché, couleur de la bande.
 APPLICATIONS = {
     "taniere": {"dossier": BUREAU / "src-tauri" / "installer", "titre": "La tanière du code", "bande": ORANGE},
     "plume": {"dossier": BUREAU / "plume" / "src-tauri" / "installer", "titre": "Plume", "bande": BLEU_ENCRE},
     "pelage": {"dossier": BUREAU / "pelage" / "src-tauri" / "installer", "titre": "Pelage", "bande": SAUGE},
+    "terrier": {"dossier": BUREAU / "terrier" / "src-tauri" / "installer", "titre": "Terrier", "bande": SARCELLE},
 }
 # Polices de remplacement hors de Windows (macOS), pour Segoe UI et Segoe UI Semibold.
 REMPLACEMENTS = {
@@ -178,7 +180,7 @@ def fond_dmg(titre: str) -> Image.Image:
 
 
 def illustrations(application: str) -> None:
-    """Logo de la fenêtre de Plume ou de Pelage (son icône) et renards du site réduits pour l'interface."""
+    """Logo de la fenêtre de Plume, Pelage ou Terrier (son icône) et renards du site réduits pour l'interface."""
     public = BUREAU / application / "ui" / "public"
     (public / "renards").mkdir(parents=True, exist_ok=True)
     Image.open(BUREAU / application / "src-tauri" / "icons" / "128x128@2x.png").save(public / f"{application}.png", optimize=True)

@@ -11,3 +11,5 @@ ui/public/site/
 python-runner/runner.py
 pelage/ui/dist/
 pelage/src-tauri/gen/
+terrier/ui/dist/
+terrier/src-tauri/gen/

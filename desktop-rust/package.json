@@ -24,7 +24,12 @@
     "pelage:ui:build": "vite build --config pelage/ui/vite.config.ts",
     "pelage:ui:test": "vitest run --config pelage/ui/vite.config.ts",
     "pelage:dev": "node scripts/pelage.mjs dev",
-    "pelage:build": "node scripts/pelage.mjs build"
+    "pelage:build": "node scripts/pelage.mjs build",
+    "terrier:ui:dev": "vite --config terrier/ui/vite.config.ts",
+    "terrier:ui:build": "vite build --config terrier/ui/vite.config.ts",
+    "terrier:ui:test": "vitest run --config terrier/ui/vite.config.ts",
+    "terrier:dev": "node scripts/terrier.mjs dev",
+    "terrier:build": "node scripts/terrier.mjs build"
   },
   "dependencies": {
     "@tauri-apps/api": "~2.12.5",

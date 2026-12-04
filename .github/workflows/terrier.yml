@@ -1,0 +1,312 @@
+# Terrier (desktop-rust/terrier) : AppImage et paquet .deb pour Linux, installateurs Windows et macOS.
+#
+# À chaque envoi sur main qui touche Terrier : construction pour Linux, essai de l'AppImage sur un écran virtuel
+# (Ubuntu 22.04, 24.04 et la dernière, Debian 12 et 13, Fedora), et construction pour Windows et macOS si leurs
+# installateurs manquent à la release `terrier-v<version>` (donc pour chaque nouvelle version). La release est créée,
+# ou complétée, avec ce qui a été construit, dès que l'AppImage a passé ses essais. Un fichier déjà publié n'est
+# jamais remplacé : pour publier une correction, changer `version` dans desktop-rust/terrier/src-tauri/tauri.conf.json
+# et desktop-rust/terrier/src-tauri/Cargo.toml.
+# À la main (onglet « Actions », « Terrier », « Run workflow ») : Linux seul, ou les trois systèmes.
+# La release n'est pas marquée « Latest » : le dépôt garde en avant celle de l'application « La tanière du code ».
+
+name: Terrier
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - desktop-rust/terrier/**
+      - desktop-rust/scripts/terrier.mjs
+      - desktop-rust/scripts/essai-appimage-linux.sh
+      - desktop-rust/installer/**
+      - desktop-rust/package.json
+      - desktop-rust/package-lock.json
+      - desktop-rust/Cargo.toml
+      - desktop-rust/Cargo.lock
+      - .github/workflows/terrier.yml
+  workflow_dispatch:
+    inputs:
+      systemes:
+        description: Systèmes
+        type: choice
+        default: linux
+        options:
+          - linux
+          - linux, windows, macos
+
+permissions:
+  contents: write
+
+concurrency:
+  group: terrier
+  cancel-in-progress: false
+
+jobs:
+  preparer:
+    name: Systèmes à construire
+    runs-on: ubuntu-latest
+    outputs:
+      systemes: ${{ steps.choix.outputs.systemes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop-rust/terrier/src-tauri
+
+      - id: choix
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "${{ github.event_name }}/${{ inputs.systemes }}" in
+            "workflow_dispatch/linux") systemes='"linux"' ;;
+            "workflow_dispatch/linux, windows, macos") systemes='"linux", "windows", "macos"' ;;
+            *)
+              # Envoi : Linux, plus Windows et macOS s'ils manquent à la release de cette version.
+              VERSION=$(node -p "require('./desktop-rust/terrier/src-tauri/tauri.conf.json').version")
+              deja=$(gh release view "terrier-v$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null || true)
+              systemes='"linux"'
+              grep -qxF terrier-windows-x64-setup.exe <<<"$deja" || systemes+=', "windows"'
+              grep -qxF terrier-macos-universal.dmg <<<"$deja" || systemes+=', "macos"' ;;
+          esac
+          echo "systemes=[$systemes]" | tee -a "$GITHUB_OUTPUT"
+
+  construire:
+    name: Construction ${{ matrix.systeme }}
+    needs: preparer
+    strategy:
+      fail-fast: false
+      matrix:
+        systeme: ${{ fromJSON(needs.preparer.outputs.systemes) }}
+    runs-on: ${{ fromJSON('{"linux":"ubuntu-22.04","windows":"windows-latest","macos":"macos-latest"}')[matrix.systeme] }}
+    env:
+      OPTIONS: ${{ fromJSON('{"linux":"--bundles appimage,deb","windows":"--bundles nsis","macos":"--target universal-apple-darwin --bundles dmg"}')[matrix.systeme] }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop-rust
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop-rust
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: desktop-rust/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.systeme == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop-rust
+          shared-key: terrier
+
+      # Ubuntu 22.04 : la plus ancienne base possible, pour que l'AppImage tourne aussi sur les systèmes de 2022.
+      - name: Bibliothèques système (Linux)
+        if: matrix.systeme == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xvfb xdotool imagemagick
+          command -v fusermount >/dev/null || command -v fusermount3 >/dev/null || sudo apt-get install -y fuse3
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Tests de l'interface
+        run: npm run terrier:ui:test
+
+      - name: Construction
+        env:
+          # Étape Finder de l'image disque macOS (fond, place des icônes), sautée par défaut en intégration continue.
+          TAURI_BUNDLER_DMG_IGNORE_CI: ${{ matrix.systeme == 'macos' && 'true' || 'false' }}
+        run: |
+          rm -rf target/release/bundle target/universal-apple-darwin/release/bundle
+          npm run terrier:build -- $OPTIONS
+
+      - name: Noms de fichiers fixes
+        run: |
+          mkdir -p ../terrier-installateurs
+          case "${{ matrix.systeme }}" in
+            windows)
+              cp target/release/bundle/nsis/Terrier_*-setup.exe ../terrier-installateurs/terrier-windows-x64-setup.exe ;;
+            macos)
+              cp target/universal-apple-darwin/release/bundle/dmg/Terrier_*.dmg ../terrier-installateurs/terrier-macos-universal.dmg ;;
+            linux)
+              cp target/release/bundle/appimage/Terrier_*.AppImage ../terrier-installateurs/terrier-linux-x86_64.AppImage
+              cp target/release/bundle/deb/Terrier_*.deb ../terrier-installateurs/terrier-linux-amd64.deb ;;
+          esac
+          ls -l ../terrier-installateurs
+
+      # Une AppImage qui ne s'ouvre pas n'est pas publiée : l'erreur et la fin du journal deviennent des annotations.
+      - name: Essai de l'AppImage (Ubuntu 22.04)
+        if: matrix.systeme == 'linux'
+        env:
+          APPLICATION: Terrier
+        run: bash scripts/essai-appimage-linux.sh ../terrier-installateurs/terrier-linux-x86_64.AppImage ../terrier-essai
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.systeme == 'linux'
+        with:
+          name: essai-ubuntu-22.04
+          path: terrier-essai/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terrier-${{ matrix.systeme }}
+          path: terrier-installateurs/*
+          if-no-files-found: error
+
+  # Ubuntu 24.04 sur une vraie machine, avec FUSE : un échec empêche la publication. Les conteneurs (sans FUSE)
+  # renseignent sur les autres systèmes sans bloquer : leurs résultats sont dans les annotations et le résumé.
+  essayer:
+    name: Essai ${{ matrix.nom }}
+    needs: construire
+    # Essais de l'AppImage même si Windows ou macOS échoue.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    continue-on-error: ${{ !matrix.bloquant }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: Ubuntu 24.04
+            bloquant: true
+          - nom: Ubuntu (dernière version)
+            image: ubuntu:latest
+            paquets: apt
+            gles: true
+          # Bureau léger sans OpenGL ES : Terrier doit dessiner sans accélération graphique.
+          - nom: Debian 12 sans OpenGL ES
+            image: debian:12
+            paquets: apt
+            gles: false
+          - nom: Debian 13
+            image: debian:13
+            paquets: apt
+            gles: true
+          - nom: Fedora
+            image: fedora:latest
+            paquets: dnf
+            gles: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop-rust/scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: terrier-linux
+          path: essai
+
+      # L'image de GitHub est celle d'un serveur : bibliothèques graphiques d'un bureau Ubuntu ajoutées.
+      - name: Outils (Ubuntu 24.04)
+        if: ${{ !matrix.image }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xdotool imagemagick libegl1 libgl1 libgles2
+          command -v fusermount >/dev/null || command -v fusermount3 >/dev/null || sudo apt-get install -y fuse3
+
+      # Dans un conteneur, sans FUSE : l'AppImage se décompresse à chaque lancement. Les paquets installés sont ceux
+      # d'un bureau ordinaire, que l'AppImage n'embarque pas (pilotes graphiques, polices, X11).
+      - name: Essai
+        env:
+          APPLICATION: Terrier
+        run: |
+          cp desktop-rust/scripts/essai-appimage-linux.sh essai/
+          if [ -z "${{ matrix.image }}" ]; then
+            bash essai/essai-appimage-linux.sh essai/terrier-linux-x86_64.AppImage essai/resultats
+            exit 0
+          fi
+          apt=(xvfb xdotool imagemagick dbus procps util-linux libgl1 libegl1 libgl1-mesa-dri libgbm1 libdrm2 libwayland-client0
+            libx11-xcb1 libharfbuzz0b libfribidi0 libfontconfig1 libfreetype6 libexpat1 libgmp10 libgpg-error0 libcom-err2
+            fonts-dejavu-core)
+          dnf=(xorg-x11-server-Xvfb xdotool ImageMagick dbus-daemon procps-ng util-linux mesa-libGL mesa-libEGL mesa-dri-drivers
+            mesa-libgbm libdrm libwayland-client libX11-xcb harfbuzz fribidi fontconfig freetype expat gmp libgpg-error libcom_err
+            dejavu-sans-fonts)
+          if [ "${{ matrix.gles }}" = true ]; then apt+=(libgles2); dnf+=(libglvnd-gles); fi
+          case "${{ matrix.paquets }}" in
+            apt) installer="apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ${apt[*]}" ;;
+            dnf) installer="dnf -y -q install ${dnf[*]}" ;;
+          esac
+          docker run --rm --shm-size=512m -e APPIMAGE_EXTRACT_AND_RUN=1 -e APPLICATION -e GITHUB_ACTIONS -e GITHUB_STEP_SUMMARY=/essai/resume.md \
+            -v "$PWD/essai:/essai" "${{ matrix.image }}" \
+            bash -c "$installer >/dev/null && bash /essai/essai-appimage-linux.sh /essai/terrier-linux-x86_64.AppImage /essai/resultats '${{ matrix.nom }}'"
+          cat essai/resume.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-${{ strategy.job-index }}
+          path: essai/resultats/
+          if-no-files-found: ignore
+
+  # Ce qui a été construit est publié dès que l'AppImage a passé ses essais : un installateur Windows ou macOS
+  # en échec manquera à la release, et sera ajouté par un envoi suivant.
+  publier:
+    name: Publication
+    needs: [construire, essayer]
+    if: ${{ !cancelled() && needs.essayer.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: desktop-rust/terrier/src-tauri
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: terrier-*
+          path: telechargements
+
+      - name: Release terrier-v<version>
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./desktop-rust/terrier/src-tauri/tauri.conf.json').version")
+          TAG="terrier-v$VERSION"
+          mkdir installateurs
+          for f in telechargements/terrier-{linux,windows,macos}/*; do [ -f "$f" ] && cp "$f" installateurs/; done
+          cd installateurs
+          ls -l
+
+          notes() {
+            echo "Terrier $VERSION : simuler un réseau informatique (dans la lignée de Filius), et ouvrir les projets Filius."
+            echo
+            for f in "$@"; do
+              case "$f" in
+                terrier-linux-x86_64.AppImage) echo "- Linux, sans installation : \`$f\` (le rendre exécutable, puis l'ouvrir)" ;;
+                terrier-linux-amd64.deb) echo "- Debian et Ubuntu, installation pour tout l'ordinateur : \`$f\`" ;;
+                terrier-windows-x64-setup.exe) echo "- Windows 10 et 11 : \`$f\`" ;;
+                terrier-macos-universal.dmg) echo "- macOS 11 ou plus récent (puces Apple et Intel) : \`$f\`" ;;
+              esac
+            done
+            echo
+            echo "Installateurs non signés : au premier lancement, Windows et macOS demandent une confirmation."
+            echo "Empreintes SHA-256 dans SHA256SUMS.txt."
+          }
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            sha256sum * > SHA256SUMS.txt
+            notes * > ../notes.md
+            gh release create "$TAG" * --target "$GITHUB_SHA" --title "Terrier $VERSION" --notes-file ../notes.md --latest=false
+            exit 0
+          fi
+
+          # Version déjà publiée : seuls les fichiers absents sont ajoutés, aucun n'est remplacé.
+          deja=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          nouveaux=()
+          for f in *; do grep -qxF "$f" <<<"$deja" || nouveaux+=("$f"); done
+          if [ ${#nouveaux[@]} -eq 0 ]; then
+            echo "::notice title=Terrier $VERSION déjà publiée::Rien de nouveau à publier. Pour une nouvelle version, changer « version » dans desktop-rust/terrier/src-tauri/tauri.conf.json et Cargo.toml."
+            exit 0
+          fi
+          gh release download "$TAG" --pattern SHA256SUMS.txt --dir ../precedent || true
+          { cat ../precedent/SHA256SUMS.txt 2>/dev/null || true; sha256sum "${nouveaux[@]}"; } > SHA256SUMS.txt
+          gh release upload "$TAG" "${nouveaux[@]}"
+          gh release upload "$TAG" SHA256SUMS.txt --clobber
+          notes $(gh release view "$TAG" --json assets --jq '.assets[].name') > ../notes.md
+          gh release edit "$TAG" --notes-file ../notes.md
