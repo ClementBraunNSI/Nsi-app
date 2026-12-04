@@ -68,6 +68,7 @@ const DAY_ART: Record<number, string> = {
   2: "Le renard astronaute se réveille dans sa cabine, l'horloge sur 7 h 30",
   3: "Le renard astronaute remplace une cellule abîmée du panneau solaire",
   4: "Le renard astronaute règle la vanne du régulateur d'oxygène",
+  5: "Le renard astronaute écoute la cloison derrière laquelle une conduite d'air fuit",
 };
 
 export function nyaocDayArt(day: number | null) {
