@@ -292,6 +292,17 @@ button.lien {
   white-space: normal;
   cursor: grab;
   user-select: none;
+  touch-action: none;
+}
+.fantome {
+  position: fixed;
+  z-index: 1000;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  opacity: 0.85;
+  pointer-events: none;
 }
 .palette img {
   width: 54px;

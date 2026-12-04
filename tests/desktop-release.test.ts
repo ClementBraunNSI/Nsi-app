@@ -85,6 +85,18 @@ describe('installateurs de l\'application de bureau', () => {
     );
   });
 
+  it('trouve les releases de Terrier', () => {
+    const terrier = (name: string) => asset(name, 6_000_000, 'terrier-v0.1.1');
+    const releases = [
+      release('terrier-v0.1.1', [terrier('terrier-windows-x64-setup.exe'), terrier('terrier-macos-universal.dmg')]),
+      release('pelage-v0.1.0', [asset('pelage-windows-x64-setup.exe', 4_000_000, 'pelage-v0.1.0')]),
+    ];
+    const picked = pickDesktopRelease(releases, 'terrier');
+    expect(picked?.version).toBe('0.1.1');
+    expect(picked?.downloads.map((item) => item.file)).toEqual(['terrier-windows-x64-setup.exe', 'terrier-macos-universal.dmg']);
+    expect(pickDesktopRelease(releases, 'pelage')?.version).toBe('0.1.0');
+  });
+
   it('construit les liens d\'une version connue quand GitHub ne répond pas', () => {
     const expected = expectedDesktopRelease('plume', '0.1.0');
     expect(expected.pageUrl).toBe('https://github.com/ClementBraunNSI/Nsi-app/releases/tag/plume-v0.1.0');

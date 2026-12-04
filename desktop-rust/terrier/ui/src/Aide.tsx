@@ -16,7 +16,7 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
 
         <h3>1. Construire le réseau (mode conception, Ctrl+D)</h3>
         <ul>
-          <li>Glissez un composant de la palette sur le plan : ordinateur, portable, switch, routeur domestique, routeur (de 2 à 8 interfaces), modem.</li>
+          <li>Glissez un composant de la palette sur le plan (un simple clic le pose au centre de la vue) : ordinateur, portable, switch, routeur domestique, routeur (de 2 à 8 interfaces), modem.</li>
           <li>Câble : cliquez sur l'outil, puis sur deux machines. Un switch a 24 ports ; un routeur, autant de câbles que d'interfaces.</li>
           <li>Cliquez sur une machine pour régler son adresse IP, son masque, sa passerelle et son serveur DNS (en bas). Une valeur incorrecte s'affiche en rouge.</li>
           <li>Sans fil : choisissez « Sans fil (Wi-Fi) » sur un ordinateur ou un portable et le SSID d'un switch : la liaison apparaît en pointillés.</li>

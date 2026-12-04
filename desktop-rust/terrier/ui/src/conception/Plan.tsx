@@ -28,6 +28,8 @@ type Props = {
   /** Modification du projet (déplacement, câble, note) ; `fn` modifie le projet en place. */
   onModifier: (fn: (projet: Projet) => void, fusion?: string) => void;
   onDeposer: (type: TypeNoeud, x: number, y: number) => void;
+  /** Rempli par le plan : pose un composant de la palette au point donné de l'écran, ou au centre de la vue. */
+  depot: React.MutableRefObject<((type: TypeNoeud, point: { x: number; y: number } | null) => boolean) | null>;
   onCable: (a: string, b: string) => void;
   onOuvrir: (noeud: Noeud) => void;
   onMenu: (x: number, y: number, cible: Cible) => void;
@@ -306,12 +308,21 @@ export function Plan(props: Props) {
 
   // --- Dépôt depuis la palette ---------------------------------------------------------------------------------------
 
-  const deposer = (event: React.DragEvent) => {
-    const type = event.dataTransfer.getData('application/x-terrier-composant') as TypeNoeud;
-    if (!type) return;
-    event.preventDefault();
-    const p = versMonde(event.clientX, event.clientY);
+  // La palette suit le pointeur elle-même : dans l'application, la fenêtre Tauri intercepte le glisser-déposer HTML
+  // (pour les fichiers glissés depuis le système) et le dépôt n'arrivait jamais sur le plan.
+  props.depot.current = (type, point) => {
+    const r = svg.current?.getBoundingClientRect();
+    if (!r) return false;
+    if (point) {
+      // Le point doit être sur le plan lui-même, pas sur une fenêtre ouverte par-dessus.
+      const sous = document.elementFromPoint(point.x, point.y);
+      if (!sous || !conteneur.current?.contains(sous)) return false;
+    }
+    const decalage = projet.noeuds.length % 6;
+    const ecran = point ?? { x: r.left + r.width / 2 + decalage * 24, y: r.top + r.height / 2 + decalage * 18 };
+    const p = versMonde(ecran.x, ecran.y);
     props.onDeposer(type, Math.round(p.x), Math.round(p.y));
+    return true;
   };
 
   // --- Rendu -------------------------------------------------------------------------------------------------------
@@ -340,10 +351,6 @@ export function Plan(props: Props) {
       ref={conteneur}
       className={`plan${outil === 'cable' ? ' mode-cable' : ''}`}
       tabIndex={0}
-      onDragOver={(e) => {
-        if (e.dataTransfer.types.includes('application/x-terrier-composant')) e.preventDefault();
-      }}
-      onDrop={deposer}
       onPointerMove={(e) => (depart || outil) && setSouris(versMonde(e.clientX, e.clientY))}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
@@ -545,7 +552,7 @@ export function Plan(props: Props) {
             <p>
               <strong>Le terrier est vide.</strong>
               <br />
-              Glissez un ordinateur, un switch ou un routeur depuis la palette, puis reliez-les avec le câble. Les projets Filius (.fls) s'ouvrent aussi.
+              Glissez (ou cliquez) un ordinateur, un switch ou un routeur depuis la palette, puis reliez-les avec le câble. Les projets Filius (.fls) s'ouvrent aussi.
             </p>
           </div>
         </div>

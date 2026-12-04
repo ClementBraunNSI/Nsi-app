@@ -6,12 +6,13 @@ import { expectedDesktopRelease, latestDesktopRelease, type DesktopAppId } from 
 import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
 import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
+import terrierConfig from '@/desktop-rust/terrier/src-tauri/tauri.conf.json';
 import styles from './applications.module.css';
 
 export const metadata: Metadata = {
   title: 'Applications',
   description:
-    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown et Pelage pour créer des pages web en HTML et CSS.',
+    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown, Pelage pour créer des pages web en HTML et CSS et Terrier pour simuler un réseau informatique.',
   alternates: {
     canonical: '/applications',
   },
@@ -81,6 +82,22 @@ const APPLICATIONS: Application[] = [
       'Un guide de chaque balise et propriété, avec un exemple à essayer, et des défis : reproduire une page donnée.',
       'Une page et ses feuilles de style dans des onglets, avec un aperçu ordinateur, tablette et téléphone.',
       "Aucun JavaScript n'est exécuté. Les pages restent sur l'ordinateur et s'ouvrent dans tout navigateur.",
+    ],
+  },
+  {
+    id: 'terrier',
+    name: 'Terrier',
+    kind: 'Simuler un réseau',
+    access: 'Sans compte',
+    icon: '/images/applications/terrier.png',
+    version: terrierConfig.version,
+    description:
+      "Un réseau se construit sur le plan avec des ordinateurs, des switchs et des routeurs, puis prend vie en simulation. Dans la lignée de Filius, pour voir les paquets circuler d'une machine à l'autre.",
+    points: [
+      'Adresses IP, masques, passerelles, DHCP, routage, Wi-Fi et routeur domestique avec NAT.',
+      'Sur chaque machine, des logiciels à installer : ligne de commande (ping, traceroute…), serveurs web, DNS, messagerie, pare-feu.',
+      'Les échanges de données de chaque carte réseau, couche par couche, comme dans Filius.',
+      "Les projets Filius (.fls) s'ouvrent directement. Les réseaux restent sur l'ordinateur.",
     ],
   },
 ];

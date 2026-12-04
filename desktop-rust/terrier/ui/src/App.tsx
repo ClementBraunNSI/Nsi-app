@@ -52,8 +52,8 @@ import {
   type TypeNoeud,
 } from './sim/projet';
 import { Simulation } from './sim/simulation';
+import { version as VERSION } from '../../src-tauri/tauri.conf.json';
 
-const VERSION = '0.1.0';
 type Theme = 'clair' | 'sombre';
 type Doc = { path: string | null; name: string };
 type TypeFenetre = 'bureau' | 'logiciel' | 'installation' | 'echanges' | 'sat' | 'routeur' | 'modem';
@@ -135,7 +135,9 @@ export function App() {
   const [routeurEnAttente, setRouteurEnAttente] = useState<{ x: number; y: number; interfaces: number } | null>(null);
   const [aide, setAide] = useState(false);
   const [notice, setNotice] = useState<{ texte: string; erreur: boolean } | null>(null);
+  const [glisse, setGlisse] = useState<{ type: TypeNoeud; x: number; y: number } | null>(null);
   const espace = useRef<HTMLDivElement>(null);
+  const depot = useRef<((type: TypeNoeud, point: { x: number; y: number } | null) => boolean) | null>(null);
   const zMax = useRef(10);
   const projetRef = useRef(projet);
   projetRef.current = projet;
@@ -408,6 +410,33 @@ export function App() {
     if (mode !== 'conception') return;
     if (type === 'routeur') setRouteurEnAttente({ x, y, interfaces: 2 });
     else poser(type, x, y);
+  };
+
+  /** Composant pris dans la palette : suivi du pointeur jusqu'au plan ; un simple clic le pose au centre de la vue. */
+  const prendreComposant = (event: React.PointerEvent, type: TypeNoeud) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    setOutil(null);
+    const depart = { x: event.clientX, y: event.clientY };
+    let bouge = false;
+    const suivre = (e: PointerEvent) => {
+      if (!bouge && Math.hypot(e.clientX - depart.x, e.clientY - depart.y) < 5) return;
+      bouge = true;
+      setGlisse({ type, x: e.clientX, y: e.clientY });
+    };
+    const arreter = () => {
+      window.removeEventListener('pointermove', suivre);
+      window.removeEventListener('pointerup', lacher);
+      window.removeEventListener('pointercancel', arreter);
+      setGlisse(null);
+    };
+    const lacher = (e: PointerEvent) => {
+      arreter();
+      depot.current?.(type, bouge ? { x: e.clientX, y: e.clientY } : null);
+    };
+    window.addEventListener('pointermove', suivre);
+    window.addEventListener('pointerup', lacher);
+    window.addEventListener('pointercancel', arreter);
   };
 
   const cabler = (a: string, b: string) => {
@@ -714,16 +743,15 @@ export function App() {
               <div
                 key={type}
                 className="outil"
-                draggable
                 role="button"
                 tabIndex={0}
-                title={`Glisser sur le plan : ${NOMS_TYPES[type].toLowerCase()}`}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('application/x-terrier-composant', type);
-                  e.dataTransfer.effectAllowed = 'copy';
-                  setOutil(null);
+                title={`Glisser sur le plan, ou cliquer : ${NOMS_TYPES[type].toLowerCase()}`}
+                onPointerDown={(e) => prendreComposant(e, type)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  depot.current?.(type, null);
                 }}
-                onKeyDown={(e) => e.key === 'Enter' && deposer(type, 200 + projet.noeuds.length * 20, 160 + projet.noeuds.length * 12)}
               >
                 <img src={ICONES_NOEUDS[type]} alt="" />
                 {NOMS_TYPES[type]}
@@ -774,6 +802,7 @@ export function App() {
             onSelection={setSelection}
             onModifier={modifier}
             onDeposer={deposer}
+            depot={depot}
             onCable={cabler}
             onOuvrir={ouvrirMachine}
             onMenu={(x, y, cible) => {
@@ -809,7 +838,7 @@ export function App() {
 
       <footer className="etat">
         <span>
-          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan.`)}
+          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan, ou cliquez dessus.`)}
           {mode === 'simulation' && 'Simulation en cours. Revenez en mode conception pour modifier le réseau.'}
           {mode === 'documentation' && (outil ? (outil === 'texte' ? 'Cliquez sur le plan pour poser le texte.' : 'Glissez sur le plan pour tracer le bloc.') : 'Double-cliquez sur un texte pour le modifier ; clic droit pour la couleur et la taille.')}
         </span>
@@ -865,6 +894,7 @@ export function App() {
 
       {aide && <Aide version={VERSION} onFermer={() => setAide(false)} />}
 
+      {glisse && <img className="fantome" src={ICONES_NOEUDS[glisse.type]} alt="" style={{ left: glisse.x, top: glisse.y }} />}
       {notice && (
         <div className={`notice${notice.erreur ? ' erreur' : ''}`} role="status" onClick={() => setNotice(null)}>
           {notice.texte}

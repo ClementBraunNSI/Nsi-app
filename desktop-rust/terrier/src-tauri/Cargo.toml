@@ -2,7 +2,7 @@
 name = "terrier"
 description = "Terrier : simulateur de réseau informatique pour la classe, dans la lignée de Filius"
 # Version propre à Terrier (les applications de la suite sont publiées séparément).
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 license.workspace = true
 
