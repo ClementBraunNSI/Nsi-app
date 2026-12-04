@@ -233,6 +233,8 @@ export const GENERATED_SHEET_BADGES = new Set([
   "term_mini_vehicules",
   "term_mini_villes",
   "terminale_exercices_poo",
+  "terminale-recursivite",
+  "snt_tp_ia_markdown",
 ]);
 
 function hashString(value: string) {

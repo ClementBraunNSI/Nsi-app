@@ -733,22 +733,6 @@ Exemples : `croissante([1, 1, 4, 9])` renvoie `True`, `croissante([1, 3, 2, 4])`
 
 Comparer un élément à son voisin demande deux positions, `i` et `i + 1` : parcourir les indices. Attention au dernier indice, qui n'a pas de voisin à droite.
 
-<PostIt>
-
-Comparer chaque élément à son voisin :
-
-```python
-for i in range(len(liste) - 1):
-    if liste[i] > liste[i + 1]:
-        ...
-```
-
-- `range(len(liste) - 1)` s'arrête avant le dernier indice
-- `liste[i + 1]` : le voisin de droite
-- `return False` dès qu'un couple ne va pas, `return True` après la boucle
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -808,16 +792,6 @@ Les trois fonctions de l'éditeur sont justes, mais toutes parcourent la liste p
 - `rang(notes, note)` renvoie l'indice de la première apparition de `note`, ou `-1` si elle est absente.
 
 Pour chacune, se demander si la position sert vraiment. Réécrire avec un parcours par les valeurs celles qui n'en ont pas besoin, et garder les indices pour les autres.
-
-<PostIt>
-
-La question à se poser devant une boucle sur les indices :
-
-- `i` apparaît-il ailleurs que dans `notes[i]` ?
-- si non, `for note in notes` suffit : `notes[i]` devient `note`
-- si `i` est renvoyé, affiché ou sert à lire une autre liste, garder les indices
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -941,22 +915,6 @@ corrige = "ABDCB"
 
 Exemple : `score("AB-CA", "ABDCB")` renvoie `3` et `questions_ratees("AB-CA", "ABDCB")` renvoie `[3, 5]`.
 
-<PostIt>
-
-Parcourir deux chaînes en parallèle :
-
-```python
-for i in range(len(a)):
-    if a[i] == b[i]:
-        ...
-```
-
-- `a[i]` et `b[i]` : les caractères à la même position
-- la question d'indice `i` porte le numéro `i + 1`
-- `"-"` n'est jamais égal à une lettre du corrigé : pas de cas à part
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1027,17 +985,6 @@ assert score("", "") == 0 and questions_ratees("", "") == [], "QCM vide."
 - `doubles(texte)` renvoie le nombre d'endroits où un caractère est suivi du même caractère.
 
 Exemples : `contient("renard", "n")` renvoie `True`, `derniere_position("banane", "a")` renvoie `3`, `doubles("bonne pomme")` renvoie `2`.
-
-<PostIt>
-
-Choisir le parcours :
-
-- seule la valeur compte : `for c in mot`
-- le résultat est une position : `for i in range(len(mot))`
-- comparer au voisin : `for i in range(len(mot) - 1)`
-- un commentaire commence par `#`
-
-</PostIt>
 
 <Indices>
 <Indice>

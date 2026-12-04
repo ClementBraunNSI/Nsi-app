@@ -206,6 +206,15 @@ Le texte est rédigé avec ses propres mots. Si une IA a servi à trouver des id
 1. Enregistrer une dernière fois la fiche (Ctrl+S).
 2. Cliquer sur **Exporter** : Plume enregistre le rendu en page web (<code className="not-prose">fiche\-ia\.html</code>), lisible dans n'importe quel navigateur.
 3. Déposer <code className="not-prose">fiche\-ia\.md</code> et <code className="not-prose">fiche\-ia\.html</code> à l'endroit indiqué en classe. Si la fiche contient une image enregistrée dans le dossier, la déposer aussi.
+4. Copier tout le texte de <code className="not-prose">fiche\-ia\.md</code> dans Plume (Ctrl+A puis Ctrl+C), le coller dans la réponse ci-dessous et la rendre. Une fois la fiche validée par l'enseignant, le badge du TP est débloqué.
+
+<ExerciseTabs courseId="snt_tp_ia_markdown" courseTitle="Rédiger en Markdown avec Plume">
+  <ExerciseSection id="snt-tp-ia-markdown-fiche" label="Rendre la fiche sur un thème de l'IA" type="lecture">
+    <Enonce>
+Coller ici le texte complet de `fiche-ia.md`, avec ses symboles Markdown, tel qu'il apparaît dans la zone **Écriture** de Plume. L'enseignant relit la fiche avec la grille ci-dessous, puis la valide ou la renvoie avec un commentaire.
+    </Enonce>
+  </ExerciseSection>
+</ExerciseTabs>
 
 ## Grille d'auto-vérification
 

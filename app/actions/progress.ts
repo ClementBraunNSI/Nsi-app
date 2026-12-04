@@ -11,6 +11,7 @@ import {
 } from '@/lib/achievements';
 import { findWrittenExercise, getExercisesForCourses, listAccessibleSheetSummaries } from '@/app/actions/getExercises';
 import { syncHomeworkFor } from '@/lib/homework-sync';
+import { buildExerciseCatalog } from '@/lib/exercise-catalog';
 
 export type ValidationResult = {
   error: string | null;
@@ -65,14 +66,22 @@ export async function awardExercise(
     return { ...empty, error: 'invalid' };
   }
 
-  const sheetExercises = await getExercisesForCourses([courseId]);
+  const editorExercises = await getExercisesForCourses([courseId]);
   const admin = createAdminClient();
   if (!admin) return { ...empty, error: 'save_failed' };
 
-  if (!sheetExercises.some((exercise) => exercise.id === exerciseId)) {
-    // Exercice à réponse écrite, validé par l'enseignant : il compte comme fait, sans badge de fiche.
+  // Fiche faite seulement de réponses écrites (un TP rendu, par exemple) : son badge vient quand l'enseignant les a
+  // toutes validées. Dans une fiche qui a des exercices d'éditeur, seuls ceux-là comptent pour le badge.
+  const sheetExercises: { id: string }[] = editorExercises.length > 0
+    ? editorExercises
+    : buildExerciseCatalog().written.filter((exercise) => exercise.courseId === courseId);
+
+  if (!editorExercises.some((exercise) => exercise.id === exerciseId)) {
     const written = await findWrittenExercise(exerciseId);
     if (!written || written.courseId !== courseId) return { ...empty, error: 'invalid' };
+  }
+  if (editorExercises.length > 0 && !editorExercises.some((exercise) => exercise.id === exerciseId)) {
+    // Exercice à réponse écrite, validé par l'enseignant : il compte comme fait, sans badge de fiche.
     const { error } = await admin
       .from('user_progress')
       .upsert({ exercise_id: exerciseId, user_id: userId, course_id: courseId }, { onConflict: 'user_id, exercise_id' });

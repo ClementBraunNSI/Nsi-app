@@ -49,6 +49,8 @@ export type CatalogExercise = LabExercise & {
   audience?: unknown;
   /** `<ExerciseTabs unlockAfter="…">` de la fiche : niveau à réussir dans l'ordre avant le reste (voir lib/exercise-gate.ts). */
   unlockAfter?: string;
+  /** Rang dans le parcours du contenu, partagé avec les réponses écrites : garde l'ordre de la fiche quand on les mêle. */
+  position: number;
 };
 
 export type ExternalExercise = {
@@ -68,6 +70,11 @@ export type WrittenExercise = {
   courseTitle: string;
   pagePath?: string;
   audience?: unknown;
+  /** Énoncé sans correction ni blocs cachés (application de bureau). */
+  content: string;
+  chapter: string;
+  level: string;
+  position: number;
 };
 
 export type ExerciseSheet = {
@@ -139,6 +146,7 @@ function scanExerciseCatalog(): ExerciseCatalog {
   const exercises: CatalogExercise[] = [];
   const external: ExternalExercise[] = [];
   const written: WrittenExercise[] = [];
+  let position = 0;
   const levels = fs.readdirSync(contentDir).filter(f => !f.startsWith('.'));
 
   const LEVEL_MAPPING: Record<string, string> = {
@@ -291,6 +299,10 @@ function scanExerciseCatalog(): ExerciseCatalog {
                 courseTitle: nearestCourseTitle,
                 pagePath,
                 audience: data.audience,
+                content: exerciseContent,
+                chapter: data.chapter || 'Divers',
+                level: normalizedLevel,
+                position: position++,
               });
             }
             if (writtenType === 'autre') {
@@ -326,6 +338,7 @@ function scanExerciseCatalog(): ExerciseCatalog {
             hasVerification: Boolean(verificationCode),
             pagePath,
             unlockAfter,
+            position: position++,
           });
         }
       }

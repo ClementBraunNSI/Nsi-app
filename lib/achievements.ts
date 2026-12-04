@@ -1,4 +1,4 @@
-import { Trophy, Star, Target, Zap, Crown, Medal, Flame, BookOpen, Shield, GraduationCap, Code, Box, Hammer, Brain } from 'lucide-react';
+import { Trophy, Star, Target, Zap, Crown, Medal, Flame, BookOpen, Shield, GraduationCap, Code, Box, Hammer, Brain, RefreshCw, Feather } from 'lucide-react';
 
 export interface Achievement {
   id: string;
@@ -172,6 +172,22 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: Brain,
     color: 'text-purple-500 bg-purple-100',
     condition: (stats) => stats.badges.some(b => b.course_id === 'listes-comprehension-exos')
+  },
+  {
+    id: 'maitre_recursivite',
+    title: 'Maître de la Récursivité',
+    description: 'Valider toute la fiche d\'exercices sur la récursivité, du cas de base aux mini-projets.',
+    icon: RefreshCw,
+    color: 'text-amber-500 bg-amber-100',
+    condition: (stats) => stats.badges.some(b => b.course_id === 'terminale-recursivite')
+  },
+  {
+    id: 'scribe_markdown',
+    title: 'Scribe du Markdown',
+    description: 'Faire valider sa fiche sur un thème de l\'IA, rédigée en Markdown avec Plume.',
+    icon: Feather,
+    color: 'text-sky-500 bg-sky-100',
+    condition: (stats) => stats.badges.some(b => b.course_id === 'snt_tp_ia_markdown')
   },
   {
     id: 'premiere_explorer',

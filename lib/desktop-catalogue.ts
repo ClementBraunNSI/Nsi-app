@@ -1,7 +1,8 @@
 import type { AuthContext } from './auth';
 import { ACHIEVEMENTS, achievementImage, type Achievement } from './achievements';
 import { canAccessCourse, type CourseViewer } from './course-access';
-import type { CatalogExercise, LabExercise } from './exercise-catalog';
+import type { CatalogExercise, LabExercise, WrittenExercise } from './exercise-catalog';
+import { splitStatement, type StatementParts } from './exercise-statement';
 import { sheetBadgeSrc, sheetCourseIdFromAchievement } from './sheet-badge-art';
 import { chapterImageFromData } from './chapter-utils';
 import { gateIdsOf } from './exercise-gate';
@@ -11,7 +12,8 @@ import { getExerciseGroup } from './exercise-groups';
 export type DesktopExerciseSummary = {
   id: string;
   label: string;
-  type: 'python' | 'sql';
+  /** `reponse` : exercice sans éditeur, rendu par écrit et validé par l'enseignant (applications qui le demandent). */
+  type: 'python' | 'sql' | 'reponse';
   hasVerification: boolean;
   /** Vérification possible dans le Python de l'application (Python sans module externe ni fichier fourni). */
   localCheck: boolean;
@@ -53,10 +55,29 @@ export function localCheckPossible(exercise: Pick<CatalogExercise, 'type' | 'ver
     && (exercise.files?.length ?? 0) === 0;
 }
 
-/** Fiches accessibles à l'élève, dans l'ordre du catalogue, avec leurs exercices dans l'ordre de la fiche. */
-export function shapeCatalogue(exercises: CatalogExercise[], viewer: CourseViewer): DesktopSheet[] {
+/**
+ * Niveau sous la forme que lit lib/chapter-utils.ts : le dossier de la page (« snt », « tnsi »…). Le catalogue donne
+ * le code du niveau (« SNT », « TNSI »), que chapterImageFromData ne reconnaît pas.
+ */
+function artLevel(item: { level: string; pagePath?: string }): string {
+  return item.pagePath?.match(/^\/cours\/([^/]+)/)?.[1] ?? item.level;
+}
+
+type Member = { kind: 'editor'; item: CatalogExercise } | { kind: 'written'; item: WrittenExercise };
+
+/**
+ * Fiches accessibles à l'élève, dans l'ordre du catalogue, avec leurs exercices dans l'ordre de la fiche.
+ * Avec `written`, les exercices à réponse écrite prennent leur place dans la fiche, et les fiches qui n'ont qu'eux apparaissent.
+ */
+export function shapeCatalogue(exercises: CatalogExercise[], viewer: CourseViewer, written?: WrittenExercise[]): DesktopSheet[] {
+  const members: Member[] = exercises.map((item) => ({ kind: 'editor' as const, item }));
+  if (written) {
+    members.push(...written.map((item) => ({ kind: 'written' as const, item })));
+    members.sort((a, b) => (a.item.position ?? 0) - (b.item.position ?? 0));
+  }
   const sheets = new Map<string, DesktopSheet>();
-  for (const exercise of exercises) {
+  for (const member of members) {
+    const exercise = member.item;
     if (!canAccessCourse(exercise, viewer)) continue;
     let sheet = sheets.get(exercise.courseId);
     if (!sheet) {
@@ -67,30 +88,62 @@ export function shapeCatalogue(exercises: CatalogExercise[], viewer: CourseViewe
         level: exercise.level,
         pagePath: exercise.pagePath ?? null,
         badge: sheetBadgeSrc(exercise.courseId),
-        art: chapterImageFromData(exercise.level, exercise.chapter),
-        gate: exercise.unlockAfter ? { level: exercise.unlockAfter, ids: [] } : null,
+        art: chapterImageFromData(artLevel(exercise), exercise.chapter),
+        gate: null,
         exercises: [],
       };
       sheets.set(exercise.courseId, sheet);
     }
-    sheet.exercises.push({
-      id: exercise.id,
-      label: exercise.label,
-      type: exercise.type,
-      hasVerification: Boolean(exercise.verificationCode?.trim()),
-      localCheck: localCheckPossible(exercise),
-    });
+    if (member.kind === 'editor') {
+      if (!sheet.gate && member.item.unlockAfter) sheet.gate = { level: member.item.unlockAfter, ids: [] };
+      sheet.exercises.push({
+        id: member.item.id,
+        label: member.item.label,
+        type: member.item.type,
+        hasVerification: Boolean(member.item.verificationCode?.trim()),
+        localCheck: localCheckPossible(member.item),
+      });
+    } else {
+      sheet.exercises.push({ id: member.item.id, label: member.item.label, type: 'reponse', hasVerification: false, localCheck: false });
+    }
   }
   for (const sheet of sheets.values()) {
     if (!sheet.gate) continue;
-    const items = sheet.exercises.map((item) => ({ id: item.id, difficulty: getExerciseGroup(item.label, item.id) }));
+    const items = sheet.exercises
+      .filter((item) => item.type !== 'reponse')
+      .map((item) => ({ id: item.id, difficulty: getExerciseGroup(item.label, item.id) }));
     sheet.gate.ids = gateIdsOf(items, sheet.gate.level);
     if (sheet.gate.ids.length === 0) sheet.gate = null;
   }
   return [...sheets.values()];
 }
 
-export type DesktopExercise = LabExercise & { localCheck: boolean };
+/** L'application annonce qu'elle sait afficher les réponses écrites (`?reponses=1`) : les versions plus anciennes ne les reçoivent pas. */
+export function wantsWrittenAnswers(request: Request): boolean {
+  return new URL(request.url).searchParams.get('reponses') === '1';
+}
+
+/**
+ * Énoncé envoyé à l'application. `statement` est le découpage du site (lib/exercise-statement.ts) : pense-bêtes,
+ * consignes, exemples et indices à ouvrir un par un. Les versions plus anciennes de l'application lisent `content`.
+ */
+export type DesktopExercise = LabExercise & { localCheck: boolean; statement: StatementParts };
+
+/** Exercice à réponse écrite : énoncé seulement, la réponse part par /api/desktop/reponse. */
+export type DesktopWrittenExercise = {
+  id: string;
+  label: string;
+  courseId: string;
+  courseTitle: string;
+  content: string;
+  chapter: string;
+  level: string;
+  pagePath?: string;
+  type: 'reponse';
+  hasVerification: false;
+  localCheck: false;
+  statement: StatementParts;
+};
 
 /** Exercices d'une fiche que l'élève peut ouvrir, dans l'ordre de la fiche (un seul aller-retour pour toute la fiche). */
 export function sheetMembers(exercises: CatalogExercise[], courseId: string, viewer: CourseViewer): CatalogExercise[] {
@@ -98,7 +151,24 @@ export function sheetMembers(exercises: CatalogExercise[], courseId: string, vie
 }
 
 export function desktopExercise(publicExercise: LabExercise, exercise: CatalogExercise): DesktopExercise {
-  return { ...publicExercise, localCheck: localCheckPossible(exercise) };
+  return { ...publicExercise, localCheck: localCheckPossible(exercise), statement: splitStatement(publicExercise.content, publicExercise.label) };
+}
+
+export function desktopWrittenExercise(exercise: WrittenExercise): DesktopWrittenExercise {
+  return {
+    id: exercise.id,
+    label: exercise.label,
+    courseId: exercise.courseId,
+    courseTitle: exercise.courseTitle,
+    content: exercise.content,
+    chapter: exercise.chapter,
+    level: exercise.level,
+    pagePath: exercise.pagePath,
+    type: 'reponse',
+    hasVerification: false,
+    localCheck: false,
+    statement: splitStatement(exercise.content, exercise.label),
+  };
 }
 
 /** Succès sans les champs propres à React (icône, condition), avec leur illustration. */

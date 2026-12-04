@@ -1272,15 +1272,6 @@ Exemple : `miroir([[1, 0, 0], [1, 1, 0]])` renvoie `[[0, 0, 1], [0, 1, 1]]`.
 
 Contrainte : sans `reverse`, `reversed` ni `[::-1]`.
 
-<PostIt>
-
-- `ligne[len(ligne) - 1 - j]` : la case symétrique de `ligne[j]`
-- une nouvelle ligne vide pour chaque ligne de l'image
-- `nouvelle.append(...)` puis `resultat.append(nouvelle)`
-- l'image de départ ne doit pas changer
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1346,15 +1337,6 @@ Deux tableaux de mêmes dimensions s'additionnent case par case. Écrire une fon
 
 Exemple : `additionner([[1, 2], [3, 4]], [[10, 20], [30, 40]])` renvoie `[[11, 22], [33, 44]]`.
 
-<PostIt>
-
-- `a[i][j] + b[i][j]` : la case du résultat
-- `for i in range(len(a)):` puis `for j in range(len(a[i])):`
-- une nouvelle ligne pour chaque `i`
-- les deux tableaux ont les mêmes dimensions
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1417,15 +1399,6 @@ assert additionner([[5], [6], [7]], [[1], [1], [1]]) == [[6], [7], [8]], "Une co
 Écrire une fonction `remettre_en_forme(liste, p)` qui range les éléments d'une liste simple dans un tableau dont les lignes ont `p` éléments, dans l'ordre. La dernière ligne peut être plus courte.
 
 Exemple : `remettre_en_forme([1, 2, 3, 4, 5, 6, 7], 3)` renvoie `[[1, 2, 3], [4, 5, 6], [7]]`.
-
-<PostIt>
-
-- `ligne = []` : la ligne en cours de remplissage
-- `len(ligne) == p` : la ligne est pleine
-- une ligne pleine s'ajoute au tableau, puis on en commence une nouvelle
-- à la fin, ne pas oublier la dernière ligne si elle n'est pas vide
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1491,15 +1464,6 @@ assert remettre_en_forme([1, 2, 3], 1) == [[1], [2], [3]], "Lignes d'un élémen
 Un tableau carré est **symétrique** si la case `(i, j)` est toujours égale à la case `(j, i)` : la diagonale qui va du coin en haut à gauche au coin en bas à droite sert de miroir. Écrire une fonction `est_symetrique(carre)` qui renvoie `True` dans ce cas, et `False` sinon.
 
 Exemple : `[[1, 7, 3], [7, 4, 5], [3, 5, 6]]` est symétrique.
-
-<PostIt>
-
-- `carre[i][j]` et `carre[j][i]` : deux cases symétriques
-- `n = len(carre)` : le nombre de lignes, égal au nombre de colonnes
-- une seule différence suffit pour répondre `False`
-- `return True` après les deux boucles
-
-</PostIt>
 
 <Indices>
 <Indice>

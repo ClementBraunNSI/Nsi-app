@@ -947,15 +947,6 @@ f.valeur()                       # 0.5
 f.est_egale(Fraction(2, 4))      # True
 ```
 
-<PostIt>
-
-- `autre.numerateur` : attribut de l'autre objet reçu en paramètre
-- `Fraction(a, b)` dans une méthode : crée un nouvel objet
-- `/` : division, résultat à virgule
-- deux fractions a/b et c/d sont égales quand a × d = c × b
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1067,16 +1058,6 @@ p.sommet()   # 7
 p.depiler()  # 7
 p.taille()   # 1
 ```
-
-<PostIt>
-
-- `liste.append(x)` : ajoute à la fin (le sommet)
-- `liste.pop()` : retire et renvoie le dernier élément
-- `liste[-1]` : dernier élément, sans le retirer
-- `raise IndexError("message")` : lève une erreur
-- `len(liste) == 0` : la liste est vide
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1211,16 +1192,6 @@ f.defiler()  # 3
 f.premier()  # 8
 ```
 
-<PostIt>
-
-- `liste.append(x)` : ajoute à la fin
-- `liste.pop(0)` : retire et renvoie le premier élément
-- `liste[0]` : premier élément, sans le retirer
-- `raise IndexError("message")` : lève une erreur
-- `f"File({liste})"` : une liste s'écrit telle quelle dans un f-string
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1351,16 +1322,6 @@ p.empiler("B")   # True
 p.empiler("C")   # False, la pile est pleine
 p.depiler()      # "B"
 ```
-
-<PostIt>
-
-- deux attributs : `self.contenu = []` et `self.capacite = capacite`
-- `len(self.contenu)` : nombre d'éléments
-- une méthode peut en appeler une autre : `self.est_pleine()`
-- `liste.pop()` : retire et renvoie le dernier élément
-- `raise IndexError("message")` : lève une erreur
-
-</PostIt>
 
 <Indices>
 <Indice>

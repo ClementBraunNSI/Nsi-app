@@ -2,7 +2,7 @@
 // (?demo=enseignant : compte enseignant). Données fictives (aucun élève réel) ; exécutions et vérifications simulées.
 // À la connexion, une adresse qui commence par « provisoire » demande un nouveau mot de passe, et une adresse qui
 // commence par « enseignant » ouvre le compte enseignant.
-import type { Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, TeacherThread, TeacherThreadSummary, Thread } from './api';
+import type { Answer, AnswerSent, Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, TeacherThread, TeacherThreadSummary, Thread } from './api';
 
 const ex = (id: string, label: string, verified = true) => ({ id, label, type: 'python' as const, hasVerification: verified, localCheck: verified });
 
@@ -16,6 +16,7 @@ export const DEMO_CATALOGUE: Catalogue = {
     { courseId: 'demo-poo', courseTitle: 'Classes et objets', chapter: 'Programmation orientée objet', level: '2', pagePath: null, badge: null, art: '/images/chapitres/2/chap_programmation-orientee-objet-v2.png', gate: null, exercises: [ex('d-o1', '1.1 Classe Renard'), ex('d-o2', '1.2 Méthodes')] },
     { courseId: 'demo-algo', courseTitle: 'Tris', chapter: 'Algorithmique', level: '2', pagePath: null, badge: null, art: '/images/chapitres/2/chap_algorithmique-v2.png', gate: null, exercises: [ex('d-a1', '1.1 Tri par sélection'), ex('d-a2', '1.2 Tri par insertion')] },
     { courseId: 'demo-rec', courseTitle: 'Récursivité', chapter: 'Langages et programmation', level: '3', pagePath: null, badge: null, art: '/images/chapitres/3/chap_langages-et-programmation.png', gate: null, exercises: [ex('d-r1', '1.1 Factorielle'), ex('d-r2', '1.2 Puissance rapide')] },
+    { courseId: 'demo-tp-ia', courseTitle: 'Rédiger en Markdown avec Plume', chapter: 'Intelligence artificielle', level: '1', pagePath: null, badge: null, art: '/images/chapitres/1/chap_intelligence-artificielle.png', gate: null, exercises: [{ id: 'd-w1', label: 'Rendre la fiche sur un thème de l’IA', type: 'reponse', hasVerification: false, localCheck: false }] },
     { courseId: 'demo-arbres', courseTitle: 'Arbres binaires', chapter: 'Structures de données', level: '3', pagePath: null, badge: null, art: '/images/chapitres/3/chap_structures-de-donnees.png', gate: null, exercises: [ex('d-t1', '1.1 Taille d’un arbre')] },
   ],
   done: ['d-l1', 'd-l2', 'd-b1', 'd-b2', 'd-b3', 'd-p1'],
@@ -126,6 +127,12 @@ const DEMO_EXERCISE: Exercise = {
   starterCode: 'def compter(liste, valeur):\n    """Nombre de fois où valeur apparaît dans liste."""\n    n = 0\n    for element in liste:\n        if element == valeur:\n            n = n + 1\n    return n\n\nprint(compter([3, 1, 3, 2, 3], 3))\n',
   content:
     '# Compter les occurrences\n\nÉcrire une fonction `compter(liste, valeur)` qui renvoie le nombre de fois où `valeur` apparaît dans `liste`, **sans** utiliser la méthode `count`.\n\n```python\n>>> compter([3, 1, 3, 2, 3], 3)\n3\n>>> compter([], 5)\n0\n```\n\n> Parcourir la liste avec une boucle `for`, et ajouter 1 à un compteur à chaque élément égal à `valeur`.\n',
+  statement: {
+    enonce: 'Écrire une fonction `compter(liste, valeur)` qui renvoie le nombre de fois où `valeur` apparaît dans `liste`, **sans** utiliser la méthode `count`.',
+    exemples: '```python\n>>> compter([3, 1, 3, 2, 3], 3)\n3\n>>> compter([], 5)\n0\n```',
+    postIts: ['```python\nfor element in liste:\n    if element == valeur:\n        n = n + 1\n```'],
+    hints: ['Un compteur `n` commence à 0, avant la boucle.', 'À chaque élément égal à `valeur`, ajouter 1 au compteur.', 'Pseudo-code :\n\n```\nn ← 0\npour chaque élément de liste :\n    si élément = valeur : n ← n + 1\nrenvoyer n\n```'],
+  },
 };
 
 const REPORT = {
@@ -141,6 +148,22 @@ const REPORT = {
 };
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const DEMO_ANSWERS: Record<string, Answer> = {};
+
+const DEMO_WRITTEN: Exercise = {
+  id: 'd-w1',
+  label: 'Rendre la fiche sur un thème de l’IA',
+  courseId: 'demo-tp-ia',
+  courseTitle: 'Rédiger en Markdown avec Plume',
+  chapter: 'Intelligence artificielle',
+  level: '1',
+  type: 'reponse',
+  hasVerification: false,
+  localCheck: false,
+  content: 'Coller ici le texte complet de `fiche-ia.md`.',
+  statement: { enonce: 'Coller ici le texte complet de `fiche-ia.md`, avec ses symboles Markdown, tel qu’il apparaît dans la zone **Écriture** de Plume.' },
+};
 
 export const demoApi = {
   appInfo: async () => ({ version: '0.1.0', site: 'https://www.clementbraun.info/', python: 'CPython 3.12 WebAssembly (démonstration)' }),
@@ -200,7 +223,7 @@ export const demoApi = {
     await wait(300);
     return teacherEcho(studentId, 'image', caption);
   },
-  exercise: async (id: string, _courseId?: string | null) => ({ ...DEMO_EXERCISE, id, label: DEMO_CATALOGUE.sheets.flatMap((s) => s.exercises).find((e) => e.id === id)?.label ?? DEMO_EXERCISE.label }),
+  exercise: async (id: string, _courseId?: string | null): Promise<Exercise> => (id === DEMO_WRITTEN.id ? DEMO_WRITTEN : { ...DEMO_EXERCISE, id, label: DEMO_CATALOGUE.sheets.flatMap((s) => s.exercises).find((e) => e.id === id)?.label ?? DEMO_EXERCISE.label }),
   runStart: async (code: string, onEvent: (event: LiveEvent) => void) => {
     void (async () => {
       await wait(250);
@@ -226,5 +249,13 @@ export const demoApi = {
     // La démonstration garde les validations le temps de la page, comme le serveur.
     if (!DEMO_CATALOGUE.done.includes(id)) DEMO_CATALOGUE.done.push(id);
     return { report: REPORT, newBadge: false, newAchievements: [], recorded: true };
+  },
+  answerLast: async (id: string) => ({ last: DEMO_ANSWERS[id] ?? null }),
+  answerSend: async (id: string, content: string): Promise<AnswerSent> => {
+    await wait(400);
+    if (!content.trim()) return { ok: false, error: 'La réponse est vide.' };
+    const createdAt = new Date().toISOString();
+    DEMO_ANSWERS[id] = { status: 'en_attente', feedback: null, content: content.trim(), createdAt };
+    return { ok: true, createdAt };
   },
 };

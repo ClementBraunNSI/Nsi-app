@@ -217,15 +217,6 @@ assert saluer("Alice") == "Bonjour, Alice !", "Le format de salutation est incor
     ### Exercice 2.1 [Moyen] : Signe d'un nombre
     **Écrire une fonction `signe` qui prend un nombre entier en paramètre et renvoie `"positif"` s'il est strictement supérieur à 0, `"negatif"` s'il est strictement inférieur à 0, et `"nul"` sinon.**
 
-    <PostIt>
-
-    - `if` / `elif` / `else` : trois cas, un seul exécuté
-    - `>` et `<` : comparaisons strictes
-    - `return` arrête la fonction
-    - les textes renvoyés sont sans accent : `"negatif"`
-
-    </PostIt>
-
     <Correction>
     ```python
     def signe(n: int) -> str:
@@ -252,15 +243,6 @@ assert signe(0) == "nul", "signe(0) devrait renvoyer 'nul'."
     <Enonce>
     ### Exercice 2.2 [Moyen] : Tarif cinéma
     **Écrire une fonction `prix_ticket` qui prend l'âge d'un spectateur (entier) et renvoie le prix en euros : `5` si moins de 14 ans, `8` si moins de 26 ans, et `11` sinon.**
-
-    <PostIt>
-
-    - `if` / `elif` / `else` : le premier test vrai l'emporte
-    - `<` : strictement inférieur
-    - les tests vont du plus petit âge au plus grand
-    - le prix renvoyé est un entier
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -289,15 +271,6 @@ assert prix_ticket(35) == 11, "prix_ticket(35) devrait renvoyer 11."
     ### Exercice 2.3 [Moyen] : Année bissextile
     **Écrire une fonction `est_bissextile` qui prend une année en paramètre et renvoie `True` si elle est bissextile, `False` sinon. (Rappel : divisible par 4 mais pas par 100, ou divisible par 400).**
 
-    <PostIt>
-
-    - `%` : reste de la division ; divisible par `d` ⇔ `n % d == 0`
-    - `!=` : différent de
-    - `and` / `or` et parenthèses pour combiner les conditions
-    - `return condition` renvoie un booléen
-
-    </PostIt>
-
     <Correction>
     ```python
     def est_bissextile(annee: int) -> bool:
@@ -319,15 +292,6 @@ assert est_bissextile(2000) is True, "2000 est bissextile."
     <Enonce>
     ### Exercice 2.4 [Moyen] : Maximum de deux nombres
     **Écrire une fonction `maximum_deux` qui renvoie le plus grand de deux nombres passés en arguments, sans utiliser la fonction native `max()`.**
-
-    <PostIt>
-
-    - `>` : strictement supérieur
-    - `return` arrête la fonction : la ligne suivante n'est lue que si le test est faux
-    - deux nombres égaux : l'un ou l'autre convient
-    - `max` est interdit ici
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -352,15 +316,6 @@ assert maximum_deux(-5, -1) == -1, "Le maximum entre -5 et -1 est -1."
     ### Exercice 2.5 [Moyen] : Conversion de secondes
     **Écrire une fonction `minutes_restantes` qui prend un nombre total de secondes en paramètre et renvoie le nombre de secondes restantes après avoir extrait les minutes complètes (opérateur modulo).**
 
-    <PostIt>
-
-    - `a % b` : reste de la division entière de `a` par `b`
-    - `a // b` : quotient entier
-    - 1 minute = 60 secondes
-    - `return` renvoie un entier
-
-    </PostIt>
-
     <Correction>
     ```python
     def minutes_restantes(secondes: int) -> int:
@@ -381,15 +336,6 @@ assert minutes_restantes(60) == 0, "60 secondes correspondent à 1 minute pile."
     <Enonce>
     ### Exercice 2.6 [Moyen] : Mention au Baccalauréat
     **Écrire une fonction `mention` qui prend une note (flottant entre 0 et 20) et renvoie `"Très Bien"` si la note est supérieure ou égale à 16, `"Bien"` si elle est entre 14 et 16 (exclu), `"Assez Bien"` entre 12 et 14 (exclu), et `"Pas de mention"` sinon.**
-
-    <PostIt>
-
-    - `>=` : supérieur ou égal ; `<` : strictement inférieur
-    - une chaîne `if` / `elif` part de la plus haute mention
-    - `else` : tous les autres cas
-    - les textes renvoyés respectent les majuscules de l'énoncé
-
-    </PostIt>
 
     <Correction>
     ```python

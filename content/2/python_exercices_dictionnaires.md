@@ -13,11 +13,695 @@ groupe: dictionnaires
 groupeTitre: "Dictionnaires"
 ---
 
-Les exercices vont de **Introduction** à **Expert**, puis viennent les **mini-projets**, pour qui avance vite.
+Le niveau **Pas à pas** reprend les gestes de base sur un dictionnaire (lire, créer, ajouter, modifier, supprimer, parcourir), avec un pense-bête de syntaxe à côté de chaque énoncé. Les exercices vont ensuite de **Introduction** à **Expert**, puis viennent les **mini-projets**, pour qui avance vite.
 Chaque exercice propose des indices à ouvrir un par un : le dernier donne le pseudo-code, qui reste à traduire en Python.
 Les noms de variables et de fonctions demandés servent aux tests du bouton **Vérifier** : les garder tels quels.
 
 <ExerciseTabs courseId="les-dictionnaires-python" courseTitle="Les dictionnaires">
+
+<ExerciseSection id="1nsi-dicos-0-1" label="0.1 [Pas à pas] - Lire des valeurs" type="python">
+<Enonce>
+### Lire des valeurs
+
+Le dictionnaire `capitales` est déjà écrit dans l'éditeur. Il associe un pays (la **clé**) à sa capitale (la **valeur**) :
+
+```python
+capitales = {"France": "Paris", "Italie": "Rome", "Japon": "Tokyo"}
+```
+
+Afficher, une par ligne : le dictionnaire entier, la capitale de l'Italie, celle du Japon, puis le nombre de pays qu'il contient.
+
+Affichage attendu :
+
+```
+{'France': 'Paris', 'Italie': 'Rome', 'Japon': 'Tokyo'}
+Rome
+Tokyo
+3
+```
+
+<PostIt>
+
+- `print(d)` : affiche tout le dictionnaire
+- `d[cle]` : la valeur associée à la clé
+- ex. `capitales["France"]` → `"Paris"`
+- `len(d)` : le nombre de clés
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Chaque ligne affichée correspond à un `print(...)` : il en faut quatre.
+
+</Indice>
+<Indice>
+
+On lit une valeur avec sa clé entre crochets, comme un indice de liste : `capitales["Italie"]`.
+
+</Indice>
+<Indice>
+
+```text
+AFFICHER capitales
+AFFICHER capitales["Italie"]
+AFFICHER capitales["Japon"]
+AFFICHER longueur(capitales)
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+capitales = {"France": "Paris", "Italie": "Rome", "Japon": "Tokyo"}
+print(capitales)
+print(capitales["Italie"])
+print(capitales["Japon"])
+print(len(capitales))
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+capitales = {"France": "Paris", "Italie": "Rome", "Japon": "Tokyo"}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+lignes = SORTIE.strip().splitlines()
+assert len(lignes) == 4, "Quatre lignes affichées : le dictionnaire, deux capitales, le nombre de pays."
+lignes = lignes + [""] * 4
+assert lignes[0] == "{'France': 'Paris', 'Italie': 'Rome', 'Japon': 'Tokyo'}", "Ligne 1 : le dictionnaire entier, avec print(capitales)."
+assert lignes[1] == "Rome" and lignes[2] == "Tokyo", "Lignes 2 et 3 : les capitales de l'Italie et du Japon."
+assert lignes[3] == "3", "Ligne 4 : le nombre de pays."
+assert "len(" in PROGRAMME, "Compter les pays avec len plutôt qu'écrire 3."
+assert PROGRAMME.count("capitales[") >= 2, "Lire les capitales avec capitales[...] plutôt que les recopier."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-2" label="0.2 [Pas à pas] - Créer un dictionnaire" type="python">
+<Enonce>
+### Créer un dictionnaire
+
+Créer un dictionnaire `animal` qui décrit un renard, avec trois clés :
+- `"nom"` associée à `"Roux"` ;
+- `"espece"` associée à `"renard"` ;
+- `"age"` associée au nombre `4`.
+
+Puis afficher le dictionnaire, et sur une deuxième ligne la valeur de sa clé `"nom"`.
+
+Affichage attendu :
+
+```
+{'nom': 'Roux', 'espece': 'renard', 'age': 4}
+Roux
+```
+
+<PostIt>
+
+Créer un dictionnaire :
+
+```python
+d = {"cle1": valeur1, "cle2": valeur2}
+```
+
+- entre accolades, des paires `clé: valeur` séparées par des virgules
+- les clés textes prennent des guillemets
+- un nombre s'écrit sans guillemets : `4`, pas `"4"`
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Les trois paires s'écrivent dans les mêmes accolades : `{"nom": "Roux", …}`.
+
+</Indice>
+<Indice>
+
+Le nom se lit ensuite avec `animal["nom"]`.
+
+</Indice>
+<Indice>
+
+```text
+animal ← le dictionnaire "nom" → "Roux", "espece" → "renard", "age" → 4
+AFFICHER animal
+AFFICHER animal["nom"]
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+animal = {"nom": "Roux", "espece": "renard", "age": 4}
+print(animal)
+print(animal["nom"])
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+assert animal == {"nom": "Roux", "espece": "renard", "age": 4}, "Le dictionnaire animal : trois clés, l'âge est le nombre 4."
+lignes = SORTIE.strip().splitlines()
+assert lignes == ["{'nom': 'Roux', 'espece': 'renard', 'age': 4}", "Roux"], "Deux lignes : le dictionnaire, puis le nom."
+assert 'animal["nom"]' in PROGRAMME or "animal['nom']" in PROGRAMME, "Lire le nom avec animal[\"nom\"]."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-3" label="0.3 [Pas à pas] - Ajouter des clés" type="python">
+<Enonce>
+### Ajouter des clés
+
+Le dictionnaire `stock` est déjà écrit dans l'éditeur :
+
+```python
+stock = {"pommes": 12, "poires": 5}
+```
+
+Sans réécrire le dictionnaire, y ajouter 8 kiwis puis 0 banane, et afficher `stock`.
+
+Affichage attendu :
+
+```
+{'pommes': 12, 'poires': 5, 'kiwis': 8, 'bananes': 0}
+```
+
+<PostIt>
+
+- `d[cle] = valeur` : ajoute la clé si elle n'existe pas
+- ex. `stock["kiwis"] = 8`
+- une nouvelle clé se range après les autres
+- `d = {}` : un dictionnaire vide, à remplir ensuite
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Une ligne par nouvel article : il en faut deux.
+
+</Indice>
+<Indice>
+
+`stock = {...}` remplacerait tout le dictionnaire : écrire plutôt `stock["kiwis"] = 8`.
+
+</Indice>
+<Indice>
+
+```text
+stock["kiwis"] ← 8
+stock["bananes"] ← 0
+AFFICHER stock
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+stock = {"pommes": 12, "poires": 5}
+stock["kiwis"] = 8
+stock["bananes"] = 0
+print(stock)
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+stock = {"pommes": 12, "poires": 5}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+code = PROGRAMME.replace(" ", "").replace("'", '"')
+assert stock == {"pommes": 12, "poires": 5, "kiwis": 8, "bananes": 0}, "Le stock final : pommes, poires, kiwis et bananes."
+assert 'stock["kiwis"]=' in code and 'stock["bananes"]=' in code, "Ne pas réécrire le dictionnaire : ajouter chaque article avec stock[\"…\"] = …"
+assert SORTIE.strip().endswith("{'pommes': 12, 'poires': 5, 'kiwis': 8, 'bananes': 0}"), "Afficher le stock à la fin."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-4" label="0.4 [Pas à pas] - Modifier des valeurs" type="python">
+<Enonce>
+### Modifier des valeurs
+
+Le dictionnaire `scores` est déjà écrit dans l'éditeur :
+
+```python
+scores = {"Léa": 10, "Tom": 7}
+```
+
+Tom gagne 5 points et le score de Léa double. Modifier les deux valeurs **à partir de leur valeur actuelle** (sans écrire 12 ni 20), puis afficher `scores`.
+
+Affichage attendu :
+
+```
+{'Léa': 20, 'Tom': 12}
+```
+
+<PostIt>
+
+- `d[cle] = valeur` : remplace la valeur si la clé existe déjà
+- `d[cle] = d[cle] + 5` : augmente la valeur de 5
+- `d[cle] = d[cle] * 2` : double la valeur
+- modifier une valeur ne change pas l'ordre des clés
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+À droite du `=`, `scores["Tom"]` vaut encore l'ancien score : 7.
+
+</Indice>
+<Indice>
+
+`scores["Tom"] = scores["Tom"] + 5` calcule 7 + 5 puis range 12 sous la clé `"Tom"`.
+
+</Indice>
+<Indice>
+
+```text
+scores["Tom"] ← scores["Tom"] + 5
+scores["Léa"] ← scores["Léa"] × 2
+AFFICHER scores
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+scores = {"Léa": 10, "Tom": 7}
+scores["Tom"] = scores["Tom"] + 5
+scores["Léa"] = scores["Léa"] * 2
+print(scores)
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+scores = {"Léa": 10, "Tom": 7}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+code = PROGRAMME.replace(" ", "").replace("'", '"')
+assert scores == {"Léa": 20, "Tom": 12}, "Les scores finaux : Léa 20, Tom 12."
+assert code.count('scores["Tom"]') >= 2 and code.count('scores["Léa"]') >= 2, "Calculer chaque nouveau score à partir de l'ancien : scores[\"Tom\"] = scores[\"Tom\"] + 5."
+assert "12" not in code and "20" not in code, "Ne pas écrire 12 ni 20 : les calculer."
+assert SORTIE.strip().endswith("{'Léa': 20, 'Tom': 12}"), "Afficher les scores à la fin."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-5" label="0.5 [Pas à pas] - Tester et supprimer une clé" type="python">
+<Enonce>
+### Tester et supprimer une clé
+
+Le dictionnaire `inscrits` est déjà écrit dans l'éditeur. Il associe chaque élève inscrit au club à sa classe :
+
+```python
+inscrits = {"Léa": "1A", "Tom": "1B", "Inès": "1A"}
+```
+
+Afficher si `"Noé"` est inscrit, puis si `"Léa"` l'est. Ensuite, Tom quitte le club : supprimer sa clé, puis afficher `inscrits`.
+
+Affichage attendu :
+
+```
+False
+True
+{'Léa': '1A', 'Inès': '1A'}
+```
+
+<PostIt>
+
+- `cle in d` : `True` si la clé existe, `False` sinon
+- `del d[cle]` : supprime la clé et sa valeur
+- `del` sur une clé absente provoque une erreur
+- `in` cherche parmi les **clés**, pas parmi les valeurs
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+`print("Noé" in inscrits)` affiche directement `True` ou `False`.
+
+</Indice>
+<Indice>
+
+`del inscrits["Tom"]` retire Tom et sa classe.
+
+</Indice>
+<Indice>
+
+```text
+AFFICHER "Noé" est une clé de inscrits
+AFFICHER "Léa" est une clé de inscrits
+supprimer la clé "Tom" de inscrits
+AFFICHER inscrits
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+inscrits = {"Léa": "1A", "Tom": "1B", "Inès": "1A"}
+print("Noé" in inscrits)
+print("Léa" in inscrits)
+del inscrits["Tom"]
+print(inscrits)
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+inscrits = {"Léa": "1A", "Tom": "1B", "Inès": "1A"}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+lignes = SORTIE.strip().splitlines()
+assert lignes[:2] == ["False", "True"], "Lignes 1 et 2 : Noé n'est pas inscrit (False), Léa l'est (True)."
+assert inscrits == {"Léa": "1A", "Inès": "1A"}, "Tom n'est plus dans le dictionnaire."
+assert lignes[-1:] == ["{'Léa': '1A', 'Inès': '1A'}"], "Dernière ligne : le dictionnaire sans Tom."
+assert PROGRAMME.count(" in inscrits") >= 2, "Tester l'inscription avec in."
+assert "del " in PROGRAMME, "Supprimer Tom avec del."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-6" label="0.6 [Pas à pas] - Parcourir les clés" type="python">
+<Enonce>
+### Parcourir les clés
+
+Le dictionnaire `ages` est déjà écrit dans l'éditeur :
+
+```python
+ages = {"Léa": 16, "Tom": 17, "Inès": 15}
+```
+
+Avec une boucle `for` et un seul `print`, afficher une phrase par élève.
+
+Affichage attendu :
+
+```
+Léa a 16 ans
+Tom a 17 ans
+Inès a 15 ans
+```
+
+<PostIt>
+
+Parcourir les clés d'un dictionnaire :
+
+```python
+for cle in d:
+    print(cle, d[cle])
+```
+
+- à chaque tour, `cle` prend la clé suivante, dans l'ordre du dictionnaire
+- `d[cle]` donne la valeur associée
+- le nom `cle` est libre : `nom` convient ici
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+`for nom in ages:` fait un tour par élève ; `nom` vaut `"Léa"`, puis `"Tom"`, puis `"Inès"`.
+
+</Indice>
+<Indice>
+
+`print(nom, "a", ages[nom], "ans")` met une espace entre chaque morceau.
+
+</Indice>
+<Indice>
+
+```text
+POUR CHAQUE nom DES clés de ages
+    AFFICHER nom, "a", ages[nom], "ans"
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+ages = {"Léa": 16, "Tom": 17, "Inès": 15}
+for nom in ages:
+    print(nom, "a", ages[nom], "ans")
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+ages = {"Léa": 16, "Tom": 17, "Inès": 15}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+lignes = SORTIE.strip().splitlines()
+assert lignes == ["Léa a 16 ans", "Tom a 17 ans", "Inès a 15 ans"], "Une phrase par élève, dans l'ordre : « Léa a 16 ans »."
+assert "for " in PROGRAMME, "Parcourir le dictionnaire avec une boucle for."
+assert PROGRAMME.count("print") == 1, "Un seul print, dans la boucle."
+assert "ages[" in PROGRAMME, "Lire chaque âge avec ages[nom]."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-7" label="0.7 [Pas à pas] - Parcourir les couples et les valeurs" type="python">
+<Enonce>
+### Parcourir les couples et les valeurs
+
+Le dictionnaire `quantites` est déjà écrit dans l'éditeur :
+
+```python
+quantites = {"vis": 120, "écrous": 80, "clous": 45}
+```
+
+1. Avec une boucle sur `quantites.items()`, afficher chaque article et sa quantité.
+2. Avec une boucle sur `quantites.values()`, calculer le total des quantités, puis l'afficher.
+
+Affichage attendu :
+
+```
+vis : 120
+écrous : 80
+clous : 45
+Total : 245
+```
+
+<PostIt>
+
+```python
+for cle, valeur in d.items():
+    print(cle, valeur)
+```
+
+- `d.items()` : les couples clé-valeur, deux variables dans le `for`
+- `d.values()` : seulement les valeurs
+- `d.keys()` : seulement les clés (comme `for cle in d`)
+- un total démarre à `0` avant la boucle
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+`for article, q in quantites.items():` donne à chaque tour le nom de l'article et sa quantité.
+
+</Indice>
+<Indice>
+
+Pour le total : `total = 0` avant la deuxième boucle, puis `total = total + q` à chaque tour. Le `print` du total se place après la boucle, sans décalage.
+
+</Indice>
+<Indice>
+
+```text
+POUR CHAQUE (article, q) DE quantites
+    AFFICHER article, ":", q
+total ← 0
+POUR CHAQUE q DES valeurs de quantites
+    total ← total + q
+AFFICHER "Total :", total
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+quantites = {"vis": 120, "écrous": 80, "clous": 45}
+for article, q in quantites.items():
+    print(article, ":", q)
+total = 0
+for q in quantites.values():
+    total = total + q
+print("Total :", total)
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+quantites = {"vis": 120, "écrous": 80, "clous": 45}
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+lignes = SORTIE.strip().splitlines()
+assert lignes[:3] == ["vis : 120", "écrous : 80", "clous : 45"], "Une ligne par article : « vis : 120 »."
+assert lignes[3:] == ["Total : 245"], "Dernière ligne : « Total : 245 »."
+assert ".items()" in PROGRAMME, "Parcourir les couples avec quantites.items()."
+assert ".values()" in PROGRAMME, "Calculer le total en parcourant quantites.values()."
+assert "245" not in PROGRAMME and "sum(" not in PROGRAMME, "Calculer le total avec une boucle, sans sum."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-0-8" label="0.8 [Pas à pas] - Compter avec un dictionnaire" type="python">
+<Enonce>
+### Compter avec un dictionnaire
+
+La liste `votes` est déjà écrite dans l'éditeur : chaque élève a voté pour l'animal de la classe.
+
+```python
+votes = ["chat", "chien", "chat", "lapin", "chat", "chien"]
+```
+
+Remplir un dictionnaire `resultats`, vide au départ, qui associe chaque animal à son nombre de voix : la première fois qu'un animal apparaît, **ajouter** sa clé avec la valeur 1 ; les fois suivantes, **augmenter** sa valeur de 1. Afficher `resultats`.
+
+Affichage attendu :
+
+```
+{'chat': 3, 'chien': 2, 'lapin': 1}
+```
+
+<PostIt>
+
+Compter avec un dictionnaire :
+
+```python
+compte = {}
+for x in liste:
+    if x in compte:
+        compte[x] = compte[x] + 1
+    else:
+        compte[x] = 1
+```
+
+- `x in compte` : l'a-t-on déjà vu ?
+- oui : on **modifie** sa valeur ; non : on **ajoute** la clé
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Commencer par `resultats = {}`, puis parcourir la liste `votes` avec une boucle `for`.
+
+</Indice>
+<Indice>
+
+`resultats["chat"] = resultats["chat"] + 1` provoque une erreur si `"chat"` n'est pas encore une clé : d'où le test avec `in`.
+
+</Indice>
+<Indice>
+
+```text
+resultats ← dictionnaire vide
+POUR CHAQUE animal DE votes
+    SI animal est une clé de resultats ALORS resultats[animal] ← resultats[animal] + 1
+    SINON resultats[animal] ← 1
+AFFICHER resultats
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+votes = ["chat", "chien", "chat", "lapin", "chat", "chien"]
+resultats = {}
+for animal in votes:
+    if animal in resultats:
+        resultats[animal] = resultats[animal] + 1
+    else:
+        resultats[animal] = 1
+print(resultats)
+```
+
+</Correction>
+</Enonce>
+<CodeDepart>
+
+```python
+votes = ["chat", "chien", "chat", "lapin", "chat", "chien"]
+```
+
+</CodeDepart>
+<Verification>
+
+```python
+assert resultats == {"chat": 3, "chien": 2, "lapin": 1}, "Le décompte : chat 3, chien 2, lapin 1."
+assert "for " in PROGRAMME and " in resultats" in PROGRAMME, "Une boucle for, et un test avec in pour savoir si l'animal est déjà compté."
+assert "count(" not in PROGRAMME and "Counter" not in PROGRAMME, "Compter dans le dictionnaire, sans count ni Counter."
+assert SORTIE.strip().endswith("{'chat': 3, 'chien': 2, 'lapin': 1}"), "Afficher resultats à la fin."
+```
+
+</Verification>
+</ExerciseSection>
 
 <ExerciseSection id="1nsi-dicos-1-1" label="1.1 [Introduction] - Prix d'un article" type="python">
 <Enonce>
@@ -258,6 +942,139 @@ assert total({"vis": 120, "écrous": 80, "clous": 0}) == 200, "120 + 80 + 0."
 assert total({}) == 0, "Stock vide."
 import re
 assert re.search(r"\b(for|while)\b", PROGRAMME), "Avec une boucle."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-1-5" label="1.5 [Introduction] - Retirer un article" type="python">
+<Enonce>
+### Retirer un article
+
+`panier` associe un article à une quantité.
+
+Écrire une fonction `retirer(panier, article)` qui enlève l'article du panier et renvoie `True`. Si l'article n'est pas dans le panier, elle ne change rien et renvoie `False`.
+
+<PostIt>
+
+- `del d[cle]` : supprime la clé et sa valeur ; erreur si la clé n'existe pas
+- `cle in d` : vrai si la clé existe
+- `return True` / `return False` : renvoie un booléen
+- ex. après `del p["pain"]`, `{"pain": 1, "lait": 2}` devient `{"lait": 2}`
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+`del panier[article]` provoque une erreur si l'article est absent : tester d'abord `article in panier`.
+
+</Indice>
+<Indice>
+
+Le panier reçu est modifié directement : la fonction n'a pas à le renvoyer.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION retirer(panier, article)
+    SI article est une clé de panier ALORS
+        supprimer la clé article de panier
+        RENVOYER Vrai
+    RENVOYER Faux
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def retirer(panier: dict, article: str) -> bool:
+    if article in panier:
+        del panier[article]
+        return True
+    return False
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+p = {"pomme": 3, "pain": 1}
+assert retirer(p, "pain") is True, "Le pain est dans le panier : True."
+assert p == {"pomme": 3}, "Le pain a disparu du panier."
+assert retirer(p, "lait") is False and p == {"pomme": 3}, "Article absent : False, panier inchangé."
+assert retirer({}, "pomme") is False, "Panier vide."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-1-6" label="1.6 [Introduction] - Élèves admis" type="python">
+<Enonce>
+### Élèves admis
+
+`notes` associe chaque élève à sa note sur 20.
+
+Écrire une fonction `admis(notes)` qui renvoie la liste des élèves qui ont au moins 10, dans l'ordre du dictionnaire.
+
+Exemple : `admis({"Léa": 12, "Tom": 8, "Inès": 10})` renvoie `["Léa", "Inès"]`.
+
+<PostIt>
+
+- `for cle, valeur in d.items():` : parcourt les couples clé-valeur
+- `liste = []` puis `liste.append(x)` : remplit une liste
+- `>=` : supérieur ou égal
+- ex. `for nom, note in {"Léa": 12}.items():` donne `nom = "Léa"` et `note = 12`
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Partir d'une liste vide, puis parcourir les couples `(eleve, note)`.
+
+</Indice>
+<Indice>
+
+Ajouter le **nom** de l'élève à la liste quand sa note vaut au moins 10.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION admis(notes)
+    liste ← liste vide
+    POUR CHAQUE (eleve, note) DE notes
+        SI note ≥ 10 ALORS ajouter eleve à liste
+    RENVOYER liste
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def admis(notes: dict) -> list:
+    liste = []
+    for eleve, note in notes.items():
+        if note >= 10:
+            liste.append(eleve)
+    return liste
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+assert admis({"Léa": 12, "Tom": 8, "Inès": 10}) == ["Léa", "Inès"], "Léa et Inès ont au moins 10."
+assert admis({"Noé": 9.5, "Zoé": 4}) == [], "Personne n'a 10."
+assert admis({}) == [], "Aucun élève."
 ```
 
 </Verification>
@@ -529,6 +1346,142 @@ assert fusionner({}, b) == b and fusionner(a, {}) == a, "Avec un panier vide."
 </Verification>
 </ExerciseSection>
 
+<ExerciseSection id="1nsi-dicos-2-5" label="2.5 [Facile] - Valeur d'un mot au Scrabble" type="python">
+<Enonce>
+### Valeur d'un mot au Scrabble
+
+`points` associe chaque lettre (en minuscule) à sa valeur au Scrabble, par exemple `{"a": 1, "d": 2, "k": 10}`.
+
+Écrire une fonction `score(mot, points)` qui renvoie la valeur du mot, c'est-à-dire la somme des valeurs de ses lettres. Un caractère absent de `points` (un trait d'union, une lettre oubliée) vaut 0.
+
+Exemple : avec `{"r": 1, "e": 1, "n": 1, "a": 1, "d": 2}`, `score("renard", points)` renvoie `7`.
+
+<PostIt>
+
+- `for c in mot:` : parcourt les caractères du mot
+- `d.get(cle, 0)` : la valeur de la clé, ou `0` si la clé n'existe pas
+- un total démarre à `0`
+- ex. `{"a": 1}.get("z", 0)` → `0`
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Parcourir le mot lettre par lettre et ajouter la valeur de chaque lettre à un total.
+
+</Indice>
+<Indice>
+
+`points[c]` provoque une erreur pour un caractère absent ; `points.get(c, 0)` renvoie 0 à la place.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION score(mot, points)
+    total ← 0
+    POUR CHAQUE c DE mot
+        total ← total + (points[c] si c est une clé de points, sinon 0)
+    RENVOYER total
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def score(mot: str, points: dict) -> int:
+    total = 0
+    for c in mot:
+        total = total + points.get(c, 0)
+    return total
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+pts = {"r": 1, "e": 1, "n": 1, "a": 1, "d": 2, "k": 10, "z": 10}
+assert score("renard", pts) == 7, "r, e, n, a, r : 1 chacune ; d : 2."
+assert score("kayak", pts) == 22, "k vaut 10 et y, absent, vaut 0."
+assert score("", pts) == 0 and score("t-z", pts) == 10, "Mot vide ; caractères absents."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-2-6" label="2.6 [Facile] - Deux relevés de stock" type="python">
+<Enonce>
+### Deux relevés de stock
+
+Le magasin compte son stock deux fois de suite, pour vérifier les comptages. Chaque relevé associe un produit à la quantité trouvée.
+
+Écrire une fonction `en_commun(releve1, releve2)` qui renvoie la liste **triée** des produits présents dans les deux relevés **avec la même quantité**.
+
+Exemple : `{"vis": 10, "clous": 5}` et `{"clous": 5, "vis": 12}` donnent `["clous"]`.
+
+<PostIt>
+
+- `for cle, valeur in d.items():` : parcourt les couples
+- `cle in d2 and d2[cle] == valeur` : la clé existe dans `d2`, avec la même valeur
+- `sorted(liste)` : une copie triée de la liste
+- tester `cle in d2` **avant** de lire `d2[cle]`
+
+</PostIt>
+
+<Indices>
+<Indice>
+
+Parcourir le premier relevé. Pour chaque produit, regarder s'il est aussi dans le second.
+
+</Indice>
+<Indice>
+
+Avec `and`, la deuxième condition n'est évaluée que si la première est vraie : `produit in releve2 and releve2[produit] == quantite` ne provoque pas d'erreur.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION en_commun(releve1, releve2)
+    communs ← liste vide
+    POUR CHAQUE (produit, quantite) DE releve1
+        SI produit est une clé de releve2 ET releve2[produit] = quantite ALORS ajouter produit à communs
+    RENVOYER communs triée
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def en_commun(releve1: dict, releve2: dict) -> list:
+    communs = []
+    for produit, quantite in releve1.items():
+        if produit in releve2 and releve2[produit] == quantite:
+            communs.append(produit)
+    return sorted(communs)
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+r1 = {"vis": 10, "colle": 2, "clous": 5, "scie": 1}
+r2 = {"clous": 5, "vis": 12, "colle": 2, "pinceau": 1}
+assert en_commun(r1, r2) == ["clous", "colle"], "Clous et colle : mêmes quantités. Liste triée."
+assert en_commun({"a": 1}, {"b": 1}) == [], "Même quantité, mais pas le même produit."
+assert en_commun({}, r2) == [] and en_commun(r1, {}) == [], "Un relevé vide."
+```
+
+</Verification>
+</ExerciseSection>
+
 <ExerciseSection id="1nsi-dicos-3-1" label="3.1 [Moyen] - Dictionnaire inversé" type="python">
 <Enonce>
 ### Dictionnaire inversé
@@ -536,15 +1489,6 @@ assert fusionner({}, b) == b and fusionner(a, {}) == a, "Avec un panier vide."
 Écrire une fonction `inverser(d)` qui renvoie un nouveau dictionnaire où les clés et les valeurs de `d` sont échangées. Les valeurs de `d` sont toutes différentes.
 
 Exemple : `{"a": 1, "b": 2}` donne `{1: "a", 2: "b"}`.
-
-<PostIt>
-
-- `for cle, valeur in d.items():` : parcourt les couples
-- `nouveau[k] = v` : ajoute une clé dans le nouveau dictionnaire
-- une clé peut être un nombre : `{1: "a"}`
-- le dictionnaire reçu ne change pas
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -600,15 +1544,6 @@ assert inverser({}) == {}, "Dictionnaire vide."
 Écrire une fonction `par_initiale(mots)` qui reçoit une liste de mots (non vides) et renvoie un dictionnaire associant à chaque première lettre la liste des mots qui commencent par elle, dans l'ordre d'origine.
 
 Exemple : `["renard", "loup", "raton"]` donne `{"r": ["renard", "raton"], "l": ["loup"]}`.
-
-<PostIt>
-
-- `mot[0]` : première lettre
-- une valeur de dictionnaire peut être une liste : `{"r": []}`
-- `d[cle].append(x)` : ajoute à la liste rangée sous `cle`
-- `cle not in d` : la clé n'existe pas encore
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -670,15 +1605,6 @@ assert par_initiale(["a", "b", "a"]) == {"a": ["a", "a"], "b": ["b"]}, "Doublons
 
 Exemple : avec `{"le": "the", "renard": "fox"}`, `"le renard roux"` donne `"the fox roux"`.
 
-<PostIt>
-
-- `phrase.split(" ")` : liste des mots
-- `" ".join(liste)` : recolle les mots avec une espace
-- `d.get(cle, defaut)` : valeur de `cle`, ou `defaut` si elle est absente
-- `liste.append(x)` : ajoute à la fin
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -735,15 +1661,6 @@ assert traduire("bonjour", {}) == "bonjour", "Dictionnaire vide."
 
 Écrire une fonction `montant(panier, prix)` qui renvoie le prix total du panier, arrondi au centime. Un article du panier absent de `prix` est ignoré.
 
-<PostIt>
-
-- `for cle, valeur in d.items():` : parcourt les couples
-- `cle in d` : évite une erreur sur une clé absente
-- `d[cle]` : valeur associée
-- `round(x, 2)` : arrondi au centime
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -788,6 +1705,141 @@ prix = {"pomme": 0.35, "pain": 1.2, "lait": 0.99}
 assert montant({"pomme": 6, "pain": 2}, prix) == 4.5, "6 pommes et 2 pains : 4,50 €."
 assert montant({"lait": 3, "caviar": 1}, prix) == 2.97, "L'article inconnu est ignoré."
 assert montant({}, prix) == 0, "Panier vide."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-3-5" label="3.5 [Moyen] - Repérer les doublons" type="python">
+<Enonce>
+### Repérer les doublons
+
+Écrire une fonction `doublons(valeurs)` qui renvoie la liste des valeurs qui apparaissent **au moins deux fois** dans la liste `valeurs`, chacune une seule fois, dans l'ordre de leur première apparition.
+
+Exemple : `doublons([3, 1, 3, 2, 1, 3])` renvoie `[3, 1]`.
+
+Contrainte : sans `count`, en comptant les valeurs dans un dictionnaire.
+
+<Indices>
+<Indice>
+
+Un premier parcours compte les apparitions de chaque valeur, comme pour les lettres d'un mot.
+
+</Indice>
+<Indice>
+
+Un dictionnaire garde ses clés dans l'ordre où elles ont été ajoutées : le parcourir donne les valeurs dans l'ordre de leur première apparition.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION doublons(valeurs)
+    compte ← dictionnaire vide
+    POUR CHAQUE v DE valeurs : compte[v] ← compte[v] (ou 0) + 1
+    resultat ← liste vide
+    POUR CHAQUE (v, n) DE compte
+        SI n ≥ 2 ALORS ajouter v à resultat
+    RENVOYER resultat
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def doublons(valeurs: list) -> list:
+    compte = {}
+    for v in valeurs:
+        compte[v] = compte.get(v, 0) + 1
+    resultat = []
+    for v, n in compte.items():
+        if n >= 2:
+            resultat.append(v)
+    return resultat
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+assert doublons([3, 1, 3, 2, 1, 3]) == [3, 1], "3 puis 1, chacun une fois."
+assert doublons(["loup", "renard", "ours"]) == [], "Aucun doublon."
+assert doublons([]) == [] and doublons([7, 7]) == [7], "Liste vide ; une paire."
+assert "count(" not in PROGRAMME, "Sans count : compter dans un dictionnaire."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-3-6" label="3.6 [Moyen] - Carnet de notes" type="python">
+<Enonce>
+### Carnet de notes
+
+Le carnet de notes de la classe est un dictionnaire de dictionnaires : il associe chaque élève à un dictionnaire `matière → note`. Un élève n'a pas forcément de note dans toutes les matières.
+
+```python
+carnet = {
+    "Léa": {"maths": 12, "nsi": 18},
+    "Tom": {"maths": 9, "anglais": 14},
+    "Inès": {"nsi": 15},
+}
+```
+
+Écrire une fonction `moyenne_matiere(carnet, matiere)` qui renvoie la moyenne de la classe dans cette matière, calculée sur les élèves qui y ont une note et arrondie au centième, ou `None` si personne n'a de note dans cette matière.
+
+<Indices>
+<Indice>
+
+`carnet["Léa"]` est lui-même un dictionnaire : `carnet["Léa"]["nsi"]` vaut 18.
+
+</Indice>
+<Indice>
+
+Parcourir les élèves en gardant une somme et un nombre de notes, sans compter ceux qui n'ont pas la matière.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION moyenne_matiere(carnet, matiere)
+    somme ← 0 ; nombre ← 0
+    POUR CHAQUE notes DES valeurs de carnet
+        SI matiere est une clé de notes ALORS
+            somme ← somme + notes[matiere] ; nombre ← nombre + 1
+    SI nombre = 0 ALORS RENVOYER None
+    RENVOYER arrondi(somme / nombre, 2 chiffres)
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def moyenne_matiere(carnet: dict, matiere: str):
+    somme = 0
+    nombre = 0
+    for notes in carnet.values():
+        if matiere in notes:
+            somme = somme + notes[matiere]
+            nombre = nombre + 1
+    if nombre == 0:
+        return None
+    return round(somme / nombre, 2)
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+c = {"Léa": {"maths": 12, "nsi": 18}, "Tom": {"maths": 9, "anglais": 14}, "Inès": {"nsi": 15}, "Noé": {"maths": 14}}
+assert moyenne_matiere(c, "nsi") == 16.5, "NSI : (18 + 15) / 2."
+assert moyenne_matiere(c, "maths") == 11.67, "Maths : (12 + 9 + 14) / 3, arrondi."
+assert moyenne_matiere(c, "svt") is None and moyenne_matiere({}, "nsi") is None, "Aucune note : None."
 ```
 
 </Verification>
@@ -1031,6 +2083,157 @@ eleves = [{"nom": "Léa", "classe": "1A", "note": 14}, {"nom": "Tom", "classe": 
           {"nom": "Inès", "classe": "1A", "note": 17}, {"nom": "Noé", "classe": "1A", "note": 10}]
 assert moyennes_par_classe(eleves) == {"1A": 13.67, "1B": 9.0}, "1A : 13,67 ; 1B : 9."
 assert moyennes_par_classe([]) == {}, "Aucun élève."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-4-5" label="4.5 [Difficile] - Préparer les commandes" type="python">
+<Enonce>
+### Préparer les commandes
+
+L'entrepôt reçoit une liste de commandes, à préparer dans l'ordre. `stock` associe un article à la quantité en réserve ; chaque commande est un dictionnaire `article → quantité demandée` (au moins 1).
+
+Une commande n'est préparée que si **tous** ses articles sont en quantité suffisante : on retire alors du stock les quantités demandées. Sinon, elle est refusée en entier et le stock ne change pas. Un article absent du stock compte pour 0.
+
+Écrire une fonction `traiter(stock, commandes)` qui modifie `stock` et renvoie la liste des **indices** des commandes refusées.
+
+Exemple : avec `{"vis": 10, "clous": 5}`, les commandes `[{"vis": 4}, {"vis": 4, "clous": 6}, {"vis": 6, "clous": 5}]` donnent `[1]` (pas assez de clous pour la commande 1), et le stock devient `{"vis": 0, "clous": 0}`.
+
+<Indices>
+<Indice>
+
+Pour chaque commande, deux temps : d'abord vérifier tous les articles, sans rien retirer ; ensuite seulement, retirer les quantités si tout est disponible.
+
+</Indice>
+<Indice>
+
+`stock.get(article, 0)` donne la quantité en réserve, 0 pour un article inconnu. `range(len(commandes))` donne les indices.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION traiter(stock, commandes)
+    refusees ← liste vide
+    POUR i ALLANT DE 0 À longueur(commandes) - 1
+        commande ← commandes[i]
+        possible ← Vrai
+        POUR CHAQUE (article, q) DE commande
+            SI stock[article] (ou 0) < q ALORS possible ← Faux
+        SI possible ALORS
+            POUR CHAQUE (article, q) DE commande : stock[article] ← stock[article] - q
+        SINON ajouter i à refusees
+    RENVOYER refusees
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def traiter(stock: dict, commandes: list) -> list:
+    refusees = []
+    for i in range(len(commandes)):
+        commande = commandes[i]
+        possible = True
+        for article, q in commande.items():
+            if stock.get(article, 0) < q:
+                possible = False
+        if possible:
+            for article, q in commande.items():
+                stock[article] = stock[article] - q
+        else:
+            refusees.append(i)
+    return refusees
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+s = {"vis": 10, "clous": 5}
+cmds = [{"vis": 4}, {"vis": 4, "clous": 6}, {"vis": 6, "clous": 5}, {"colle": 1}]
+assert traiter(s, cmds) == [1, 3], "Commande 1 : pas assez de clous ; commande 3 : pas de colle."
+assert s == {"vis": 0, "clous": 0}, "La commande refusée n'a rien retiré : les commandes 0 et 2 vident le stock."
+s2 = {"pain": 3}
+assert traiter(s2, []) == [] and s2 == {"pain": 3}, "Aucune commande."
+assert traiter(s2, [{"pain": 3}, {"pain": 1}]) == [1] and s2 == {"pain": 0}, "Plus de pain pour la deuxième."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-4-6" label="4.6 [Difficile] - Deux nombres pour une somme" type="python">
+<Enonce>
+### Deux nombres pour une somme
+
+Écrire une fonction `paire(nombres, cible)` qui renvoie un couple d'indices `(i, j)`, avec `i < j`, tel que `nombres[i] + nombres[j] == cible`, ou `None` s'il n'en existe pas.
+
+S'il y a plusieurs couples possibles, renvoyer celui dont `j` est le plus petit, puis, pour ce `j`, celui dont `i` est le plus petit.
+
+Exemple : `paire([2, 7, 11, 15], 9)` renvoie `(0, 1)`.
+
+Contrainte : **une seule boucle**. Un dictionnaire retient, pour chaque valeur déjà vue, l'indice de sa **première** apparition.
+
+<Indices>
+<Indice>
+
+Avec deux boucles imbriquées, on teste tous les couples : c'est très lent sur une longue liste. Le dictionnaire évite la deuxième boucle.
+
+</Indice>
+<Indice>
+
+En arrivant à l'indice `j`, la valeur qui complèterait `nombres[j]` est `cible - nombres[j]`. Si elle est déjà une clé du dictionnaire, le couple est trouvé.
+
+</Indice>
+<Indice>
+
+N'enregistrer une valeur dans le dictionnaire que si elle n'y est pas encore : on garde ainsi le plus petit indice.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION paire(nombres, cible)
+    vus ← dictionnaire vide          (valeur → premier indice)
+    POUR j ALLANT DE 0 À longueur(nombres) - 1
+        x ← nombres[j]
+        SI cible - x est une clé de vus ALORS RENVOYER (vus[cible - x], j)
+        SI x n'est pas une clé de vus ALORS vus[x] ← j
+    RENVOYER None
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def paire(nombres: list, cible: int):
+    vus = {}
+    for j in range(len(nombres)):
+        x = nombres[j]
+        if cible - x in vus:
+            return (vus[cible - x], j)
+        if x not in vus:
+            vus[x] = j
+    return None
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+assert paire([2, 7, 11, 15], 9) == (0, 1), "2 + 7."
+assert paire([3, 4, 2, 6], 6) == (1, 2), "4 + 2 : 3 + 3 n'est pas permis avec le même indice."
+assert paire([3, 3, 3], 6) == (0, 1) and paire([1, 4, 1, 4], 5) == (0, 1), "Plusieurs couples : le plus petit j, puis le plus petit i."
+assert paire([1, 2, 3], 100) is None and paire([], 0) is None, "Aucun couple."
+import re
+assert len(re.findall(r"\b(for|while)\b", PROGRAMME)) <= 1, "Une seule boucle, avec un dictionnaire."
 ```
 
 </Verification>
@@ -1299,6 +2502,199 @@ assert premier_tour(["A", "B", "A", "A", "C"]) == ("élu", "A"), "A a 3 voix sur
 assert premier_tour(["A", "B", "A", "B"]) == ("second tour", ["A", "B"]), "2 voix sur 4 : pas de majorité absolue."
 assert premier_tour(["C", "B", "C", "A", "B", "D"]) == ("second tour", ["B", "C"]), "B et C à égalité : ordre alphabétique."
 assert premier_tour(["Z"]) == ("élu", "Z"), "Un seul bulletin."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-5-5" label="5.5 [Expert] - Partager les dépenses" type="python">
+<Enonce>
+### Partager les dépenses
+
+Pendant un séjour, chaque dépense est notée par un tuple `(payeur, montant, participants)` : `payeur` a avancé `montant` euros pour la liste `participants`, qui se partagent la somme à parts égales (le payeur peut en faire partie, ou non).
+
+Écrire :
+- `soldes(depenses)` : renvoie un dictionnaire qui associe à chaque personne (payeur ou participant) son solde, arrondi au centime : ce qu'elle a payé moins ce qu'elle doit. Un solde positif veut dire qu'on lui doit de l'argent.
+- `remboursements(soldes)` : renvoie la liste des virements `(debiteur, creancier, montant)` qui remettent tout le monde à 0. À chaque étape, la personne au solde le plus **bas** verse à la personne au solde le plus **haut** le plus petit des deux montants (sa dette, ou ce qu'on doit au créancier) ; en cas d'égalité de soldes, l'ordre alphabétique départage. On s'arrête quand plus personne ne doit rien (à moins d'un centime près). Le dictionnaire reçu ne doit pas changer.
+
+Exemple : Léa paie 60 € pour Léa, Tom et Inès, puis Tom paie 15 € pour Tom et Inès. Les soldes sont `{"Léa": 40.0, "Tom": -12.5, "Inès": -27.5}`, et les virements `[("Inès", "Léa", 27.5), ("Tom", "Léa", 12.5)]`.
+
+<Indices>
+<Indice>
+
+Dans `soldes`, chaque dépense ajoute `montant` au payeur, puis retire `montant / len(participants)` à chaque participant. `s.get(nom, 0)` évite de tester si la personne est déjà dans le dictionnaire.
+
+</Indice>
+<Indice>
+
+Dans `remboursements`, travailler sur une copie `dict(soldes)`. `sorted(s, key=lambda p: (s[p], p))[0]` donne le plus bas solde (alphabétique en cas d'égalité) ; `sorted(s, key=lambda p: (-s[p], p))[0]` donne le plus haut.
+
+</Indice>
+<Indice>
+
+Après chaque virement, au moins un des deux soldes tombe à 0 : la boucle finit forcément. Arrondir les soldes au centime à chaque étape évite les restes du type `0.0000001`.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION remboursements(soldes)
+    s ← copie de soldes ; virements ← liste vide
+    TANT QUE s n'est pas vide
+        d ← la personne au plus bas solde ; c ← la personne au plus haut solde
+        SI s[d] > -0,01 OU s[c] < 0,01 ALORS SORTIR de la boucle
+        m ← arrondi(minimum(-s[d], s[c]), 2 chiffres)
+        ajouter (d, c, m) à virements
+        s[d] ← arrondi(s[d] + m, 2) ; s[c] ← arrondi(s[c] - m, 2)
+    RENVOYER virements
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def soldes(depenses: list) -> dict:
+    s = {}
+    for payeur, montant, participants in depenses:
+        s[payeur] = s.get(payeur, 0) + montant
+        part = montant / len(participants)
+        for p in participants:
+            s[p] = s.get(p, 0) - part
+    for p in s:
+        s[p] = round(s[p], 2)
+    return s
+
+
+def remboursements(soldes: dict) -> list:
+    s = dict(soldes)
+    virements = []
+    while s:
+        debiteur = sorted(s, key=lambda p: (s[p], p))[0]
+        creancier = sorted(s, key=lambda p: (-s[p], p))[0]
+        if s[debiteur] > -0.01 or s[creancier] < 0.01:
+            break
+        montant = round(min(-s[debiteur], s[creancier]), 2)
+        virements.append((debiteur, creancier, montant))
+        s[debiteur] = round(s[debiteur] + montant, 2)
+        s[creancier] = round(s[creancier] - montant, 2)
+    return virements
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+deps = [("Léa", 60, ["Léa", "Tom", "Inès"]), ("Tom", 30, ["Léa", "Tom", "Inès"]), ("Inès", 12, ["Tom", "Inès"])]
+assert soldes(deps) == {"Léa": 30.0, "Tom": -6.0, "Inès": -24.0}, "Léa : 60 - 20 - 10 ; Tom : 30 - 20 - 10 - 6 ; Inès : 12 - 20 - 10 - 6."
+exemple = soldes([("Léa", 60, ["Léa", "Tom", "Inès"]), ("Tom", 15, ["Tom", "Inès"])])
+assert exemple == {"Léa": 40.0, "Tom": -12.5, "Inès": -27.5}, "Exemple de l'énoncé."
+assert remboursements(exemple) == [("Inès", "Léa", 27.5), ("Tom", "Léa", 12.5)], "Virements de l'exemple."
+assert soldes([("Max", 25, ["Eva"])]) == {"Max": 25.0, "Eva": -25.0}, "Le payeur ne fait pas partie des participants."
+assert soldes([]) == {}, "Aucune dépense."
+assert remboursements({"Léa": 30.0, "Tom": -6.0, "Inès": -24.0}) == [("Inès", "Léa", 24.0), ("Tom", "Léa", 6.0)], "Inès d'abord, puis Tom."
+s = {"A": 10, "B": 10, "C": -15, "D": -5}
+assert remboursements(s) == [("C", "A", 10), ("C", "B", 5), ("D", "B", 5)], "Égalités départagées par l'ordre alphabétique."
+assert s == {"A": 10, "B": 10, "C": -15, "D": -5}, "Le dictionnaire reçu ne change pas."
+assert remboursements({"A": 0, "B": 0}) == [] and remboursements({}) == [], "Personne ne doit rien."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-5-6" label="5.6 [Expert] - Compression LZW" type="python">
+<Enonce>
+### Compression LZW
+
+L'algorithme **LZW** (utilisé par les images GIF) compresse un texte en remplaçant les morceaux qui se répètent par des numéros. Il construit un dictionnaire `morceau → numéro` au fil de la lecture.
+
+Écrire :
+- `dictionnaire_initial(texte)` : renvoie le dictionnaire qui associe à chaque caractère différent du texte un numéro, en numérotant à partir de 0 les caractères **dans l'ordre alphabétique**. Exemple : `"renard"` donne `{"a": 0, "d": 1, "e": 2, "n": 3, "r": 4}`.
+- `compresser(texte)` : renvoie la liste des numéros produits par l'algorithme ci-dessous.
+
+Algorithme : partir du dictionnaire initial et d'un morceau `w` vide. Pour chaque caractère `c` du texte :
+- si `w + c` est déjà dans le dictionnaire, `w` devient `w + c` ;
+- sinon, produire le numéro de `w`, ajouter `w + c` au dictionnaire avec le premier numéro libre, puis `w` devient `c`.
+
+À la fin, si `w` n'est pas vide, produire son numéro.
+
+Exemple : `compresser("ABABABA")` renvoie `[0, 1, 2, 4]` (`A`, `B`, puis `AB` numéro 2, puis `ABA` numéro 4).
+
+<Indices>
+<Indice>
+
+`sorted(texte)` donne la liste des caractères dans l'ordre alphabétique, doublons compris : n'ajouter un caractère au dictionnaire que s'il n'y est pas encore.
+
+</Indice>
+<Indice>
+
+Le premier numéro libre est `len(dico)` : les numéros vont de 0 à `len(dico) - 1`.
+
+</Indice>
+<Indice>
+
+Dérouler l'exemple `"ABABABA"` sur papier, en notant `w`, `c`, le numéro produit et le morceau ajouté à chaque tour.
+
+</Indice>
+<Indice>
+
+```text
+FONCTION compresser(texte)
+    dico ← dictionnaire_initial(texte)
+    w ← "" ; codes ← liste vide
+    POUR CHAQUE c DE texte
+        SI w + c est une clé de dico ALORS w ← w + c
+        SINON
+            ajouter dico[w] à codes
+            dico[w + c] ← longueur(dico)
+            w ← c
+    SI w ≠ "" ALORS ajouter dico[w] à codes
+    RENVOYER codes
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def dictionnaire_initial(texte: str) -> dict:
+    dico = {}
+    for c in sorted(texte):
+        if c not in dico:
+            dico[c] = len(dico)
+    return dico
+
+
+def compresser(texte: str) -> list:
+    dico = dictionnaire_initial(texte)
+    w = ""
+    codes = []
+    for c in texte:
+        if w + c in dico:
+            w = w + c
+        else:
+            codes.append(dico[w])
+            dico[w + c] = len(dico)
+            w = c
+    if w != "":
+        codes.append(dico[w])
+    return codes
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+assert dictionnaire_initial("renard") == {"a": 0, "d": 1, "e": 2, "n": 3, "r": 4}, "Caractères dans l'ordre alphabétique."
+assert dictionnaire_initial("") == {}, "Texte vide."
+assert compresser("ABABABA") == [0, 1, 2, 4], "Exemple de l'énoncé."
+assert compresser("renard") == [4, 2, 3, 0, 4, 1], "Aucune répétition : un numéro par lettre."
+assert compresser("TOBEORNOTTOBEORTOBEORNOT") == [5, 3, 0, 1, 3, 4, 2, 3, 5, 6, 8, 10, 15, 9, 11, 13], "Texte classique de LZW."
+assert len(compresser("A" * 100)) == 14 and compresser("") == [], "100 A tiennent en 14 numéros ; texte vide."
 ```
 
 </Verification>
@@ -1607,6 +3003,405 @@ publier(r, "Zoé", "#bac blanc demain", 6)
 assert fil(r, "Léa", 5) == ["Léa : Projet terminé ! #nsi", "Tom : Révisions #NSI #bac"], "Fil de Léa (elle et son ami Tom)."
 assert fil(r, "Noé", 2) == ["Max : Match ce soir #foot", "Tom : Révisions #NSI #bac"], "Les 2 plus récents du fil de Noé."
 assert tendances(r, 2) == ["#nsi", "#bac"] and tendances(r, 10) == ["#nsi", "#bac", "#foot"], "Tendances."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-6-3" label="6.3 [Mini-projet] - Championnat de football" type="python">
+<Enonce>
+### Championnat de football
+
+**Contexte.** Le club de foot du lycée organise un championnat entre classes. Après chaque match, l'arbitre saisit le score ; le programme tient à jour les statistiques de chaque équipe et affiche le classement au foyer.
+
+**Les données** : le championnat est un dictionnaire `champ` qui associe chaque équipe à ses statistiques, elles-mêmes dans un dictionnaire `{"joues": …, "gagnes": …, "nuls": …, "perdus": …, "pour": …, "contre": …}` (`pour` : buts marqués, `contre` : buts encaissés).
+
+**Les fonctions du programme**
+- `creer(equipes)` : reçoit la liste des équipes et renvoie le championnat de départ, toutes les statistiques à 0.
+- `jouer(champ, dom, ext, b_dom, b_ext)` : enregistre le match où l'équipe `dom` a marqué `b_dom` buts et l'équipe `ext` en a marqué `b_ext`. Met à jour les statistiques des deux équipes.
+- `points(stats)` : renvoie le nombre de points d'une équipe (3 par victoire, 1 par match nul, 0 par défaite) à partir de son dictionnaire de statistiques.
+- `classement(champ)` : renvoie la liste des équipes, de la première à la dernière : par points décroissants, puis différence de buts (`pour - contre`) décroissante, puis buts marqués décroissants, puis ordre alphabétique.
+- `meilleure_attaque(champ)` : renvoie l'équipe qui a marqué le plus de buts (l'ordre alphabétique départage), ou `None` si le championnat est vide.
+- `invaincus(champ)` : renvoie la liste triée des équipes qui ont joué au moins un match sans en perdre aucun.
+- `tableau(champ)` : renvoie les lignes affichées au foyer, dans l'ordre du classement, sous la forme `"1. Lyon : 5 pts"`.
+
+<Indices>
+<Indice>
+
+Écrire `creer` et `jouer` d'abord, et les tester en affichant `champ` après deux ou trois matchs : toutes les autres fonctions lisent ces statistiques.
+
+</Indice>
+<Indice>
+
+Dans `jouer`, les deux équipes ont joué et ont des buts « pour » et « contre » ; seul le résultat (victoire, nul, défaite) dépend de la comparaison des scores.
+
+</Indice>
+<Indice>
+
+Pour `classement`, `sorted(champ, key=lambda e: (-points(champ[e]), …, e))` : un signe moins pour chaque critère décroissant.
+
+</Indice>
+<Indice>
+
+```text
+(cœur du programme : un match)
+FONCTION jouer(champ, dom, ext, b_dom, b_ext)
+    d ← champ[dom] ; e ← champ[ext]
+    d["joues"] ← d["joues"] + 1 ; e["joues"] ← e["joues"] + 1
+    d["pour"] ← d["pour"] + b_dom ; d["contre"] ← d["contre"] + b_ext
+    e["pour"] ← e["pour"] + b_ext ; e["contre"] ← e["contre"] + b_dom
+    SI b_dom > b_ext ALORS d["gagnes"] + 1 ; e["perdus"] + 1
+    SINON SI b_dom < b_ext ALORS d["perdus"] + 1 ; e["gagnes"] + 1
+    SINON d["nuls"] + 1 ; e["nuls"] + 1
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def creer(equipes: list) -> dict:
+    champ = {}
+    for equipe in equipes:
+        champ[equipe] = {"joues": 0, "gagnes": 0, "nuls": 0, "perdus": 0, "pour": 0, "contre": 0}
+    return champ
+
+
+def jouer(champ: dict, dom: str, ext: str, b_dom: int, b_ext: int) -> None:
+    d = champ[dom]
+    e = champ[ext]
+    d["joues"] += 1
+    e["joues"] += 1
+    d["pour"] += b_dom
+    d["contre"] += b_ext
+    e["pour"] += b_ext
+    e["contre"] += b_dom
+    if b_dom > b_ext:
+        d["gagnes"] += 1
+        e["perdus"] += 1
+    elif b_dom < b_ext:
+        d["perdus"] += 1
+        e["gagnes"] += 1
+    else:
+        d["nuls"] += 1
+        e["nuls"] += 1
+
+
+def points(stats: dict) -> int:
+    return 3 * stats["gagnes"] + stats["nuls"]
+
+
+def classement(champ: dict) -> list:
+    return sorted(champ, key=lambda e: (-points(champ[e]), -(champ[e]["pour"] - champ[e]["contre"]), -champ[e]["pour"], e))
+
+
+def meilleure_attaque(champ: dict):
+    meilleure = None
+    for equipe in sorted(champ):
+        if meilleure is None or champ[equipe]["pour"] > champ[meilleure]["pour"]:
+            meilleure = equipe
+    return meilleure
+
+
+def invaincus(champ: dict) -> list:
+    return sorted(e for e, s in champ.items() if s["joues"] > 0 and s["perdus"] == 0)
+
+
+def tableau(champ: dict) -> list:
+    lignes = []
+    rang = 1
+    for equipe in classement(champ):
+        lignes.append(f"{rang}. {equipe} : {points(champ[equipe])} pts")
+        rang += 1
+    return lignes
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+c = creer(["Lyon", "Metz", "Nice", "Brest"])
+assert c["Lyon"] == {"joues": 0, "gagnes": 0, "nuls": 0, "perdus": 0, "pour": 0, "contre": 0} and len(c) == 4, "Championnat de départ."
+for match in [("Lyon", "Metz", 2, 0), ("Nice", "Brest", 1, 1), ("Metz", "Nice", 3, 1), ("Brest", "Lyon", 0, 0), ("Lyon", "Nice", 1, 1), ("Brest", "Metz", 2, 1)]:
+    jouer(c, *match)
+assert c["Lyon"] == {"joues": 3, "gagnes": 1, "nuls": 2, "perdus": 0, "pour": 3, "contre": 1}, "Statistiques de Lyon."
+assert c["Metz"] == {"joues": 3, "gagnes": 1, "nuls": 0, "perdus": 2, "pour": 4, "contre": 5}, "Statistiques de Metz."
+assert points(c["Lyon"]) == 5 and points(c["Metz"]) == 3 and points(c["Nice"]) == 2, "Points."
+assert classement(c) == ["Lyon", "Brest", "Metz", "Nice"], "Lyon et Brest à 5 points : la différence de buts départage."
+c2 = creer(["A", "B", "C", "D"])
+jouer(c2, "A", "B", 2, 1)
+jouer(c2, "C", "D", 3, 2)
+assert classement(c2) == ["C", "A", "D", "B"], "Même points, même différence : les buts marqués départagent."
+assert classement(creer(["Zébu", "Aigle"])) == ["Aigle", "Zébu"], "Tout à égalité : ordre alphabétique."
+assert meilleure_attaque(c) == "Metz" and meilleure_attaque(creer(["Zébu", "Aigle"])) == "Aigle" and meilleure_attaque({}) is None, "Meilleure attaque."
+assert invaincus(c) == ["Brest", "Lyon"] and invaincus(creer(["X"])) == [], "Invaincus (au moins un match joué)."
+assert tableau(c) == ["1. Lyon : 5 pts", "2. Brest : 5 pts", "3. Metz : 3 pts", "4. Nice : 2 pts"], "Tableau du foyer."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-6-4" label="6.4 [Mini-projet] - Inventaire d'un jeu d'aventure" type="python">
+<Enonce>
+### Inventaire d'un jeu d'aventure
+
+**Contexte.** Dans un jeu d'aventure, le héros ramasse des ressources (bois, pierre, fer…), les jette quand son sac est trop lourd, et fabrique des objets à partir de recettes. Le projet écrit la gestion du sac, sans l'affichage.
+
+**Les données**
+- l'inventaire `inv` associe chaque objet possédé à sa quantité (un objet dont la quantité tombe à 0 disparaît du dictionnaire) ;
+- `poids` associe un objet à son poids unitaire en kilos (un objet absent de `poids` pèse 0) ;
+- une recette est un dictionnaire `ingrédient → quantité nécessaire` ; `recettes` associe le nom de chaque objet fabricable à sa recette. Par exemple `{"torche": {"bois": 1}, "épée": {"bois": 2, "fer": 3}}`.
+
+**Les fonctions du jeu**
+- `ramasser(inv, objet, n)` : ajoute `n` exemplaires de l'objet dans le sac.
+- `jeter(inv, objet, n)` : retire au plus `n` exemplaires (tous ceux qu'on a s'il y en a moins) et renvoie le nombre réellement jeté.
+- `poids_total(inv, poids)` : renvoie le poids du sac, arrondi au centième.
+- `manquants(inv, recette)` : renvoie un dictionnaire `ingrédient → quantité qui manque` pour fabriquer l'objet ; vide si rien ne manque.
+- `combien(inv, recette)` : renvoie le nombre de fois qu'on peut fabriquer l'objet avec le sac actuel.
+- `fabricables(inv, recettes)` : renvoie la liste triée des objets qu'on peut fabriquer au moins une fois.
+- `fabriquer(inv, recettes, nom)` : si la recette existe et que rien ne manque, retire les ingrédients, ajoute un exemplaire de `nom` et renvoie `True` ; sinon ne change rien et renvoie `False`.
+
+<Indices>
+<Indice>
+
+`inv.get(objet, 0)` donne la quantité d'un objet, 0 s'il n'est pas dans le sac : il sert dans presque toutes les fonctions.
+
+</Indice>
+<Indice>
+
+`combien` est un minimum : pour chaque ingrédient, `inv.get(ingredient, 0) // quantite` dit combien de fois il suffit ; l'ingrédient le plus rare décide.
+
+</Indice>
+<Indice>
+
+`fabriquer` peut réutiliser `manquants`, `jeter` (qui supprime les objets épuisés) et `ramasser`.
+
+</Indice>
+<Indice>
+
+```text
+(cœur du programme : fabriquer un objet)
+FONCTION fabriquer(inv, recettes, nom)
+    SI nom n'est pas une clé de recettes ALORS RENVOYER Faux
+    recette ← recettes[nom]
+    SI manquants(inv, recette) n'est pas vide ALORS RENVOYER Faux
+    POUR CHAQUE (ingredient, q) DE recette : jeter(inv, ingredient, q)
+    ramasser(inv, nom, 1)
+    RENVOYER Vrai
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+def ramasser(inv: dict, objet: str, n: int) -> None:
+    inv[objet] = inv.get(objet, 0) + n
+
+
+def jeter(inv: dict, objet: str, n: int) -> int:
+    jete = min(n, inv.get(objet, 0))
+    if jete > 0:
+        inv[objet] -= jete
+        if inv[objet] == 0:
+            del inv[objet]
+    return jete
+
+
+def poids_total(inv: dict, poids: dict) -> float:
+    total = 0
+    for objet, q in inv.items():
+        total += q * poids.get(objet, 0)
+    return round(total, 2)
+
+
+def manquants(inv: dict, recette: dict) -> dict:
+    manque = {}
+    for ingredient, q in recette.items():
+        if inv.get(ingredient, 0) < q:
+            manque[ingredient] = q - inv.get(ingredient, 0)
+    return manque
+
+
+def combien(inv: dict, recette: dict) -> int:
+    fois = None
+    for ingredient, q in recette.items():
+        possible = inv.get(ingredient, 0) // q
+        if fois is None or possible < fois:
+            fois = possible
+    return fois if fois is not None else 0
+
+
+def fabricables(inv: dict, recettes: dict) -> list:
+    return sorted(nom for nom, recette in recettes.items() if combien(inv, recette) >= 1)
+
+
+def fabriquer(inv: dict, recettes: dict, nom: str) -> bool:
+    if nom not in recettes:
+        return False
+    recette = recettes[nom]
+    if manquants(inv, recette):
+        return False
+    for ingredient, q in recette.items():
+        jeter(inv, ingredient, q)
+    ramasser(inv, nom, 1)
+    return True
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+inv = {}
+ramasser(inv, "bois", 5)
+ramasser(inv, "pierre", 3)
+ramasser(inv, "bois", 2)
+assert inv == {"bois": 7, "pierre": 3}, "Ramasser ajoute aux quantités."
+assert jeter(inv, "pierre", 1) == 1 and inv["pierre"] == 2, "Jeter une pierre."
+assert jeter(inv, "pierre", 5) == 2 and "pierre" not in inv, "On ne jette que ce qu'on a ; l'objet épuisé disparaît."
+assert jeter(inv, "or", 1) == 0 and inv == {"bois": 7}, "Rien à jeter."
+ramasser(inv, "fer", 2)
+ramasser(inv, "pierre", 4)
+assert poids_total(inv, {"bois": 1.5, "pierre": 2, "fer": 3.2}) == 24.9 and poids_total(inv, {}) == 0, "Poids du sac."
+recettes = {"torche": {"bois": 1}, "épée": {"bois": 2, "fer": 3}, "hache": {"bois": 3, "fer": 1, "pierre": 2}, "mur": {"pierre": 4}}
+assert manquants(inv, recettes["épée"]) == {"fer": 1} and manquants(inv, recettes["hache"]) == {}, "Ingrédients manquants."
+assert combien(inv, recettes["torche"]) == 7 and combien(inv, recettes["hache"]) == 2 and combien(inv, recettes["épée"]) == 0, "Nombre de fabrications possibles."
+assert fabricables(inv, recettes) == ["hache", "mur", "torche"], "Objets fabricables, triés."
+avant = dict(inv)
+assert fabriquer(inv, recettes, "épée") is False and fabriquer(inv, recettes, "dragon") is False and inv == avant, "Fabrication impossible : rien ne change."
+assert fabriquer(inv, recettes, "hache") is True and inv == {"bois": 4, "fer": 1, "pierre": 2, "hache": 1}, "Une hache fabriquée."
+assert fabriquer(inv, recettes, "mur") is False and fabriquer(inv, recettes, "torche") is True, "Plus assez de pierre pour le mur ; une torche."
+assert fabriquer(inv, recettes, "hache") is True and inv == {"hache": 2, "torche": 1}, "Les ingrédients épuisés disparaissent du sac."
+```
+
+</Verification>
+</ExerciseSection>
+
+<ExerciseSection id="1nsi-dicos-6-5" label="6.5 [Mini-projet] - Correcteur orthographique" type="python">
+<Enonce>
+### Correcteur orthographique
+
+**Contexte.** Le journal du lycée veut un correcteur orthographique pour ses articles. L'idée : apprendre la fréquence des mots dans des textes déjà corrigés, puis remplacer un mot inconnu par le mot connu le plus fréquent parmi ceux qui ne diffèrent que d'**une faute de frappe**.
+
+**Les données** : le correcteur s'appuie sur un dictionnaire `freq` qui associe chaque mot connu à son nombre d'apparitions. Les mots sont en minuscules. Les lettres utilisées pour les fautes de frappe sont celles de `LETTRES = "abcdefghijklmnopqrstuvwxyz"`.
+
+**Les fonctions du correcteur**
+- `apprendre(texte)` : renvoie le dictionnaire `freq` d'un texte. Le texte est mis en minuscules et découpé aux espaces ; chaque mot perd la ponctuation à ses bords (`.,;:!?`) ; les mots vides sont ignorés.
+- `variantes(mot)` : renvoie la liste triée, sans doublon, de tous les mots obtenus par **une** faute de frappe : une lettre supprimée, deux lettres voisines échangées, une lettre remplacée par une lettre de `LETTRES`, ou une lettre de `LETTRES` insérée (à n'importe quelle place, y compris au début et à la fin). Le mot lui-même n'en fait pas partie.
+- `corriger(mot, freq)` : renvoie le mot s'il est connu ; sinon la variante connue la plus fréquente (l'ordre alphabétique départage) ; sinon le mot tel quel.
+- `corriger_phrase(phrase, freq)` : corrige chaque mot d'une phrase (mots en minuscules séparés par des espaces, sans ponctuation) et renvoie la phrase corrigée.
+- `inconnus(phrase, freq)` : renvoie la liste triée, sans doublon, des mots de la phrase que le correcteur ne sait pas corriger (ni connus, ni à une faute d'un mot connu), pour que la rédaction les vérifie à la main.
+
+<Indices>
+<Indice>
+
+`mot.strip(".,;:!?")` retire la ponctuation aux deux bords. Écrire `apprendre` d'abord, et l'essayer sur un petit texte.
+
+</Indice>
+<Indice>
+
+Pour `variantes`, les tranches font tout le travail : `mot[:i] + mot[i + 1:]` supprime la lettre `i`, `mot[:i] + c + mot[i + 1:]` la remplace par `c`, `mot[:i] + c + mot[i:]` insère `c` avant elle. Un dictionnaire (ou un ensemble) évite les doublons.
+
+</Indice>
+<Indice>
+
+`len(variantes("le"))` vaut 129 : c'est un bon test avant d'écrire la suite.
+
+</Indice>
+<Indice>
+
+```text
+(cœur du programme : corriger un mot)
+FONCTION corriger(mot, freq)
+    SI mot est une clé de freq ALORS RENVOYER mot
+    meilleur ← None
+    POUR CHAQUE v DE variantes(mot)          (déjà dans l'ordre alphabétique)
+        SI v est une clé de freq ET (meilleur = None OU freq[v] > freq[meilleur]) ALORS meilleur ← v
+    SI meilleur = None ALORS RENVOYER mot
+    RENVOYER meilleur
+```
+
+</Indice>
+</Indices>
+
+<Correction>
+
+```python
+LETTRES = "abcdefghijklmnopqrstuvwxyz"
+
+
+def apprendre(texte: str) -> dict:
+    freq = {}
+    for mot in texte.lower().split():
+        mot = mot.strip(".,;:!?")
+        if mot != "":
+            freq[mot] = freq.get(mot, 0) + 1
+    return freq
+
+
+def variantes(mot: str) -> list:
+    vues = {}
+    for i in range(len(mot)):
+        vues[mot[:i] + mot[i + 1:]] = True
+    for i in range(len(mot) - 1):
+        vues[mot[:i] + mot[i + 1] + mot[i] + mot[i + 2:]] = True
+    for i in range(len(mot)):
+        for c in LETTRES:
+            vues[mot[:i] + c + mot[i + 1:]] = True
+    for i in range(len(mot) + 1):
+        for c in LETTRES:
+            vues[mot[:i] + c + mot[i:]] = True
+    if mot in vues:
+        del vues[mot]
+    return sorted(vues)
+
+
+def corriger(mot: str, freq: dict) -> str:
+    if mot in freq:
+        return mot
+    meilleur = None
+    for v in variantes(mot):
+        if v in freq and (meilleur is None or freq[v] > freq[meilleur]):
+            meilleur = v
+    if meilleur is None:
+        return mot
+    return meilleur
+
+
+def corriger_phrase(phrase: str, freq: dict) -> str:
+    return " ".join(corriger(mot, freq) for mot in phrase.split())
+
+
+def inconnus(phrase: str, freq: dict) -> list:
+    resultat = []
+    for mot in phrase.split():
+        if mot not in freq and corriger(mot, freq) == mot and mot not in resultat:
+            resultat.append(mot)
+    return sorted(resultat)
+```
+
+</Correction>
+</Enonce>
+<Verification>
+
+```python
+texte = "Le renard roux dort. Le loup dort aussi ! Le renard rêve, le loup veille."
+f = apprendre(texte)
+assert f["le"] == 4 and f["renard"] == 2 and f["dort"] == 2 and f["rêve"] == 1, "Fréquences, en minuscules et sans ponctuation."
+assert "dort." not in f and "" not in f and len(f) == 8, "Huit mots différents."
+v = variantes("le")
+assert len(v) == 129 and v == sorted(set(v)), "129 variantes, triées et sans doublon."
+assert "e" in v and "el" in v and "la" in v and "les" in v and "ale" in v and "le" not in v, "Suppression, échange, remplacement, insertion."
+assert len(variantes("nsi")) == 181, "181 variantes pour nsi."
+assert corriger("renrd", f) == "renard" and corriger("lou", f) == "loup" and corriger("dorr", f) == "dort", "Une faute corrigée."
+assert corriger("loup", f) == "loup" and corriger("xyzw", f) == "xyzw", "Mot connu ; mot impossible à corriger."
+assert corriger("caz", {"cas": 1, "car": 3, "cap": 3}) == "cap", "Égalité de fréquence : ordre alphabétique."
+assert corriger_phrase("le renrd dorr", f) == "le renard dort", "Phrase corrigée."
+assert inconnus("le chien renrd zzz chien", f) == ["chien", "zzz"], "Mots à vérifier à la main."
 ```
 
 </Verification>

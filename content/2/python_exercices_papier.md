@@ -527,15 +527,6 @@ La transposée d'une matrice échange lignes et colonnes : la ligne `i` devient 
 
 Exemple : `transposer([[1, 2, 3], [4, 5, 6]])` renvoie `[[1, 4], [2, 5], [3, 6]]`.
 
-<PostIt>
-
-- `len(m)` : nombre de lignes ; `len(m[0])` : nombre de colonnes
-- `m[l][c]` : case en ligne `l`, colonne `c`
-- deux boucles imbriquées : la seconde est décalée dans la première
-- une ligne se construit dans une liste vide `[]`, puis s'ajoute avec `append`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -596,15 +587,6 @@ assert transposer([[7]]) == [[7]] and transposer([[1, 2]]) == [[1], [2]], "1 × 
 
 Attention : `[[valeur] * p] * n` semble fonctionner, mais ce n'est pas le cas.
 
-<PostIt>
-
-- `[v] * p` : liste de `p` fois la valeur `v`
-- `[ligne] * n` répète `n` fois **la même** liste : modifier l'une modifie toutes
-- une liste créée dans une boucle est une nouvelle liste à chaque tour
-- `g.append(...)` : ajoute une ligne à la grille
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -661,15 +643,6 @@ assert grille(0, 4, ".") == [] and grille(1, 3, ".") == [[".", ".", "."]], "0 li
 
 Écrire une fonction `admis(resultats, seuil)` qui renvoie la liste des **noms** des candidats dont la note atteint au moins `seuil`, dans l'ordre de la liste.
 
-<PostIt>
-
-- `for nom, note in resultats:` : déplie chaque tuple
-- `>=` : au moins
-- `noms.append(nom)` : ajoute à la liste des noms
-- l'ordre de parcours garde l'ordre de la liste
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -723,15 +696,6 @@ assert admis(r, 20) == [] and admis([], 10) == [], "Personne."
 ### Rectangle englobant
 
 Écrire une fonction `englobant(points)` qui reçoit une liste non vide de points `(x, y)` et renvoie le tuple `((xmin, ymin), (xmax, ymax))` : les coins du plus petit rectangle qui contient tous les points.
-
-<PostIt>
-
-- `x, y = points[0]` : déplie le premier point
-- `for x, y in points:` : parcourt les points
-- `min(a, b)` et `max(a, b)` : plus petit et plus grand de deux valeurs
-- `((a, b), (c, d))` : un tuple de deux tuples
-
-</PostIt>
 
 <Indices>
 <Indice>

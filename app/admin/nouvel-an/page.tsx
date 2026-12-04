@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui";
-import { getNyaocProgress } from "@/app/actions/nyaoc";
+import { getNyaocEditorDays, getNyaocProgress } from "@/app/actions/nyaoc";
+import NyaocDayEditor from "@/components/nyaoc/NyaocDayEditor";
 import NyaocImport from "@/components/nyaoc/NyaocImport";
 import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX } from "@/lib/nyaoc";
 
@@ -9,7 +10,7 @@ export const maxDuration = 60;
 export const metadata = { title: "New Year Advent of Code" };
 
 export default async function AdminNyaocPage() {
-  const { edition, students } = await getNyaocProgress();
+  const [{ edition, students }, editorDays] = await Promise.all([getNyaocProgress(), getNyaocEditorDays()]);
   const days = Array.from({ length: NYAOC_DAYS }, (_, index) => index + 1);
 
   return (
@@ -36,10 +37,18 @@ export default async function AdminNyaocPage() {
         )}
         <NyaocImport />
         <p className="text-xs text-[var(--subtle)]">
-          Un nouvel import remplace les énoncés et le générateur. Les données déjà distribuées aux élèves et leurs réponses attendues
-          restent celles de l&apos;import précédent.
+          Un nouvel import remplace les énoncés et le générateur. Les données déjà distribuées aux élèves, leurs réponses attendues
+          et les jours validés restent ceux de l&apos;import précédent. Les jours arrivent par vagues : chaque fichier doit reprendre
+          tous les jours déjà publiés, sinon l&apos;import est refusé dès qu&apos;un élève a commencé l&apos;un des jours manquants.
         </p>
       </section>
+
+      {edition ? (
+        <section className="mt-6 grid gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
+          <h2 className="text-lg font-semibold text-[var(--fg)]">Ajouter un jour</h2>
+          <NyaocDayEditor days={editorDays} />
+        </section>
+      ) : null}
 
       <section className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
         <h2 className="mb-4 text-lg font-semibold text-[var(--fg)]">Avancement des élèves</h2>

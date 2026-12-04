@@ -537,15 +537,6 @@ Demander la durée d'un film en minutes (un entier).
 
 Calculer `heures` et `minutes` pour l'écrire en heures et minutes, puis afficher par exemple `2 h 15 min` pour `135`.
 
-<PostIt>
-
-- `a // b` : quotient de la division entière, ex. `17 // 5` → `3`
-- `a % b` : reste de la division entière, ex. `17 % 5` → `2`
-- `int(input(...))` : lit un entier
-- `print(a, "h")` : les valeurs sont séparées par un espace
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -607,15 +598,6 @@ Demander le nombre d'élèves, puis calculer :
 
 Exemple : pour 19 élèves, il faut 3 pizzas et il restera 5 parts.
 
-<PostIt>
-
-- `a // b` : quotient entier, arrondi vers le bas, ex. `19 // 8` → `2`
-- `a % b` : reste de la division, ex. `19 % 8` → `3`
-- un quotient arrondi vers le bas peut ne pas suffire : vérifier avec un exemple
-- `int(input(...))` : lit un entier
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -676,15 +658,6 @@ Aux États-Unis, la température se donne en degrés Fahrenheit : on multiplie l
 
 Demander une température en Celsius (à virgule possible) et ranger dans `fahrenheit` sa valeur convertie, puis l'afficher.
 
-<PostIt>
-
-- `float(input(...))` : lit un nombre à virgule
-- priorités : `*` et `/` avant `+` et `-`
-- `x * 9 / 5` : calculé de gauche à droite
-- les parenthèses imposent un autre ordre si besoin
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -737,15 +710,6 @@ for c, f in [(0, 32), (-40, -40), (37.5, 99.5)]:
 Demander un prénom puis un nom, et ranger dans `initiales` les deux initiales en majuscules suivies d'un point.
 
 Exemple : `léa` et `dupont` donnent `L.D.`
-
-<PostIt>
-
-- `texte[0]` : premier caractère du texte, ex. `"léa"[0]` → `"l"`
-- `texte.upper()` : le texte en majuscules, ex. `"l".upper()` → `"L"`
-- `"a" + "b"` : colle deux textes
-- `input(...)` renvoie un texte
-
-</PostIt>
 
 <Indices>
 <Indice>

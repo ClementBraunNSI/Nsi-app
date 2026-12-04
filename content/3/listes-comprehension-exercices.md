@@ -496,15 +496,6 @@ assert any(isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.Generator
 
 Écrire une fonction `grille(n, p, valeur)` qui renvoie, par compréhension, une grille de `n` lignes et `p` colonnes remplie de `valeur`, dont les lignes sont **indépendantes**.
 
-<PostIt>
-
-- une compréhension peut contenir une autre compréhension : `[[...] for ...]`
-- `for _ in range(n)` : répète sans se servir du compteur
-- `[v] * p` dans une liste répétée crée des lignes partagées : à éviter ici
-- chaque ligne doit être une nouvelle liste
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -559,15 +550,6 @@ assert any(isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.Generator
 
 Exemple : `[[1, 2], [3], []]` donne `[1, 2, 3]`.
 
-<PostIt>
-
-- deux `for` dans une même compréhension : `[x for a in A for x in a]`
-- les `for` se lisent dans l'ordre des boucles imbriquées
-- une ligne vide ne donne aucun élément
-- le résultat est une liste « à plat »
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -616,15 +598,6 @@ assert any(isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.Generator
 ### Transposée
 
 Écrire une fonction `transposee(m)` qui renvoie, par compréhension, la transposée d'une matrice (pas forcément carrée).
-
-<PostIt>
-
-- `m[i][j]` : case en ligne `i`, colonne `j`
-- `len(m)` : nombre de lignes ; `len(m[0])` : nombre de colonnes
-- compréhension imbriquée : `[[... for i in ...] for j in ...]`
-- la boucle extérieure donne les lignes du résultat
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -676,15 +649,6 @@ assert any(isinstance(n, (ast.ListComp, ast.SetComp, ast.DictComp, ast.Generator
 Écrire une fonction `index_longueurs(mots)` qui renvoie, par compréhension de dictionnaire, le dictionnaire qui associe à chaque mot sa longueur.
 
 Exemple : `["le", "renard"]` donne `{"le": 2, "renard": 6}`.
-
-<PostIt>
-
-- `{cle: valeur for x in iterable}` : dictionnaire par compréhension
-- ex. `{n: n * n for n in range(3)}` → `{0: 0, 1: 1, 2: 4}`
-- `len(mot)` : nombre de caractères
-- les deux-points séparent la clé de la valeur
-
-</PostIt>
 
 <Indices>
 <Indice>

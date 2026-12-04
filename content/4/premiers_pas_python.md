@@ -584,18 +584,6 @@ print("Le double est :", resultat)
   ### Exercice 3.1 : Ma première fonction
   **Créer une fonction `afficher_message()` qui affiche "Bienvenue dans mon programme !". Appeler cette fonction 3 fois.**
 
-  <PostIt>
-
-  ```python
-  def nom_fonction():
-      instructions
-  ```
-  - définir une fonction ne l'exécute pas
-  - `nom_fonction()` : appelle la fonction, une fois par appel
-  - les instructions de la fonction sont indentées
-
-  </PostIt>
-
   <Correction>
   ```python
   def afficher_message():
@@ -620,15 +608,6 @@ print("Le double est :", resultat)
 
   ### Exercice 3.2 : Fonction avec paramètre
   **Créer une fonction `saluer(nom)` qui prend un nom et affiche "Bonjour" suivi du nom. Appeler avec différents noms.**
-
-  <PostIt>
-
-  - `def f(param):` : `param` reçoit la valeur donnée à l'appel
-  - `f("Alice")` : appelle `f` avec `"Alice"`
-  - `print(a, b)` : affiche deux valeurs séparées par un espace
-  - un appel par nom à saluer
-
-  </PostIt>
 
   <Correction>
   ```python
@@ -661,15 +640,6 @@ print("Le double est :", resultat)
   ### Exercice 3.3 : Calcul du carré
   **Créer une fonction `calculer_carre(nombre)` qui renvoie le carré de `nombre`. Demander un entier, utiliser la fonction et afficher le résultat.**
 
-  <PostIt>
-
-  - `return valeur` : renvoie la valeur au programme
-  - `print(f(x))` : affiche ce que renvoie la fonction
-  - `int(input(...))` : lit un entier
-  - la fonction se définit avant d'être appelée
-
-  </PostIt>
-
   <Correction>
   ```python
   def calculer_carre(nombre):
@@ -695,15 +665,6 @@ print("Le double est :", resultat)
   ### Exercice 3.4 : Vérification de parité
   **Créer une fonction `est_pair(nombre)` qui renvoie `True` si le nombre est pair et `False` sinon. Demander un nombre et afficher s'il est pair ou impair.**
   *Rappel : pair si `nombre % 2 == 0`.*
-
-  <PostIt>
-
-  - `%` : reste de la division
-  - une comparaison donne `True` ou `False`, qui peut être renvoyé directement
-  - `if f(n):` : teste directement le booléen renvoyé
-  - `if` / `else` : pair ou impair
-
-  </PostIt>
 
   <Correction>
   ```python
@@ -735,15 +696,6 @@ print("Le double est :", resultat)
   ### Exercice 3.5 : Calcul de prix TTC
   **Créer une fonction `calculer_ttc(prix_ht, taux_tva)` qui renvoie le prix TTC (HT × (1 + taux/100)). Demander les valeurs et afficher le prix TTC.**
 
-  <PostIt>
-
-  - `def f(a, b):` : deux paramètres, séparés par une virgule
-  - les parenthèses fixent l'ordre des calculs
-  - un taux de 20 % : `20 / 100`
-  - `float(input(...))` : lit un nombre à virgule
-
-  </PostIt>
-
   <Correction>
   ```python
   def calculer_ttc(prix_ht, taux_tva):
@@ -773,16 +725,6 @@ print("Le double est :", resultat)
 
   ### Exercice 3.6 : Calculatrice complète
   **Créer `addition`, `soustraction`, `multiplication`, `division` puis une fonction `calculatrice()` qui demande deux nombres et une opération, appelle la fonction appropriée et affiche le résultat.**
-
-  <PostIt>
-
-  - une fonction par opération, chacune avec `return`
-  - une fonction peut en appeler d'autres
-  - `if` / `elif` / `else` : choisit selon le texte de l'opération
-  - `==` compare deux textes : `op == "+"`
-  - `calculatrice()` doit être appelée à la fin pour démarrer
-
-  </PostIt>
 
   <Correction>
   ```python

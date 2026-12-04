@@ -646,16 +646,6 @@ Une **file** sert les éléments dans leur ordre d'arrivée (premier entré, pre
 
 Écrire une classe `File` avec `enfiler(x)`, `defiler()` (lève une `IndexError` si la file est vide), `est_vide()` et `__len__`, en n'utilisant que deux listes manipulées comme des piles (`append` et `pop()` sans argument).
 
-<PostIt>
-
-- `liste.append(x)` : empile au sommet
-- `liste.pop()` : dépile et renvoie le sommet
-- `raise IndexError("message")` : lève une erreur
-- `__len__(self)` : appelée par `len(obj)`
-- deux listes dans l'objet : `self.a = []`, `self.b = []`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -740,15 +730,6 @@ assert "pop(0)" not in PROGRAMME and "insert" not in PROGRAMME, "Seulement des o
 Écrire une classe `Forme` dont la méthode `aire()` lève une `NotImplementedError` (elle doit être redéfinie), et une méthode `decrire()` qui renvoie par exemple `"Cercle d'aire 3.14"` (le nom de la classe et l'aire arrondie au centième).
 
 Écrire trois classes filles : `Cercle(rayon)`, `Carre(cote)` et `Triangle(base, hauteur)`, puis une fonction `aire_totale(formes)` qui additionne les aires d'une liste de formes, arrondie au centième.
-
-<PostIt>
-
-- `raise NotImplementedError` : méthode à redéfinir dans les classes filles
-- `class Fille(Mere):` puis redéfinir `aire` dans chaque fille
-- `type(self).__name__` : nom de la classe de l'objet, ex. `"Cercle"`
-- `from math import pi` : la constante π
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -848,16 +829,6 @@ assert all(isinstance(f, Forme) for f in [Cercle(1), Carre(1), Triangle(1, 1)]),
 
 Écrire une classe `CompteEpargne(Compte)` construite avec un `taux` (par exemple `0.03`), avec une méthode `appliquer_interets()` qui dépose les intérêts du solde actuel (arrondis au centime).
 
-<PostIt>
-
-- `self.__x` : attribut privé, inaccessible tel quel depuis une autre classe
-- une classe fille passe par les méthodes de la mère : `self.deposer(...)`
-- `super().__init__()` : appelle le constructeur de la mère
-- `raise ValueError(...)` : refuse une opération
-- `round(x, 2)` : arrondi au centime
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -954,15 +925,6 @@ assert isinstance(e, Compte) and CompteEpargne(0.05).solde() == 0, "Un compte é
 - `meilleur()` renvoie l'élève de meilleure moyenne (`None` si la classe est vide) ;
 - `__iter__` permet d'écrire `for e in classe:` ;
 - `moyenne_generale()` renvoie la moyenne des moyennes, arrondie au centième.
-
-<PostIt>
-
-- un objet peut contenir une liste d'autres objets : `self.eleves = []`
-- `__iter__(self)` : renvoie un itérateur, ex. `return iter(self.eleves)`
-- `e.moyenne()` : appelle la méthode d'un objet de la liste
-- `None` : valeur renvoyée quand il n'y a pas de résultat
-
-</PostIt>
 
 <Indices>
 <Indice>

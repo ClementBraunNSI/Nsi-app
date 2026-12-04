@@ -507,6 +507,30 @@ async fn check_server(state: State<'_, AppState>, id: String, code: String) -> C
         .await
 }
 
+/// Dernière réponse écrite rendue à un exercice sans éditeur, avec le retour de l'enseignant.
+#[tauri::command]
+async fn answer_last(state: State<'_, AppState>, id: String) -> CommandResult<Value> {
+    let site = state.site.clone();
+    state.with_session(|token, _| { let site = site.clone(); let id = id.clone(); async move { site.answer(&token, &id).await } }).await
+}
+
+/// Réponse écrite rendue à l'enseignant (même limite que sur le site).
+#[tauri::command]
+async fn answer_send(state: State<'_, AppState>, id: String, content: String) -> CommandResult<Value> {
+    if content.len() > 240_000 {
+        return Err(CommandError::new("tooLong", "La réponse est trop longue."));
+    }
+    let site = state.site.clone();
+    state
+        .with_session(|token, _| {
+            let site = site.clone();
+            let id = id.clone();
+            let content = content.clone();
+            async move { site.send_answer(&token, &id, &content).await }
+        })
+        .await
+}
+
 fn site_url() -> url::Url {
     // Version installée : le site officiel, ou TANIERE_SITE s'il désigne un site lancé sur l'ordinateur.
     // En développement : TANIERE_SITE, ou le site local.
@@ -558,7 +582,9 @@ pub fn run() {
             run_stop,
             run_forget,
             check_local,
-            check_server
+            check_server,
+            answer_last,
+            answer_send
         ])
         .run(tauri::generate_context!())
         .expect("démarrage de l'application");

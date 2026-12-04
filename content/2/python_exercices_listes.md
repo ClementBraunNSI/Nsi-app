@@ -1130,15 +1130,6 @@ assert "reverse" not in PROGRAMME and "[::-1]" not in PROGRAMME, "Sans reverse n
 
 Écrire une fonction `indice_min(liste)` qui renvoie l'**indice** du plus petit élément d'une liste non vide (le premier en cas d'égalité).
 
-<PostIt>
-
-- `range(len(liste))` : tous les indices
-- `liste[i]` : élément d'indice `i`
-- garder l'indice permet de retrouver la valeur : `liste[i_min]`
-- `<` strict garde la première position en cas d'égalité
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1194,15 +1185,6 @@ assert indice_min([7]) == 0 and indice_min([0, 4]) == 0, "Au début."
 Écrire une fonction `sans_doublons(liste)` qui renvoie une nouvelle liste où chaque valeur n'apparaît qu'une fois, en gardant l'ordre des **premières** apparitions.
 
 Exemple : `[3, 1, 3, 2, 1]` donne `[3, 1, 2]`.
-
-<PostIt>
-
-- `x in liste` : vrai si `x` est dans la liste
-- `x not in liste` : vrai s'il n'y est pas
-- `resultat.append(x)` : ajoute à la fin
-- la nouvelle liste démarre vide
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -1260,15 +1242,6 @@ assert sans_doublons(["b", "a", "b"]) == ["b", "a"], "Avec des textes."
 
 Contrainte : sans `sorted` ni `sort`.
 
-<PostIt>
-
-- `range(len(liste) - 1)` : indices de 0 à l'avant-dernier
-- `liste[i + 1]` : élément suivant
-- un `return False` dans la boucle l'arrête aussitôt
-- `sorted` et `sort` sont interdits ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -1325,15 +1298,6 @@ assert "sort" not in PROGRAMME, "Sans tri."
 Exemple : après `echanger_extremes(l)` avec `l = [4, 9, 1, 7]`, la liste `l` vaut `[4, 1, 9, 7]`.
 
 Contrainte : sans `min`, `max` ni `index`.
-
-<PostIt>
-
-- `range(len(liste))` : tous les indices
-- garder un indice, et non une valeur : `liste[i_min]` redonne la valeur
-- `a, b = b, a` : échange deux valeurs
-- `liste[i], liste[j] = liste[j], liste[i]` : échange deux cases
-
-</PostIt>
 
 <Indices>
 <Indice>

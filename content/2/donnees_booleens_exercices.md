@@ -529,15 +529,6 @@ Une fonction peut être passée en paramètre à une autre fonction, comme n'imp
 
 Exemple : `table(non_et)` renvoie `[True, True, True, False]`.
 
-<PostIt>
-
-- une fonction passée en paramètre s'appelle normalement : `f(a, b)`
-- `for a in (False, True):` : parcourt les deux valeurs
-- deux boucles imbriquées : 4 combinaisons, dans l'ordre demandé
-- `liste.append(v)` : ajoute à la fin
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -599,15 +590,6 @@ Deux expressions booléennes sont **équivalentes** si elles donnent le même r�
 
 Elle permet de vérifier les lois de De Morgan : `not (a and b)` équivaut à `not a or not b`.
 
-<PostIt>
-
-- `f(a, b)` : appelle la fonction reçue en paramètre
-- `!=` : différent
-- `return False` dans une boucle l'arrête aussitôt
-- deux boucles imbriquées sur `(False, True)` : toutes les combinaisons
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -665,15 +647,6 @@ assert equivalentes(lambda a, b: a, lambda a, b: a or (a and b)) is True, "Loi d
 
 Contrainte : sans `if` et sans compter (pas de `+`, `sum` ni `count`). Un « ou exclusif » de deux booléens s'écrit `a != b`.
 
-<PostIt>
-
-- `a != b` : « ou exclusif », vrai si un seul des deux est vrai
-- le résultat d'une comparaison est lui-même un booléen, comparable à son tour
-- les parenthèses fixent l'ordre des comparaisons
-- `if`, `+`, `sum` et `count` sont interdits ici
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -726,15 +699,6 @@ assert not re.search(r"\bif\b", PROGRAMME), "Sans if : une expression booléenne
 Un octet peut s'écrire comme un texte de `0` et de `1`. Le « ET bit à bit » de deux textes de même longueur applique le ET à chaque position : `"1100"` et `"1010"` donnent `"1000"`.
 
 Écrire une fonction `et_bits(x, y)`.
-
-<PostIt>
-
-- `range(len(x))` : parcourt les deux textes avec le même indice
-- `x[i]` : caractère d'indice `i`, ici `"0"` ou `"1"` (un texte, pas un nombre)
-- `t = t + "1"` : ajoute un caractère à la fin
-- `""` : texte vide de départ
-
-</PostIt>
 
 <Indices>
 <Indice>

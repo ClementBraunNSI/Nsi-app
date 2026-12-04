@@ -46,6 +46,7 @@ const FIRST_STEPS_SHEETS = [
   "2/python_exercices_listes.md",
   "2/python_exercices_comprehension.md",
   "2/python_exercices_listes_2d.md",
+  "2/python_exercices_dictionnaires.md",
   "3/structures_lineaires_exercices.md",
   "3/prog_recursivite_exercices.md",
 ];
@@ -150,14 +151,16 @@ describe("hints in an exercise statement", () => {
   });
 });
 
-/** Niveaux qui reçoivent un post-it de syntaxe à côté de l'énoncé, dans toutes les fiches. */
-const POST_IT_LEVELS = ["pas a pas", "premiers pas", "introduction", "facile", "moyen"];
+/** Niveaux qui reçoivent un post-it de syntaxe à côté de l'énoncé, dans toutes les fiches ; les niveaux au-delà n'en ont pas. */
+const POST_IT_LEVELS = ["pas a pas", "premiers pas", "introduction", "facile"];
+const NO_POST_IT_LEVELS = ["moyen", "avance", "difficile", "expert", "mini-projet"];
 
 describe("post-it on easy exercises", () => {
   const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
-  it("gives every exercise of level Premiers pas to Moyen, on every sheet, one post-it in its énoncé", () => {
+  it("gives every exercise of level Premiers pas to Facile one post-it in its énoncé, and none from Moyen on", () => {
     const missing: string[] = [];
+    const extra: string[] = [];
     let checked = 0;
     const walk = (dir: string) => {
       for (const name of fs.readdirSync(dir)) {
@@ -168,19 +171,21 @@ describe("post-it on easy exercises", () => {
           for (const match of text.matchAll(/<ExerciseSection\b([^>]*)>([\s\S]*?)<\/ExerciseSection>/g)) {
             const label = match[1].match(/\blabel="([^"]*)"/)?.[1] ?? "";
             const level = fold(label.match(/\[([^\]]+)\]/)?.[1] ?? "");
+            const id = `${path.relative(process.cwd(), full)} ${match[1].match(/\bid="([^"]*)"/)?.[1] ?? ""}`;
+            if (NO_POST_IT_LEVELS.includes(level) && /<PostIt\b/.test(match[2])) extra.push(id);
             // Les sections « le cours » d'une fiche n'ont pas de correction : ce ne sont pas des exercices.
             if (!POST_IT_LEVELS.includes(level) || !/<Correction>/.test(match[2])) continue;
             checked++;
             const enonce = match[2].match(/<Enonce>([\s\S]*?)<\/Enonce>/)?.[1] ?? "";
-            const id = match[1].match(/\bid="([^"]*)"/)?.[1] ?? "";
-            if (extractPostIts(enonce).postIts.length !== 1) missing.push(`${path.relative(process.cwd(), full)} ${id}`);
+            if (extractPostIts(enonce).postIts.length !== 1) missing.push(id);
           }
         }
       }
     };
     walk(path.join(process.cwd(), "content"));
-    expect(checked).toBeGreaterThan(300);
+    expect(checked).toBeGreaterThan(250);
     expect(missing).toEqual([]);
+    expect(extra).toEqual([]);
   });
 });
 

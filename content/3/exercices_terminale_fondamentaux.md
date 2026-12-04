@@ -594,15 +594,6 @@ La suite de Fibonacci vaut `F(0) = 0`, `F(1) = 1` et `F(n) = F(n - 1) + F(n - 2)
 
 Écrire une fonction récursive `fib(n, memo)` qui garde dans le dictionnaire `memo` les valeurs déjà calculées. Elle s'appelle `fib(n, {})` et doit calculer `fib(300, {})` instantanément.
 
-<PostIt>
-
-- `n in memo` : la valeur est-elle déjà calculée ?
-- `memo[n] = valeur` : enregistre un résultat
-- le même dictionnaire `memo` est passé à chaque appel récursif
-- cas de base : `F(0)` et `F(1)`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -670,15 +661,6 @@ Pour calculer `xⁿ` avec peu de multiplications, on utilise : `xⁿ = (x^(n/2))
 
 Écrire une fonction récursive `puissance_rapide(x, n)` qui applique cette idée. Elle doit calculer `3^100000` en un instant.
 
-<PostIt>
-
-- `n // 2` : moitié entière ; `n % 2 == 0` : `n` est pair
-- ranger le résultat d'un appel dans une variable évite de le calculer deux fois
-- `y * y` : le carré de `y`
-- cas de base : `n == 0`
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -743,15 +725,6 @@ assert _recursive("puissance_rapide"), "puissance_rapide est récursive : elle s
 Écrire deux fonctions récursives sur les arbres binaires :
 - `hauteur(arbre)` : 0 pour l'arbre vide, 1 pour une feuille, et en général 1 plus la plus grande hauteur des sous-arbres ;
 - `prefixe(arbre)` : la liste des valeurs en parcours **préfixe** (le nœud, puis le sous-arbre gauche, puis le droit).
-
-<PostIt>
-
-- arbre vide : `None` ; un nœud : `(valeur, gauche, droit)`
-- `max(a, b)` : la plus grande de deux valeurs
-- `liste1 + liste2` : concaténation de listes
-- préfixe : le nœud d'abord, puis gauche, puis droit
-
-</PostIt>
 
 <Indices>
 <Indice>
@@ -828,15 +801,6 @@ assert _recursive("prefixe"), "prefixe est récursive : elle s'appelle elle-mêm
 ### Parcours en profondeur
 
 Écrire une fonction `profondeur(graphe, depart)` qui renvoie la liste des sommets atteignables depuis `depart`, dans l'ordre d'un **parcours en profondeur** récursif : visiter un sommet, puis visiter récursivement chacun de ses voisins non encore visités, dans l'ordre de la liste des voisins.
-
-<PostIt>
-
-- graphe : dictionnaire `{sommet: [voisins]}` ; `graphe[s]` : voisins de `s`
-- une fonction peut être définie dans une autre et lire ses variables
-- `liste.append(s)` : marque un sommet comme visité
-- `v not in liste` : sommet pas encore visité
-
-</PostIt>
 
 <Indices>
 <Indice>

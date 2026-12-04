@@ -395,15 +395,6 @@ audience: public
 
       Créer la classe `Blockchain`. Son constructeur crée l'attribut `chain`, une liste qui contient un seul bloc : indice `0`, horodatage `time.time()`, données `"Genesis Block"`, `previous_hash` `"0"`.
 
-      <PostIt>
-
-      - un attribut peut contenir une liste : `self.chain = [...]`
-      - `[objet]` : liste d'un seul élément
-      - `NomClasse(a, b, c, d)` : appelle le constructeur
-      - `time.time()` : horodatage actuel
-
-      </PostIt>
-
       <Correction>
       ```python
       class Blockchain:
@@ -459,15 +450,6 @@ audience: public
       1.  Récupérer le dernier bloc de la liste `self.chain` (le « parent »).
       2.  Créer un nouvel objet `Block` avec : indice du parent + 1, `time.time()`, `new_data`, hash du parent.
       3.  Ajouter ce nouveau bloc à la liste `self.chain`.
-
-      <PostIt>
-
-      - `liste[-1]` : dernier élément
-      - `objet.attribut` : lit un attribut d'un autre objet
-      - `liste.append(x)` : ajoute à la fin
-      - `self.chain` : la liste rangée dans l'objet
-
-      </PostIt>
 
       <Correction>
       ```python
@@ -533,15 +515,6 @@ audience: public
       2.  Ajouter 3 blocs avec des transactions fictives (`"A envoie à B"`, `"B envoie à C"`…).
       3.  Parcourir la liste `chain` avec une boucle et afficher chaque bloc.
       4.  Vérifier visuellement que le `Prev` du bloc N correspond au `Hash` du bloc N-1.
-
-      <PostIt>
-
-      - `variable = NomClasse()` : crée un objet
-      - `objet.methode(arg)` : appelle une méthode
-      - `for bloc in liste:` : parcourt les éléments
-      - `print(bloc)` utilise la méthode `__str__`
-
-      </PostIt>
 
       <Correction>
       ```python

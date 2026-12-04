@@ -518,15 +518,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
 
     **Afficher toutes les colonnes de toutes les voitures, triées par prix croissant.**
 
-    <PostIt>
-
-    - `ORDER BY colonne` : trie le résultat, croissant par défaut
-    - `ORDER BY colonne DESC` : décroissant
-    - `ORDER BY` se place à la fin de la requête
-    - `*` : toutes les colonnes
-
-    </PostIt>
-
     <Correction>
     ```sql
     SELECT * FROM Voitures ORDER BY prix;
@@ -546,15 +537,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
     Table `Voitures(id, marque, modele, couleur, annee, prix, kilometrage)`.
 
     **Afficher le modèle et le prix de toutes les voitures de marque `'Renault'`.**
-
-    <PostIt>
-
-    - `SELECT col1, col2 FROM table WHERE ...;`
-    - filtre sur un texte : `colonne = 'valeur'`
-    - `SELECT` : les colonnes affichées ; `WHERE` : les lignes gardées
-    - les apostrophes entourent les textes
-
-    </PostIt>
 
     <Correction>
     ```sql
@@ -576,15 +558,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
 
     **Afficher toutes les colonnes des voitures fabriquées à partir de 2017 (inclus) et dont le prix est inférieur à 20 000 €.**
 
-    <PostIt>
-
-    - `AND` : les deux conditions doivent être vraies
-    - `>=` : borne incluse ; `<` : borne exclue
-    - un nombre s'écrit sans espace ni symbole : `20000`
-    - une seule clause `WHERE`, les conditions reliées par `AND`
-
-    </PostIt>
-
     <Correction>
     ```sql
     SELECT * FROM Voitures WHERE annee >= 2017 AND prix < 20000;
@@ -604,15 +577,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
     Table `Voitures(id, marque, modele, couleur, annee, prix, kilometrage)`.
 
     **Afficher la liste des couleurs présentes en stock, sans doublon.**
-
-    <PostIt>
-
-    - `SELECT DISTINCT colonne FROM table;` : chaque valeur une seule fois
-    - `DISTINCT` se place juste après `SELECT`
-    - seule la colonne demandée est affichée
-    - sans `DISTINCT`, les répétitions apparaissent
-
-    </PostIt>
 
     <Correction>
     ```sql
@@ -634,15 +598,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
 
     **Afficher toutes les colonnes des voitures ayant moins de 50 000 km, triées par kilométrage croissant.**
 
-    <PostIt>
-
-    - ordre des clauses : `SELECT` … `FROM` … `WHERE` … `ORDER BY` …
-    - `<` : strictement inférieur
-    - `ORDER BY colonne` : croissant par défaut
-    - un nombre s'écrit sans espace : `50000`
-
-    </PostIt>
-
     <Correction>
     ```sql
     SELECT * FROM Voitures WHERE kilometrage < 50000 ORDER BY kilometrage;
@@ -662,15 +617,6 @@ Chaque exercice s'écrit dans l'éditeur SQL. La base de l'exercice y est déjà
     Table `Voitures(id, marque, modele, couleur, annee, prix, kilometrage)`.
 
     **Afficher toutes les colonnes des voitures qui ne sont pas de couleur `'Blanc'`.**
-
-    <PostIt>
-
-    - `<>` (ou `!=`) : différent de
-    - `NOT` inverse une condition : `NOT (col = 'x')`
-    - les textes entre apostrophes, majuscules comprises
-    - `*` : toutes les colonnes
-
-    </PostIt>
 
     <Correction>
     ```sql

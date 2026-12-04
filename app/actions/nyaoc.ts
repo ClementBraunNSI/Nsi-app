@@ -10,6 +10,8 @@ import { everyTestPassed, unexpectedRunReport } from '@/lib/python-check';
 import { runPythonCheck } from '@/lib/run-exercise-check';
 import {
   dayOpensAt,
+  NYAOC_LABELS,
+  NYAOC_NIVEAUX,
   parseDay,
   parseNiveau,
   parseNyaocImport,
@@ -331,6 +333,27 @@ export async function importNyaocEdition(json: string): Promise<Result<{ year: n
   const { edition } = parsed;
 
   const supabase = await createClient();
+  // Les jours arrivent par vagues : chaque import remplace tous les jours, mais garde l'avancement (nyaoc_inputs).
+  // Un jour déjà commencé par un élève doit rester dans le fichier, sinon il disparaîtrait de son écran.
+  const { data: previous } = await supabase.from('nyaoc_editions').select('id').eq('year', edition.year).maybeSingle();
+  if (previous) {
+    const { data: started } = await supabase.from('nyaoc_inputs').select('niveau, day').eq('edition_id', previous.id);
+    const kept = new Set(edition.days.map((day) => `${day.niveau}-${day.day}`));
+    const missing = [...new Set((started ?? []).map((row) => `${row.niveau}-${row.day}`))]
+      .filter((key) => !kept.has(key))
+      .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+    if (missing.length) {
+      return {
+        ok: false,
+        error: 'Fichier refusé : des élèves ont déjà commencé des jours absents du fichier.',
+        errors: missing.map((key) => {
+          const [niveau, day] = key.split('-');
+          return `Jour ${day} (${niveau}) : à garder dans le fichier pour ne pas retirer leur avancement de leur écran.`;
+        }),
+      };
+    }
+  }
+
   const { data: saved, error } = await supabase
     .from('nyaoc_editions')
     .upsert(
@@ -357,6 +380,85 @@ export async function importNyaocEdition(json: string): Promise<Result<{ year: n
   if (insertError) return fail('Enregistrement des jours impossible.');
   revalidatePath('/admin/nouvel-an');
   return { ok: true, year: edition.year, days: edition.days.length };
+}
+
+export type NyaocEditorDay = { day: number; niveau: NyaocNiveau; title: string; statement: string };
+
+/** Énoncés de l'édition en cours, pour les modifier depuis l'admin. */
+export async function getNyaocEditorDays(): Promise<NyaocEditorDay[]> {
+  const auth = await getAuthContext();
+  if (!auth.isElevated) return [];
+  const supabase = await createClient();
+  const { data: edition } = await supabase.from('nyaoc_editions').select('id').eq('year', currentYear()).maybeSingle();
+  if (!edition) return [];
+  const { data } = await supabase.from('nyaoc_days').select('day, niveau, title, statement').eq('edition_id', edition.id).order('day');
+  return (data ?? []).flatMap((row) => {
+    const niveau = parseNiveau(row.niveau);
+    return niveau ? [{ day: row.day as number, niveau, title: row.title as string, statement: row.statement as string }] : [];
+  });
+}
+
+/**
+ * Ajout ou modification d'un jour depuis l'admin : titre et énoncés markdown. Une version laissée vide n'est pas touchée ;
+ * les tests déjà enregistrés pour ce jour sont gardés. Prévient si le générateur ne connaît pas encore ce jour.
+ */
+export async function saveNyaocDay(input: { day: number; title: string; premiere: string; terminale: string }): Promise<Result<{ saved: NyaocNiveau[]; warnings: string[] }>> {
+  const auth = await getAuthContext();
+  if (!auth.isElevated) return fail(NOT_ALLOWED);
+  const day = parseDay(input?.day);
+  const title = String(input?.title ?? '').trim();
+  if (!day) return fail('Numéro de jour invalide (1 à 31).');
+  if (!title || title.length > 200) return fail('Titre absent ou trop long (200 caractères au plus).');
+  const statements: Record<NyaocNiveau, string> = { premiere: String(input?.premiere ?? ''), terminale: String(input?.terminale ?? '') };
+  const niveaux = NYAOC_NIVEAUX.filter((niveau) => statements[niveau].trim());
+  if (niveaux.length === 0) return fail('Écris au moins un des deux énoncés.');
+  if (niveaux.some((niveau) => statements[niveau].length > 60000)) return fail('Énoncé trop long (60 000 caractères au plus).');
+
+  const supabase = await createClient();
+  const { data: edition } = await supabase.from('nyaoc_editions').select('id, engine').eq('year', currentYear()).maybeSingle();
+  if (!edition) return fail("Aucune édition cette année : importe d'abord un fichier.");
+  const { error } = await supabase
+    .from('nyaoc_days')
+    .upsert(
+      niveaux.map((niveau) => ({ edition_id: edition.id, day, niveau, title, statement: statements[niveau] })),
+      { onConflict: 'edition_id,day,niveau' },
+    );
+  if (error) return fail("Enregistrement de l'énoncé impossible.");
+  await supabase.from('nyaoc_editions').update({ updated_at: new Date().toISOString() }).eq('id', edition.id);
+
+  const warnings: string[] = [];
+  for (const niveau of niveaux) {
+    const preview = await generateNyaocInput(edition.engine as NyaocEngine, niveau, day, TEACHER_SEED);
+    if (!preview) {
+      warnings.push(
+        `${NYAOC_LABELS[niveau]} : le générateur ne connaît pas encore le jour ${day}. L'énoncé s'affiche, mais « Vérifier » restera indisponible tant que le moteur (JSON) n'a pas ce jour.`,
+      );
+    }
+  }
+  revalidatePath('/admin/nouvel-an');
+  revalidatePath('/nouvel-an');
+  return { ok: true, saved: niveaux, warnings };
+}
+
+/** Édition en cours au format du fichier d'import (edition_site.json), avec les jours ajoutés depuis l'admin. */
+export async function exportNyaocEdition(): Promise<Result<{ year: number; json: string }>> {
+  const auth = await getAuthContext();
+  if (!auth.isElevated) return fail(NOT_ALLOWED);
+  const supabase = await createClient();
+  const { data: edition } = await supabase
+    .from('nyaoc_editions')
+    .select('id, year, title, intro, starter, engine')
+    .eq('year', currentYear())
+    .maybeSingle();
+  if (!edition) return fail('Aucune édition cette année.');
+  const { data: days } = await supabase
+    .from('nyaoc_days')
+    .select('day, niveau, title, statement, tests')
+    .eq('edition_id', edition.id)
+    .order('niveau')
+    .order('day');
+  const file = { year: edition.year, title: edition.title, intro: edition.intro, starter: edition.starter, engine: edition.engine, days: days ?? [] };
+  return { ok: true, year: edition.year, json: `${JSON.stringify(file, null, 2)}\n` };
 }
 
 export type NyaocProgress = {

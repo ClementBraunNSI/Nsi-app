@@ -525,15 +525,6 @@ assert distance_n((1,), (4,)) == 3 and distance_n((), ()) == 0, "Dimensions 1 et
 
 Écrire une fonction `knn(donnees, cible, k)` qui renvoie la classe attribuée à `cible` par l'algorithme des `k` plus proches voisins. En cas d'égalité des votes, la première classe dans l'ordre alphabétique l'emporte.
 
-<PostIt>
-
-- plusieurs fonctions peuvent s'écrire dans le même programme, puis s'appeler
-- `sorted(liste, key=lambda p: ...)` : trie selon une valeur calculée
-- `liste[:k]` : les `k` premiers
-- `d.get(cle, 0) + 1` : compter des votes
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -599,15 +590,6 @@ Ici, les éléments connus sont des tuples `(x, y, valeur)`. Écrire une fonctio
 
 Exemple d'usage : estimer le prix d'un appartement d'après ceux qui lui ressemblent.
 
-<PostIt>
-
-- `sorted(liste, key=lambda p: ...)[:k]` : les `k` premiers après tri
-- `p[2]` : la valeur numérique d'un élément `(x, y, valeur)`
-- `sum(liste)` : somme ; `len(liste)` : nombre d'éléments
-- `round(x, 2)` : arrondi au centième
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -664,15 +646,6 @@ Pour évaluer un classifieur, on compare ses prédictions aux vraies classes.
 
 Écrire une fonction `taux_reussite(predictions, verites)` qui renvoie la proportion de prédictions justes (entre 0 et 1), arrondie au centième. Les deux listes ont la même longueur, non nulle.
 
-<PostIt>
-
-- `range(len(liste))` : parcourt deux listes de même longueur avec le même indice
-- `a[i] == b[i]` : compare les éléments de même position
-- une proportion : nombre de cas favorables / nombre total
-- `round(x, 2)` : arrondi au centième
-
-</PostIt>
-
 <Indices>
 <Indice>
 
@@ -725,15 +698,6 @@ assert taux_reussite(["A"], ["A"]) == 1 and taux_reussite(["A", "A"], ["B", "B"]
 Dans un vote **pondéré**, un voisin proche pèse plus lourd qu'un voisin éloigné : chaque voisin vote avec un poids `1 / distance`.
 
 Écrire une fonction `vote_pondere(voisins)` qui reçoit une liste de tuples `(distance, classe)` et renvoie la classe de plus grand poids total. Si un voisin est à distance 0, sa classe l'emporte directement.
-
-<PostIt>
-
-- `for d, c in voisins:` : déplie chaque tuple
-- `d.get(cle, 0) + x` : ajoute `x` au total d'une clé
-- `1 / d` provoque une erreur si `d` vaut 0
-- `return` dans la boucle l'arrête aussitôt
-
-</PostIt>
 
 <Indices>
 <Indice>

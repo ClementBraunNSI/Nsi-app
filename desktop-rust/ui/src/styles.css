@@ -993,6 +993,171 @@ kbd {
   background: color-mix(in srgb, var(--accent) 7%, transparent);
 }
 
+/* Énoncé découpé comme dans l'éditeur du site : pense-bêtes à droite, replis, indices un par un. */
+.statement-layout.has-postits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 34%);
+  gap: 18px;
+  align-items: start;
+}
+
+.postits {
+  display: grid;
+  gap: 12px;
+}
+
+.postit {
+  padding: 10px 12px;
+  background: #fde68a;
+  color: #2b2006;
+  font-size: 13.5px;
+  line-height: 1.45;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  transform: rotate(0.8deg);
+}
+
+.postit:nth-child(even) {
+  transform: rotate(-0.8deg);
+}
+
+.postit > :first-child {
+  margin-top: 0;
+}
+
+.postit > :last-child {
+  margin-bottom: 0;
+}
+
+.statement .postit code {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.statement .postit pre {
+  background: rgba(0, 0, 0, 0.08);
+  color: inherit;
+  border-left-color: #b45309;
+  padding: 8px 10px;
+}
+
+.fold {
+  margin-top: 16px;
+  border: 1px solid var(--line-strong);
+}
+
+.fold.is-hint {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+
+.fold-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  text-align: left;
+}
+
+.fold-toggle > span:first-of-type {
+  flex: 1;
+}
+
+.fold-chevron {
+  display: inline-flex;
+  transition: transform 0.15s ease;
+}
+
+.fold-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.fold-body {
+  padding: 4px 14px 10px;
+}
+
+.hints {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.hint-step {
+  padding: 8px 12px;
+  border-left: 3px solid var(--warn);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}
+
+.hint-step.is-pseudo {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.hint-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint-step > div > :last-child {
+  margin-bottom: 0;
+}
+
+.hint-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Réponse écrite (exercice sans éditeur) : à la place de l'éditeur et de la console. */
+.written {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--bg-2);
+}
+
+.written-body {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto;
+  gap: 12px;
+  padding: 16px;
+}
+
+.written-input {
+  min-height: 200px;
+  resize: none;
+  padding: 12px 14px;
+  font-family: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+}
+
+.written-input:focus-visible {
+  border-color: var(--accent);
+}
+
+.written-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pill-warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+}
+
 .workbench {
   min-height: 0;
   display: grid;

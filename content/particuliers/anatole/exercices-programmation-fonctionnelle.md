@@ -306,15 +306,6 @@ assert produit([-2, 5]) == -10
     doubles_des_pairs([])
     ```
 
-    <PostIt>
-
-    - le résultat de `filter` peut être passé directement à `map`
-    - `map(f, filter(g, liste))` : filtre, puis transforme
-    - `list(...)` : convertit le résultat final en liste
-    - `n % 2 == 0` : `n` est pair
-
-    </PostIt>
-
     <Correction>
     ```python
     def doubles_des_pairs(nombres):
@@ -348,15 +339,6 @@ assert doubles_des_pairs([]) == []
     longueurs_au_dessus(mots, 3)
     longueurs_au_dessus([], 0)
     ```
-
-    <PostIt>
-
-    - `filter(lambda mot: condition, mots)` : garde certains mots
-    - `len(mot)` : longueur d'un mot
-    - `map(len, ...)` : longueurs de tous les éléments
-    - `>` : strictement supérieur
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -393,15 +375,6 @@ assert longueurs_au_dessus([], 0) == []
     somme_positifs(nombres)
     somme_positifs([])
     ```
-
-    <PostIt>
-
-    - `filter` puis `reduce` : garder, puis combiner
-    - `reduce(f, iterable, 0)` : la valeur de départ couvre le cas sans élément
-    - `lambda acc, x: ...` : accumulateur puis élément
-    - `from functools import reduce`
-
-    </PostIt>
 
     <Correction>
     ```python

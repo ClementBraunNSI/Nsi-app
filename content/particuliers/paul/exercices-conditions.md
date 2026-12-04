@@ -359,15 +359,6 @@ for h, attendu in [("15", "moissonner"), ("16", "attendre"), ("22", "attendre"),
 
     Toutes les boîtes sont pleines quand il ne reste aucun œuf après le partage par 6. Reprendre le reste `%` de la fiche précédente : `48 % 6` vaut `0`, mais `50 % 6` vaut `2`.
 
-    <PostIt>
-
-    - `a % b` : ce qui reste après le partage de `a` en paquets de `b`
-    - « aucun œuf ne reste » : `oeufs % 6 == 0`
-    - `==` pour comparer, pas `=`
-    - pas d'accent ni de `œ` dans un nom de variable : `oeufs`
-
-    </PostIt>
-
     <Correction>
     ```python
     oeufs = int(input("Nombre d'œufs ramassés ? "))
@@ -479,15 +470,6 @@ for t, attendu in [("32", "aérer"), ("20", "ne rien faire"), ("10", "ne rien fa
 
     Grâce à l'ordre des tests, chaque `elif` n'a besoin que d'une seule comparaison : si Python arrive au deuxième test, il sait déjà que l'œuf pèse au moins 53 g.
 
-    <PostIt>
-
-    - tester du plus petit au plus grand : `< 53`, puis `< 63`, puis `< 73`
-    - Python s'arrête au premier test vrai
-    - le dernier cas (`"XL"`) se traite avec `else`
-    - `if` … `elif` … `elif` … `else`
-
-    </PostIt>
-
     <Correction>
     ```python
     poids = int(input("Poids de l'œuf (en g) ? "))
@@ -526,15 +508,6 @@ for p, attendu in [("45", "S"), ("52", "S"), ("53", "M"), ("62", "M"), ("63", "L
     **Afficher `sol`. Si le sol est acide, afficher en plus `Prévoir un chaulage.` (un apport de chaux fait remonter le pH).**
 
     Le pH est un nombre à virgule : le lire avec `float(input(...))` et non `int(...)`.
-
-    <PostIt>
-
-    - `float(input(...))` : lit un nombre à virgule (`6.8`)
-    - au clavier aussi, la virgule s'écrit avec un point : `6.8`
-    - un bloc décalé peut contenir plusieurs instructions
-    - « inclus » : la comparaison utilise `<=`
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -608,15 +581,6 @@ Le mot `not` (« non ») inverse une condition : `not pluie == "oui"` est vrai q
     à l'étable
     ```
 
-    <PostIt>
-
-    - `condition1 and condition2` : vrai si les deux sont vraies
-    - chaque côté du `and` est une comparaison complète
-    - « au moins » : `>=`
-    - deux `input`, dans l'ordre : température, puis herbe
-
-    </PostIt>
-
     <Correction>
     ```python
     temperature = int(input("Température ? "))
@@ -653,15 +617,6 @@ assert "and" in PROGRAMME, "Utiliser and pour combiner les deux conditions."
     Pluie prévue (oui/non) ? oui
     interdit
     ```
-
-    <PostIt>
-
-    - `condition1 or condition2` : vrai si au moins une est vraie
-    - « dépasse 19 » : strictement supérieur, `> 19`
-    - la réponse sur la pluie est un texte : pas de `int(...)`
-    - comparer avec `pluie == "oui"`
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -707,15 +662,6 @@ assert "or" in PROGRAMME, "Utiliser or pour combiner les deux conditions."
     Prix à payer : 13.2
     ```
 
-    <PostIt>
-
-    - d'abord choisir le tarif avec `if` / `elif` / `else`
-    - ensuite, après les conditions, calculer `prix = quantite * tarif`
-    - `float(input(...))` : la quantité peut être à virgule
-    - les prix s'écrivent avec un point : `2.50`
-
-    </PostIt>
-
     <Correction>
     ```python
     quantite = float(input("Quantité de pommes (en kg) ? "))
@@ -759,15 +705,6 @@ for q, t, p in [("3", 2.50, 7.5), ("4.9", 2.50, 12.25), ("5", 2.20, 11.0), ("9.5
     **Afficher `decision`.**
 
     Avant d'écrire le code, se demander dans quel ordre tester les cas : s'il pleut, la décision est toujours la même, quelle que soit l'humidité.
-
-    <PostIt>
-
-    - `and` et `elif` peuvent s'utiliser ensemble
-    - Python s'arrête au premier test vrai : l'ordre des tests compte
-    - deux `input` : humidité (entier), puis pluie (texte)
-    - essayer les 4 cas à la main avec **Exécuter** avant de vérifier
-
-    </PostIt>
 
     <Correction>
     ```python

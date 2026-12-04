@@ -334,15 +334,6 @@ assert abs(recette - 360) < 0.001, "800 litres à 0.45 euro font 360 euros."
 
     Penser aux espaces et à la virgule : ils font partie des textes entre guillemets.
 
-    <PostIt>
-
-    - `"a" + "b"` : colle deux textes → `"ab"`
-    - les espaces et la ponctuation font partie des textes entre guillemets
-    - les variables se placent entre les morceaux, sans guillemets
-    - `print(etiquette)` : affiche le texte construit
-
-    </PostIt>
-
     <Correction>
     ```python
     nom = "Marguerite"
@@ -366,15 +357,6 @@ assert etiquette == "Vache Marguerite, numéro FR4512", "Le texte attendu est : 
     **Créer `vaches` qui vaut `45`, puis construire dans `phrase` le texte `"La ferme compte 45 vaches."` à partir de la variable `vaches`. Afficher `phrase`.**
 
     Un nombre ne se colle pas directement à un texte : le transformer d'abord avec `str(vaches)`.
-
-    <PostIt>
-
-    - `str(45)` → `"45"` : un nombre transformé en texte
-    - `"texte" + 45` provoque une erreur
-    - `"a" + "b"` : colle deux textes
-    - le point final fait partie du texte : `" vaches."`
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -402,15 +384,6 @@ assert phrase == "La ferme compte 45 vaches.", "Le texte attendu est : La ferme 
     - **`lettres` : le nombre de lettres de la race, avec `len`.**
 
     **Afficher `panneau` puis `lettres`.**
-
-    <PostIt>
-
-    - `texte.upper()` : le texte en majuscules
-    - `len(texte)` : nombre de caractères
-    - `upper` s'écrit après un point ; `len` entoure le texte de parenthèses
-    - `print(a)` puis `print(b)` : deux lignes
-
-    </PostIt>
 
     <Correction>
     ```python
@@ -539,15 +512,6 @@ Avec le bouton **Exécuter**, une fenêtre pose chaque question et il suffit d'y
     Litres par vache : 20.0
     ```
 
-    <PostIt>
-
-    - `input(...)` renvoie un texte, même si des chiffres sont tapés
-    - `int(texte)` : transforme le texte en entier
-    - `int(input("Question ? "))` : lit directement un entier
-    - `/` : division, résultat à virgule
-
-    </PostIt>
-
     <Correction>
     ```python
     litres = int(input("Litres traits aujourd'hui ? "))
@@ -580,15 +544,6 @@ Avec le bouton **Exécuter**, une fenêtre pose chaque question et il suffit d'y
     Bidons pleins : 31
     Litres restants : 10
     ```
-
-    <PostIt>
-
-    - `int(input(...))` : lit un entier
-    - `//` : nombre de parts complètes ; `%` : ce qui reste
-    - `print("texte :", valeur)` : une ligne par résultat
-    - un calcul peut se faire directement dans le `print`
-
-    </PostIt>
 
     <Correction>
     ```python
