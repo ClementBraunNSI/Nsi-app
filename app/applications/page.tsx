@@ -25,6 +25,7 @@ type Application = {
   name: string;
   kind: string;
   access: string;
+  /** Fichiers de l'icône sans la largeur ni l'extension : scripts/icones-applications.mjs les produit. */
   icon: string;
   /** Version écrite dans le dépôt : sert quand GitHub ne répond pas. */
   version: string;
@@ -39,7 +40,7 @@ const APPLICATIONS: Application[] = [
     name: 'La tanière du code',
     kind: 'Exercices de Python',
     access: 'Avec le compte du site',
-    icon: '/images/applications/taniere-du-code.png',
+    icon: '/images/applications/taniere-du-code',
     version: taniereConfig.version,
     description:
       "Les exercices du site dans une application pensée comme un lanceur de jeu : la prochaine mission dès l'accueil, le parcours par chapitres, une arène pour coder et la collection de badges.",
@@ -56,7 +57,7 @@ const APPLICATIONS: Application[] = [
     name: 'Plume',
     kind: 'Écrire en Markdown',
     access: 'Sans compte',
-    icon: '/images/applications/plume.png',
+    icon: '/images/applications/plume',
     version: plumeConfig.version,
     description:
       "Le texte s'écrit à gauche en Markdown, le rendu s'affiche à droite au fil de la frappe. Pour le README d'un projet, des notes de cours ou un prompt bien construit.",
@@ -73,7 +74,7 @@ const APPLICATIONS: Application[] = [
     name: 'Pelage',
     kind: 'Créer une page web',
     access: 'Sans compte',
-    icon: '/images/applications/pelage.png',
+    icon: '/images/applications/pelage',
     version: pelageConfig.version,
     description:
       "Le HTML et le CSS s'écrivent à gauche, la page s'affiche à droite au fil de la frappe. Le HTML donne la structure de la page, le CSS lui donne son pelage.",
@@ -89,7 +90,7 @@ const APPLICATIONS: Application[] = [
     name: 'Terrier',
     kind: 'Simuler un réseau',
     access: 'Sans compte',
-    icon: '/images/applications/terrier.png',
+    icon: '/images/applications/terrier',
     version: terrierConfig.version,
     description:
       "Un réseau se construit sur le plan avec des ordinateurs, des switchs et des routeurs, puis prend vie en simulation. Dans la lignée de Filius, pour voir les paquets circuler d'une machine à l'autre.",
