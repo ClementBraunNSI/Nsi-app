@@ -1,12 +1,11 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import { AppWindow, Check } from 'lucide-react';
-import { DesktopDownloads } from '@/components/apps/DesktopDownloads';
+import { AppWindow } from 'lucide-react';
 import { expectedDesktopRelease, latestDesktopRelease, type DesktopAppId } from '@/lib/desktop-release';
 import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
 import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
 import terrierConfig from '@/desktop-rust/terrier/src-tauri/tauri.conf.json';
+import { ApplicationsDock } from './ApplicationsDock';
 import styles from './applications.module.css';
 
 export const metadata: Metadata = {
@@ -146,46 +145,13 @@ export default async function ApplicationsPage() {
           </p>
         </div>
 
-        <div className={styles.list}>
-          {APPLICATIONS.map((app, index) => {
-            const release = releases[index];
-            const date = publishedOn(release.publishedAt);
-            return (
-              <article key={app.id} id={app.id} className={styles.app} aria-labelledby={`${app.id}-nom`}>
-                <Image src={app.icon} alt="" width={96} height={96} className={styles.icon} />
-                <div className="min-w-0">
-                  <p className={styles.kind}>{app.kind}</p>
-                  <h2 id={`${app.id}-nom`} className={styles.name}>
-                    {app.name}
-                  </h2>
-                  <p className={styles.meta}>
-                    <span className={styles.version}>Version {release.version}</span>
-                    {date ? <span>publiée le {date}</span> : null}
-                    <span className={styles.access}>{app.access}</span>
-                  </p>
-                  <p className={styles.text}>{app.description}</p>
-                  <ul className={styles.points}>
-                    {app.points.map((point) => (
-                      <li key={point}>
-                        <Check size={16} aria-hidden />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {app.note ? <p className={styles.note}>{app.note}</p> : null}
-                </div>
-
-                <div className={styles.downloads}>
-                  <DesktopDownloads release={release} name={app.name}>
-                    <a href={release.pageUrl} target="_blank" rel="noreferrer">
-                      Détails de la version {release.version}
-                    </a>
-                  </DesktopDownloads>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <ApplicationsDock
+          apps={APPLICATIONS.map((app, index) => ({
+            ...app,
+            release: releases[index],
+            date: publishedOn(releases[index].publishedAt),
+          }))}
+        />
       </div>
     </div>
   );
