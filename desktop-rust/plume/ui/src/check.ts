@@ -1,7 +1,10 @@
 // Vérification des défis : la structure du Markdown écrit est comparée à celle du document attendu (titres, listes,
 // mises en forme, liens…), sans exiger les mêmes caractères (« * » ou « _ », « - » ou « * », espaces en trop).
-// Le premier écart trouvé est expliqué avec la syntaxe à utiliser.
+// Le premier écart trouvé est expliqué avec la syntaxe à utiliser. Les formules se comparent sans leurs espaces, les
+// schémas ligne par ligne.
 import { marked, type Token, type Tokens } from 'marked';
+import './extensions';
+import type { JetonFormule } from './extensions';
 
 type Inline =
   | { t: 'text'; v: string }
@@ -9,6 +12,7 @@ type Inline =
   | { t: 'code'; v: string }
   | { t: 'link'; href: string; c: Inline[] }
   | { t: 'image'; src: string; alt: string }
+  | { t: 'math'; v: string; centree: boolean }
   | { t: 'br' };
 
 type Item = { task: boolean; checked: boolean; b: Block[] };
@@ -21,6 +25,7 @@ type Block =
   | { t: 'quote'; b: Block[] }
   | { t: 'table'; head: Inline[][]; rows: Inline[][][] }
   | { t: 'hr' }
+  | { t: 'math'; v: string }
   | { t: 'html'; v: string };
 
 export type Verdict = { ok: true } | { ok: false; message: string };
@@ -29,6 +34,9 @@ export type Verdict = { ok: true } | { ok: false; message: string };
 function propre(texte: string): string {
   return texte.replace(/[  ]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 }
+
+/** Une formule sans ses espaces ni accolades autour d'un seul caractère : « x^{2} + 1 » et « x^2+1 » se valent. */
+const formuleNormalisee = (tex: string) => tex.replace(/\s+/g, '').replace(/([\^_])\{([^{}\\])\}/g, '$1$2');
 
 function enLigne(tokens: Token[] | undefined, brut = ''): Inline[] {
   if (!tokens) return brut ? [{ t: 'text', v: brut }] : [];
@@ -61,6 +69,11 @@ function enLigne(tokens: Token[] | undefined, brut = ''): Inline[] {
       case 'br':
         sortie.push({ t: 'br' });
         break;
+      case 'formule': {
+        const formule = token as unknown as JetonFormule;
+        sortie.push({ t: 'math', v: formuleNormalisee(formule.tex), centree: formule.centree });
+        break;
+      }
       case 'checkbox':
         break;
       case 'text': {
@@ -124,6 +137,9 @@ function blocs(tokens: Token[]): Block[] {
       case 'hr':
         sortie.push({ t: 'hr' });
         break;
+      case 'formuleCentree':
+        sortie.push({ t: 'math', v: formuleNormalisee((token as unknown as { tex: string }).tex) });
+        break;
       case 'html':
         sortie.push({ t: 'html', v: propre((token as Tokens.HTML).text) });
         break;
@@ -135,7 +151,7 @@ function blocs(tokens: Token[]): Block[] {
 }
 
 export function structure(markdown: string): Block[] {
-  return blocs(marked.lexer(markdown.replace(/\r\n/g, '\n'), { gfm: true }));
+  return blocs(marked.lexer(markdown.replace(/\r\n/g, '\n'), { ...marked.defaults, gfm: true }));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -151,6 +167,8 @@ function texteSeul(inline: Inline[]): string {
             return morceau.v;
           case 'image':
             return morceau.alt;
+          case 'math':
+            return '[formule]';
           case 'br':
             return ' ';
           default:
@@ -161,7 +179,7 @@ function texteSeul(inline: Inline[]): string {
   );
 }
 
-type Forme = { genre: 'strong' | 'em' | 'del' | 'code' | 'link' | 'image'; texte: string; cible?: string };
+type Forme = { genre: 'strong' | 'em' | 'del' | 'code' | 'link' | 'image' | 'math'; texte: string; cible?: string };
 
 function formes(inline: Inline[], sortie: Forme[] = []): Forme[] {
   for (const morceau of inline) {
@@ -173,6 +191,7 @@ function formes(inline: Inline[], sortie: Forme[] = []): Forme[] {
       sortie.push({ genre: 'link', texte: texteSeul(morceau.c), cible: morceau.href });
       formes(morceau.c, sortie);
     } else if (morceau.t === 'image') sortie.push({ genre: 'image', texte: propre(morceau.alt), cible: morceau.src });
+    else if (morceau.t === 'math') sortie.push({ genre: 'math', texte: morceau.v, cible: morceau.centree ? 'centree' : '' });
   }
   return sortie;
 }
@@ -193,10 +212,13 @@ function formeAttendue(forme: Forme): string {
       return `« ${forme.texte} » doit être un lien vers ${forme.cible} : « [${forme.texte}](${forme.cible}) ».`;
     case 'image':
       return `Il manque l'image « ${forme.texte} » : « ![${forme.texte}](${forme.cible}) ».`;
+    case 'math':
+      return 'Une formule du texte ne correspond pas au rendu attendu : comparer les exposants (^), les indices (_), les fractions (\\frac{…}{…}) et les symboles.';
   }
 }
 
 function formeEnTrop(forme: Forme): string {
+  if (forme.genre === 'math') return 'Une formule du texte n’est pas attendue, ou ne correspond pas au rendu attendu.';
   const nom = { strong: 'en gras', em: 'en italique', del: 'barré', code: 'écrit comme du code', link: 'un lien', image: 'une image' }[forme.genre];
   return forme.genre === 'image' ? `L'image « ${forme.texte} » n'est pas attendue.` : `« ${forme.texte} » ne doit pas être ${nom}.`;
 }
@@ -217,6 +239,9 @@ function comparerEnLigne(attendu: Inline[], ecrit: Inline[], lieu: string): stri
     const presque = e.find((autre) => autre.genre === forme.genre && autre.texte === forme.texte);
     if (presque && forme.genre === 'link') return `Le lien « ${forme.texte} » doit mener à ${forme.cible}.`;
     if (presque && forme.genre === 'image') return `L'image « ${forme.texte} » doit avoir pour chemin ${forme.cible}.`;
+    if (presque && forme.genre === 'math') {
+      return forme.cible ? 'Cette formule doit être centrée sur sa ligne : l’entourer de « $$ ».' : 'Cette formule doit rester dans la phrase : l’entourer d’un seul « $ » de chaque côté.';
+    }
     const memeCible = e.find((autre) => autre.genre === forme.genre && forme.genre === 'image' && autre.cible === forme.cible);
     if (memeCible) return `Le texte alternatif de l'image doit être « ${forme.texte} » (entre les crochets).`;
     return formeAttendue(forme);
@@ -249,6 +274,8 @@ function decrire(bloc: Block): { nom: string; feminin: boolean } {
       return { nom: 'un tableau', feminin: false };
     case 'hr':
       return { nom: 'un séparateur (« --- »)', feminin: false };
+    case 'math':
+      return { nom: 'une formule centrée (« $$ … $$ »)', feminin: true };
     case 'html':
       return { nom: 'du HTML', feminin: false };
   }
@@ -275,6 +302,11 @@ function conseilParagraphe(attendu: Block, ecrit: Extract<Block, { t: 'paragraph
   if (attendu.t === 'quote') return 'Ce passage doit être une citation : commencer la ligne par « > ».';
   if (attendu.t === 'table') return 'Ce passage doit être un tableau : colonnes séparées par « | », et une ligne « | --- | --- | » sous la ligne d\'en-tête.';
   if (attendu.t === 'hr') return 'Il manque un séparateur : une ligne « --- », précédée d\'une ligne vide.';
+  if (attendu.t === 'math') {
+    return ecrit.c.some((morceau) => morceau.t === 'math')
+      ? 'Cette formule doit être centrée sur sa ligne : l’entourer de « $$ » (seule sur sa ligne).'
+      : 'Ce passage doit être une formule centrée : l’écrire entre deux « $$ ».';
+  }
   return null;
 }
 
@@ -343,6 +375,7 @@ function comparerBloc(attendu: Block, ecrit: Block, position: string): string | 
           ? `Le bloc de code doit être en ${attendu.lang}, pas en ${e.lang} : « \`\`\`${attendu.lang} ».`
           : `Le bloc de code doit indiquer son langage, juste après les accents graves : « \`\`\`${attendu.lang} ».`;
       }
+      if (attendu.lang === 'mermaid') return comparerSchemas(attendu.v, e.v);
       if (attendu.v !== e.v) return 'Le contenu du bloc de code ne correspond pas à celui attendu.';
       return null;
     }
@@ -370,9 +403,34 @@ function comparerBloc(attendu: Block, ecrit: Block, position: string): string | 
     }
     case 'hr':
       return null;
+    case 'math':
+      return attendu.v === (ecrit as typeof attendu).v
+        ? null
+        : 'La formule centrée ne correspond pas au rendu attendu : comparer les exposants (^), les indices (_), les fractions (\\frac{…}{…}) et les symboles.';
     case 'html':
       return attendu.v === (ecrit as typeof attendu).v ? null : 'Le HTML écrit ne correspond pas à celui attendu.';
   }
+}
+
+/** Lignes d'un schéma : `texte` pour les messages, `cle` (sans aucune espace) pour comparer. Lignes vides sautées. */
+const lignesSchema = (code: string) =>
+  code
+    .split('\n')
+    .map((ligne) => ligne.trim().replace(/\s+/g, ' ').replace(/;$/, ''))
+    .filter(Boolean)
+    .map((texte) => ({ texte, cle: texte.replace(/\s+/g, '') }));
+
+/** Schémas Mermaid : même type de schéma, puis mêmes lignes (dans n'importe quel ordre, sauf la première). */
+function comparerSchemas(attendu: string, ecrit: string): string | null {
+  const a = lignesSchema(attendu);
+  const e = lignesSchema(ecrit);
+  if (!e.length) return 'Le schéma est vide.';
+  if (a[0].cle !== e[0].cle) return `La première ligne du schéma doit donner son type : « ${a[0].texte} ».`;
+  const manquante = a.slice(1).find((ligne) => !e.some((autre) => autre.cle === ligne.cle));
+  if (manquante) return `Il manque une ligne au schéma : « ${manquante.texte} ».`;
+  const enTrop = e.slice(1).find((ligne) => !a.some((autre) => autre.cle === ligne.cle));
+  if (enTrop) return `La ligne « ${enTrop.texte} » du schéma n’est pas attendue.`;
+  return null;
 }
 
 function comparerBlocs(attendu: Block[], ecrit: Block[], cadre: string | null): string | null {

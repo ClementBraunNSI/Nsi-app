@@ -5,6 +5,7 @@ import { Apercu } from './apercu';
 import { verifier, type Verdict } from './check';
 import { AIDE_MEMOIRE, DEFIS, LECONS, MODELES, type Defi } from './content';
 import type { EditorHandle } from './editor';
+import { remarquesPlan, titres, type Titre } from './extensions';
 import {
   IconeCoche,
   IconeDefis,
@@ -12,13 +13,15 @@ import {
   IconeExporter,
   IconeFermer,
   IconeGuide,
+  IconeImprimer,
   IconeLune,
   IconeModeles,
   IconeNouveau,
   IconeOuvrir,
+  IconePlan,
   IconeSoleil,
 } from './icons';
-import { pageHtml, renderMarkdown, stats } from './render';
+import { stats } from './render';
 
 // L'éditeur (Monaco, l'essentiel du poids de l'interface) se charge à part, dès maintenant : la fenêtre montre
 // aussitôt le texte et son rendu, l'éditeur prend la place du texte un instant plus tard. Pas de `lazy` ni de
@@ -26,7 +29,7 @@ import { pageHtml, renderMarkdown, stats } from './render';
 const chargementEditeur = import('./editor');
 
 type Theme = 'clair' | 'sombre';
-type Tiroir = 'guide' | 'defis' | 'modeles' | null;
+type Tiroir = 'plan' | 'guide' | 'defis' | 'modeles' | null;
 type DefiEnCours = { id: string; texte: string; verdict: Verdict | null; indice: boolean };
 
 const CLE_DOCUMENT = 'plume.document';
@@ -42,12 +45,22 @@ Le texte s’écrit à **gauche**, en Markdown ; le rendu s’affiche à *droite
 
 - le **Guide** présente chaque notion avec un exemple à essayer ;
 - les **Défis** entraînent à reproduire un rendu donné ;
-- les **Modèles** donnent la base d’un README de projet ou d’un prompt pour une IA.
+- les **Modèles** donnent la base d’un README de projet ou d’un prompt pour une IA ;
+- le **Plan** liste les titres du document, pour s’y rendre d’un clic.
 
 ## Un peu de code
 
 \`\`\`python
 print("Bonjour depuis Plume")
+\`\`\`
+
+## Une formule, un schéma
+
+Un octet peut prendre $2^8 = 256$ valeurs.
+
+\`\`\`mermaid
+graph LR
+  Texte --> Rendu
 \`\`\`
 
 > Modifier ce texte pour voir le rendu changer.
@@ -192,15 +205,47 @@ export function App() {
     }
   };
 
-  const exporter = async () => {
+  // Page web du rendu, formules et schémas dessinés : enregistrée (export) ou ouverte dans le navigateur pour
+  // l'imprimer ou l'enregistrer en PDF.
+  const page = async (impression: boolean) => {
     const source = defiCourant ? defi!.texte : doc.content;
     const titre = defiCourant ? defiCourant.titre : nomSansExtension(doc.name);
+    const { pageAutonome } = await import('./schemas');
+    return { nom: `${nomSansExtension(defiCourant ? `defi-${defiCourant.id}` : doc.name)}.html`, html: await pageAutonome(titre, source, impression) };
+  };
+
+  const exporter = async () => {
     try {
-      const chemin = await api.exportHtml(`${nomSansExtension(defiCourant ? `defi-${defiCourant.id}` : doc.name)}.html`, pageHtml(titre, source));
+      const { nom, html } = await page(false);
+      const chemin = await api.exportHtml(nom, html);
       if (chemin) montrer(IN_APP ? 'Page web enregistrée.' : 'Page web téléchargée.');
     } catch (erreur) {
       montrer(String(erreur), true);
     }
+  };
+
+  const imprimer = async () => {
+    try {
+      const { nom, html } = await page(true);
+      await api.print(nom, html);
+      montrer('Impression ouverte dans le navigateur : choisir l’imprimante, ou « Enregistrer au format PDF ».');
+    } catch (erreur) {
+      montrer(String(erreur), true);
+    }
+  };
+
+  // Plan : la ligne du titre dans l'éditeur, et le titre dans le rendu.
+  const allerAuTitre = (titre: Titre, index: number, liste: Titre[]) => {
+    editeur.current?.revealLine(titre.ligne);
+    window.setTimeout(() => {
+      const zone = zoneRendu.current;
+      const article = zone?.querySelector('article');
+      if (!zone || !article) return;
+      const rendus = Array.from(article.children).filter((element) => /^H[1-6]$/.test(element.tagName)) as HTMLElement[];
+      const cible =
+        rendus.length === liste.length ? rendus[index] : rendus.find((element) => (element.textContent ?? '').trim() === titre.texte);
+      if (cible) zone.scrollTo({ top: cible.offsetTop - 12, behavior: 'smooth' });
+    }, 60);
   };
 
   const utiliserModele = async (id: string) => {
@@ -312,8 +357,14 @@ export function App() {
           <button type="button" onClick={() => void exporter()} title="Enregistrer le rendu en page web (.html)">
             <IconeExporter /> Exporter
           </button>
+          <button type="button" onClick={() => void imprimer()} title="Imprimer le rendu, ou l’enregistrer en PDF (s’ouvre dans le navigateur)">
+            <IconeImprimer /> Imprimer
+          </button>
         </div>
         <div className="groupe apprendre">
+          <button type="button" className={tiroir === 'plan' ? 'actif' : undefined} onClick={() => basculer('plan')} title="Les titres du document">
+            <IconePlan /> Plan
+          </button>
           <button type="button" className={tiroir === 'guide' ? 'actif' : undefined} onClick={() => basculer('guide')}>
             <IconeGuide /> Guide
           </button>
@@ -404,15 +455,17 @@ export function App() {
 
       <main className="plan">
         {tiroir ? (
-          <aside className="tiroir" aria-label={tiroir === 'guide' ? 'Guide' : tiroir === 'defis' ? 'Défis' : 'Modèles'}>
+          <aside className="tiroir" aria-label={{ plan: 'Plan', guide: 'Guide', defis: 'Défis', modeles: 'Modèles' }[tiroir]}>
             <div className="tiroir-tete">
-              <h2>{tiroir === 'guide' ? 'Guide du Markdown' : tiroir === 'defis' ? 'Défis' : 'Modèles de documents'}</h2>
+              <h2>{{ plan: 'Plan du document', guide: 'Guide du Markdown', defis: 'Défis', modeles: 'Modèles de documents' }[tiroir]}</h2>
               <button type="button" className="icone" onClick={() => setTiroir(null)} aria-label="Fermer">
                 <IconeFermer />
               </button>
             </div>
+            {tiroir === 'plan' ? <Plan texte={texte} aller={allerAuTitre} /> : null}
             {tiroir === 'guide' ? (
               <Guide
+                theme={theme}
                 ouverte={lecon}
                 ouvrir={(id) => setLecon((avant) => (avant === id ? null : id))}
                 essayer={(exemple) => editeur.current?.insert(`${exemple}\n`)}
@@ -498,7 +551,51 @@ export function App() {
   );
 }
 
-function Guide({ ouverte, ouvrir, essayer }: { ouverte: string | null; ouvrir: (id: string) => void; essayer: (exemple: string) => void }) {
+function Plan({ texte, aller }: { texte: string; aller: (titre: Titre, index: number, liste: Titre[]) => void }) {
+  // Recalculé peu après la frappe, comme le rendu.
+  const [source, setSource] = useState(texte);
+  useEffect(() => {
+    const minuterie = window.setTimeout(() => setSource(texte), 150);
+    return () => window.clearTimeout(minuterie);
+  }, [texte]);
+  const liste = useMemo(() => titres(source), [source]);
+  const remarques = useMemo(() => remarquesPlan(liste), [liste]);
+  if (!liste.length) {
+    return (
+      <div className="tiroir-corps">
+        <p className="discret">Aucun titre pour l’instant. Une ligne qui commence par « # » suivi d’une espace devient un titre, et apparaît ici.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="tiroir-corps">
+      <p className="discret">Un clic sur un titre y mène, dans le texte et dans le rendu.</p>
+      <ol className="plan-titres">
+        {liste.map((titre, index) => (
+          <li key={`${titre.ligne}-${titre.texte}`} style={{ paddingLeft: `${(titre.niveau - 1) * 14}px` }}>
+            <button type="button" className={`niveau-${titre.niveau}`} onClick={() => aller(titre, index, liste)}>
+              <span className="niveau">{'#'.repeat(titre.niveau)}</span>
+              <span>{titre.texte || <em>titre vide</em>}</span>
+            </button>
+            {remarques.has(titre.ligne) ? <p className="remarque">{remarques.get(titre.ligne)}</p> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function Guide({
+  theme,
+  ouverte,
+  ouvrir,
+  essayer,
+}: {
+  theme: Theme;
+  ouverte: string | null;
+  ouvrir: (id: string) => void;
+  essayer: (exemple: string) => void;
+}) {
   return (
     <div className="tiroir-corps">
       <p className="discret">Chaque notion avec son exemple. « Essayer » l’ajoute dans l’éditeur, à l’endroit du curseur.</p>
@@ -526,7 +623,7 @@ function Guide({ ouverte, ouvrir, essayer }: { ouverte: string | null; ouvrir: (
             <div className="lecon-corps">
               <p>{item.texte}</p>
               <pre className="source">{item.exemple}</pre>
-              <div className="apercu mini" dangerouslySetInnerHTML={{ __html: renderMarkdown(item.exemple, (src) => src) }} />
+              <Apercu source={item.exemple} image={memeAdresse} theme={theme} className="apercu mini" />
               <button type="button" className="primaire" onClick={() => essayer(item.exemple)}>
                 Essayer dans l’éditeur
               </button>

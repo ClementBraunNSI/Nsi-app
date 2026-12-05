@@ -1,23 +1,32 @@
 // Réglages de la machine sélectionnée, en mode conception : les mêmes champs que dans Filius.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Case, Champ, ICONES_NOEUDS } from '../composants';
 import { Dialogue } from '../fenetres/Fenetre';
-import { IconeFermer, IconeMoins, IconePlus, IconeSupprimer } from '../icons';
+import { IconeCable, IconeFermer, IconeMoins, IconePlus, IconeSupprimer } from '../icons';
 import { VueParefeu } from '../logiciels/Parefeu';
+import { COULEURS_CARTES } from './Plan';
 import { ipValide, masqueValide, memeReseau, reseau } from '../sim/adresses';
 import { Hote } from '../sim/hote';
 import {
+  DEBITS,
+  DEBIT_DEFAUT,
   DHCP_DEFAUT,
   INTERFACES_MAX,
   NOMS_TYPES,
   PAREFEU_DEFAUT,
   cableDe,
+  coutLisible,
+  coutOspf,
+  debitLisible,
   estPoste,
+  estRouteur,
   nouvelleCarte,
+  type Cable,
   type ConfigDhcp,
   type ConfigParefeu,
   type Noeud,
+  type ProtocoleRoutage,
   type Projet,
   type Redirection,
   type Route,
@@ -25,7 +34,23 @@ import {
 
 export type Modifier = (fn: (projet: Projet) => void, fusion?: string) => void;
 
-type Props = { projet: Projet; noeud: Noeud; modifier: Modifier; onFermer: () => void; notice: (texte: string, erreur?: boolean) => void };
+type Props = {
+  projet: Projet;
+  noeud: Noeud;
+  modifier: Modifier;
+  onFermer: () => void;
+  notice: (texte: string, erreur?: boolean) => void;
+  /** Carte réseau dont l'onglet est ouvert (null : aucune) : son câble est mis en surbrillance sur le plan. */
+  onCarte: (carte: string | null) => void;
+};
+
+/** Signale la carte de l'onglet ouvert, et plus aucune quand les réglages se ferment. */
+function useCarteOuverte(onCarte: Props['onCarte'], carte: string | null) {
+  useEffect(() => {
+    onCarte(carte);
+    return () => onCarte(null);
+  }, [onCarte, carte]);
+}
 
 /** Modifie la machine `id` du projet. */
 const surNoeud = (modifier: Modifier, id: string, fn: (n: Noeud) => void, fusion?: string) =>
@@ -33,6 +58,9 @@ const surNoeud = (modifier: Modifier, id: string, fn: (n: Noeud) => void, fusion
     const n = p.noeuds.find((x) => x.id === id);
     if (n) fn(n);
   }, fusion);
+
+/** Pastille de la couleur de la carte, comme son câble sur le plan. */
+const Puce = ({ i }: { i: number }) => <span className="puce-carte" style={{ background: COULEURS_CARTES[i % COULEURS_CARTES.length] }} aria-hidden />;
 
 /** Machine reliée à une carte (« Connecté à … »). */
 function relieA(projet: Projet, noeud: Noeud, carteId: string): string {
@@ -147,8 +175,9 @@ function ReglagesSwitch({ projet, noeud, modifier }: Props) {
 
 // --- Routeur ----------------------------------------------------------------------------------------------------
 
-function ReglagesRouteur({ projet, noeud, modifier, notice }: Props) {
+function ReglagesRouteur({ projet, noeud, modifier, notice, onCarte }: Props) {
   const [onglet, setOnglet] = useState<string>('general');
+  useCarteOuverte(onCarte, noeud.cartes.some((c) => c.id === onglet) ? onglet : null);
   const [parefeu, setParefeu] = useState(false);
   const [connexions, setConnexions] = useState(false);
   const maj = (fn: (n: Noeud) => void, champ?: string) => surNoeud(modifier, noeud.id, fn, champ && `${noeud.id}-${champ}`);
@@ -160,6 +189,7 @@ function ReglagesRouteur({ projet, noeud, modifier, notice }: Props) {
         </button>
         {noeud.cartes.map((c, i) => (
           <button key={c.id} className={onglet === c.id ? 'actif' : ''} onClick={() => setOnglet(c.id)}>
+            <Puce i={i} />
             Carte réseau {i + 1}
           </button>
         ))}
@@ -172,7 +202,25 @@ function ReglagesRouteur({ projet, noeud, modifier, notice }: Props) {
           <Champ label="Nom" valeur={noeud.nom} onChange={(v) => maj((n) => (n.nom = v), 'nom')} />
           <Champ label="Passerelle" valeur={noeud.passerelle} verification="ip-vide" onChange={(v) => maj((n) => (n.passerelle = v.trim()), 'gw')} />
           <div className="cases">
-            <Case label="Routage automatique (RIP)" coche={noeud.routage.auto} onChange={(v) => maj((n) => (n.routage.auto = v))} />
+            <label className="champ">
+              Routage automatique
+              <select
+                value={noeud.routage.auto ? (noeud.routage.protocole ?? 'rip') : 'aucun'}
+                onChange={(e) =>
+                  maj((n) => {
+                    n.routage.auto = e.target.value !== 'aucun';
+                    if (n.routage.auto) n.routage.protocole = e.target.value as ProtocoleRoutage;
+                  })
+                }
+              >
+                <option value="aucun">Aucun : routes ajoutées à la main</option>
+                <option value="rip">RIP : le moins de routeurs à traverser</option>
+                <option value="ospf">OSPF : le chemin de plus petit coût</option>
+              </select>
+            </label>
+            {noeud.routage.auto && noeud.routage.protocole === 'ospf' && (
+              <p className="aide-champ">Coût d'une liaison : 10⁸ / débit. Le débit se règle sur chaque câble (cliquer sur le câble).</p>
+            )}
             <Case label="Activer routage des paquets" coche desactive onChange={() => {}} />
             <div className="ligne-boutons">
               <button onClick={() => setParefeu(true)}>
@@ -181,6 +229,14 @@ function ReglagesRouteur({ projet, noeud, modifier, notice }: Props) {
               <button onClick={() => setConnexions(true)}>Gérer les connexions</button>
             </div>
           </div>
+          <ul className="liste-cartes" aria-label="Cartes réseau">
+            {noeud.cartes.map((c, i) => (
+              <li key={c.id}>
+                <Puce i={i} />
+                Carte réseau {i + 1} — {c.ip} — {relieA(projet, noeud, c.id)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {noeud.cartes.map((c, i) =>
@@ -210,6 +266,7 @@ export function TableRoutage({ noeud, modifier, lectureSeule, hote }: { noeud: N
   const calcul = hote ?? new Hote(noeud, { emettre() {}, journaliser() {}, maintenant: () => 0, attendre: () => Promise.resolve(), planifier: () => ({ annuler() {} }), notifier() {}, signaler() {} });
   const lignes = calcul.tableRoutage();
   const ipsCartes = noeud.cartes.map((c) => c.ip).filter(ipValide);
+  const avecMetrique = Boolean(lectureSeule) && lignes.some((l) => l.metrique !== undefined);
   return (
     <div>
       <div className="ligne-boutons" style={{ marginBottom: 8 }}>
@@ -230,6 +287,7 @@ export function TableRoutage({ noeud, modifier, lectureSeule, hote }: { noeud: N
               <th>Masque</th>
               <th>Passerelle suivante</th>
               <th>Via l'interface</th>
+              {avecMetrique && <th title="RIP : nombre de routeurs à traverser ; OSPF : somme des coûts des liaisons">Métrique</th>}
               {!lectureSeule && <th />}
             </tr>
           </thead>
@@ -269,8 +327,9 @@ export function TableRoutage({ noeud, modifier, lectureSeule, hote }: { noeud: N
                 <td className="mono">{l.passerelle}</td>
                 <td className="mono">
                   {l.interface}
-                  {l.origine === 'rip' ? ' (RIP)' : ''}
+                  {l.origine === 'rip' ? ' (RIP)' : l.origine === 'ospf' ? ' (OSPF)' : ''}
                 </td>
+                {avecMetrique && <td className="mono">{l.metrique === undefined ? '' : l.origine === 'ospf' ? coutLisible(l.metrique) : l.metrique}</td>}
                 {!lectureSeule && <td />}
               </tr>
             ))}
@@ -284,13 +343,72 @@ export function TableRoutage({ noeud, modifier, lectureSeule, hote }: { noeud: N
   );
 }
 
+// --- Câble -----------------------------------------------------------------------------------------------------
+
+/** Réglages du câble sélectionné : débit (coût OSPF) et perte de trames. */
+export function ReglagesCable({ projet, cable, modifier, onFermer }: { projet: Projet; cable: Cable; modifier: Modifier; onFermer: () => void }) {
+  const a = projet.noeuds.find((n) => n.id === cable.a.noeud);
+  const b = projet.noeuds.find((n) => n.id === cable.b.noeud);
+  const debit = cable.debit ?? DEBIT_DEFAUT;
+  const maj = (fn: (c: Cable) => void, champ?: string) =>
+    modifier((p) => {
+      const c = p.cables.find((x) => x.id === cable.id);
+      if (c) fn(c);
+    }, champ && `${cable.id}-${champ}`);
+  const entreRouteurs = [a, b].some((n) => n && estRouteur(n.type));
+  return (
+    <section className="reglages" aria-label="Réglages du câble">
+      <div className="reglages-tete">
+        <span className="icone-cable" aria-hidden>
+          <IconeCable />
+        </span>
+        <div>
+          <h2>Câble</h2>
+          <span className="discret">
+            {a?.nom ?? '?'} ↔ {b?.nom ?? '?'}
+          </span>
+        </div>
+        <button className="discret icone fermer" onClick={onFermer} title="Fermer les réglages" aria-label="Fermer les réglages">
+          <IconeFermer />
+        </button>
+      </div>
+      <div className="formulaire">
+        <label className="champ">
+          Débit
+          <select value={DEBITS.includes(debit) ? String(debit) : 'autre'} onChange={(e) => maj((c) => (c.debit = Number(e.target.value)))}>
+            {DEBITS.map((d) => (
+              <option key={d} value={String(d)}>
+                {debitLisible(d)}
+              </option>
+            ))}
+            {!DEBITS.includes(debit) && <option value="autre">{debitLisible(debit)}</option>}
+          </select>
+        </label>
+        <div className="champ">
+          Coût OSPF
+          <strong className="mono">{coutLisible(coutOspf(debit))}</strong>
+          <span className="aide-champ">10⁸ / {debit.toLocaleString('fr-FR')} bit/s{entreRouteurs ? '' : ' (compte seulement entre routeurs OSPF)'}</span>
+        </div>
+        <Champ
+          label="Trames perdues (%)"
+          valeur={String(cable.perte ?? 0)}
+          verification="pourcentage"
+          onChange={(v) => maj((c) => (c.perte = Math.min(100, Math.max(0, Math.round(Number(v) || 0)))), 'perte')}
+          aide="Part des trames perdues sur ce câble pendant la simulation : TCP renvoie ce qui manque, le ping affiche des pertes."
+        />
+      </div>
+    </section>
+  );
+}
+
 // --- Routeur domestique ----------------------------------------------------------------------------------------
 
-function ReglagesDomestique({ projet, noeud, modifier }: Props) {
+function ReglagesDomestique({ projet, noeud, modifier, onCarte }: Props) {
   const [onglet, setOnglet] = useState<'general' | 'lan' | 'wan'>('general');
   const [dialogue, setDialogue] = useState<'parefeu' | 'redirections' | 'dhcp' | null>(null);
   const maj = (fn: (n: Noeud) => void, champ?: string) => surNoeud(modifier, noeud.id, fn, champ && `${noeud.id}-${champ}`);
   const [wan, lan] = noeud.cartes;
+  useCarteOuverte(onCarte, (onglet === 'lan' ? lan?.id : onglet === 'wan' ? wan?.id : null) ?? null);
   return (
     <>
       <div className="onglets-reglages" role="tablist">
@@ -298,9 +416,11 @@ function ReglagesDomestique({ projet, noeud, modifier }: Props) {
           Général
         </button>
         <button className={onglet === 'lan' ? 'actif' : ''} onClick={() => setOnglet('lan')}>
+          <Puce i={1} />
           Réseau local (LAN)
         </button>
         <button className={onglet === 'wan' ? 'actif' : ''} onClick={() => setOnglet('wan')}>
+          <Puce i={0} />
           Internet (WAN)
         </button>
       </div>

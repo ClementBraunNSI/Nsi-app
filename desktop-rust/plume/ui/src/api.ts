@@ -49,6 +49,14 @@ export const api = {
     return invoke<string | null>('export_html', { suggested: nom, html });
   },
 
+  /** Page à imprimer : ouverte dans le navigateur de l'ordinateur, qui propose aussi l'enregistrement en PDF. */
+  async print(nom: string, html: string): Promise<void> {
+    if (IN_APP) return invoke('print_html', { name: nom, html });
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  },
+
   /** Question oui / non. Dans l'application, `window.confirm` n'attend pas la réponse (voir `confirm` côté Rust). */
   confirm(message: string, ok: string): Promise<boolean> {
     return IN_APP ? invoke<boolean>('confirm', { message, ok }).catch(() => false) : Promise.resolve(window.confirm(message));

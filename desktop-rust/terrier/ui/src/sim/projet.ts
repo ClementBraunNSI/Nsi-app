@@ -105,7 +105,8 @@ export type Noeud = {
   sansFil: boolean;
   ssid: string;
   serveurDhcp: ConfigDhcp | null;
-  routage: { auto: boolean; routes: Route[] };
+  /** `auto` : routage automatique, par RIP (nombre de sauts) ou OSPF (coût des liaisons) selon `protocole`. */
+  routage: { auto: boolean; routes: Route[]; protocole?: ProtocoleRoutage };
   logiciels: Logiciels;
   fichiers: Dossier;
   /** Switch : affiché comme un nuage (Internet), durée de rétention de la table SAT en secondes. */
@@ -116,8 +117,27 @@ export type Noeud = {
   modem?: { mode: 'serveur' | 'client'; adresse: string; port: number };
 };
 
+export type ProtocoleRoutage = 'rip' | 'ospf';
+
 export type Extremite = { noeud: string; carte: string };
-export type Cable = { id: string; a: Extremite; b: Extremite };
+/** `debit` en bit/s (100 Mbit/s si absent) : coût OSPF = 10⁸ / débit. `perte` : part des trames perdues, en %. */
+export type Cable = { id: string; a: Extremite; b: Extremite; debit?: number; perte?: number };
+
+export const DEBIT_DEFAUT = 100e6;
+export const DEBITS = [10e6, 100e6, 1e9, 10e9];
+
+/** Débit lisible : « 100 Mbit/s », « 1 Gbit/s ». */
+export function debitLisible(debit: number): string {
+  if (debit >= 1e9) return `${Number((debit / 1e9).toPrecision(3))} Gbit/s`;
+  if (debit >= 1e6) return `${Number((debit / 1e6).toPrecision(3))} Mbit/s`;
+  return `${Number((debit / 1e3).toPrecision(3))} kbit/s`;
+}
+
+/** Coût OSPF d'une liaison, comme dans le programme de NSI : 10⁸ / débit (en bit/s). */
+export const coutOspf = (debit = DEBIT_DEFAUT) => 1e8 / debit;
+
+/** Coût lisible : « 1 », « 10 », « 0,1 ». */
+export const coutLisible = (cout: number) => String(Number(cout.toPrecision(4))).replace('.', ',');
 
 export type Annotation =
   | { id: string; type: 'cadre'; x: number; y: number; l: number; h: number; couleur: string; texte: string }
@@ -266,7 +286,11 @@ export function normaliser(brut: unknown): Projet {
       sansFil: Boolean(n.sansFil),
       ssid: n.ssid ?? '',
       serveurDhcp: n.serveurDhcp ? { ...DHCP_DEFAUT('192.168.0.1'), ...n.serveurDhcp } : null,
-      routage: { auto: Boolean(n.routage?.auto), routes: Array.isArray(n.routage?.routes) ? n.routage!.routes : [] },
+      routage: {
+        auto: Boolean(n.routage?.auto),
+        routes: Array.isArray(n.routage?.routes) ? n.routage!.routes : [],
+        protocole: n.routage?.protocole === 'ospf' ? 'ospf' : 'rip',
+      },
       logiciels: n.logiciels ?? {},
       fichiers: n.fichiers?.type === 'dossier' ? n.fichiers : { type: 'dossier', nom: '', enfants: [] },
       nuage: n.nuage,

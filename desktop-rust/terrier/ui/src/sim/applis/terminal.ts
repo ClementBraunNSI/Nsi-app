@@ -274,7 +274,7 @@ export class Terminal {
         const minuterie = this.hote.planifier(2000, () => {
           arret();
           resolve(null);
-        });
+        }, true);
         this.hote.envoyerICMP(ip, { type: 8, code: 0, id, seq });
       });
       const duree = Math.round(this.hote.maintenant() - debut);
@@ -282,7 +282,7 @@ export class Terminal {
         recus += 1;
         ecrire(`\nFrom ${reponse.source}: icmp_seq=${seq} ttl=${reponse.ttl} time=${duree}ms`);
       } else ecrire(`\nFrom ${cible} (${ip}): icmp_seq=${seq}   -- Timeout!`);
-      if (seq < 4 && duree < 1000 && !this.interrompu) await this.hote.attendre(1000 - duree);
+      if (seq < 4 && duree < 1000 && !this.interrompu) await this.hote.attendre(1000 - duree, true);
     }
     const perte = envoyes ? Math.round((1 - recus / envoyes) * 100) : 0;
     ecrire(`\n--- ${cible} Statistiques des paquets ---\n${envoyes} paquets transmis, ${recus} paquets reçus, ${perte}% paquets perdus\n`);
@@ -329,7 +329,7 @@ export class Terminal {
           const minuterie = this.hote.planifier(2000, () => {
             arret();
             resolve(null);
-          });
+          }, true);
           const source = this.hote.ipVers(ip);
           if (!source) {
             arret();

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtre de Pupille : ses propres commandes et les événements de la fenêtre (image glissée), sans accès direct aux fichiers, au réseau ni au shell.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -406,15 +406,117 @@ button.lien {
   stroke-linecap: round;
   stroke: var(--sarcelle);
 }
-.cable.selection {
-  stroke: var(--accent);
+.cable.carte {
+  stroke: var(--carte);
   stroke-width: 4;
+}
+.cable.selection {
+  stroke: var(--carte, var(--accent));
+  stroke-width: 4;
+}
+.pastille-carte {
+  pointer-events: none;
+}
+.pastille-carte rect {
+  stroke: var(--plan);
+  stroke-width: 2;
+}
+.pastille-carte text {
+  fill: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.puce-carte {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+.liste-cartes {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.cable-halo {
+  stroke: var(--carte, var(--accent));
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.25;
+  pointer-events: none;
+  animation: halo-cable 1.6s ease-in-out infinite;
+}
+@keyframes halo-cable {
+  50% {
+    opacity: 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cable-halo {
+    animation: none;
+  }
 }
 .cable-zone {
   stroke: transparent;
   stroke-width: 14;
   fill: none;
   cursor: pointer;
+}
+/* Pannes et coût OSPF */
+.cable.coupe {
+  stroke: var(--ko);
+  stroke-dasharray: 8 6;
+  opacity: 0.75;
+}
+.marque-coupure {
+  pointer-events: none;
+}
+.marque-coupure circle {
+  fill: var(--panel);
+  stroke: var(--ko);
+  stroke-width: 2;
+}
+.marque-coupure path {
+  stroke: var(--ko);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.cout-cable {
+  pointer-events: none;
+}
+.cout-cable rect {
+  fill: var(--panel);
+  stroke: var(--sarcelle);
+  stroke-width: 1.5;
+}
+.cout-cable text {
+  fill: var(--sarcelle);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.etiquette-cable {
+  pointer-events: none;
+  font-size: 11px;
+  fill: var(--muted);
+}
+.etiquette-cable.perte {
+  fill: var(--warn);
+  font-weight: 600;
+}
+.noeud.eteint image {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.noeud.eteint .etiquette {
+  opacity: 0.5;
+}
+.paquet.perdu {
+  fill: var(--ko) !important;
+  stroke: var(--ko);
 }
 .cable-provisoire {
   stroke: var(--accent);
@@ -1220,4 +1322,232 @@ table.donnees select {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+
+/* Apprendre : activités guidées et notions */
+.compteur {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.badge-niveau {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sarcelle-soft);
+  color: var(--sarcelle);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.tiroir-apprendre {
+  position: absolute;
+  z-index: 39;
+  inset: 0 auto 0 0;
+  width: min(440px, 48%);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+.tiroir-apprendre .tiroir-tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tiroir-apprendre .tiroir-corps {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 18px;
+}
+.titre-niveau {
+  margin: 14px 0 6px;
+  color: var(--sarcelle);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+ol.liste-activites {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+ol.liste-activites button {
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  text-align: left;
+  white-space: normal;
+}
+ol.liste-activites strong {
+  display: block;
+}
+ol.liste-activites small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.etat-activite {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+}
+.etat-activite.fait {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.etat-activite svg {
+  width: 13px;
+  height: 13px;
+}
+.notion {
+  border-bottom: 1px solid var(--line);
+}
+.notion-titre {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+  text-align: left;
+  white-space: normal;
+}
+.notion-corps {
+  padding: 0 4px 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.notion-corps p {
+  margin: 0 0 8px;
+}
+.notion-corps button {
+  margin: 4px 6px 0 0;
+}
+.a-retenir {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--accent-soft);
+}
+.a-retenir ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.notion-corps .observer {
+  color: var(--muted);
+}
+
+.plan {
+  grid-row: 2;
+}
+.bandeau-activite {
+  grid-row: 1;
+  position: relative;
+  z-index: 2;
+  padding: 10px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-width: 0 0 1px;
+  border-top: 3px solid var(--accent);
+  font-size: 13.5px;
+}
+.bandeau-tete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bandeau-tete strong {
+  flex: 1;
+  font-size: 14.5px;
+}
+.bandeau-boutons {
+  display: flex;
+  gap: 4px;
+}
+.bandeau-corps {
+  max-height: 30vh;
+  overflow: auto;
+  margin-top: 6px;
+}
+.bandeau-corps .objectif {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.bandeau-corps .etapes {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.bandeau-corps .indice {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.bandeau-activite .verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+.bandeau-activite .verdict span {
+  flex: 1;
+}
+.bandeau-activite .verdict.reussi {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.bandeau-activite .verdict.rate {
+  background: var(--ko-soft);
+  color: var(--ko);
+}
+.bandeau-activite .verdict img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.icone-cable {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--sarcelle);
+}
+/* En simulation, le curseur de vitesse prend la place : « Apprendre » se réduit à son icône. */
+@media (max-width: 1500px) {
+  .barre.mode-simulation .libelle {
+    display: none;
+  }
+}
+.barre > * {
+  flex-shrink: 0;
+}
+.barre > .fichier {
+  flex-shrink: 1;
 }

@@ -1,6 +1,11 @@
 # Plume : écrire en Markdown
 
-Application de bureau pour les élèves : le texte s'écrit à gauche en Markdown, le rendu s'affiche à droite au fil de la frappe. Un guide présente chaque notion avec un exemple à essayer. Des défis entraînent à reproduire un rendu donné : la vérification explique le premier écart et la syntaxe à utiliser. Des modèles fournissent la base d'un README de projet ou d'un prompt pour une IA. Le rendu s'exporte en page web autonome. Tauri 2, même famille et mêmes renards que « La tanière du code ».
+Application de bureau pour les élèves : le texte s'écrit à gauche en Markdown, le rendu s'affiche à droite au fil de la frappe. Un guide présente chaque notion avec un exemple à essayer. Des défis entraînent à reproduire un rendu donné : la vérification explique le premier écart et la syntaxe à utiliser. Des modèles fournissent la base d'un README de projet ou d'un prompt pour une IA. Le rendu s'exporte en page web autonome, ou s'imprime (et s'enregistre en PDF) depuis le navigateur. Tauri 2, même famille et mêmes renards que « La tanière du code ».
+
+- **Formules** en notation LaTeX : `$x^2$` dans le texte, `$$ … $$` sur leurs propres lignes pour une formule centrée (KaTeX). Une formule illisible reste en rouge, avec l'explication en français (commande inconnue, accolade manquante…).
+- **Schémas** : un bloc de code `mermaid` est dessiné (Mermaid) : graphes, arbres, organigrammes, échanges entre machines. Le thème suit celui de Plume.
+- **Plan du document** : la liste des titres, pour s'y rendre d'un clic dans le texte et dans le rendu ; les niveaux sautés et les titres de niveau 1 en trop sont signalés.
+- KaTeX (270 Ko) et Mermaid (plusieurs Mo, en morceaux) ne se chargent que si le document contient une formule ou un schéma. La page exportée ou imprimée les contient déjà dessinés, sans script, polices des formules comprises.
 
 L'interface n'a accès ni aux fichiers ni au réseau : elle passe par les commandes du cœur Rust, qui ouvrent les boîtes de dialogue du système et ne lisent ou n'écrivent que le fichier choisi. L'aperçu affiche les images du dossier du document ouvert, et aucun autre fichier. Les liens s'ouvrent dans le navigateur de l'ordinateur.
 
@@ -10,6 +15,8 @@ L'interface n'a accès ni aux fichiers ni au réseau : elle passe par les comman
 |---|---|
 | `src-tauri/` | cœur Rust : ouvrir, enregistrer, exporter, liens ; configuration, icônes, apparence des installateurs |
 | `ui/src/render.ts` | rendu du Markdown (marked, puis DOMPurify), partie par partie |
+| `ui/src/extensions.ts` | extensions de marked (formules, schémas) et titres du plan, communes au rendu et aux défis |
+| `ui/src/schemas.ts` | formules (KaTeX) et schémas (Mermaid) dessinés après le rendu ; page autonome à exporter ou imprimer |
 | `ui/src/apercu.tsx` | aperçu : seules les parties modifiées sont remplacées dans la page |
 | `ui/src/editor.tsx` | éditeur Monaco embarqué, chargé à part ; couleurs des blocs de code du rendu |
 | `ui/src/check.ts` | vérification des défis (structure du Markdown, explication du premier écart) |
@@ -25,13 +32,13 @@ Dans `desktop-rust/`, après `npm install` :
 
 ## Tests
 
-`npm run plume:ui:test` : vérification des défis, rendu par parties identique au rendu du texte entier (contenu de Plume, cas délicats, 2 000 textes tirés au hasard), comptage des mots et des lignes.
+`npm run plume:ui:test` : vérification des défis (formules et schémas compris), rendu par parties identique au rendu du texte entier (contenu de Plume, cas délicats dont les formules centrées, 2 000 textes tirés au hasard), plan du document, comptage des mots et des lignes.
 
 ## Rapidité
 
 Sous Linux et macOS, l'interface tourne dans WebKit. Deux choix la gardent rapide sur un ordinateur modeste :
 
-- **Rendu par parties.** Dans WebKit, marked met un temps qui croît comme le carré de la longueur du texte : 0,05 s pour 37 Ko, 0,4 s pour 112 Ko, 3,5 s pour 340 Ko, recalculé à chaque frappe. Le texte est donc coupé avant les titres et les séparateurs (jamais dans un bloc de code ni dans un bloc HTML) ; chaque partie se rend à part et seules les parties modifiées sont recalculées. marked vérifie chaque coupe, et les tests comparent le résultat au rendu du texte entier.
+- **Rendu par parties.** Dans WebKit, marked met un temps qui croît comme le carré de la longueur du texte : 0,05 s pour 37 Ko, 0,4 s pour 112 Ko, 3,5 s pour 340 Ko, recalculé à chaque frappe. Le texte est donc coupé avant les titres et les séparateurs (jamais dans un bloc de code, un bloc HTML ni une formule centrée) ; chaque partie se rend à part et seules les parties modifiées sont recalculées. marked vérifie chaque coupe, et les tests comparent le résultat au rendu du texte entier.
 - **Éditeur chargé à part.** Monaco pèse 2,8 Mo sur 3,2. Le reste de l'interface s'affiche d'abord, avec le texte du document ; l'éditeur prend sa place dès qu'il est prêt.
 
 Mesures dans WebKit sur un Mac récent (un ordinateur de salle de classe est 3 à 5 fois plus lent) :

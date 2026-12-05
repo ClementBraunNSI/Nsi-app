@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Aide } from './Aide';
+import { ACTIVITES, type Activite } from './apprendre/activites';
+import { BandeauActivite, PanneauApprendre, type ActiviteEnCours, type OngletApprendre } from './apprendre/Apprendre';
+import type { Verdict } from './apprendre/essai';
 import { api, depuisBase64 } from './api';
 import { ICONES_NOEUDS, iconeLogiciel } from './composants';
-import { Plan, imagePlan, type Cible, type Mode, type Outil, type Selection } from './conception/Plan';
-import { Reglages } from './conception/Reglages';
+import { COULEURS_CARTES, Plan, imagePlan, type CarteReliee, type Cible, type Mode, type Outil, type Selection } from './conception/Plan';
+import { Reglages, ReglagesCable } from './conception/Reglages';
 import { Bureau } from './fenetres/Bureau';
 import { Echanges, type OngletEchanges } from './fenetres/Echanges';
 import { Dialogue, Fenetre, type Cadre } from './fenetres/Fenetre';
@@ -15,6 +18,7 @@ import {
   IconeConception,
   IconeDocumentation,
   IconeEnregistrer,
+  IconeGuide,
   IconeImage,
   IconeLievre,
   IconeLune,
@@ -38,6 +42,7 @@ import type { Trame } from './sim/paquets';
 import {
   INTERFACES_MAX,
   NOMS_TYPES,
+  cableDe,
   carteLibre,
   estPoste,
   estRouteur,
@@ -62,6 +67,8 @@ type FenetreOuverte = { id: string; type: TypeFenetre; noeud: string; logiciel?:
 const CLE_BROUILLON = 'terrier.brouillon';
 const CLE_THEME = 'terrier.theme';
 const CLE_VITESSE = 'terrier.vitesse';
+const CLE_ACTIVITES = 'terrier.activites';
+const CLE_ACTIVITE = 'terrier.activite';
 
 const COMPOSANTS: TypeNoeud[] = ['ordinateur', 'portable', 'switch', 'domestique', 'routeur', 'modem'];
 const COULEURS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3', '#ede9fe', '#ffedd5', '#e5e7eb', '#14110e', '#c2410c'];
@@ -136,6 +143,15 @@ export function App() {
   const [aide, setAide] = useState(false);
   const [notice, setNotice] = useState<{ texte: string; erreur: boolean } | null>(null);
   const [glisse, setGlisse] = useState<{ type: TypeNoeud; x: number; y: number } | null>(null);
+  const [carteOuverte, setCarteOuverte] = useState<string | null>(null);
+  const [apprendre, setApprendre] = useState<OngletApprendre | null>(null);
+  const [notion, setNotion] = useState<string | null>(null);
+  const [reussies, setReussies] = useState<string[]>(() => lire<string[]>(CLE_ACTIVITES, []));
+  // Activité en cours : gardée d'un lancement à l'autre, avec son réseau (le brouillon).
+  const [activite, setActivite] = useState<ActiviteEnCours | null>(() => {
+    const id = lire<string | null>(CLE_ACTIVITE, null);
+    return id && ACTIVITES.some((a) => a.id === id) ? { id, verdict: null, verification: false, indice: false, replie: false } : null;
+  });
   const espace = useRef<HTMLDivElement>(null);
   const depot = useRef<((type: TypeNoeud, point: { x: number; y: number } | null) => boolean) | null>(null);
   const zMax = useRef(10);
@@ -157,6 +173,9 @@ export function App() {
   useEffect(() => {
     api.setState(`${doc.name}${modifie ? ' •' : ''} — Terrier`, modifie);
   }, [doc.name, modifie]);
+
+  useEffect(() => ecrire(CLE_ACTIVITES, reussies), [reussies]);
+  useEffect(() => ecrire(CLE_ACTIVITE, activite?.id ?? null), [activite?.id]);
 
   // Brouillon gardé dans l'application, un instant après chaque modification.
   useEffect(() => {
@@ -308,6 +327,7 @@ export function App() {
       setDoc(nouveauDoc);
       setModifie(modif);
       setVersion((v) => v + 1);
+      setActivite(null);
     },
     [sim],
   );
@@ -393,6 +413,41 @@ export function App() {
     const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Rapport — ${echapper(doc.name)}</title><style>body{font-family:system-ui,sans-serif;color:#14110e;max-width:960px;margin:24px auto;padding:0 16px}h1{color:#c2410c}img{max-width:100%;border:1px solid #ddd;border-radius:8px}section{break-inside:avoid;margin:18px 0}h2{font-size:16px;margin:0 0 6px}h2 small{color:#5c564e;font-weight:400}table{border-collapse:collapse;font-size:13px}td{border:1px solid #e5e0d8;padding:4px 8px}</style><h1>${echapper(doc.name.replace(/\.terrier$/, ''))}</h1><p>Rapport de Terrier, ${new Date().toLocaleString('fr-FR')}.</p><img src="${image}" alt="Plan du réseau">${notes ? `<h2>Notes</h2><ul>${notes}</ul>` : ''}${machines}</html>`;
     await api.exporter(doc.name.replace(/\.terrier$/, '-rapport.html'), new TextEncoder().encode(html), 'Page web', ['html']);
   };
+
+  // --- Activités ---------------------------------------------------------------------------------------------
+
+  const activiteCourante = activite ? ACTIVITES.find((a) => a.id === activite.id) ?? null : null;
+
+  const commencerActivite = async (a: Activite) => {
+    if (!(await confirmerAbandon())) return;
+    charger(a.depart(), { path: null, name: `${a.titre}.terrier` });
+    setActivite({ id: a.id, verdict: null, verification: false, indice: false, replie: false });
+    setApprendre(null);
+  };
+
+  const verifierActivite = async () => {
+    const a = activiteCourante;
+    if (!a) return;
+    setActivite((e) => e && { ...e, verification: true, verdict: null });
+    let verdict: Verdict;
+    try {
+      verdict = await a.verifier(projetRef.current);
+    } catch (erreur) {
+      verdict = { ok: false, message: `La vérification n'a pas abouti : ${(erreur as Error).message}` };
+    }
+    setActivite((e) => (e && e.id === a.id ? { ...e, verification: false, verdict } : e));
+    if (verdict.ok) setReussies((liste) => (liste.includes(a.id) ? liste : [...liste, a.id]));
+  };
+
+  const recommencerActivite = async () => {
+    const a = activiteCourante;
+    if (!a || !(await api.confirm('Remettre le réseau de départ de l’activité ? Les modifications seront perdues.', 'Recommencer'))) return;
+    charger(a.depart(), { path: null, name: `${a.titre}.terrier` });
+    setActivite({ id: a.id, verdict: null, verification: false, indice: false, replie: false });
+  };
+
+  const indexActivite = activiteCourante ? ACTIVITES.indexOf(activiteCourante) : -1;
+  const activiteSuivante = indexActivite >= 0 ? ACTIVITES[indexActivite + 1] ?? null : null;
 
   // --- Conception ---------------------------------------------------------------------------------------------
 
@@ -528,7 +583,15 @@ export function App() {
 
   const elementsMenu = (cible: Cible): Array<{ texte: string; action: () => void } | 'separation'> => {
     if (cible.type === 'cable' && mode === 'conception') {
-      return [{ texte: 'Supprimer le câble', action: () => modifier((p) => void (p.cables = p.cables.filter((c) => c.id !== cible.id))) }];
+      return [
+        { texte: 'Débit et pertes du câble', action: () => setSelection({ noeuds: [], cable: cible.id, annotation: null }) },
+        'separation',
+        { texte: 'Supprimer le câble', action: () => modifier((p) => void (p.cables = p.cables.filter((c) => c.id !== cible.id))) },
+      ];
+    }
+    if (cible.type === 'cable' && mode === 'simulation' && sim) {
+      const coupe = sim.coupes.has(cible.id);
+      return [{ texte: coupe ? 'Rebrancher le câble' : 'Couper le câble (panne)', action: () => sim.couper(cible.id, !coupe) }];
     }
     if (cible.type === 'annotation') {
       const a = projet.annotations.find((x) => x.id === cible.id);
@@ -577,12 +640,52 @@ export function App() {
         elements.push({ texte: `Afficher les échanges de données (${c.ip}${nomCarte})`, action: () => ouvrirEchanges(n.id, c.id) });
       });
     }
+    if (n.type !== 'modem') {
+      const eteint = sim.eteints.has(n.id);
+      elements.push('separation', { texte: eteint ? 'Rallumer' : 'Éteindre (panne)', action: () => sim.eteindre(n.id, !eteint) });
+    }
     return elements;
   };
 
   // --- Rendu --------------------------------------------------------------------------------------------------
 
   const noeudChoisi = mode === 'conception' && selection.noeuds.length === 1 ? projet.noeuds.find((n) => n.id === selection.noeuds[0]) : undefined;
+  const cableChoisi = mode === 'conception' && !noeudChoisi && selection.cable ? projet.cables.find((c) => c.id === selection.cable) : undefined;
+  // Panneau de réglages ouvert : le bandeau de l'activité se replie pour laisser le plan visible, et se rouvre
+  // quand le panneau se ferme (s'il n'avait pas été replié à la main).
+  const reglagesOuverts = Boolean(noeudChoisi || cableChoisi);
+  const replieAuto = useRef(false);
+  useEffect(() => {
+    if (reglagesOuverts) {
+      setActivite((e) => {
+        if (!e || e.replie) return e;
+        replieAuto.current = true;
+        return { ...e, replie: true };
+      });
+    } else if (replieAuto.current) {
+      replieAuto.current = false;
+      setActivite((e) => e && { ...e, replie: false });
+    }
+  }, [reglagesOuverts]);
+  // Câble de la carte réseau dont l'onglet est ouvert dans les réglages du routeur.
+  const cableSurbrillance = noeudChoisi && carteOuverte ? (cableDe(projet, noeudChoisi.id, carteOuverte)?.id ?? null) : null;
+  // Routeur sélectionné : chaque carte reliée a sa couleur et son numéro sur le plan.
+  const cartesReliees: CarteReliee[] =
+    noeudChoisi && estRouteur(noeudChoisi.type)
+      ? noeudChoisi.cartes.flatMap((carte, i) => {
+          const cable = cableDe(projet, noeudChoisi.id, carte.id);
+          if (!cable) return [];
+          const autre = projet.noeuds.find((n) => n.id === (cable.a.noeud === noeudChoisi.id ? cable.b.noeud : cable.a.noeud));
+          const nom = noeudChoisi.type === 'domestique' ? (i === 0 ? 'Internet (WAN)' : 'Réseau local (LAN)') : `Carte réseau ${i + 1}`;
+          return [{
+            cable: cable.id,
+            routeur: noeudChoisi.id,
+            etiquette: noeudChoisi.type === 'domestique' ? (i === 0 ? 'WAN' : 'LAN') : String(i + 1),
+            couleur: COULEURS_CARTES[i % COULEURS_CARTES.length],
+            titre: `${nom} (${carte.ip}) → ${autre ? nomAffiche(autre) : '?'}`,
+          }];
+        })
+      : [];
 
   const contenuFenetre = (f: FenetreOuverte) => {
     if (!sim) return null;
@@ -670,7 +773,7 @@ export function App() {
 
   return (
     <div className="app" onPointerDown={() => menu && setMenu(null)}>
-      <header className="barre">
+      <header className={`barre mode-${mode}`}>
         <div className="marque">
           <img src="/terrier.png" alt="" />
           <div>
@@ -721,6 +824,10 @@ export function App() {
             <IconeDocumentation /> Documentation
           </button>
         </div>
+        <button className={apprendre ? 'actif' : ''} onClick={() => setApprendre(apprendre ? null : 'activites')} title="Activités guidées et notions de réseau">
+          <IconeGuide /> <span className="libelle">Apprendre</span>
+          {reussies.length > 0 && <span className="compteur">{reussies.length}/{ACTIVITES.length}</span>}
+        </button>
         <div className="groupe">
           <button className="icone discret" onClick={() => setAide(true)} title="Aide" aria-label="Aide">
             <IconeAide />
@@ -790,7 +897,26 @@ export function App() {
             <p className="aide-champ" style={{ textAlign: 'center' }}>{sim ? sim.heure().slice(0, 8) : ''}</p>
           </nav>
         )}
-        <div style={{ gridColumn: 2, gridRow: 1, position: 'relative', minHeight: 0, display: 'grid' }}>
+        <div style={{ gridColumn: 2, gridRow: 1, position: 'relative', minHeight: 0, display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)' }}>
+          {/* Bandeau de l'activité au-dessus du plan, qui se recadre en dessous : le réseau reste visible. */}
+          {activite && activiteCourante && (
+            <BandeauActivite
+              activite={activiteCourante}
+              etat={activite}
+              changer={(changement) => {
+                if ('replie' in changement) replieAuto.current = false;
+                setActivite((e) => e && { ...e, ...changement });
+              }}
+              verifier={() => void verifierActivite()}
+              recommencer={() => void recommencerActivite()}
+              suivante={activiteSuivante ? () => void commencerActivite(activiteSuivante) : null}
+              quitter={() => setActivite(null)}
+              voirNotion={() => {
+                setNotion(activiteCourante.notion);
+                setApprendre('notions');
+              }}
+            />
+          )}
           <Plan
             projet={projet}
             version={version}
@@ -803,6 +929,8 @@ export function App() {
             onModifier={modifier}
             onDeposer={deposer}
             depot={depot}
+            surbrillance={cableSurbrillance}
+            cartesReliees={cartesReliees}
             onCable={cabler}
             onOuvrir={ouvrirMachine}
             onMenu={(x, y, cible) => {
@@ -811,6 +939,19 @@ export function App() {
             }}
             onOutilFini={() => setOutil((o) => (o === 'cable' ? o : null))}
           />
+          {apprendre && (
+            <PanneauApprendre
+              onglet={apprendre}
+              setOnglet={setApprendre}
+              notion={notion}
+              setNotion={setNotion}
+              reussies={reussies}
+              enCours={activite?.id ?? null}
+              commencer={(a) => void commencerActivite(a)}
+              effacer={() => void api.confirm('Effacer la progression des activités ?', 'Effacer').then((ok) => ok && setReussies([]))}
+              onFermer={() => setApprendre(null)}
+            />
+          )}
           {fenetres.map((f) => {
             const { titre, icone } = titreFenetre(f);
             return (
@@ -833,13 +974,14 @@ export function App() {
             );
           })}
         </div>
-        {noeudChoisi && <Reglages projet={projet} noeud={noeudChoisi} modifier={modifier} onFermer={() => setSelection(SELECTION_VIDE)} notice={afficher} />}
+        {noeudChoisi && <Reglages key={noeudChoisi.id} projet={projet} noeud={noeudChoisi} modifier={modifier} onFermer={() => setSelection(SELECTION_VIDE)} notice={afficher} onCarte={setCarteOuverte} />}
+        {cableChoisi && <ReglagesCable key={cableChoisi.id} projet={projet} cable={cableChoisi} modifier={modifier} onFermer={() => setSelection(SELECTION_VIDE)} />}
       </main>
 
       <footer className="etat">
         <span>
           {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan, ou cliquez dessus.`)}
-          {mode === 'simulation' && 'Simulation en cours. Revenez en mode conception pour modifier le réseau.'}
+          {mode === 'simulation' && 'Simulation en cours. Clic droit sur un câble pour le couper, sur une machine pour l’éteindre. Revenez en mode conception pour modifier le réseau.'}
           {mode === 'documentation' && (outil ? (outil === 'texte' ? 'Cliquez sur le plan pour poser le texte.' : 'Glissez sur le plan pour tracer le bloc.') : 'Double-cliquez sur un texte pour le modifier ; clic droit pour la couleur et la taille.')}
         </span>
         <span>Terrier {VERSION}</span>

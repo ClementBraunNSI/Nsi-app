@@ -1,0 +1,28 @@
+[package]
+name = "pupille"
+description = "Pupille : la photographie numérique pour la classe (pixels, filtres, filtres en Python, métadonnées EXIF)"
+# Version propre à Pupille (les applications de la suite sont publiées séparément).
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "pupille_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# Le Python de La tanière du code (CPython WebAssembly en bac à sable) exécute les filtres écrits par les élèves.
+nsi-core = { path = "../../crates/nsi-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+
+# Linux : présence de bibliothèques graphiques sur l'ordinateur (dlopen), avant de régler WebKitGTK.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

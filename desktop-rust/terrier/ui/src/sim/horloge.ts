@@ -5,8 +5,14 @@
 // - `avancer(ms)` : d'un coup, sans attendre (tests).
 // Un seul événement est traité par tour de la boucle du navigateur : les programmes des ordinateurs (fonctions
 // `async`) reprennent leur cours entre deux événements, dans l'ordre où ils les attendaient.
+// Une attente « raccourcissable » (la seconde entre deux pings, le délai d'une réponse) ne montre rien : quand aucune
+// trame ne circule, l'horloge y saute après une courte pause, quelle que soit la vitesse. Les minuteries de fond
+// (RIP, rétention SAT, TCP) gardent leur durée.
 
-type Evenement = { t: number; n: number; fn: () => void; annule: boolean };
+type Evenement = { t: number; n: number; fn: () => void; annule: boolean; raccourcissable: boolean };
+
+/** Pause réelle (ms) avant de sauter une attente raccourcissable. */
+const PAUSE_ATTENTE = 200;
 
 export type Minuterie = { annuler: () => void };
 
@@ -36,6 +42,8 @@ export class Horloge {
   private _vitesse = 1;
   /** Appelé après chaque événement (rafraîchissement de l'affichage). */
   surEvenement: (() => void) | null = null;
+  /** Vrai quand une trame circule : les attentes raccourcissables ne sont alors pas sautées. */
+  occupe: (() => boolean) | null = null;
 
   get maintenant(): number {
     if (!this.actif) return this.temps;
@@ -57,8 +65,8 @@ export class Horloge {
     return this.ancreSimulee + (performance.now() - this.ancreReelle) * this._vitesse;
   }
 
-  planifier(delai: number, fn: () => void): Minuterie {
-    const evenement: Evenement = { t: this.maintenant + Math.max(0, delai), n: (this.numero += 1), fn, annule: false };
+  planifier(delai: number, fn: () => void, raccourcissable = false): Minuterie {
+    const evenement: Evenement = { t: this.maintenant + Math.max(0, delai), n: (this.numero += 1), fn, annule: false, raccourcissable };
     // Insertion triée (temps, puis ordre d'arrivée) ; la file reste courte.
     let i = this.file.length;
     while (i > 0 && (this.file[i - 1].t > evenement.t || (this.file[i - 1].t === evenement.t && this.file[i - 1].n > evenement.n))) i -= 1;
@@ -67,8 +75,8 @@ export class Horloge {
     return { annuler: () => (evenement.annule = true) };
   }
 
-  attendre(delai: number): Promise<void> {
-    return new Promise((resolve) => this.planifier(delai, resolve));
+  attendre(delai: number, raccourcissable = false): Promise<void> {
+    return new Promise((resolve) => this.planifier(delai, resolve, raccourcissable));
   }
 
   private reveiller() {
@@ -120,14 +128,22 @@ export class Horloge {
       }
       const ecart = suivant.t - this.tempsReel();
       if (ecart > 0) {
+        const sauter = suivant.raccourcissable && !this.occupe?.() && ecart / this._vitesse > PAUSE_ATTENTE;
+        let reveille = false;
         await new Promise<void>((resolve) => {
-          const minuterie = setTimeout(resolve, Math.min(ecart / this._vitesse, 250));
+          const minuterie = setTimeout(resolve, sauter ? PAUSE_ATTENTE : Math.min(ecart / this._vitesse, 250));
           this.reveil = () => {
+            reveille = true;
             clearTimeout(minuterie);
             resolve();
           };
         });
         this.reveil = null;
+        // Rien de nouveau pendant la pause : le temps simulé rejoint directement la fin de l'attente.
+        if (sauter && !reveille && this.actif && this.file[0] === suivant) {
+          this.ancreSimulee = Math.max(suivant.t, this.tempsReel());
+          this.ancreReelle = performance.now();
+        }
         continue;
       }
       this.file.shift();

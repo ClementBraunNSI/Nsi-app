@@ -22,6 +22,9 @@ export const AIDE_MEMOIRE: { syntaxe: string; rendu: string }[] = [
   { syntaxe: '> citation', rendu: 'citation' },
   { syntaxe: '| a | b |', rendu: 'ligne de tableau' },
   { syntaxe: '---', rendu: 'séparateur' },
+  { syntaxe: '$x^2$', rendu: 'formule dans le texte' },
+  { syntaxe: '$$ … $$', rendu: 'formule centrée, sur ses propres lignes' },
+  { syntaxe: '```mermaid', rendu: 'début d’un schéma (graphe, arbre, échanges…)' },
 ];
 
 export const LECONS: Lecon[] = [
@@ -106,6 +109,45 @@ export const LECONS: Lecon[] = [
     texte:
       'Trois tirets seuls sur une ligne, précédés d’une ligne vide, tracent un séparateur. Pour afficher un caractère de Markdown tel quel (astérisque, dièse…), le précéder d’une barre oblique inversée « \\ ».',
     exemple: 'Première partie.\n\n---\n\nDeuxième partie, avec un astérisque affiché : 3 \\* 4 = 12.',
+  },
+  {
+    id: 'formules',
+    titre: 'Formules mathématiques',
+    texte:
+      'Une formule s’écrit entre deux « $ » dans une phrase, ou entre deux lignes « $$ » pour être centrée. À l’intérieur : « ^ » pour un exposant, « _ » pour un indice, des accolades pour regrouper plusieurs caractères (« 2^{10} »), « \\frac{a}{b} » pour une fraction, « \\sqrt{x} » pour une racine, « \\times » pour le signe multiplier. C’est la notation LaTeX, celle des scientifiques.',
+    exemple:
+      'Un octet peut prendre $2^8 = 256$ valeurs.\n\nLe nombre binaire $1011_2$ vaut $11_{10}$.\n\n$$\n\\sum_{i=0}^{n-1} 2^i = 2^n - 1\n$$\n\nLa moyenne de $a$ et $b$ vaut $\\frac{a + b}{2}$.',
+  },
+  {
+    id: 'graphes',
+    titre: 'Schémas : graphes et arbres',
+    texte:
+      'Un bloc de code « mermaid » est dessiné en schéma. « graph LR » commence un graphe de gauche à droite (« graph TD » : de haut en bas). Chaque ligne relie deux sommets : « A --- B » sans flèche, « A --> B » avec une flèche, « A -- 5 --- B » avec une étiquette. Le texte d’un sommet s’écrit entre crochets, ou entre doubles parenthèses pour un rond : « A[Paris] », « R((8)) ».',
+    exemple:
+      'Un graphe pondéré :\n\n' +
+      bloc('mermaid', 'graph LR\n  P[Paris] -- 450 --- L[Lyon]\n  L -- 300 --- M[Marseille]\n  P -- 780 --- M') +
+      '\n\nUn arbre binaire de recherche :\n\n' +
+      bloc('mermaid', 'graph TD\n  R((8)) --> G((3))\n  R --> D((10))\n  G --> GG((1))\n  G --> GD((6))'),
+  },
+  {
+    id: 'organigramme',
+    titre: 'Schémas : un algorithme',
+    texte:
+      '« flowchart TD » dessine un organigramme. La forme d’une case dépend de ses délimiteurs : « ([Début]) » pour le début et la fin, « [/Lire n/] » pour une entrée, « {…} » pour une question, « […] » pour une instruction. Le texte d’une flèche s’écrit entre deux tirets : « T -- oui --> A ». Un texte qui contient des symboles (« > », « = ») se met entre guillemets.',
+    exemple: bloc(
+      'mermaid',
+      'flowchart TD\n  D([Début]) --> L[/Lire n/]\n  L --> T{"n > 0 ?"}\n  T -- oui --> A["afficher n"]\n  A --> M["n = n - 1"]\n  M --> T\n  T -- non --> F([Fin])',
+    ),
+  },
+  {
+    id: 'echanges',
+    titre: 'Schémas : échanges entre machines',
+    texte:
+      '« sequenceDiagram » dessine les messages échangés entre des participants, dans l’ordre, de haut en bas : « A->>B: message » pour un message, « B-->>A: réponse » (en pointillés) pour une réponse. Pratique pour décrire un protocole réseau : poignée de main de TCP, requête et réponse HTTP…',
+    exemple: bloc(
+      'mermaid',
+      'sequenceDiagram\n  participant C as Client\n  participant S as Serveur\n  C->>S: SYN\n  S-->>C: SYN, ACK\n  C->>S: ACK\n  C->>S: GET /index.html\n  S-->>C: 200 OK',
+    ),
   },
   {
     id: 'ia',
@@ -255,6 +297,30 @@ export const DEFIS: Defi[] = [
     cible: '| Type | Exemple | Modifiable |\n| --- | --- | --- |\n| int | 42 | non |\n| list | [1, 2] | oui |\n| str | "nsi" | non |',
     depart: '',
     indice: 'Colonnes séparées par « | » ; sous l’en-tête, « | --- | --- | --- | ».',
+  },
+  {
+    id: 'formule',
+    titre: 'Une formule',
+    consigne: 'Écrire la phrase avec ses deux formules dans le texte, puis la formule centrée en dessous.',
+    cible: 'Un nombre de $n$ bits peut prendre $2^n$ valeurs. Pour un octet :\n\n$$\n2^8 = 256\n$$',
+    depart: 'Un nombre de n bits peut prendre 2^n valeurs. Pour un octet :\n\n2^8 = 256',
+    indice: '« $n$ » dans la phrase ; une ligne « $$ » avant la formule à centrer, et une autre après.',
+  },
+  {
+    id: 'graphe',
+    titre: 'Un graphe',
+    consigne: 'Dessiner le réseau sous le titre : un schéma « mermaid » où R1 est relié à R2 et à R3, et R2 à R3.',
+    cible: '## Le réseau\n\n' + bloc('mermaid', 'graph LR\n  R1 --- R2\n  R1 --- R3\n  R2 --- R3'),
+    depart: '## Le réseau\n\n',
+    indice: 'Trois accents graves suivis de « mermaid », puis « graph LR » et une ligne « R1 --- R2 » par liaison.',
+  },
+  {
+    id: 'poignee',
+    titre: 'Une poignée de main',
+    consigne: 'Décrire la poignée de main de TCP : le client envoie SYN au serveur, le serveur répond SYN-ACK, le client termine par ACK.',
+    cible: bloc('mermaid', 'sequenceDiagram\n  Client->>Serveur: SYN\n  Serveur->>Client: SYN-ACK\n  Client->>Serveur: ACK'),
+    depart: '',
+    indice: 'Un bloc « mermaid » qui commence par « sequenceDiagram », puis une ligne par message : « Client->>Serveur: SYN ».',
   },
   {
     id: 'reparer',

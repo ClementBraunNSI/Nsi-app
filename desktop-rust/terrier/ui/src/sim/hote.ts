@@ -1,5 +1,5 @@
 // Pile réseau d'un ordinateur, d'un portable ou d'un routeur : cartes réseau, ARP, IP et routage, ICMP, UDP, TCP,
-// pare-feu, client DHCP, routage automatique (RIP) pour les routeurs, résolution de noms (DNS).
+// pare-feu, client DHCP, routage automatique (RIP ou OSPF) pour les routeurs, résolution de noms (DNS).
 
 import {
   IP_DIFFUSION,
@@ -22,19 +22,30 @@ export interface Reseau {
   emettre(noeud: string, carte: string, trame: Trame): void;
   journaliser(noeud: string, carte: string, trame: Trame, sens: 'emis' | 'recu'): void;
   maintenant(): number;
-  attendre(ms: number): Promise<void>;
-  planifier(ms: number, fn: () => void): { annuler: () => void };
+  /** `raccourcissable` : attente sans trame à montrer, que l'horloge peut sauter (voir horloge.ts). */
+  attendre(ms: number, raccourcissable?: boolean): Promise<void>;
+  planifier(ms: number, fn: () => void, raccourcissable?: boolean): { annuler: () => void };
   notifier(): void;
   /** Message pour l'enseignant ou l'élève (barre d'état). */
   signaler(message: string): void;
+  /** Coût OSPF de la liaison branchée sur cette carte (10⁸ / débit du câble) ; 1 par défaut. */
+  cout?(noeud: string, carte: string): number;
 }
 
 export type InterfaceActive = { id: string; mac: string; ip: string; masque: string };
-export type LigneRoutage = Route & { origine: 'auto' | 'manuelle' | 'rip'; metrique?: number };
+export type LigneRoutage = Route & { origine: 'auto' | 'manuelle' | 'rip' | 'ospf'; metrique?: number };
 export type EntreeArp = { ip: string; mac: string; statique: boolean; temps: number };
 
 type EnAttenteArp = { paquets: Array<{ paquet: IP; carte: InterfaceActive }>; essais: number };
 type RouteRip = Route & { metrique: number; expire: number };
+export type RouteOspf = Route & { metrique: number };
+
+/** Voisin OSPF : routeur entendu sur une carte ; `bidirectionnel` quand il nous entend aussi (il nous cite). */
+export type VoisinOspf = { routeur: string; ip: string; carte: string; vu: number; bidirectionnel: boolean };
+export type LienLsa = { type: 'voisin'; routeur: string; cout: number } | { type: 'reseau'; destination: string; masque: string; cout: number };
+/** Annonce d'un routeur (LSA) : ses voisins et ses réseaux, avec leur coût. `seq` : la plus grande est la plus récente. */
+export type Lsa = { routeur: string; seq: number; liens: LienLsa[]; recu: number };
+export type EtatOspf = { routeur: string; voisins: VoisinOspf[]; lsdb: Map<string, Lsa> };
 export type EntreeNat = { protocole: IP['protocole']; portExterne: number; ipLocale: string; portLocal: number; ipDistante: string; maj: number; statique: boolean };
 
 const TTL = 64;
@@ -43,6 +54,13 @@ export const PORT_DHCP_SERVEUR = 67;
 export const PORT_DHCP_CLIENT = 68;
 export const PORT_RIP = 520;
 export const PORT_DNS = 53;
+/** OSPF est le protocole IP n° 89 ; dans Terrier, ses messages voyagent dans UDP (port 89), lisibles en texte. */
+export const PORT_OSPF = 89;
+const HELLO_OSPF = 10_000;
+const MORT_OSPF = 40_000;
+const RAFRAICHIR_LSA = 30_000;
+const AGE_MAX_LSA = 75_000;
+const INFINI_RIP = 16;
 
 export class SocketUDP {
   private file: Array<{ ip: string; port: number; donnees: string }> = [];
@@ -105,10 +123,16 @@ export class Hote implements MachineTCP {
   arp = new Map<string, EntreeArp>();
   private attenteArp = new Map<string, EnAttenteArp>();
   routesRip: RouteRip[] = [];
+  routesOspf: RouteOspf[] = [];
+  /** État d'OSPF (voisins, annonces reçues), pour la fenêtre du routeur ; null sans OSPF. */
+  ospf: EtatOspf | null = null;
+  /** Cartes dont la liaison est coupée (câble coupé, machine d'en face éteinte). */
+  coupees = new Set<string>();
+  private surLien = new Set<(carte: InterfaceActive, active: boolean) => void>();
   udp = new Map<number, SocketUDP>();
   tcp: PileTCP;
   /** Logiciels qui tournent (serveurs, pare-feu…), par identifiant. */
-  services = new Map<IdLogiciel | 'dhcp' | 'rip', Service>();
+  services = new Map<IdLogiciel | 'dhcp' | 'rip' | 'ospf', Service>();
   private ecouteursIcmp = new Set<(source: string, icmp: ICMP, ttl: number) => void>();
   journalParefeu: string[] = [];
   /** Adresse obtenue par DHCP : null tant qu'il n'y a pas de réponse. */
@@ -144,11 +168,11 @@ export class Hote implements MachineTCP {
   maintenant() {
     return this.reseau.maintenant();
   }
-  attendre(ms: number) {
-    return this.reseau.attendre(ms);
+  attendre(ms: number, raccourcissable = false) {
+    return this.reseau.attendre(ms, raccourcissable);
   }
-  planifier(ms: number, fn: () => void) {
-    return this.reseau.planifier(ms, fn);
+  planifier(ms: number, fn: () => void, raccourcissable = false) {
+    return this.reseau.planifier(ms, fn, raccourcissable);
   }
   notifier() {
     this.reseau.notifier();
@@ -169,6 +193,36 @@ export class Hote implements MachineTCP {
     return ipValide(carte.ip) && carte.ip !== IP_NULLE && masqueValide(carte.masque);
   }
 
+  /** Carte utilisable pour router : adresse valide et liaison en état de marche. */
+  interfaceActive(carte: InterfaceActive) {
+    return this.interfaceValide(carte) && !this.coupees.has(carte.id);
+  }
+
+  /** Coût OSPF de la carte (liaison qui y est branchée). */
+  coutCarte(carte: InterfaceActive): number {
+    return this.reseau.cout?.(this.noeud.id, carte.id) ?? 1;
+  }
+
+  /** Identifiant OSPF du routeur : la plus grande de ses adresses IP. */
+  idRouteur(): string {
+    const valeur = (ip: string) => ip.split('.').reduce((total, octet) => total * 256 + Number(octet), 0);
+    const ips = this.interfaces.filter((c) => this.interfaceValide(c)).map((c) => c.ip);
+    return ips.sort((a, b) => valeur(b) - valeur(a))[0] ?? IP_NULLE;
+  }
+
+  /** Liaison de la carte coupée ou rétablie (câble, machine d'en face éteinte ou rallumée). */
+  lienChange(carteId: string, active: boolean) {
+    const carte = this.interfaces.find((c) => c.id === carteId);
+    if (!carte || this.coupees.has(carteId) === !active) return;
+    if (active) this.coupees.delete(carteId);
+    else this.coupees.add(carteId);
+    if (!active) {
+      for (const [ip, attente] of this.attenteArp) if (attente.paquets.some((p) => p.carte === carte)) this.attenteArp.delete(ip);
+    }
+    if (this.actif) for (const fn of [...this.surLien]) fn(carte, active);
+    this.reseau.notifier();
+  }
+
   estMonAdresse(ip: string) {
     return ip.startsWith('127.') || this.interfaces.some((carte) => carte.ip === ip);
   }
@@ -185,20 +239,22 @@ export class Hote implements MachineTCP {
   /** Table de routage complète, comme `route` l'affiche : entrées automatiques, manuelles, apprises par RIP. */
   tableRoutage(): LigneRoutage[] {
     const lignes: LigneRoutage[] = [];
+    const coupees = new Set(this.interfaces.filter((c) => this.coupees.has(c.id)).map((c) => c.ip));
     for (const route of this.noeud.routage.routes) {
-      if (ipValide(route.destination) && masqueValide(route.masque)) lignes.push({ ...route, origine: 'manuelle' });
+      if (ipValide(route.destination) && masqueValide(route.masque) && !coupees.has(route.interface)) lignes.push({ ...route, origine: 'manuelle' });
     }
     for (const carte of this.interfaces) {
-      if (!this.interfaceValide(carte)) continue;
+      if (!this.interfaceActive(carte)) continue;
       lignes.push({ destination: reseau(carte.ip, carte.masque), masque: carte.masque, passerelle: carte.ip, interface: carte.ip, origine: 'auto' });
       lignes.push({ destination: carte.ip, masque: '255.255.255.255', passerelle: '127.0.0.1', interface: '127.0.0.1', origine: 'auto' });
     }
     lignes.push({ destination: '127.0.0.0', masque: '255.0.0.0', passerelle: '127.0.0.1', interface: '127.0.0.1', origine: 'auto' });
     for (const route of this.routesRip) lignes.push({ ...route, origine: 'rip' });
+    for (const route of this.routesOspf) lignes.push({ ...route, origine: 'ospf' });
     if (ipValide(this.passerelle) && this.passerelle !== IP_NULLE) {
       const carte =
-        this.interfaces.find((c) => this.interfaceValide(c) && memeReseau(c.ip, this.passerelle, c.masque)) ??
-        this.interfaces.find((c) => this.interfaceValide(c));
+        this.interfaces.find((c) => this.interfaceActive(c) && memeReseau(c.ip, this.passerelle, c.masque)) ??
+        this.interfaces.find((c) => this.interfaceActive(c));
       if (carte) lignes.push({ destination: '0.0.0.0', masque: '0.0.0.0', passerelle: this.passerelle, interface: carte.ip, origine: 'auto' });
     }
     return lignes;
@@ -213,7 +269,7 @@ export class Hote implements MachineTCP {
       if (!meilleure || longueurMasque(ligne.masque) > longueurMasque(meilleure.masque)) meilleure = ligne;
     }
     if (!meilleure) return null;
-    const carte = this.interfaces.find((c) => c.ip === meilleure!.interface && this.interfaceValide(c));
+    const carte = this.interfaces.find((c) => c.ip === meilleure!.interface && this.interfaceActive(c));
     if (!carte) return null;
     const direct = meilleure.passerelle === carte.ip || meilleure.passerelle === '' || meilleure.passerelle === IP_NULLE;
     return { carte, prochain: direct ? destination : meilleure.passerelle };
@@ -284,9 +340,9 @@ export class Hote implements MachineTCP {
       }
       nouvelle.essais += 1;
       this.requeteArp(ip, carte);
-      this.reseau.planifier(1000, relance);
+      this.reseau.planifier(1000, relance, true);
     };
-    this.reseau.planifier(1000, relance);
+    this.reseau.planifier(1000, relance, true);
   }
 
   private apprendre(ip: string, mac: string) {
@@ -545,15 +601,39 @@ export class Hote implements MachineTCP {
 
   demarrer() {
     if (this.noeud.dhcp && (!this.estRouteur || this.noeud.type === 'domestique')) void this.clientDhcp();
-    if (this.estRouteur && this.noeud.routage.auto) this.demarrerRip();
+    if (this.estRouteur && this.noeud.routage.auto) {
+      if (this.noeud.routage.protocole === 'ospf') this.demarrerOspf();
+      else this.demarrerRip();
+    }
   }
 
   arreter() {
     this.actif = false;
     for (const service of this.services.values()) service.arreter();
     this.services.clear();
+    this.surLien.clear();
     this.tcp.toutFermer();
     for (const socket of [...this.udp.values()]) socket.fermer();
+  }
+
+  /** Machine rallumée : elle repart de zéro (tables ARP et de routage, adresses DHCP), comme au lancement. */
+  rallumer() {
+    this.interfaces = this.noeud.cartes.map((carte) => ({ id: carte.id, mac: carte.mac, ip: carte.ip.trim(), masque: carte.masque.trim() }));
+    this.passerelle = this.noeud.passerelle.trim();
+    this.dns = this.noeud.dns.trim();
+    this.arp.clear();
+    this.attenteArp.clear();
+    this.routesRip = [];
+    this.routesOspf = [];
+    this.ospf = null;
+    this.nat = [];
+    this.dhcpEtat = 'inutile';
+    this.tcp = new PileTCP(this);
+    const coupees = [...this.coupees];
+    this.coupees = new Set(coupees.filter((id) => this.interfaces.some((c) => c.id === id)));
+    this.actif = true;
+    this.demarrer();
+    this.reseau.notifier();
   }
 
   // --- Client DHCP ------------------------------------------------------------------------------------------
@@ -623,23 +703,34 @@ export class Hote implements MachineTCP {
       return;
     }
     let actif = true;
+    // Routes retirées (liaison coupée, route devenue inaccessible) : annoncées une fois avec la métrique 16
+    // (« infini »), pour que les voisins les oublient sans attendre qu'elles expirent.
+    let retirees: Array<{ destination: string; masque: string }> = [];
     const annoncer = () => {
       for (const carte of this.interfaces) {
-        if (!this.interfaceValide(carte)) continue;
+        if (!this.interfaceActive(carte)) continue;
         const routes: string[] = [];
         for (const autre of this.interfaces) {
-          if (autre !== carte && this.interfaceValide(autre)) routes.push(`${reseau(autre.ip, autre.masque)} ${autre.masque} 1`);
+          if (autre !== carte && this.interfaceActive(autre)) routes.push(`${reseau(autre.ip, autre.masque)} ${autre.masque} 1`);
         }
         // Horizon partagé : une route n'est pas annoncée sur l'interface par laquelle elle a été apprise.
         for (const route of this.routesRip) if (route.interface !== carte.ip) routes.push(`${route.destination} ${route.masque} ${route.metrique + 1}`);
+        for (const route of retirees) routes.push(`${route.destination} ${route.masque} ${INFINI_RIP}`);
         socket.envoyer(diffusionDuReseau(carte.ip, carte.masque), PORT_RIP, `RIP RESPONSE\n${routes.join('\n')}`, { source: carte.ip });
       }
+      retirees = [];
+    };
+    const retirer = (garder: (route: RouteRip) => boolean) => {
+      const avant = this.routesRip;
+      this.routesRip = avant.filter(garder);
+      for (const route of avant) if (!this.routesRip.includes(route)) retirees.push({ destination: route.destination, masque: route.masque });
+      return this.routesRip.length !== avant.length;
     };
     const recevoir = async () => {
       while (actif) {
         const message = await socket.recevoir(Infinity);
         if (!message) return;
-        const carte = this.interfaces.find((c) => this.interfaceValide(c) && memeReseau(c.ip, message.ip, c.masque));
+        const carte = this.interfaces.find((c) => this.interfaceActive(c) && memeReseau(c.ip, message.ip, c.masque));
         if (!carte || this.estMonAdresse(message.ip)) continue;
         const [entete, ...lignes] = message.donnees.split('\n');
         if (entete !== 'RIP RESPONSE') continue;
@@ -647,10 +738,15 @@ export class Hote implements MachineTCP {
         for (const ligne of lignes) {
           const [destination, masque, texteMetrique] = ligne.split(' ');
           const metrique = Number(texteMetrique);
-          if (!ipValide(destination) || !masqueValide(masque) || !(metrique < 16)) continue;
-          if (this.interfaces.some((c) => this.interfaceValide(c) && reseau(c.ip, c.masque) === destination && c.masque === masque)) continue;
+          if (!ipValide(destination) || !masqueValide(masque) || !(metrique <= INFINI_RIP)) continue;
+          if (this.interfaces.some((c) => this.interfaceActive(c) && reseau(c.ip, c.masque) === destination && c.masque === masque)) continue;
           const existante = this.routesRip.find((r) => r.destination === destination && r.masque === masque);
           const expire = this.reseau.maintenant() + 30_000;
+          if (metrique >= INFINI_RIP) {
+            // Route devenue inaccessible par ce voisin : oubliée si c'est par lui qu'elle passait.
+            if (existante && existante.passerelle === message.ip && retirer((r) => r !== existante)) change = true;
+            continue;
+          }
           if (!existante) {
             this.routesRip.push({ destination, masque, passerelle: message.ip, interface: carte.ip, metrique, expire });
             change = true;
@@ -674,11 +770,236 @@ export class Hote implements MachineTCP {
       annoncer();
       this.reseau.planifier(10_000, periodique);
     };
+    // Liaison coupée : ses routes sont retirées aussitôt (le routeur le voit sur sa carte), puis annoncées.
+    const surLien = (carte: InterfaceActive, active: boolean) => {
+      if (!active) {
+        retirer((r) => r.interface !== carte.ip);
+        if (this.interfaceValide(carte)) retirees.push({ destination: reseau(carte.ip, carte.masque), masque: carte.masque });
+      }
+      this.reseau.notifier();
+      annoncer();
+    };
+    this.surLien.add(surLien);
     void recevoir();
     this.reseau.planifier(50, periodique);
     this.services.set('rip', {
       arreter: () => {
         actif = false;
+        this.surLien.delete(surLien);
+        socket.fermer();
+      },
+    });
+  }
+
+  // --- Routage à état de liens (OSPF) -------------------------------------------------------------------------
+  //
+  // Chaque routeur salue ses voisins (HELLO, toutes les 10 s), décrit ses liaisons et leur coût dans une annonce
+  // (LSA) transmise de proche en proche à tous les routeurs (LSU), puis calcule avec l'algorithme de Dijkstra le
+  // chemin de plus petit coût vers chaque réseau. Coût d'une liaison : 10⁸ / débit, réglé sur le câble.
+
+  private demarrerOspf() {
+    let socket: SocketUDP;
+    try {
+      socket = this.ouvrirUDP(PORT_OSPF);
+    } catch {
+      return;
+    }
+    const etat: EtatOspf = { routeur: this.idRouteur(), voisins: [], lsdb: new Map() };
+    this.ospf = etat;
+    let actif = true;
+    let seq = 0;
+    let renouvelee = 0;
+
+    const texteLsa = (lsa: Lsa) =>
+      [
+        `LSA ${lsa.routeur} ${lsa.seq}`,
+        ...lsa.liens.map((l) => (l.type === 'voisin' ? `voisin ${l.routeur} ${l.cout}` : `reseau ${l.destination} ${l.masque} ${l.cout}`)),
+      ].join('\n');
+    const lireLsa = (lignes: string[]): Lsa | null => {
+      const [mot, routeur, texteSeq] = (lignes[0] ?? '').split(' ');
+      if (mot !== 'LSA' || !ipValide(routeur) || !Number.isFinite(Number(texteSeq))) return null;
+      const liens: LienLsa[] = [];
+      for (const ligne of lignes.slice(1)) {
+        const champs = ligne.split(' ');
+        if (champs[0] === 'voisin' && ipValide(champs[1]) && Number(champs[2]) > 0) liens.push({ type: 'voisin', routeur: champs[1], cout: Number(champs[2]) });
+        if (champs[0] === 'reseau' && ipValide(champs[1]) && masqueValide(champs[2]) && Number(champs[3]) > 0) {
+          liens.push({ type: 'reseau', destination: champs[1], masque: champs[2], cout: Number(champs[3]) });
+        }
+      }
+      return { routeur, seq: Number(texteSeq), liens, recu: this.reseau.maintenant() };
+    };
+
+    /** Chemins de plus petit coût (Dijkstra) depuis ce routeur, puis une route par réseau. */
+    const calculer = () => {
+      const lsaDe = (routeur: string) => etat.lsdb.get(routeur);
+      // Liaison comptée seulement si chacun des deux routeurs cite l'autre.
+      const reciproque = (a: string, b: string) => lsaDe(b)?.liens.some((l) => l.type === 'voisin' && l.routeur === a) ?? false;
+      const distance = new Map<string, number>([[etat.routeur, 0]]);
+      const premier = new Map<string, string>();
+      const faits = new Set<string>();
+      for (;;) {
+        let courant: string | null = null;
+        let d = Infinity;
+        for (const [routeur, valeur] of distance) {
+          if (faits.has(routeur)) continue;
+          if (valeur < d - 1e-9 || (Math.abs(valeur - d) < 1e-9 && courant !== null && routeur < courant)) {
+            courant = routeur;
+            d = valeur;
+          }
+        }
+        if (courant === null) break;
+        faits.add(courant);
+        for (const lien of lsaDe(courant)?.liens ?? []) {
+          if (lien.type !== 'voisin' || faits.has(lien.routeur) || !reciproque(courant, lien.routeur)) continue;
+          const total = d + lien.cout;
+          const via = courant === etat.routeur ? lien.routeur : premier.get(courant)!;
+          const actuelle = distance.get(lien.routeur);
+          if (actuelle === undefined || total < actuelle - 1e-9 || (Math.abs(total - actuelle) < 1e-9 && via < premier.get(lien.routeur)!)) {
+            distance.set(lien.routeur, total);
+            premier.set(lien.routeur, via);
+          }
+        }
+      }
+      const connectes = new Set(this.interfaces.filter((c) => this.interfaceActive(c)).map((c) => `${reseau(c.ip, c.masque)}/${c.masque}`));
+      const meilleures = new Map<string, RouteOspf>();
+      for (const [routeur, d] of distance) {
+        if (routeur === etat.routeur) continue;
+        const voisin = etat.voisins.find((v) => v.routeur === premier.get(routeur) && v.bidirectionnel);
+        const carte = voisin && this.interfaces.find((c) => c.id === voisin.carte);
+        if (!voisin || !carte) continue;
+        for (const lien of lsaDe(routeur)?.liens ?? []) {
+          if (lien.type !== 'reseau') continue;
+          const cle = `${lien.destination}/${lien.masque}`;
+          if (connectes.has(cle)) continue;
+          const total = d + lien.cout;
+          const existante = meilleures.get(cle);
+          if (!existante || total < existante.metrique - 1e-9) {
+            meilleures.set(cle, { destination: lien.destination, masque: lien.masque, passerelle: voisin.ip, interface: carte.ip, metrique: total });
+          }
+        }
+      }
+      const routes = [...meilleures.values()].sort((a, b) => (a.destination < b.destination ? -1 : 1));
+      if (JSON.stringify(routes) !== JSON.stringify(this.routesOspf)) this.routesOspf = routes;
+      this.reseau.notifier();
+    };
+
+    const diffuser = (lsa: Lsa, sauf?: string) => {
+      for (const carte of this.interfaces) {
+        if (!this.interfaceActive(carte) || carte.id === sauf) continue;
+        if (!etat.voisins.some((v) => v.carte === carte.id && v.bidirectionnel)) continue;
+        socket.envoyer(diffusionDuReseau(carte.ip, carte.masque), PORT_OSPF, `OSPF LSU\n${texteLsa(lsa)}`, { source: carte.ip });
+      }
+    };
+
+    /** Nouvelle annonce de ce routeur (voisins ou liaisons changés, ou rafraîchissement), transmise à tous. */
+    const renouveler = () => {
+      seq += 1;
+      renouvelee = this.reseau.maintenant();
+      const liens: LienLsa[] = [];
+      for (const carte of this.interfaces) {
+        if (!this.interfaceActive(carte)) continue;
+        const cout = this.coutCarte(carte);
+        liens.push({ type: 'reseau', destination: reseau(carte.ip, carte.masque), masque: carte.masque, cout });
+        for (const voisin of etat.voisins) if (voisin.carte === carte.id && voisin.bidirectionnel) liens.push({ type: 'voisin', routeur: voisin.routeur, cout });
+      }
+      const lsa: Lsa = { routeur: etat.routeur, seq, liens, recu: renouvelee };
+      etat.lsdb.set(etat.routeur, lsa);
+      diffuser(lsa);
+      calculer();
+    };
+
+    const saluer = (seulement?: InterfaceActive) => {
+      for (const carte of this.interfaces) {
+        if (!this.interfaceActive(carte) || (seulement && carte !== seulement)) continue;
+        const voisins = etat.voisins.filter((v) => v.carte === carte.id).map((v) => v.routeur);
+        socket.envoyer(diffusionDuReseau(carte.ip, carte.masque), PORT_OSPF, `OSPF HELLO\nrouteur: ${etat.routeur}\nvoisins: ${voisins.join(' ')}`, { source: carte.ip });
+      }
+    };
+
+    const recevoir = async () => {
+      while (actif) {
+        const message = await socket.recevoir(Infinity);
+        if (!message) return;
+        const carte = this.interfaces.find((c) => this.interfaceActive(c) && memeReseau(c.ip, message.ip, c.masque));
+        if (!carte || this.estMonAdresse(message.ip)) continue;
+        const [entete, ...lignes] = message.donnees.split('\n');
+        if (entete === 'OSPF HELLO') {
+          const champs = Object.fromEntries(lignes.map((l) => [l.slice(0, l.indexOf(':')), l.slice(l.indexOf(':') + 1).trim()]));
+          const routeur = champs.routeur;
+          if (!ipValide(routeur) || routeur === etat.routeur) continue;
+          const bidirectionnel = (champs.voisins ?? '').split(' ').includes(etat.routeur);
+          let voisin = etat.voisins.find((v) => v.carte === carte.id && v.routeur === routeur);
+          const nouveau = !voisin;
+          if (!voisin) {
+            voisin = { routeur, ip: message.ip, carte: carte.id, vu: 0, bidirectionnel: false };
+            etat.voisins.push(voisin);
+          }
+          voisin.vu = this.reseau.maintenant();
+          voisin.ip = message.ip;
+          const change = voisin.bidirectionnel !== bidirectionnel;
+          voisin.bidirectionnel = bidirectionnel;
+          // Nouveau voisin, ou voisin qui vient de nous entendre : réponse aussitôt, sans attendre le prochain HELLO.
+          if (nouveau || change) saluer(carte);
+          if (change && bidirectionnel) {
+            // Liaison établie : le voisin reçoit toutes les annonces connues.
+            for (const lsa of etat.lsdb.values()) socket.envoyer(diffusionDuReseau(carte.ip, carte.masque), PORT_OSPF, `OSPF LSU\n${texteLsa(lsa)}`, { source: carte.ip });
+          }
+          if (change) renouveler();
+          else this.reseau.notifier();
+        } else if (entete === 'OSPF LSU') {
+          const lsa = lireLsa(lignes);
+          if (!lsa) continue;
+          if (lsa.routeur === etat.routeur) {
+            // Ancienne annonce de ce routeur (avant qu'il ne soit éteint) : la sienne repart au-dessus.
+            if (lsa.seq >= seq) {
+              seq = lsa.seq;
+              renouveler();
+            }
+            continue;
+          }
+          const connue = etat.lsdb.get(lsa.routeur);
+          if (connue && lsa.seq <= connue.seq) continue;
+          etat.lsdb.set(lsa.routeur, lsa);
+          diffuser(lsa, carte.id);
+          calculer();
+        }
+      }
+    };
+
+    const surveiller = () => {
+      if (!actif) return;
+      const maintenant = this.reseau.maintenant();
+      const avant = etat.voisins.length;
+      etat.voisins = etat.voisins.filter((v) => maintenant - v.vu <= MORT_OSPF);
+      let recalcul = false;
+      for (const [routeur, lsa] of etat.lsdb) {
+        if (routeur !== etat.routeur && maintenant - lsa.recu > AGE_MAX_LSA) {
+          etat.lsdb.delete(routeur);
+          recalcul = true;
+        }
+      }
+      if (etat.voisins.length !== avant || maintenant - renouvelee >= RAFRAICHIR_LSA) renouveler();
+      else if (recalcul) calculer();
+      saluer();
+      this.reseau.planifier(HELLO_OSPF, surveiller);
+    };
+
+    // Liaison coupée : les voisins de cette carte sont perdus aussitôt ; rétablie : HELLO tout de suite.
+    const surLien = (carte: InterfaceActive, active: boolean) => {
+      if (!active) etat.voisins = etat.voisins.filter((v) => v.carte !== carte.id);
+      renouveler();
+      if (active) saluer(carte);
+    };
+    this.surLien.add(surLien);
+    void recevoir();
+    this.reseau.planifier(50, () => {
+      renouveler();
+      surveiller();
+    });
+    this.services.set('ospf', {
+      arreter: () => {
+        actif = false;
+        this.surLien.delete(surLien);
         socket.fermer();
       },
     });

@@ -84,6 +84,25 @@ describe('réseau local', () => {
     expect(sortie).toContain('4 paquets transmis, 0 paquets reçus, 100% paquets perdus');
   });
 
+  it("en temps réel, les attentes du ping sont sautées : les trames gardent leur vitesse, pas les temps morts", async () => {
+    const { p, a } = deuxReseaux();
+    const sim = new Simulation(p);
+    sim.demarrer(true);
+    // Vitesse lente : 80 ms simulées d'aller-retour deviennent 0,8 s réelles ; les 3 s d'attente en feraient 30.
+    sim.horloge.vitesse = 0.1;
+    const terminal = new Terminal(sim.hotes.get(a.id)!, sim);
+    const debut = performance.now();
+    let sortie = '';
+    await terminal.executer('ping 192.168.1.10', (t) => (sortie += t));
+    const duree = performance.now() - debut;
+    sim.arreter();
+    expect(sortie).toContain('4 paquets reçus');
+    expect(sortie).toMatch(/icmp_seq=2 ttl=63 time=\d+ms/);
+    expect(duree).toBeLessThan(12_000);
+    // Le temps simulé, lui, compte bien les trois secondes d'attente.
+    expect(sim.horloge.maintenant).toBeGreaterThan(3000);
+  }, 20_000);
+
   it('ipconfig, route et arp affichent les tables comme Filius', async () => {
     const { p, a } = deuxReseaux();
     const sim = demarrer(p);
@@ -318,5 +337,113 @@ describe('pare-feu, NAT, sans fil', () => {
     portable.ssid = s0.ssid;
     const sim = demarrer(p);
     expect(await commande(sim, a, 'ping 192.168.0.50')).toContain('4 paquets reçus');
+  });
+});
+
+/**
+ * Triangle de routeurs : A derrière R1 (10.0.1.0/24), B derrière R2 (10.0.2.0/24). R1–R2 directement à 10 Mbit/s
+ * (coût OSPF 10), ou par R3 à 1 Gbit/s sur chaque liaison (coût 0,1 + 0,1).
+ */
+function triangle(protocole: 'rip' | 'ospf') {
+  const p = projetVide();
+  const [r1, r2, r3] = [1, 2, 3].map((i) => machine(p, 'routeur', `R${i}`, { interfaces: 3 }));
+  const ips: Record<string, string[]> = { R1: ['10.0.1.1', '10.1.2.1', '10.1.3.1'], R2: ['10.0.2.1', '10.1.2.2', '10.2.3.2'], R3: ['10.3.3.1', '10.1.3.3', '10.2.3.3'] };
+  for (const r of [r1, r2, r3]) {
+    ips[r.nom].forEach((ip, i) => (r.cartes[i].ip = ip));
+    r.routage = { auto: true, routes: [], protocole };
+  }
+  const a = machine(p, 'ordinateur', 'A', { ip: '10.0.1.10', passerelle: '10.0.1.1' });
+  const b = machine(p, 'ordinateur', 'B', { ip: '10.0.2.10', passerelle: '10.0.2.1' });
+  relier(p, a, r1, 0, 0);
+  relier(p, b, r2, 0, 0);
+  relier(p, r1, r2, 1, 1);
+  relier(p, r1, r3, 2, 1);
+  relier(p, r2, r3, 2, 2);
+  const [direct, versR3, depuisR3] = p.cables.slice(2);
+  direct.debit = 10e6;
+  versR3.debit = 1e9;
+  depuisR3.debit = 1e9;
+  return { p, a, b, r1, r2, r3, direct, versR3, depuisR3 };
+}
+
+describe('OSPF et pannes', () => {
+  it('OSPF passe par le chemin le moins coûteux, RIP par le moins de routeurs', async () => {
+    const ospf = triangle('ospf');
+    let sim = demarrer(ospf.p);
+    await sim.horloge.avancer(3000);
+    const route = sim.hotes.get(ospf.r1.id)!.routesOspf.find((r) => r.destination === '10.0.2.0')!;
+    expect(route.passerelle).toBe('10.1.3.3');
+    // 0,1 (R1–R3) + 0,1 (R3–R2) + 1 (réseau de B, 100 Mbit/s).
+    expect(route.metrique).toBeCloseTo(1.2);
+    expect(sim.hotes.get(ospf.r1.id)!.ospf!.voisins.map((v) => v.routeur).sort()).toEqual(['10.2.3.2', '10.3.3.1']);
+    let trace = await commande(sim, ospf.a, 'traceroute 10.0.2.10');
+    expect(trace).toContain(' 2    10.1.3.3');
+    expect(trace).toContain('a été atteint en 4 sauts');
+    sim.arreter();
+
+    const rip = triangle('rip');
+    sim = demarrer(rip.p);
+    await sim.horloge.avancer(15_000);
+    trace = await commande(sim, rip.a, 'traceroute 10.0.2.10');
+    expect(trace).toContain(' 2    10.1.2.2');
+    expect(trace).toContain('a été atteint en 3 sauts');
+  });
+
+  it('OSPF : une liaison coupée, le chemin change aussitôt ; rebranchée, il revient', async () => {
+    const { p, a, r1, versR3 } = triangle('ospf');
+    const sim = demarrer(p);
+    await sim.horloge.avancer(3000);
+    sim.couper(versR3.id, true);
+    await sim.horloge.avancer(1000);
+    expect(sim.hotes.get(r1.id)!.routesOspf.find((r) => r.destination === '10.0.2.0')!.passerelle).toBe('10.1.2.2');
+    expect(await commande(sim, a, 'ping 10.0.2.10')).toContain('4 paquets reçus');
+    sim.couper(versR3.id, false);
+    await sim.horloge.avancer(3000);
+    expect(sim.hotes.get(r1.id)!.routesOspf.find((r) => r.destination === '10.0.2.0')!.passerelle).toBe('10.1.3.3');
+  });
+
+  it('RIP : une liaison coupée est annoncée aussitôt (métrique 16), le détour est trouvé', async () => {
+    const { p, a, r1, direct } = triangle('rip');
+    const sim = demarrer(p);
+    await sim.horloge.avancer(15_000);
+    sim.couper(direct.id, true);
+    await sim.horloge.avancer(12_000);
+    expect(sim.hotes.get(r1.id)!.routesRip.find((r) => r.destination === '10.0.2.0')!.passerelle).toBe('10.1.3.3');
+    const trace = await commande(sim, a, 'traceroute 10.0.2.10');
+    expect(trace).toContain(' 2    10.1.3.3');
+  });
+
+  it('un routeur éteint : ses voisins OSPF le voient sur leur câble ; rallumé, il réapprend les routes', async () => {
+    const { p, a, r1, r3 } = triangle('ospf');
+    const sim = demarrer(p);
+    await sim.horloge.avancer(3000);
+    sim.eteindre(r3.id, true);
+    await sim.horloge.avancer(1000);
+    expect(sim.hotes.get(r1.id)!.routesOspf.find((r) => r.destination === '10.0.2.0')!.passerelle).toBe('10.1.2.2');
+    expect(await commande(sim, a, 'ping 10.0.2.10')).toContain('4 paquets reçus');
+    sim.eteindre(r3.id, false);
+    await sim.horloge.avancer(3000);
+    expect(sim.hotes.get(r3.id)!.routesOspf.map((r) => r.destination)).toEqual(expect.arrayContaining(['10.0.1.0', '10.0.2.0']));
+    expect(sim.hotes.get(r1.id)!.routesOspf.find((r) => r.destination === '10.0.2.0')!.passerelle).toBe('10.1.3.3');
+  });
+
+  it('un câble qui perd des trames : le ping en perd, TCP renvoie ce qui manque', async () => {
+    const { p, a, b, c } = deuxReseaux();
+    p.cables[0].perte = 100;
+    let sim = demarrer(p);
+    expect(await commande(sim, a, 'ping 192.168.0.11')).toContain('100% paquets perdus');
+    sim.arreter();
+    p.cables[0].perte = 30;
+    c.logiciels.serveurWeb = { demarre: true, port: 80, hotesVirtuels: [] };
+    installerServeurWeb({ noeud: c });
+    fs.ecrire(c.fichiers, '/webserver/page.html', '<h1>Bonjour</h1>');
+    sim = demarrer(p);
+    // Une trame sur trois perdue, toujours la même suite.
+    let n = 0;
+    sim.hasard = () => ((n += 1) % 3 === 0 ? 0 : 0.99);
+    const reponse = await sim.horloge.jusqua(requeteHttp(sim.hotes.get(a.id)!, lireUrl('http://192.168.1.10/page.html')!));
+    expect(reponse.statut).toBe(200);
+    expect(reponse.corps).toBe('<h1>Bonjour</h1>');
+    void b;
   });
 });

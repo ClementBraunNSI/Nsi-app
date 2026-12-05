@@ -1,20 +1,26 @@
 // La simulation : les machines du projet mises en route, les câbles qui transportent les trames, les switchs qui
 // apprennent où se trouvent les adresses MAC (table SAT), les modems qui relient deux Terrier par Internet.
 // Chaque trame vue par une carte réseau d'ordinateur ou de routeur est notée dans son échange de données.
+// Pannes : un câble peut être coupé, une machine éteinte, pendant la simulation ; un câble peut perdre une part des
+// trames (réglage du câble). Les routeurs voient aussitôt une liaison coupée sur leurs propres cartes.
 
 import { MAC_DIFFUSION } from './adresses';
 import { Horloge } from './horloge';
 import { demarrerServices } from './applis/serveurs';
 import { Hote, horodatage, type Reseau } from './hote';
 import type { Trame } from './paquets';
-import { estHote, liaisonsSansFil, type Cable, type Projet } from './projet';
+import { coutOspf, estHote, liaisonsSansFil, type Cable, type Projet } from './projet';
 
 /** Durée de passage d'une trame dans un câble, en millisecondes simulées. */
 export const LATENCE = 10;
 
 export type EntreeJournal = { n: number; temps: number; carte: string; sens: 'emis' | 'recu'; trame: Trame };
 
-export type Passage = { cable: string; depuis: string; trame: Trame; debut: number; duree: number };
+/** Trame sur un câble ; `perdue` : elle n'arrivera pas (perte de paquets réglée sur le câble). */
+export type Passage = { cable: string; depuis: string; trame: Trame; debut: number; duree: number; perdue?: boolean };
+
+/** Débit d'une liaison sans fil (Wi-Fi), pour le coût OSPF. */
+const DEBIT_SANS_FIL = 54e6;
 
 export class Commutateur {
   /** Table SAT : adresse MAC → carte (port) du switch et heure de la dernière trame vue. */
@@ -105,8 +111,14 @@ export class Simulation implements Reseau {
 
   /** Câbles du projet, plus les liaisons sans fil (poste ↔ switch au même SSID), figées au démarrage. */
   liens: Cable[] = [];
+  /** Câbles coupés et machines éteintes pendant la simulation. */
+  coupes = new Set<string>();
+  eteints = new Set<string>();
+  /** Tirage des trames perdues (remplacé dans les tests). */
+  hasard: () => number = Math.random;
 
   constructor(readonly projet: Projet) {
+    this.horloge.occupe = () => this.passages.length > 0;
     for (const noeud of projet.noeuds) {
       if (estHote(noeud.type)) this.hotes.set(noeud.id, new Hote(noeud, this));
       else if (noeud.type === 'switch') this.switches.set(noeud.id, new Commutateur(noeud.id, this));
@@ -129,12 +141,12 @@ export class Simulation implements Reseau {
     return this.horloge.maintenant;
   }
 
-  attendre(ms: number) {
-    return this.horloge.attendre(ms);
+  attendre(ms: number, raccourcissable = false) {
+    return this.horloge.attendre(ms, raccourcissable);
   }
 
-  planifier(ms: number, fn: () => void) {
-    return this.horloge.planifier(ms, fn);
+  planifier(ms: number, fn: () => void, raccourcissable = false) {
+    return this.horloge.planifier(ms, fn, raccourcissable);
   }
 
   notifier() {
@@ -149,6 +161,56 @@ export class Simulation implements Reseau {
 
   signaler(message: string) {
     for (const fn of this.messages) fn(message);
+  }
+
+  private lienDe(noeud: string, carte: string): Cable | undefined {
+    return this.liens.find((c) => (c.a.noeud === noeud && c.a.carte === carte) || (c.b.noeud === noeud && c.b.carte === carte));
+  }
+
+  cout(noeud: string, carte: string): number {
+    const lien = this.lienDe(noeud, carte);
+    if (!lien) return 1;
+    return coutOspf(lien.id.startsWith('wifi-') ? DEBIT_SANS_FIL : lien.debit);
+  }
+
+  /** La liaison transporte-t-elle les trames : câble intact, machines des deux bouts allumées ? */
+  lienActif(cable: Cable): boolean {
+    return !this.coupes.has(cable.id) && !this.eteints.has(cable.a.noeud) && !this.eteints.has(cable.b.noeud);
+  }
+
+  /** Prévient les machines des deux bouts que la liaison marche, ou plus (leur carte le voit). */
+  private signalerLien(cable: Cable) {
+    const actif = this.lienActif(cable);
+    for (const bout of [cable.a, cable.b]) this.hotes.get(bout.noeud)?.lienChange(bout.carte, actif);
+  }
+
+  /** Coupe (ou rebranche) un câble pendant la simulation. */
+  couper(id: string, coupe: boolean) {
+    const cable = this.liens.find((c) => c.id === id);
+    if (!cable || this.coupes.has(id) === coupe) return;
+    if (coupe) this.coupes.add(id);
+    else this.coupes.delete(id);
+    this.signalerLien(cable);
+    this.notifier();
+  }
+
+  /** Éteint (ou rallume) une machine : éteinte, elle ne reçoit ni n'envoie plus rien ; rallumée, elle repart de zéro. */
+  eteindre(id: string, eteint: boolean) {
+    if (this.eteints.has(id) === eteint || !this.projet.noeuds.some((n) => n.id === id)) return;
+    const hote = this.hotes.get(id);
+    if (eteint) {
+      this.eteints.add(id);
+      hote?.arreter();
+      this.switches.get(id)?.sat.clear();
+    } else {
+      this.eteints.delete(id);
+      if (hote && this.demarree) {
+        hote.rallumer();
+        demarrerServices(hote);
+      }
+    }
+    for (const cable of this.liens) if (cable.a.noeud === id || cable.b.noeud === id) this.signalerLien(cable);
+    this.notifier();
   }
 
   surMessage(fn: (message: string) => void): () => void {
@@ -178,13 +240,16 @@ export class Simulation implements Reseau {
   /** Trame posée sur le câble branché à cette carte ; elle arrive à l'autre bout après `LATENCE`. */
   emettre(noeud: string, carte: string, trame: Trame) {
     if (!this.demarree) return;
-    const cable = this.liens.find((c) => (c.a.noeud === noeud && c.a.carte === carte) || (c.b.noeud === noeud && c.b.carte === carte));
-    if (!cable) return;
+    const cable = this.lienDe(noeud, carte);
+    if (!cable || !this.lienActif(cable)) return;
     const arrivee = cable.a.noeud === noeud && cable.a.carte === carte ? cable.b : cable.a;
-    const passage: Passage = { cable: cable.id, depuis: noeud, trame, debut: this.horloge.maintenant, duree: LATENCE };
+    const perdue = (cable.perte ?? 0) > 0 && this.hasard() * 100 < cable.perte!;
+    const passage: Passage = { cable: cable.id, depuis: noeud, trame, debut: this.horloge.maintenant, duree: LATENCE, perdue };
     this.passages.push(passage);
     this.horloge.planifier(LATENCE, () => {
       this.passages = this.passages.filter((p) => p !== passage);
+      // Trame perdue en route, ou câble coupé pendant le trajet.
+      if (perdue || !this.lienActif(cable)) return;
       this.livrer(arrivee.noeud, arrivee.carte, trame);
     });
   }
@@ -218,6 +283,8 @@ export class Simulation implements Reseau {
     this.horloge.arreter();
     this.horloge.vider();
     this.passages = [];
+    this.coupes.clear();
+    this.eteints.clear();
     this.demarree = false;
     this.notifier();
   }

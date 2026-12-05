@@ -8,12 +8,14 @@ import {
   IconeCases,
   IconeCitation,
   IconeCode,
+  IconeFormule,
   IconeGras,
   IconeImage,
   IconeItalique,
   IconeLien,
   IconeNumeros,
   IconePuces,
+  IconeSchema,
   IconeSeparateur,
   IconeTableau,
 } from './icons';
@@ -69,6 +71,16 @@ export const ACTIONS: Action[][] = [
       lancer: (e) => e.insert('| Colonne 1 | Colonne 2 |\n| --- | --- |\n| case | case |\n', 'Colonne 1'),
     },
     { id: 'separateur', label: 'Séparateur', syntaxe: '---', icone: <IconeSeparateur />, lancer: (e) => e.insert('---\n') },
+  ],
+  [
+    { id: 'formule', label: 'Formule', syntaxe: '$x^2$', icone: <IconeFormule />, lancer: (e) => e.wrap('$', '$', 'x^2') },
+    {
+      id: 'schema',
+      label: 'Schéma',
+      syntaxe: '```mermaid … ```',
+      icone: <IconeSchema />,
+      lancer: (e) => e.insert('```mermaid\ngraph LR\n  A --- B\n  B --> C\n```\n', 'A --- B\n  B --> C'),
+    },
   ],
 ];
 

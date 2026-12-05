@@ -1,6 +1,6 @@
 // Rendu affiché, mis à jour partie par partie : seules les parties du texte modifiées depuis le dernier rendu sont
-// remplacées dans la page. Le reste du document (images, blocs de code colorés) ne bouge pas, et la frappe reste
-// fluide dans un long document.
+// remplacées dans la page. Le reste du document (images, blocs de code colorés, formules et schémas dessinés) ne
+// bouge pas, et la frappe reste fluide dans un long document.
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { renderParts, type CacheRendu, type Partie } from './render';
 
@@ -10,9 +10,13 @@ type Affichee = { cle: string; noeuds: ChildNode[] };
 // Monaco colore les blocs de code. Il se charge à part (voir App) : les couleurs arrivent quand il est prêt.
 const editeur = () => import('./editor');
 
+// Formules (KaTeX) et schémas (Mermaid) : dessinés à part, chargés seulement si le texte en contient.
+const schemas = () => import('./schemas');
+
 function colorer(racine: HTMLElement, theme: Theme, tout: boolean) {
-  const blocs = racine.querySelectorAll<HTMLElement>(`pre > code[class*="language-"]${tout ? '' : ':not(.colore)'}`);
+  const blocs = racine.querySelectorAll<HTMLElement>(`pre > code[class*="language-"]:not(.language-mermaid)${tout ? '' : ':not(.colore)'}`);
   if (blocs.length) void editeur().then((module) => module.colorCodeBlocks(blocs, theme));
+  if (racine.querySelector('.formule:not(.rendue), .schema')) void schemas().then((module) => module.dessinerTout(racine, theme));
 }
 
 /** Remplace dans `racine` les parties qui ont changé, en gardant les nœuds des parties identiques au début et à la fin. */
@@ -80,7 +84,7 @@ export function Apercu({ source, image, theme, className = 'apercu', onClick }: 
     return () => window.clearTimeout(minuterie);
   }, [source, image]);
 
-  // Les couleurs des blocs de code dépendent du thème de Monaco : tout est recoloré quand il change.
+  // Les couleurs des blocs de code (thème de Monaco) et des schémas dépendent du thème : tout est recoloré quand il change.
   useEffect(() => {
     if (!racine.current || themeColore.current === theme) return;
     themeColore.current = theme;

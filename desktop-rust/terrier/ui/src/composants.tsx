@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ipValide, masqueValide } from './sim/adresses';
 import type { IdLogiciel, TypeNoeud } from './sim/projet';
 
-export type Verification = 'ip' | 'ip-vide' | 'masque' | 'port' | null;
+export type Verification = 'ip' | 'ip-vide' | 'masque' | 'port' | 'pourcentage' | null;
 
 function valide(valeur: string, verification: Verification): boolean {
   const v = valeur.trim();
@@ -17,6 +17,8 @@ function valide(valeur: string, verification: Verification): boolean {
       return masqueValide(v);
     case 'port':
       return /^\d+$/.test(v) && Number(v) > 0 && Number(v) < 65536;
+    case 'pourcentage':
+      return /^\d+$/.test(v) && Number(v) <= 100;
     default:
       return true;
   }

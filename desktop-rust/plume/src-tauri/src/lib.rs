@@ -145,6 +145,22 @@ async fn export_html(app: AppHandle, suggested: String, html: String) -> Result<
     Ok(Some(path.to_string_lossy().into_owned()))
 }
 
+/// Page à imprimer (formules et schémas dessinés) : écrite dans le dossier temporaire de l'ordinateur, puis ouverte
+/// dans le navigateur, dont la boîte d'impression propose aussi l'enregistrement en PDF, sur tous les systèmes.
+#[tauri::command]
+async fn print_html(app: AppHandle, name: String, html: String) -> Result<(), String> {
+    let dossier = std::env::temp_dir().join("plume-impression");
+    std::fs::create_dir_all(&dossier).map_err(|erreur| format!("Impression impossible : {erreur}"))?;
+    // Nom de fichier simple, sans séparateur de dossier : la page reste dans le dossier d'impression.
+    let nom: String = name.chars().map(|c| if c.is_alphanumeric() || "-_. ".contains(c) { c } else { '_' }).collect();
+    let nom = if nom.to_lowercase().ends_with(".html") { nom } else { format!("{nom}.html") };
+    let chemin = dossier.join(nom);
+    std::fs::write(&chemin, html.as_bytes()).map_err(|erreur| format!("Impression impossible : {erreur}"))?;
+    app.opener()
+        .open_path(chemin.to_string_lossy(), None::<&str>)
+        .map_err(|erreur| format!("Navigateur introuvable : {erreur}"))
+}
+
 /// Question oui / non, dans une boîte de dialogue du système. `window.confirm` ne convient pas : le module de
 /// dialogue de Tauri le remplace par une version asynchrone, dont la réponse arrive trop tard.
 #[tauri::command]
@@ -258,6 +274,7 @@ pub fn run() {
             initial_document,
             save_document,
             export_html,
+            print_html,
             confirm,
             set_document_state,
             open_link,

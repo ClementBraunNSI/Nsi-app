@@ -21,7 +21,8 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
           <li>Cliquez sur une machine pour régler son adresse IP, son masque, sa passerelle et son serveur DNS (en bas). Une valeur incorrecte s'affiche en rouge.</li>
           <li>Sans fil : choisissez « Sans fil (Wi-Fi) » sur un ordinateur ou un portable et le SSID d'un switch : la liaison apparaît en pointillés.</li>
           <li>DHCP : « Configuration du service DHCP » sur une machine (plage d'adresses, adresses fixes par adresse MAC), et « Adressage automatique » sur les clients.</li>
-          <li>Routeur : onglets des cartes réseau, table de routage (routes ajoutées à la main), routage automatique (RIP), pare-feu, gestion des interfaces.</li>
+          <li>Routeur : onglets des cartes réseau, table de routage (routes ajoutées à la main), routage automatique (RIP : le moins de routeurs ; OSPF : le chemin de plus petit coût), pare-feu, gestion des interfaces.</li>
+          <li>Câble : cliquez dessus pour régler son débit (coût OSPF = 10⁸ / débit, affiché sur le plan dès qu'un routeur utilise OSPF) et une part de trames perdues.</li>
           <li>Routeur domestique : côté Internet (WAN) et réseau local (LAN), traduction d'adresses (NAT) et redirection de ports.</li>
           <li>Sélection : rectangle à la souris, Maj+clic ; Suppr efface. Molette : défiler ; Ctrl+molette : zoomer. Clic droit : menu.</li>
         </ul>
@@ -31,11 +32,18 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
           <li>Cliquez sur un ordinateur pour ouvrir son bureau, puis sur « Installation de logiciels » pour ajouter des logiciels.</li>
           <li>Les paquets se déplacent sur les câbles ; la vitesse se règle en haut (lent pour suivre chaque trame).</li>
           <li>Clic droit sur une machine : « Afficher les échanges de données » de chacune de ses cartes. Une ligne par trame, colorée selon la couche (Accès réseau, Internet, Transport, Application) ; cliquez pour le détail.</li>
-          <li>Clic sur un switch : sa table SAT. Clic sur un routeur : table de routage, table NAT, journal du pare-feu.</li>
+          <li>Clic sur un switch : sa table SAT. Clic sur un routeur : table de routage (avec la métrique des routes apprises), voisins et annonces OSPF, table NAT, journal du pare-feu.</li>
+          <li>Pannes : clic droit sur un câble, « Couper le câble » ; sur une machine, « Éteindre ». Les routeurs voient aussitôt une liaison coupée sur leurs cartes ; avec RIP ou OSPF, ils cherchent un autre chemin.</li>
           <li>Revenir en mode conception arrête la simulation : tables ARP, SAT et adresses DHCP repartent de zéro au lancement suivant. Les fichiers, messages et réglages des logiciels sont gardés dans le projet.</li>
         </ul>
 
-        <h3>3. Les logiciels</h3>
+        <h3>3. Apprendre</h3>
+        <ul>
+          <li><strong>Activités</strong> : un réseau de départ, des étapes, du SNT à la Terminale (relier, adresses, passerelle, tables de routage, DHCP, DNS, RIP, OSPF, pannes). « Vérifier » simule le réseau à part et explique le premier problème trouvé.</li>
+          <li><strong>Notions</strong> : le cours de chaque notion, ce qu'il faut retenir et ce qu'il faut observer dans Terrier.</li>
+        </ul>
+
+        <h3>4. Les logiciels</h3>
         <ul>
           <li><strong>Ligne de commande</strong> : <code>ipconfig</code>, <code>ping</code>, <code>traceroute</code>, <code>arp</code>, <code>route</code>, <code>netstat</code>, <code>host</code>, <code>nslookup</code>, <code>tcpdump</code>, <code>arpsend</code>, et pour les fichiers <code>dir</code>, <code>cd</code>, <code>mkdir</code>, <code>touch</code>, <code>cat</code>, <code>copy</code>, <code>move</code>, <code>del</code>. <code>help</code> donne la liste.</li>
           <li><strong>Serveur web</strong> et <strong>navigateur web</strong> : les pages sont dans <code>/webserver</code> (index.html par défaut), modifiables avec l'éditeur de textes ; images et feuilles de style sont demandées une à une, comme un vrai navigateur.</li>
@@ -45,13 +53,13 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
           <li><strong>Pare-feu</strong>, <strong>explorateur de fichiers</strong> (import et export de fichiers de l'ordinateur), <strong>éditeur de textes</strong>, <strong>afficheur d'images</strong>, <strong>Gnutella</strong> (pair à pair).</li>
         </ul>
 
-        <h3>4. Documenter (mode documentation)</h3>
+        <h3>5. Documenter (mode documentation)</h3>
         <ul>
           <li>Blocs de couleur (glisser pour tracer) et textes (cliquer pour poser, double-cliquer pour modifier) ; poignée en bas à droite pour redimensionner.</li>
           <li>« Exporter comme image » enregistre le plan en PNG ; « Rapport » enregistre une page avec le plan et la configuration de chaque machine, à imprimer en PDF.</li>
         </ul>
 
-        <h3>5. Fichiers</h3>
+        <h3>6. Fichiers</h3>
         <ul>
           <li>Les projets s'enregistrent au format <code>.terrier</code>. « Ouvrir » accepte aussi les projets Filius (<code>.fls</code>) : machines, câbles, adresses, DHCP, routes, Wi-Fi, logiciels et leurs réglages, fichiers et notes sont repris.</li>
           <li>Le dernier état du projet est gardé dans Terrier : rien n'est perdu si la fenêtre se ferme.</li>

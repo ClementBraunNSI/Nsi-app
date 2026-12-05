@@ -6,9 +6,10 @@
 // le carré de la longueur du texte : près de 4 s pour 340 Ko, contre 50 ms partie par partie. L'aperçu ne recalcule
 // ensuite que les parties modifiées. Le résultat est celui du texte entier : marked vérifie chaque coupe (une partie
 // qui finit dans un bloc de code resté ouvert est réunie à la suivante), et les définitions de liens
-// (« [nom]: adresse ») valent pour tout le document.
+// (« [nom]: adresse ») valent pour tout le document. Une formule centrée (« $$ » … « $$ ») n'est jamais coupée.
 import DOMPurify from 'dompurify';
 import { Lexer, marked, Parser, type Links, type Token } from 'marked';
+import { DEBUT_FORMULE, FIN_FORMULE } from './extensions';
 
 marked.setOptions({ gfm: true, breaks: false });
 
@@ -62,7 +63,10 @@ export function decouper(source: string): string[] {
       const ouverture = BARRIERE.exec(ligne);
       const brut = BLOC_BRUT.exec(ligne);
       if (ouverture && !(ouverture[1][0] === '`' && ouverture[2].includes('`'))) barriere = ouverture[1];
-      else if (COMMENTAIRE.test(ligne)) {
+      else if (DEBUT_FORMULE.test(ligne)) {
+        // Fermée sur la même ligne seulement s'il reste au moins un caractère entre les deux « $$ », comme pour marked.
+        if (!/^[\s\S]+\$\$[ \t]*$/.test(ligne.replace(DEBUT_FORMULE, ''))) finBrut = FIN_FORMULE;
+      } else if (COMMENTAIRE.test(ligne)) {
         if (!ligne.slice(ligne.indexOf('<!--') + 4).includes('-->')) finBrut = /-->/;
       } else if (brut) {
         const fermeture = new RegExp(`</${brut[1]}>`, 'i');
@@ -95,12 +99,19 @@ function resteOuvert(jeton: Token): boolean {
 /** Analyse des blocs d'une partie : ses définitions de liens, et si elle finit dans un bloc resté ouvert. */
 type Analyse = { liens: Links; ouverte: boolean };
 
+/**
+ * Paragraphe qui contient une ligne « $$ » : marked n'a pas trouvé la fin de cette formule centrée dans la partie.
+ * Elle peut se trouver plus loin dans le document (la découpe a pu prendre pour une formule un « $$ » que marked
+ * lit autrement, dans un élément de liste par exemple).
+ */
+const formuleOuverte = (jeton: Token) => jeton.type === 'paragraph' && /^ {0,3}\$\$/m.test(jeton.raw);
+
 function analyser(texte: string): Analyse {
   const lexer = new Lexer();
   const jetons = lexer.blockTokens(texte, lexer.tokens);
   let dernier = jetons.length - 1;
   while (dernier >= 0 && jetons[dernier].type === 'space') dernier -= 1;
-  return { liens: lexer.tokens.links, ouverte: dernier >= 0 && resteOuvert(jetons[dernier]) };
+  return { liens: lexer.tokens.links, ouverte: (dernier >= 0 && resteOuvert(jetons[dernier])) || jetons.some(formuleOuverte) };
 }
 
 /** HTML de marked pour une partie, avec les définitions de liens de tout le document. */
@@ -252,14 +263,27 @@ th { background: #f1ece4; }
 img { max-width: 100%; }
 hr { border: 0; border-top: 1px solid rgba(20, 17, 14, 0.2); margin: 2em 0; }
 li input[type="checkbox"] { accent-color: #ea580c; margin-right: 0.4em; }
+.formule.centree { display: block; margin: 1em 0; text-align: center; overflow-x: auto; overflow-y: hidden; }
+.schema { margin: 1.2em 0; text-align: center; }
+.schema svg { max-width: 100%; height: auto; }
+@media print {
+  body, main { background: #fff; }
+  main { max-width: none; min-height: 0; padding: 0; }
+  a { color: inherit; }
+  pre, blockquote, table, img, .schema, .formule.centree { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+}
 `;
 
 function echapper(texte: string): string {
   return texte.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 }
 
-/** Page HTML autonome : le rendu et ses styles, sans aucun script. */
-export function pageHtml(titre: string, source: string): string {
+/**
+ * Page HTML autonome : `corps` (le rendu, formules et schémas déjà dessinés) et ses styles. `styles` s'ajoute aux
+ * styles de la page (formules), `script` sert seulement à la page d'impression.
+ */
+export function pageHtml(titre: string, corps: string, { styles = '', script = '' }: { styles?: string; script?: string } = {}): string {
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -267,11 +291,11 @@ export function pageHtml(titre: string, source: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Plume">
 <title>${echapper(titre)}</title>
-<style>${STYLE_EXPORT}</style>
+<style>${STYLE_EXPORT}${styles}</style>${script ? `\n<script>${script}</script>` : ''}
 </head>
 <body>
 <main>
-${renderMarkdown(source)}
+${corps}
 </main>
 </body>
 </html>

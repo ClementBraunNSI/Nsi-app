@@ -79,6 +79,17 @@ pub enum CheckOutcome {
     Crashed(String),
 }
 
+/// Fin d'un programme lancé par `script`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ScriptOutcome {
+    /// Programme terminé (normalement ou par une exception : voir `stderr`).
+    Finished { stdout: Vec<u8>, stderr: String },
+    TooLong,
+    Overflow,
+    Stopped,
+    Crashed(String),
+}
+
 /// Ce qu'une exécution en direct envoie à l'interface.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
@@ -339,6 +350,57 @@ impl PythonSandbox {
                     }
                 }
             }
+        }
+    }
+
+    /// Programme fourni par l'application elle-même (et non le runner du site), avec des octets en entrée : par
+    /// exemple le filtre d'image en Python de Pupille. Le programme lit `sys.stdin.buffer` après la ligne d'amorce
+    /// et écrit son résultat sur `sys.stdout.buffer`. `stop` (mis à vrai par l'application) arrête l'interpréteur.
+    pub async fn script(&self, program: &str, input: Vec<u8>, limit: Duration, max_output: usize, stop: Arc<AtomicBool>) -> ScriptOutcome {
+        let filename = format!("<script-{:032x}>", rand::random::<u128>());
+        let boot = serde_json::json!({ "program": program, "filename": filename }).to_string();
+        let (stdin_host, stdin_guest) = tokio::io::duplex(256 * 1024);
+        let (stdout_guest, stdout_host) = tokio::io::duplex(256 * 1024);
+        let (stderr_guest, stderr_host) = tokio::io::duplex(64 * 1024);
+        let budget = Budget::new(limit);
+
+        let writer = tokio::spawn(async move {
+            let mut stdin_host = stdin_host;
+            if stdin_host.write_all(boot.as_bytes()).await.is_ok() && stdin_host.write_all(b"\n").await.is_ok() {
+                let _ = stdin_host.write_all(&input).await;
+            }
+            let _ = stdin_host.shutdown().await;
+        });
+        let out_budget = budget.clone();
+        let stdout_task = tokio::spawn(read_limited(stdout_host, max_output, move || out_budget.request_stop(STOP_OVERFLOW)));
+        let stderr_task = tokio::spawn(read_tail(stderr_host, 8000));
+        // Arrêt demandé par l'application : relayé au rappel d'époque de l'interpréteur.
+        let stop_budget = budget.clone();
+        let watcher = tokio::spawn(async move {
+            loop {
+                if stop.load(Ordering::Relaxed) {
+                    stop_budget.request_stop(STOP_USER);
+                    return;
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        });
+
+        let end = match tokio::time::timeout(limit + Duration::from_secs(10), self.run(stdin_guest, stdout_guest, stderr_guest, budget.clone())).await {
+            Ok(end) => end,
+            Err(_) => RunEnd::TimeExceeded,
+        };
+        watcher.abort();
+        writer.abort();
+        let (stdout, overflowed) = stdout_task.await.unwrap_or_default();
+        let stderr = stderr_task.await.unwrap_or_default();
+        match end {
+            RunEnd::TimeExceeded => ScriptOutcome::TooLong,
+            RunEnd::Stopped(STOP_OVERFLOW) => ScriptOutcome::Overflow,
+            _ if overflowed => ScriptOutcome::Overflow,
+            RunEnd::Stopped(_) => ScriptOutcome::Stopped,
+            RunEnd::Exited => ScriptOutcome::Finished { stdout, stderr },
+            RunEnd::Trapped(trap) => ScriptOutcome::Crashed(format!("{}\n{}", stderr.trim(), trap).trim().to_string()),
         }
     }
 

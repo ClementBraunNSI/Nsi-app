@@ -54,6 +54,23 @@ describe('vérification des défis', () => {
     expect(echec('# Titre', '# Titre\n\nTexte en plus')).toContain('en trop à la fin');
   });
 
+  it('vérifie les formules : contenu, place dans le texte ou centrée', () => {
+    expect(verifier('Il y a $2^{n}$ valeurs.', 'Il y a $2^n$ valeurs.').ok).toBe(true);
+    expect(verifier('$$\nx^2 + 1\n$$', '$$ x^2+1 $$').ok).toBe(true);
+    expect(echec('Il y a $2^n$ valeurs.', 'Il y a $2_n$ valeurs.')).toContain('exposants');
+    expect(echec('Il y a $2^n$ valeurs.', 'Il y a 2^n valeurs.')).toContain('[formule]');
+    expect(echec('$$\nx^2\n$$', '$x^2$')).toContain('centrée');
+    expect(echec('Avant\n\n$$\nx^2\n$$', 'Avant\n\nx^2')).toContain('formule centrée');
+  });
+
+  it('vérifie les schémas ligne par ligne, sans tenir compte des espaces', () => {
+    const graphe = '```mermaid\ngraph LR\n  A --- B\n  B --- C\n```';
+    expect(verifier(graphe, '```mermaid\ngraph LR\nB---C\nA --- B;\n```').ok).toBe(true);
+    expect(echec(graphe, '```mermaid\ngraph TD\n  A --- B\n  B --- C\n```')).toContain('« graph LR »');
+    expect(echec(graphe, '```mermaid\ngraph LR\n  A --- B\n```')).toContain('« B --- C »');
+    expect(echec(graphe, '```mermaid\ngraph LR\n  A --- B\n  B --- C\n  C --- A\n```')).toContain('« C --- A »');
+  });
+
   it('chaque défi est réussi par sa cible et pas par son texte de départ', () => {
     for (const defi of DEFIS) {
       expect(verifier(defi.cible, defi.cible).ok, defi.id).toBe(true);

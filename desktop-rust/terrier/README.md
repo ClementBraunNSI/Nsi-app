@@ -7,6 +7,8 @@ Application de bureau pour la classe, dans la lignée de Filius : on construit u
 - **Logiciels de Filius**, avec leurs noms français : ligne de commande (mêmes commandes et mêmes sorties : `ipconfig`, `ping`, `traceroute`, `arp`, `route`, `netstat`, `host`, `nslookup`, `tcpdump`, `arpsend`, commandes de fichiers), navigateur et serveur web (hôtes virtuels), serveur DNS (A, MX, NS, récursion), serveur et client de messagerie (SMTP, POP3, relais par MX), serveur et client génériques (echo), pare-feu, explorateur de fichiers (import et export), éditeur de textes, afficheur d'images, Gnutella.
 - **Échanges de données** de chaque carte réseau : une ligne par trame (ou toutes les couches), couleurs des couches de Filius, filtre, détail couche par couche (Ethernet, IP/ARP/ICMP, TCP/UDP, application), export en texte. Les paquets se déplacent sur le plan ; la vitesse se règle.
 - **Mode documentation** : blocs de couleur et textes, export du plan en PNG, rapport (plan et configuration de chaque machine) en page HTML à imprimer.
+- **Au-delà de Filius** : routage automatique **OSPF** (voisins, annonces, Dijkstra ; coût = 10⁸ / débit, débit réglé sur chaque câble et affiché sur le plan), à côté de RIP ; **pannes** pendant la simulation (couper un câble, éteindre une machine : les routeurs le voient aussitôt sur leurs cartes, RIP annonce la métrique 16, OSPF recalcule) ; **trames perdues** sur un câble (TCP renvoie, le ping perd).
+- **Apprendre** : dix activités guidées, du SNT à la Terminale (relier, adresses, passerelle, tables de routage, DHCP, DNS, RIP, OSPF, débit, pannes), chacune avec son réseau de départ, ses étapes et une vérification qui simule le réseau à part et explique le premier problème ; douze notions de cours avec ce qu'il faut observer dans Terrier.
 - **Projets Filius** : « Ouvrir » importe les `.fls` (machines et positions, câbles, Wi-Fi, adresses, DHCP, routes, redirections, logiciels et leurs réglages, fichiers des machines, notes). Les 18 exemples livrés avec Filius 2.14 s'importent et fonctionnent (tests).
 
 ## Organisation
@@ -17,6 +19,7 @@ Application de bureau pour la classe, dans la lignée de Filius : on construit u
 | `ui/src/sim/` | **simulation**, sans interface et testée : adresses, horloge (temps simulé), trames et couches, pile réseau des machines (ARP, IP, routage, ICMP, UDP, pare-feu, NAT, DHCP, RIP, DNS), TCP, switchs, câbles et Wi-Fi |
 | `ui/src/sim/applis/` | serveurs (web, DNS, DHCP, messagerie, echo, pair à pair), clients (HTTP, SMTP, POP3), ligne de commande |
 | `ui/src/import/` | lecture du format de Filius : décodeur java.beans.XMLEncoder, conversion en projet Terrier |
+| `ui/src/apprendre/` | activités (réseau de départ, étapes, vérification, corrigé), diagnostic d'après la configuration, essai d'une copie du réseau, notions, panneau et bandeau |
 | `ui/src/conception/` | plan du réseau (SVG), réglages des machines et leurs boîtes de dialogue |
 | `ui/src/fenetres/`, `ui/src/logiciels/` | fenêtres de simulation (bureau, échanges de données, table SAT, routeur, modem) et logiciels |
 | `ui/public/icones/` | icônes des composants et des logiciels, dessinées avec ElevenLabs (flux « Terrier – icônes ») ; `fond-bureau.jpg`, fond du bureau des machines |
@@ -34,6 +37,14 @@ Un `.fls` est une archive ZIP dont `projekt/konfiguration.xml` est écrit par `j
 
 Les modems de Filius s'échangent des objets Java sérialisés : un modem Terrier ne peut se relier qu'à un autre Terrier (une trame JSON par ligne, TCP).
 
+### OSPF, pannes et activités
+
+OSPF est le protocole IP n° 89 ; dans Terrier, ses messages voyagent dans UDP (port 89), en texte lisible dans les échanges de données : `OSPF HELLO` (toutes les 10 s, voisin perdu après 40 s) et `OSPF LSU` (annonce d'un routeur : ses voisins et ses réseaux avec leur coût, numérotée, transmise de proche en proche). Une liaison ne compte que si les deux routeurs se citent. L'identifiant d'un routeur est sa plus grande adresse IP. Les coûts sont réels (0,1 pour 1 Gbit/s), comme dans le programme de NSI.
+
+Une panne (câble coupé, machine éteinte) prévient aussitôt les routeurs des deux bouts (`lienChange`) : les routes par cette carte disparaissent de la table, RIP annonce les routes perdues avec la métrique 16, OSPF renouvelle son annonce. Une machine rallumée repart de zéro.
+
+La vérification d'une activité ne touche pas au réseau affiché : elle simule une copie, horloge avancée d'un coup (`apprendre/essai.ts`). Le diagnostic (`apprendre/diagnostic.ts`) suit le chemin d'après la configuration seule (machines reliées, passerelle, table de chaque routeur, boucle, puis le retour) ; avec le routage automatique, seule la simulation tranche. Les machines des activités ont des identifiants fixes : la vérification les retrouve même renommées.
+
 ## Lancer en développement
 
 Dans `desktop-rust/`, après `npm install` :
@@ -42,7 +53,7 @@ Dans `desktop-rust/`, après `npm install` :
 
 ## Tests
 
-- `npm run terrier:ui:test` : réseaux de bout en bout (ping, traceroute, RIP, DHCP et adresse de secours, DNS avec délégation et récursion, HTTP, SMTP/POP3 avec relais, echo, pair à pair, pare-feu, NAT et redirection, Wi-Fi), et import des exemples de Filius si la variable `FILIUS_EXEMPLES` désigne le dossier `beispiele` du dépôt de Filius ;
+- `npm run terrier:ui:test` : réseaux de bout en bout (ping, traceroute, RIP, OSPF, pannes et trames perdues, DHCP et adresse de secours, DNS avec délégation et récursion, HTTP, SMTP/POP3 avec relais, echo, pair à pair, pare-feu, NAT et redirection, Wi-Fi), chaque activité (le départ échoue, le corrigé réussit, messages du diagnostic), et import des exemples de Filius si la variable `FILIUS_EXEMPLES` désigne le dossier `beispiele` du dépôt de Filius ;
 - `cargo test -p terrier` : lecture des projets, liaison entre deux modems.
 
 ## Construire et publier

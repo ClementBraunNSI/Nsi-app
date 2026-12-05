@@ -130,6 +130,8 @@ export type EditorHandle = {
   /** Insère un bloc ; `select` désigne la partie à sélectionner ensuite, pour la remplacer en tapant. */
   insert(text: string, select?: string): void;
   revealTop(): void;
+  /** Place le curseur au début de la ligne (à partir de 1) et la montre en haut de l'éditeur. */
+  revealLine(line: number): void;
 };
 
 type Props = {
@@ -219,6 +221,13 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ value, o
   useImperativeHandle(ref, () => ({
     focus: () => editor.current?.focus(),
     revealTop: () => editor.current?.setScrollTop(0),
+    revealLine(line) {
+      const instance = editor.current;
+      if (!instance) return;
+      instance.setPosition({ lineNumber: line, column: 1 });
+      instance.revealLineNearTop(line);
+      instance.focus();
+    },
     wrap(before, after, placeholder) {
       const instance = editor.current;
       const model = instance?.getModel();

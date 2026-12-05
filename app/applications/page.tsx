@@ -11,7 +11,7 @@ import styles from './applications.module.css';
 export const metadata: Metadata = {
   title: 'Applications',
   description:
-    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown, Pelage pour créer des pages web en HTML et CSS et Terrier pour simuler un réseau informatique.',
+    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown, Pelage pour créer des pages web en HTML et CSS et Terrier pour simuler un réseau informatique, avec des activités guidées.',
   alternates: {
     canonical: '/applications',
   },
@@ -63,8 +63,9 @@ const APPLICATIONS: Application[] = [
     points: [
       'Un guide présente chaque notion avec un exemple à essayer.',
       'Des défis : reproduire un rendu donné. La vérification explique le premier écart et la syntaxe à utiliser.',
-      "Des modèles pour démarrer le README d'un projet ou un prompt pour une IA.",
-      "Export en page web autonome. Les documents restent sur l'ordinateur.",
+      'Formules mathématiques (notation LaTeX) et schémas (graphes, arbres, organigrammes, échanges entre machines), dessinés au fil de la frappe.',
+      "Des modèles pour démarrer le README d'un projet ou un prompt pour une IA, et le plan du document pour s'y retrouver.",
+      "Export en page web autonome, impression et PDF. Les documents restent sur l'ordinateur.",
     ],
   },
   {
@@ -93,9 +94,10 @@ const APPLICATIONS: Application[] = [
     description:
       "Un réseau se construit sur le plan avec des ordinateurs, des switchs et des routeurs, puis prend vie en simulation. Dans la lignée de Filius, pour voir les paquets circuler d'une machine à l'autre.",
     points: [
-      'Adresses IP, masques, passerelles, DHCP, routage, Wi-Fi et routeur domestique avec NAT.',
-      'Sur chaque machine, des logiciels à installer : ligne de commande (ping, traceroute…), serveurs web, DNS, messagerie, pare-feu.',
-      'Les échanges de données de chaque carte réseau, couche par couche, comme dans Filius.',
+      'Adresses IP, masques, passerelles, DHCP, routage RIP et OSPF (coût selon le débit), Wi-Fi et routeur domestique avec NAT.',
+      'Dix activités guidées, du SNT à la Terminale : la vérification simule le réseau et explique ce qui ne va pas encore.',
+      'Des pannes pendant la simulation : câble coupé, routeur éteint, trames perdues. Le réseau se reconfigure sous les yeux.',
+      'Des logiciels à installer sur chaque machine (ligne de commande, serveurs web, DNS, messagerie, pare-feu), et les échanges de données de chaque carte réseau, couche par couche.',
       "Les projets Filius (.fls) s'ouvrent directement. Les réseaux restent sur l'ordinateur.",
     ],
   },

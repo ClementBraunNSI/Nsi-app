@@ -32,6 +32,33 @@ export const IconeExporter = () => (
     <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
   </Icone>
 );
+export const IconeImprimer = () => (
+  <Icone>
+    <path d="M7 9V3h10v6" />
+    <path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" />
+    <path d="M7 14h10v7H7z" />
+  </Icone>
+);
+export const IconePlan = () => (
+  <Icone>
+    <path d="M4 6h16M8 12h12M12 18h8" />
+    <circle cx="4" cy="12" r="0.6" />
+    <circle cx="8" cy="18" r="0.6" />
+  </Icone>
+);
+export const IconeFormule = () => (
+  <Icone>
+    <path d="M18 5H7l6 7-6 7h11" />
+  </Icone>
+);
+export const IconeSchema = () => (
+  <Icone>
+    <circle cx="6" cy="6" r="2.5" />
+    <circle cx="18" cy="8" r="2.5" />
+    <circle cx="9" cy="18" r="2.5" />
+    <path d="M8.4 6.6l7.2 1M7 8.3l1.4 7.3M16.4 10l-5.7 6.3" />
+  </Icone>
+);
 export const IconeGuide = () => (
   <Icone>
     <path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2zM22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" />

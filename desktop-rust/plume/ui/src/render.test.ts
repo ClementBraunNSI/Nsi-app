@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import { describe, expect, it } from 'vitest';
 import { DEFIS, LECONS, MODELES } from './content';
+import { remarquesPlan, titres } from './extensions';
 import { decouper, htmlParParties as parParties, stats } from './render';
 
 const entier = (source: string) => marked.parse(source, { async: false }) as string;
@@ -39,6 +40,12 @@ const PIEGES: Record<string, string> = {
   'retours chariot': '# Un\r\n\r\nTexte\r\n\r\n# Deux\r\n',
   'titres vides': '#\n\n##\n\n# \n\nTexte',
   'texte vide': '',
+  'formule centrée avec un titre dedans': 'Avant\n\n$$\n# pas un titre\n\nx^2\n$$\n\n# Titre',
+  'formule centrée non fermée': '# Un\n\n$$\nx\n\n# Deux',
+  'formule centrée sur une ligne': '$$x^2$$\n\n# Titre\n\n$$$$\n\n# Deux\n\n$$',
+  '$$ au milieu d’une ligne': '$$\na $$ b\n\n# Titre\n$$\n\n# Après',
+  'formules dans le texte': '# Prix\n\n5 $ et 6 $, $5 et $6, $x^2$ et $$y$$, `$code$`, \\$échappé$.',
+  'schéma': '```mermaid\ngraph LR\n\n# A --- B\n```\n\n# Titre',
 };
 
 // Générateur pseudo-aléatoire à graine fixe : mêmes textes à chaque essai.
@@ -59,11 +66,13 @@ const ORDINAIRES = [
   '> citation\n> # t', '> ```\n> # c', '> a\n\n> b', '| a | b |\n| --- | --- |\n| 1 | 2 |', '<div align="center">\n<img src="logo.png">\n</div>',
   '<!-- court -->', '<br>', '<https://example.org>', 'Texte <span>html</span>.', '[ref]: https://example.org "Titre"',
   '[x]: /chemin\n  "Titre à la ligne"', '[autre]: <https://a.b>', '> [x]: /cite', '- [ref]: /liste', 'Texte\n[x]: /faux', '#Pas un titre', '#',
+  'Une formule $x^2$ et $$\\frac{a}{b}$$.', '$$\nx^2\n$$', '$$ y $$', '```mermaid\ngraph LR\n  A --> B\n```', '5 $ et 6 $',
 ];
 const PIEGEUX = [
   '- item\n  ```\n  code\n  ```', '- item\n  ```\n# pas dedans\n  ```', '```\nnon fermé', '``` a`b', '<div align="center">', '</div>',
   '<details>\n<summary>Voir</summary>', '</details>', '<!-- commentaire\n\n# caché', 'fin -->', '<pre>\n\n# p', '</pre>',
   '<img src="x.png">\n```python', '<span>ouvert', '<script>\nalert(1)\n\n# s', '</script>', '<div>\n```\n\n# d', '  ```\n\n# t\n  ```',
+  '$$', '$$\n\n# f', 'a $$', '$$$$', '- $$\n  x', '> $$\n> # q',
 ];
 
 describe('rendu par parties', () => {
@@ -92,6 +101,22 @@ describe('rendu par parties', () => {
     expect(decouper(PIEGES['bloc HTML centré'])).toHaveLength(2);
     expect(decouper(PIEGES['détails repliables'])).toHaveLength(2);
     expect(decouper(PIEGES['bloc de code non fermé'])).toHaveLength(1);
+  });
+});
+
+describe('plan du document', () => {
+  it('liste les titres, sans ceux des blocs de code ni des formules', () => {
+    const texte = '# Projet\n\nTexte\n\n## Une **partie** [liée](x)\n\n```python\n# commentaire\n```\n\n$$\n# x\n$$\n\nSouligné\n---\n\n#### Trop loin\n\n# Second';
+    expect(titres(texte)).toEqual([
+      { niveau: 1, texte: 'Projet', ligne: 1 },
+      { niveau: 2, texte: 'Une partie liée', ligne: 5 },
+      { niveau: 2, texte: 'Souligné', ligne: 15 },
+      { niveau: 4, texte: 'Trop loin', ligne: 18 },
+      { niveau: 1, texte: 'Second', ligne: 20 },
+    ]);
+    const remarques = remarquesPlan(titres(texte));
+    expect(remarques.get(18)).toContain('Niveau sauté');
+    expect(remarques.get(20)).toContain('un seul titre de niveau 1');
   });
 });
 

@@ -6,12 +6,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ICONES_NOEUDS } from '../composants';
 import { IconeMoins, IconePlus, IconeRecentrer } from '../icons';
 import { familleTrame } from '../sim/paquets';
-import { liaisonsSansFil, nomAffiche, type Annotation, type Noeud, type Projet, type TypeNoeud } from '../sim/projet';
+import { coutLisible, coutOspf, estRouteur, liaisonsSansFil, nomAffiche, type Annotation, type Cable, type Noeud, type Projet, type TypeNoeud } from '../sim/projet';
 import type { Simulation } from '../sim/simulation';
 
 export type Mode = 'conception' | 'simulation' | 'documentation';
 export type Outil = 'cable' | 'texte' | 'cadre' | null;
 export type Selection = { noeuds: string[]; cable: string | null; annotation: string | null };
+/** Couleur de chaque carte réseau d'un routeur (plan et onglets des réglages). */
+export const COULEURS_CARTES = ['#2563eb', '#db2777', '#059669', '#d97706', '#7c3aed', '#0891b2', '#dc2626', '#65a30d'];
+
+/** Câble d'une carte du routeur sélectionné : couleur et numéro affichés sur le plan. */
+export type CarteReliee = { cable: string; routeur: string; etiquette: string; couleur: string; titre: string };
+
 export type Cible = { type: 'noeud'; id: string } | { type: 'cable'; id: string } | { type: 'annotation'; id: string } | { type: 'fond' };
 
 type Vue = { x: number; y: number; k: number };
@@ -29,6 +35,10 @@ type Props = {
   onModifier: (fn: (projet: Projet) => void, fusion?: string) => void;
   onDeposer: (type: TypeNoeud, x: number, y: number) => void;
   /** Rempli par le plan : pose un composant de la palette au point donné de l'écran, ou au centre de la vue. */
+  /** Câble mis en surbrillance (carte réseau ouverte dans les réglages). */
+  surbrillance: string | null;
+  /** Câbles des cartes du routeur sélectionné, chacun de la couleur de sa carte. */
+  cartesReliees: CarteReliee[];
   depot: React.MutableRefObject<((type: TypeNoeud, point: { x: number; y: number } | null) => boolean) | null>;
   onCable: (a: string, b: string) => void;
   onOuvrir: (noeud: Noeud) => void;
@@ -331,11 +341,13 @@ export function Plan(props: Props) {
   const sansFil = liaisonsSansFil(projet).filter((l) => !projet.cables.some((c) => c.a.carte === l.carte || c.b.carte === l.carte));
   const maintenant = sim?.maintenant() ?? 0;
   const actifs = new Set(sim?.passages.map((p) => p.cable) ?? []);
-  const segments: Array<{ id: string; a: Noeud; b: Noeud; sansFil: boolean }> = [
+  // Coût OSPF affiché sur les câbles des routeurs, dès qu'un routeur du projet utilise OSPF.
+  const avecOspf = projet.noeuds.some((n) => n.type === 'routeur' && n.routage.auto && n.routage.protocole === 'ospf');
+  const segments: Array<{ id: string; a: Noeud; b: Noeud; sansFil: boolean; cable?: Cable }> = [
     ...projet.cables.flatMap((c) => {
       const a = parId.get(c.a.noeud);
       const b = parId.get(c.b.noeud);
-      return a && b ? [{ id: c.id, a, b, sansFil: false }] : [];
+      return a && b ? [{ id: c.id, a, b, sansFil: false, cable: c }] : [];
     }),
     ...sansFil.flatMap((l) => {
       const a = parId.get(l.poste);
@@ -345,6 +357,7 @@ export function Plan(props: Props) {
   ];
   const depart = cableDepart ? parId.get(cableDepart) : null;
   const interactifNotes = mode === 'documentation';
+  const carteDe = new Map(props.cartesReliees.map((c) => [c.cable, c]));
 
   return (
     <div
@@ -398,16 +411,42 @@ export function Plan(props: Props) {
             </g>
           ))}
 
-          {segments.map((s) => (
-            <g key={s.id}>
+          {segments.map((s) => {
+            const coupe = Boolean(sim && (sim.coupes.has(s.id) || sim.eteints.has(s.a.id) || sim.eteints.has(s.b.id)));
+            const milieu = { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 };
+            const cout = avecOspf && s.cable && (estRouteur(s.a.type) || estRouteur(s.b.type)) ? coutLisible(coutOspf(s.cable.debit)) : null;
+            return (
+            <g key={s.id} style={carteDe.has(s.id) ? ({ '--carte': carteDe.get(s.id)!.couleur } as React.CSSProperties) : undefined}>
+              {props.surbrillance === s.id && <line className="cable-halo" x1={s.a.x} y1={s.a.y} x2={s.b.x} y2={s.b.y} />}
               <line
-                className={`cable${s.sansFil ? ' sans-fil' : ''}${actifs.has(s.id) ? ' actif' : ''}${selection.cable === s.id ? ' selection' : ''}`}
+                className={`cable${s.sansFil ? ' sans-fil' : ''}${coupe ? ' coupe' : ''}${actifs.has(s.id) ? ' actif' : ''}${carteDe.has(s.id) ? ' carte' : ''}${selection.cable === s.id || props.surbrillance === s.id ? ' selection' : ''}`}
                 x1={s.a.x}
                 y1={s.a.y}
                 x2={s.b.x}
                 y2={s.b.y}
               />
-              {!s.sansFil && mode === 'conception' && (
+              {s.cable?.perte ? (
+                <text className="etiquette-cable perte" x={milieu.x} y={milieu.y + (cout ? 26 : 14)} textAnchor="middle">
+                  {s.cable.perte} % perdues
+                </text>
+              ) : null}
+              {cout && (
+                <g className="cout-cable">
+                  <title>Coût OSPF : 10⁸ / débit</title>
+                  <rect x={milieu.x - 7 - cout.length * 3.6} y={milieu.y - 10} width={14 + cout.length * 7.2} height={20} rx={10} />
+                  <text x={milieu.x} y={milieu.y + 4} textAnchor="middle">
+                    {cout}
+                  </text>
+                </g>
+              )}
+              {coupe && (
+                <g className="marque-coupure" transform={`translate(${milieu.x} ${milieu.y + (cout ? -22 : 0)})`}>
+                  <title>{sim?.coupes.has(s.id) ? 'Câble coupé (clic droit : rebrancher)' : 'Une machine de ce câble est éteinte'}</title>
+                  <circle r={10} />
+                  <path d="M-4 -4 L4 4 M4 -4 L-4 4" />
+                </g>
+              )}
+              {!s.sansFil && mode !== 'documentation' && (
                 <line
                   className="cable-zone"
                   x1={s.a.x}
@@ -415,20 +454,21 @@ export function Plan(props: Props) {
                   x2={s.b.x}
                   y2={s.b.y}
                   onPointerDown={(e) => {
-                    if (e.button !== 0 || outil) return;
+                    if (e.button !== 0 || outil || mode !== 'conception') return;
                     e.stopPropagation();
                     props.onSelection({ noeuds: [], cable: s.id, annotation: null });
                   }}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    props.onSelection({ noeuds: [], cable: s.id, annotation: null });
+                    if (mode === 'conception') props.onSelection({ noeuds: [], cable: s.id, annotation: null });
                     props.onMenu(e.clientX, e.clientY, { type: 'cable', id: s.id });
                   }}
                 />
               )}
             </g>
-          ))}
+            );
+          })}
 
           {depart && souris && <line className="cable-provisoire" x1={depart.x} y1={depart.y} x2={souris.x} y2={souris.y} />}
 
@@ -437,7 +477,7 @@ export function Plan(props: Props) {
             return (
               <g
                 key={n.id}
-                className="noeud"
+                className={`noeud${sim?.eteints.has(n.id) ? ' eteint' : ''}`}
                 onPointerDown={(e) => noeudPointerDown(e, n)}
                 onClick={() => mode === 'simulation' && props.onOuvrir(n)}
                 onDoubleClick={() => mode === 'conception' && !outil && props.onSelection({ noeuds: [n.id], cable: null, annotation: null })}
@@ -464,6 +504,28 @@ export function Plan(props: Props) {
                     </text>
                   );
                 })()}
+              </g>
+            );
+          })}
+
+          {/* Numéro de chaque carte du routeur sélectionné, sur son câble, près du routeur. */}
+          {props.cartesReliees.map((c) => {
+            const s = segments.find((x) => x.id === c.cable);
+            const routeur = s && (s.a.id === c.routeur ? s.a : s.b.id === c.routeur ? s.b : null);
+            if (!s || !routeur) return null;
+            const autre = routeur === s.a ? s.b : s.a;
+            const longueur = Math.hypot(autre.x - routeur.x, autre.y - routeur.y) || 1;
+            const d = Math.min(74, longueur * 0.42);
+            const x = routeur.x + ((autre.x - routeur.x) / longueur) * d;
+            const y = routeur.y + ((autre.y - routeur.y) / longueur) * d;
+            const largeur = Math.max(22, c.etiquette.length * 8 + 12);
+            return (
+              <g key={`carte-${c.cable}`} className="pastille-carte">
+                <title>{c.titre}</title>
+                <rect x={x - largeur / 2} y={y - 11} width={largeur} height={22} rx={11} fill={c.couleur} />
+                <text x={x} y={y + 4} textAnchor="middle">
+                  {c.etiquette}
+                </text>
               </g>
             );
           })}
@@ -531,7 +593,7 @@ export function Plan(props: Props) {
             const vers = parId.get(lien.a.noeud === p.depuis ? lien.b.noeud : lien.a.noeud);
             if (!de || !vers) return null;
             const t = Math.max(0, Math.min(1, (maintenant - p.debut) / p.duree));
-            return <circle key={i} className={`paquet ${familleTrame(p.trame)}`} cx={de.x + (vers.x - de.x) * t} cy={de.y + (vers.y - de.y) * t} r={6} />;
+            return <circle key={i} className={`paquet ${familleTrame(p.trame)}${p.perdue ? ' perdu' : ''}`} cx={de.x + (vers.x - de.x) * t} cy={de.y + (vers.y - de.y) * t} r={6} style={p.perdue ? { opacity: 1 - t } : undefined} />;
           })}
 
           {rectangle && (
