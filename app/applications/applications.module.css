@@ -113,6 +113,23 @@
   height: 4.75rem;
 }
 
+/* Le <picture> d'AppIcon s'efface : l'image se place comme si elle était seule. Sa <source>, sinon prise pour un élément
+   vide de la rangée flex, ajouterait un écart. */
+.picture {
+  display: contents;
+}
+
+.picture source {
+  display: none;
+}
+
+/* L'arrondi est dans les fichiers, le même pour les quatre icônes ; une ombre légère détache les icônes claires (Plume)
+   du fond crème. */
+.dockIcon,
+.icon {
+  filter: drop-shadow(0 1px 2px rgb(41 37 36 / 0.18));
+}
+
 /* ---------- Fiche de l'application choisie : texte à gauche, téléchargements à droite ---------- */
 .app {
   display: grid;

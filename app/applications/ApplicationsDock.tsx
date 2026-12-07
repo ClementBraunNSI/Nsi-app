@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import Image from 'next/image';
 import { Check } from 'lucide-react';
 import { DesktopDownloads } from '@/components/apps/DesktopDownloads';
 import type { DesktopRelease } from '@/lib/desktop-release';
+import { AppIcon } from './AppIcon';
 import styles from './applications.module.css';
 
 /*
@@ -18,6 +18,7 @@ export type DockApplication = {
   name: string;
   kind: string;
   access: string;
+  /** Chemin commun des fichiers de l'icône, sans la largeur ni l'extension (voir AppIcon). */
   icon: string;
   description: string;
   points: string[];
@@ -77,7 +78,7 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
               onClick={() => choose(app.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <Image src={app.icon} alt="" width={76} height={76} className={styles.dockIcon} />
+              <AppIcon icon={app.icon} size="dock" className={styles.dockIcon} />
               <span>{app.name}</span>
             </button>
           );
@@ -95,7 +96,7 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
         >
           <div className="min-w-0">
             <div className={styles.head}>
-              <Image src={app.icon} alt="" width={96} height={96} className={styles.icon} />
+              <AppIcon icon={app.icon} size="fiche" className={styles.icon} lazy />
               <div className="min-w-0">
                 <p className={styles.kind}>{app.kind}</p>
                 <h2 className={styles.name}>{app.name}</h2>
