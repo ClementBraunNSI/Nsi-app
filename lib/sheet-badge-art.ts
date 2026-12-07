@@ -235,6 +235,14 @@ export const GENERATED_SHEET_BADGES = new Set([
   "terminale_exercices_poo",
   "terminale-recursivite",
   "snt_tp_ia_markdown",
+  "proj_foxmon_dex",
+  "proj_foxmon_types",
+  "proj_foxmon_combat",
+  "proj_foxmon_xp",
+  "proj_foxmon_equipe",
+  "proj_foxmon_sauvegarde",
+  "proj_foxmon_carte",
+  "proj_foxmon_pygame",
 ]);
 
 function hashString(value: string) {

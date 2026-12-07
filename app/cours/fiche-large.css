@@ -16,12 +16,13 @@
   }
 }
 
-/* Texte, code et tableaux autour de la fiche (introduction, consignes d'un projet) : largeur de lecture. */
-.course-sheet-page .course-prose > :where(:not(.sheet)) {
+/* Texte, code et tableaux autour de la fiche (introduction, consignes d'un projet) : largeur de lecture,
+   centrée dans la page. Les fiches et les étapes d'un projet (CourseSteps) prennent toute la largeur ;
+   dans une étape, ses textes suivent la même règle. Une seule largeur : les bords gauches restent alignés. */
+.course-sheet-page .course-prose > :where(:not(.sheet, .course-steps)),
+.course-sheet-page .course-step > :where(:not(.sheet, .course-steps-footer)) {
   max-width: 64rem;
-}
-.course-sheet-page .course-prose > :is(p, ul, ol, blockquote) {
-  max-width: 72ch;
+  margin-inline: auto;
 }
 
 /* Énoncé posé au-dessus de l'éditeur : il ne s'étire pas sur toute la largeur. */

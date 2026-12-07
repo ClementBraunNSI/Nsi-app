@@ -223,10 +223,16 @@ def _install_helpers(ns, results):
 
 
 def _capture_exec(program, ns, filename):
+    import builtins
     out = StringIO()
     err = StringIO()
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout, sys.stderr = out, err
+    # Les saisies prévues (ENTREES, saisie de la page) valent aussi dans les modules importés :
+    # une fonction de la bibliothèque d'un projet appelle input() comme le programme.
+    old_input = builtins.input
+    if "input" in ns:
+        builtins.input = lambda *args, **kwargs: ns["input"](*args, **kwargs)
     caught = None
     try:
         if isinstance(program, str):
@@ -238,6 +244,7 @@ def _capture_exec(program, ns, filename):
         caught = exc
     finally:
         sys.stdout, sys.stderr = old_out, old_err
+        builtins.input = old_input
     return caught, out.getvalue(), err.getvalue()
 
 
@@ -459,7 +466,15 @@ def _nsi_write_files(files):
             with open(name, "w", encoding="utf-8", newline="") as handle:
                 handle.write(content)
         except OSError:
-            pass
+            continue
+        if name.endswith(".py"):
+            # Module fourni par l'exercice (bibliothèque d'un projet) : relu à chaque exécution.
+            import importlib
+            import os
+            sys.modules.pop(name[:-3], None)
+            importlib.invalidate_caches()
+            if os.getcwd() not in sys.path and "" not in sys.path:
+                sys.path.insert(0, os.getcwd())
 
 
 def _nsi_entry(payload):

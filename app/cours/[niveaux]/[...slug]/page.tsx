@@ -101,6 +101,8 @@ import { Admonition } from '@/components/Admonition';
 import { Icone, Renard, Renards } from '@/components/mdx/CourseMarks';
 import { Indice, Indices } from '@/components/mdx/Indices';
 import { PostIt } from '@/components/mdx/PostIt';
+import { Etape, Etapes } from '@/components/mdx/CourseSteps';
+import { splitIntoSteps, wantsSteps } from '@/lib/course-steps';
 import { transformAdmonitions } from '@/lib/admonition-utils';
 import { stripHiddenExerciseBlocks } from '@/lib/exercise-statement';
 // Widgets interactifs MDX: lazy-load pour réduire le bundle "cours"
@@ -147,6 +149,7 @@ const BinarySearchVisualizer = dynamic(() => import('@/components/interactive/Bi
 const LinearVsBinarySearch = dynamic(() => import('@/components/interactive/LinearVsBinarySearch'), { loading: () => null });
 const PythonPlayground = dynamic(() => import('@/components/interactive/PythonPlayground'), { loading: () => null });
 const CarteGpsPlayground = dynamic(() => import('@/components/interactive/CarteGpsPlayground'), { loading: () => null });
+const PygamePlayground = dynamic(() => import('@/components/interactive/PygamePlayground'), { loading: () => null });
 const MonstersGallery = dynamic(() => import('@/components/interactive/MonstersGallery'), { loading: () => null });
 const CallStackVisualizer = dynamic(() => import('@/components/interactive/CallStackVisualizer'), { loading: () => null });
 const TreeVisualizer = dynamic(() => import('@/components/interactive/TreeVisualizer'), { loading: () => null });
@@ -251,7 +254,9 @@ export default async function CoursePage({
 
   // Solution and test blocks are removed before MDX reaches the browser.
   // En projection, la correction reste, cachée derrière un bouton (RevealCorrection).
-  const contentWithAdmonitions = transformAdmonitions(stripHiddenExerciseBlocks(content, { keepCorrection: projecting }));
+  const withoutHidden = stripHiddenExerciseBlocks(content, { keepCorrection: projecting });
+  // Projet : chaque titre ## devient une étape, choisie dans une mini-barre (lib/course-steps.ts).
+  const contentWithAdmonitions = transformAdmonitions(wantsSteps(data) ? splitIntoSteps(withoutHidden).markdown : withoutHidden);
 
   // Fiche d'exercices (<ExerciseTabs>) : la page prend toute la largeur de l'écran (fiche-large.css).
   // Un cours sans fiche garde sa largeur de lecture ; la projection a sa propre mise en page.
@@ -273,6 +278,8 @@ export default async function CoursePage({
     Indices,
     Indice,
     PostIt,
+    Etapes,
+    Etape,
     VonNeumann,
     SqlEditor,
     SqlTable,
@@ -316,6 +323,7 @@ export default async function CoursePage({
     LinearVsBinarySearch,
     PythonPlayground,
     CarteGpsPlayground,
+    PygamePlayground,
     MonstersGallery,
     CallStackVisualizer,
     TreeVisualizer,

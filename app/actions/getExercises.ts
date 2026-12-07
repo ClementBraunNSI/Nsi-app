@@ -9,12 +9,12 @@ import { parseErrorSummary, summarizeReport, type ErrorSummary } from '@/lib/err
 import { loadPracticeSession, markPracticeSolved } from '@/lib/practice-server';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
+import { exerciseFilesFor, projectLibraryFor, toPublicExercisesFor } from '@/lib/project-library-server';
 import {
   buildExerciseCatalog,
   CHECK_CODE_LIMIT,
   gradeExercise,
   runCatalogCheck,
-  toPublicExercise,
   unavailableCheck,
   type ExerciseCheckResult,
   type ExternalExercise,
@@ -49,9 +49,7 @@ export async function listAccessibleSheetSummaries(): Promise<SheetSummary[]> {
 
 export async function getAllExercises(): Promise<LabExercise[]> {
   const auth = await getAuthContext();
-  return buildExerciseCatalog().exercises
-    .filter((ex) => canAccessCourse(ex, viewerFromAuth(auth)))
-    .map(toPublicExercise);
+  return toPublicExercisesFor(buildExerciseCatalog().exercises.filter((ex) => canAccessCourse(ex, viewerFromAuth(auth))), auth);
 }
 
 export async function getExercisesForCourses(courseIds: string[]): Promise<LabExercise[]> {
@@ -60,9 +58,10 @@ export async function getExercisesForCourses(courseIds: string[]): Promise<LabEx
 
   const allowed = new Set(ids);
   const auth = await getAuthContext();
-  return buildExerciseCatalog().exercises
-    .filter((ex) => allowed.has(ex.courseId) && canAccessCourse(ex, viewerFromAuth(auth)))
-    .map(toPublicExercise);
+  return toPublicExercisesFor(
+    buildExerciseCatalog().exercises.filter((ex) => allowed.has(ex.courseId) && canAccessCourse(ex, viewerFromAuth(auth))),
+    auth,
+  );
 }
 
 export type TrackedExercise = {
@@ -165,7 +164,19 @@ export async function getExerciseById(exerciseId: string): Promise<LabExercise |
 
   const exercise = buildExerciseCatalog().exercises.find((item) => item.id === id);
   if (!exercise || !canAccessCourse(exercise, viewerFromAuth(auth))) return null;
-  return toPublicExercise(exercise);
+  return (await toPublicExercisesFor([exercise], auth))[0];
+}
+
+/**
+ * Bibliothèque d'un projet (`bibliotheque:` dans l'en-tête du cours) faite des exercices réussis de l'élève connecté :
+ * le lecteur pygame la reprend dans son fichier foxmon_regles.py.
+ */
+export async function getMyProjectLibrary(module: string): Promise<string | null> {
+  const name = String(module || '').trim();
+  if (!/^[A-Za-z_]\w{0,60}$/.test(name)) return null;
+  const auth = await getAuthContext();
+  if (!auth.user) return null;
+  return projectLibraryFor(name, auth);
 }
 
 /** Exercice présent sur une fiche, mais pas réalisable dans l'éditeur Python/SQL. */
@@ -303,7 +314,7 @@ export async function analyzeMySubmission(submissionId: string): Promise<ErrorSu
 
   const exercise = buildExerciseCatalog().exercises.find((item) => item.id === row.exercise_id);
   if (!exercise || exercise.type !== 'python' || !exercise.verificationCode?.trim()) return null;
-  const report = await runCatalogCheck(exercise, String(row.content ?? ''));
+  const report = await runCatalogCheck(exercise, String(row.content ?? ''), await exerciseFilesFor(exercise, auth));
   // Le serveur n'a pas pu lancer la vérification : rien n'est gardé, un nouvel essai sera fait plus tard.
   if (report.error === CHECK_UNAVAILABLE) return null;
   const summary: ErrorSummary = summarizeReport(report) ?? { kind: 'autre', message: "Ce code passe les tests actuels de l'exercice : ils ont changé depuis l'essai." };

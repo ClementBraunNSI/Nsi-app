@@ -27,8 +27,8 @@ const CACHE = path.join(ROOT, 'node_modules', '.cache', 'pyodide-packages');
 
 // Seuls les fichiers que le navigateur télécharge : pas les types, les cartes de source ni la console d'exemple.
 const PYODIDE_FILES = ['pyodide.js', 'pyodide.mjs', 'pyodide.asm.js', 'pyodide.asm.wasm', 'python_stdlib.zip'];
-// Paquets chargés par un composant sans passer par l'attribut packages="…" (CarteGpsPlayground).
-const ALWAYS = ['folium', 'pandas'];
+// Paquets chargés par un composant sans passer par l'attribut packages="…" (CarteGpsPlayground, PygamePlayground).
+const ALWAYS = ['folium', 'pandas', 'pygame-ce'];
 
 const normalize = (name) => (name === 'PIL' ? 'pillow' : name.toLowerCase().replace(/[-_.]+/g, '-'));
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

@@ -1,0 +1,76 @@
+nom,type,puissance
+Charge,Normal,35
+Griffe,Normal,40
+Vive-Attaque,Normal,40
+Ecras'Face,Normal,40
+Coupe,Normal,50
+Croc Fatal,Normal,65
+Coup d'Boule,Normal,70
+Hyper Croc,Normal,80
+Coupe-Vent,Normal,80
+Souplesse,Normal,80
+Force,Normal,80
+Plaquage,Normal,85
+Bombe Oeuf,Normal,100
+Mega-Pied,Normal,120
+Ultralaser,Normal,150
+Double Pied,Combat,30
+Poing Karate,Combat,50
+Balayage,Combat,50
+Pied Saute,Combat,70
+Pied Voltige,Combat,85
+Flammeche,Feu,40
+Danse Flamme,Feu,35
+Poing De Feu,Feu,75
+Lance-Flammes,Feu,90
+Deflagration,Feu,110
+Ecume,Eau,40
+Pistolet a O,Eau,40
+Bulle d'O,Eau,40
+Surf,Eau,90
+Hydro Canon,Eau,110
+Liane,Plante,35
+Fouet Lianes,Plante,45
+Tranch'Herbe,Plante,55
+Danse-Fleur,Plante,70
+Lance-Soleil,Plante,120
+Eclair,Électrik,40
+Onde de Choc,Électrik,60
+Poing Eclair,Électrik,75
+Tonnerre,Électrik,90
+Fatal-Foudre,Électrik,110
+Vent Glace,Glace,55
+Poing Glace,Glace,75
+Laser Glace,Glace,90
+Blizzard,Glace,110
+Dard-Venin,Poison,15
+Detritus,Poison,65
+Bombe Beurk,Poison,90
+Tir de Boue,Sol,55
+Osmerang,Sol,50
+Seisme,Sol,100
+Tornade,Vol,40
+Cru-Aile,Vol,60
+Aeropique,Vol,60
+Lame d'Air,Vol,75
+Vol,Vol,90
+Choc Mental,Psy,50
+Rafale Psy,Psy,65
+Psyko,Psy,90
+Dard-Nuee,Insecte,14
+Piqure,Insecte,15
+Double-Dard,Insecte,25
+Plaie-Croix,Insecte,80
+Jet-Pierres,Roche,50
+Rayon Gemme,Roche,70
+Eboulement,Roche,75
+Lechouille,Spectre,30
+Ball'Ombre,Spectre,80
+Draco-Souffle,Dragon,60
+Draco-Griffe,Dragon,80
+Morsure,Ténèbres,60
+Croc de Mort,Ténèbres,80
+Griffe Acier,Acier,50
+Tete de Fer,Acier,80
+Vent Feerique,Fée,40
+Eclat Magique,Fée,80

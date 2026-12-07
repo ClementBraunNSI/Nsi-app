@@ -1,0 +1,15 @@
+FoxMon - kit pour la partie « Pour aller plus loin »
+
+1. Installer pygame : dans Thonny, Outils > Gérer les paquets > pygame > Installer.
+   Ailleurs, dans un terminal : pip install pygame
+2. Compléter foxmon_regles.py avec les fonctions écrites sur le site (parties 1 à 6 et « La carte »).
+3. Écrire jeu.py étape par étape, et le lancer depuis ce dossier.
+
+Contenu :
+  donnees/   foxdex.csv (60 créatures), attaques.csv (75 attaques), types.csv (table des types)
+  carte.txt  la carte du monde, un caractère par case
+  images/sprites/  001.png à 060.png, une image par créature
+  images/decor/    arbre, rocher, herbes, fougeres, centre, sanctuaire, grotte, joueur (face, dos, profil)
+  images/tuiles/   herbe, foret, sable, eau, eboulis, grotte, ruines
+
+Les images ont été créées pour le projet FoxMon de NSI.

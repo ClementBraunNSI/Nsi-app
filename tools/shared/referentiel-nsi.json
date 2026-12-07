@@ -454,6 +454,13 @@
           "description": "Création d'un jeu inspiré de Pokémon en Python"
         },
         {
+          "slug": "projet_foxmon",
+          "title": "Dictionnaires : FoxMon",
+          "chapter": "Projets",
+          "level": "premiere",
+          "description": "Créer un jeu de créatures renards en Python, du FoxDex au moteur pygame"
+        },
+        {
           "slug": "python_dictionnaires",
           "title": "Dictionnaires en Python",
           "chapter": "Dictionnaires et Tables",

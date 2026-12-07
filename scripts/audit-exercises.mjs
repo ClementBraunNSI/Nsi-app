@@ -13,6 +13,7 @@ import os from 'os';
 import path from 'path';
 import { createRequire } from 'module';
 import matter from 'gray-matter';
+import { buildLibraryModule, providedNames } from '../lib/project-library.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -80,7 +81,7 @@ function collect() {
   for (const file of walk(CONTENT).filter((f) => /\.mdx?$/.test(f))) {
     const rel = path.relative(ROOT, file).split(path.sep).join('/');
     if (filter && !rel.includes(filter)) continue;
-    const { content } = matter(fs.readFileSync(file, 'utf8'));
+    const { content, data } = matter(fs.readFileSync(file, 'utf8'));
     const hasTabs = /<ExerciseTabs[^>]*courseId="[^"]*"[^>]*courseTitle="[^"]*"[^>]*>/.test(content);
     const re = /<ExerciseSection\b([^>]*)>([\s\S]*?)<\/ExerciseSection>/g;
     let m;
@@ -119,8 +120,41 @@ function collect() {
       });
     }
     if (count > 0 && !hasTabs) orphanFiles.push(rel);
+    addProjectLibrary(sections.filter((s) => s.file === rel), data);
   }
   return { sections, orphanFiles };
+}
+
+/**
+ * Projet avec `bibliotheque:` (lib/project-library.mjs) : chaque exercice reçoit le fichier de la bibliothèque,
+ * fait du code de départ et de la correction des exercices précédents (la version de référence, comme pour l'enseignant).
+ */
+function addProjectLibrary(sections, data) {
+  const module = typeof data.bibliotheque === 'string' && /^[A-Za-z_]\w*$/.test(data.bibliotheque) ? data.bibliotheque : null;
+  if (!module) return;
+  const providers = [];
+  const all = new Set();
+  for (const s of sections) {
+    if (s.type !== 'python' || !s.correction) continue;
+    const code = correctionCode(s.correction, 'python') ?? '';
+    s.provides = providedNames(code);
+    s.reference = `${s.starter}\n\n${code}`;
+    s.provides.forEach((name) => all.add(name));
+  }
+  for (const s of sections) {
+    if (s.type !== 'python') continue;
+    if (providers.length > 0) {
+      const content = buildLibraryModule({
+        moduleName: module,
+        title: String(data.title || module),
+        entries: providers.map((p) => ({ label: p.label, names: p.provides, source: p.reference })),
+        projectNames: all,
+        reference: true,
+      });
+      s.files = [...s.files.filter((f) => f.name !== `${module}.py`), { name: `${module}.py`, content }];
+    }
+    if (s.provides?.length) providers.push(s);
+  }
 }
 
 function runnerSource() {
@@ -198,7 +232,8 @@ async function main() {
   for (const s of sections) {
     if (s.type !== 'python' && s.type !== 'sql') {
       // Code Python dans un exercice « autre » : sans doute un oubli de type. Une lecture de code reste en lecture.
-      if (s.type === 'autre' && s.correction && correctionCode(s.correction, 'python') && /def |print\(/.test(s.correction)) add(s, 'code-python-sans-type-python');
+      // Un programme pygame se lance sur l'ordinateur : le navigateur ne peut pas l'exécuter.
+      if (s.type === 'autre' && s.correction && correctionCode(s.correction, 'python') && /def |print\(/.test(s.correction) && !/\bpygame\b/.test(s.correction)) add(s, 'code-python-sans-type-python');
       continue;
     }
     if (!s.inCatalog) add(s, 'hors-ExerciseTabs');

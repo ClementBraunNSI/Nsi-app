@@ -13,6 +13,7 @@ import { contentRoot } from '@/lib/content-path';
 import { acceptsWrittenAnswer, isEditorExercise, readExerciseType } from '@/lib/exercise-type';
 import { stripHiddenExerciseBlocks } from '@/lib/exercise-statement';
 import { readExerciseFiles } from '@/lib/exercise-files';
+import { providedNames } from '@/lib/project-library.mjs';
 import { coursePath } from '@/lib/nsi-levels';
 import { CHECK_UNAVAILABLE, SAVE_WARNING, everyTestPassed, testsUnavailableReport, unexpectedRunReport, type ExerciseFile, type RunReport } from '@/lib/python-check';
 import { runPythonCheck, runSqlCheck } from '@/lib/run-exercise-check';
@@ -51,6 +52,12 @@ export type CatalogExercise = LabExercise & {
   unlockAfter?: string;
   /** Rang dans le parcours du contenu, partagé avec les réponses écrites : garde l'ordre de la fiche quand on les mêle. */
   position: number;
+  /**
+   * `bibliotheque: foxmon_regles` dans l'en-tête du cours : les fonctions des exercices précédents arrivent dans
+   * le fichier foxmon_regles.py (lib/project-library-server.ts). `provides` : ce que la correction de cet exercice définit ;
+   * `providers` : les exercices précédents de la page qui fournissent quelque chose, dans l'ordre.
+   */
+  library?: { module: string; title: string; providers: string[]; provides: string[] };
 };
 
 export type ExternalExercise = {
@@ -202,6 +209,10 @@ function scanExerciseCatalog(): ExerciseCatalog {
       const tabsMatch = content.match(tabsRegex);
 
       if (tabsMatch) {
+        const libraryModule = typeof data.bibliotheque === 'string' && /^[A-Za-z_]\w*$/.test(data.bibliotheque)
+          ? data.bibliotheque
+          : undefined;
+        const libraryProviders: string[] = [];
         const courseId = tabsMatch[1];
         const courseTitle = tabsMatch[2];
         const coursePackagesMatch = content.match(/<ExerciseTabs[^>]*packages="([^"]*)"[^>]*>/);
@@ -339,7 +350,14 @@ function scanExerciseCatalog(): ExerciseCatalog {
             pagePath,
             unlockAfter,
             position: position++,
+            library: libraryModule ? {
+              module: libraryModule,
+              title: String(data.title || libraryModule),
+              providers: [...libraryProviders],
+              provides: providedNames(correctionCode),
+            } : undefined,
           });
+          if (libraryModule && providedNames(correctionCode).length > 0) libraryProviders.push(sectionId);
         }
       }
     }
@@ -391,12 +409,13 @@ function previewNote(report: RunReport) {
     : 'Cette solution ne serait pas validée.';
 }
 
-export async function runCatalogCheck(exercise: CatalogExercise, source: string): Promise<RunReport> {
+/** `files` : les fichiers de l'exercice pour cet élève (bibliothèque du projet comprise), sinon ceux de la fiche. */
+export async function runCatalogCheck(exercise: CatalogExercise, source: string, files?: ExerciseFile[]): Promise<RunReport> {
   const verification = exercise.verificationCode?.trim() || '';
   try {
     return exercise.type === 'sql'
       ? await runSqlCheck(source, verification, exercise.sqlSetup ?? '')
-      : await runPythonCheck(source, verification, exercise.pythonPackages ?? [], { files: exercise.files });
+      : await runPythonCheck(source, verification, exercise.pythonPackages ?? [], { files: files ?? exercise.files });
   } catch {
     return unexpectedRunReport(CHECK_UNAVAILABLE);
   }
@@ -411,7 +430,9 @@ export async function gradeExercise(
   typingTrace: unknown,
   options: { quiet?: boolean } = {},
 ): Promise<ExerciseCheckResult> {
-  const report = await runCatalogCheck(exercise, source);
+  // Projet avec bibliothèque : le code tourne avec les fonctions que l'élève a déjà réussies, comme dans l'éditeur.
+  const { exerciseFilesFor } = await import('@/lib/project-library-server');
+  const report = await runCatalogCheck(exercise, source, await exerciseFilesFor(exercise, auth));
 
   if (auth.isElevated || !auth.user) {
     return {
