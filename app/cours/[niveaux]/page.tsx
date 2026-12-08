@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, GraduationCap } from "lucide-react";
 import ChaptersPreviewTabs from "./ChaptersPreviewTabs";
-import { canAccessCourse, isRestrictedCourse } from "@/lib/course-access";
+import { canAccessCourse, isRestrictedCourse, parseAudience } from "@/lib/course-access";
 import { listMarkdownFilesForContentLevel } from "@/lib/course-utils";
 import { levelFoxFromNiveau } from "@/lib/chapter-utils";
 import { contentFolderFromParam, coursePath, getNsiLevel, seoLevelName } from "@/lib/nsi-levels";
@@ -70,33 +70,34 @@ export default async function PageNiveau({ params }: { params: Promise<{ niveaux
 
   let privateCourses: CoursData[] = [];
 
-  if (auth.user && auth.hasPrivateLessons) {
-    const { createClient } = await import("@/utils/supabase/server");
-    const supabase = await createClient();
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("level")
-      .eq("id", auth.user.id)
-      .single();
+  // Fiches sous content/particuliers/<élève>/ qui nomment le compte : les afficher aussi sur le niveau du profil
+  // (TNSI, etc.), pas seulement sur la page du dossier particuliers. Un élève de classe peut aussi y être nommé
+  // (remise à niveau, etc.).
+  if (auth.user && !auth.isElevated && folder !== "particuliers") {
+    const named = listMarkdownFilesForContentLevel("particuliers").flatMap(({ filePath, slug }) => {
+      const { data } = matter(fs.readFileSync(filePath, "utf-8"));
+      if (parseAudience(data).kind !== "accounts" || !canAccessCourse(data, viewer)) return [];
+      return [{
+        slug,
+        title: String(data.title || slug),
+        description: auth.hasPrivateLessons ? "Cours particulier réservé" : String(data.description || "Fiche réservée"),
+        level: "particuliers",
+        chapter: auth.hasPrivateLessons ? "Cours particuliers" : "Fiches particulières",
+        icon: "graduation-cap",
+        href: coursePath("particuliers", slug),
+        isPrivate: true,
+      }];
+    });
 
-    // Fiches sous content/particuliers/<élève>/ : les afficher aussi sur le niveau du profil
-    // (TNSI, etc.), pas seulement sur la page du dossier particuliers.
-    const onStudentLevel = profile?.level === level.profileCode;
-    if (onStudentLevel && folder !== "particuliers") {
-      privateCourses = listMarkdownFilesForContentLevel("particuliers").flatMap(({ filePath, slug }) => {
-        const { data } = matter(fs.readFileSync(filePath, "utf-8"));
-        if (!canAccessCourse(data, viewer)) return [];
-        return [{
-          slug,
-          title: String(data.title || slug),
-          description: "Cours particulier réservé",
-          level: "particuliers",
-          chapter: "Cours particuliers",
-          icon: "graduation-cap",
-          href: coursePath("particuliers", slug),
-          isPrivate: true,
-        }];
-      });
+    if (named.length > 0) {
+      const { createClient } = await import("@/utils/supabase/server");
+      const supabase = await createClient();
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("level")
+        .eq("id", auth.user.id)
+        .single();
+      if (profile?.level === level.profileCode) privateCourses = named;
     }
   }
 

@@ -67,10 +67,12 @@ export type LandingPrivateCourse = {
 
 export type LandingPrivateCard = {
   show: boolean;
+  /** « Cours particuliers », ou « Fiches particulières » pour un élève de classe nommé dans une fiche. */
+  title: string;
   courses: LandingPrivateCourse[];
 };
 
-const emptyCard: LandingPrivateCard = { show: false, courses: [] };
+const emptyCard: LandingPrivateCard = { show: false, title: "Cours particuliers", courses: [] };
 
 function scanAccountCourses(): Array<LandingPrivateCourse & { audience: unknown }> {
   const root = contentRoot();
@@ -100,7 +102,7 @@ function scanAccountCourses(): Array<LandingPrivateCourse & { audience: unknown 
 export async function getLandingPrivateCard(): Promise<LandingPrivateCard> {
   const auth = await getAuthContext();
   if (!auth.user || auth.role === "invite") return emptyCard;
-  if (!auth.isElevated && !auth.hasPrivateLessons) return emptyCard;
+  const privateLessons = auth.isElevated || auth.hasPrivateLessons;
 
   const viewer = viewerFromAuth(auth);
   const courses = scanAccountCourses()
@@ -108,5 +110,7 @@ export async function getLandingPrivateCard(): Promise<LandingPrivateCard> {
     .map(({ path, title, levelLabel }) => ({ path, title, levelLabel }))
     .sort((a, b) => a.title.localeCompare(b.title, "fr"));
   const unique = courses.filter((course, index) => courses.findIndex((item) => item.path === course.path) === index);
-  return { show: true, courses: unique };
+  // Élève de classe : la carte n'apparaît que si une fiche le nomme (remise à niveau, etc.).
+  if (!privateLessons && unique.length === 0) return emptyCard;
+  return { show: true, title: privateLessons ? "Cours particuliers" : "Fiches particulières", courses: unique };
 }

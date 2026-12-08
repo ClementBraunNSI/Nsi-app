@@ -34,7 +34,7 @@ type SearchResult = { title: string; slug: string; level: string; category: stri
 
 const QUICK_SEARCHES = ["Boucles", "Listes", "Dictionnaires", "HTML", "SQL", "Récursivité"];
 
-const emptyPrivateCard: LandingPrivateCard = { show: false, courses: [] };
+const emptyPrivateCard: LandingPrivateCard = { show: false, title: "Cours particuliers", courses: [] };
 
 function Greeting({ dashboard }: { dashboard: HomeDashboard }) {
   const hour = new Date().getHours();
@@ -443,7 +443,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
                     <Image src="/images/fox_2.png" alt="" width={70} height={70} />
                   </span>
                   <span className="min-w-0">
-                    <b>Cours particuliers</b>
+                    <b>{privateCard.title}</b>
                     {privateCard.courses.length === 0 ? (
                       <span className="home-ex-p">Aucun cours particulier pour le moment.</span>
                     ) : (

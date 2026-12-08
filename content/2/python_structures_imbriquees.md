@@ -837,7 +837,8 @@ spotify_db = [
 </CodeDepart>
 <Enonce>
 Qui est l'artiste le plus populaire au total ?
-Calculer le cumul des écoutes pour **chaque** artiste, et afficher celui qui a le plus gros score.
+Calculer le cumul des écoutes pour **chaque** artiste.
+Afficher (dans la même ligne) l'artiste le plus populaire et son nombre d'écoutes totales.
 
 *Astuce : il faudra une boucle pour calculer le total de chaque artiste, et comparer ce total avec un `max_total`.*
 </Enonce>

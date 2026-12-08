@@ -317,7 +317,7 @@ export default function HomeMobile({ levels, dashboard, signedIn = false, privat
             <Image src="/images/fox_2.png" alt="" width={56} height={56} />
           </span>
           <div className="min-w-0">
-            <b>Cours particuliers</b>
+            <b>{privateCard.title}</b>
             {privateCard.courses.length === 0 ? (
               <p>Aucun cours particulier pour le moment.</p>
             ) : (
