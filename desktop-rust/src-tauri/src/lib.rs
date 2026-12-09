@@ -285,6 +285,38 @@ async fn message_thread(state: State<'_, AppState>) -> CommandResult<Value> {
     state.with_session(|token, _| { let site = site.clone(); async move { site.messages(&token).await } }).await
 }
 
+/// New Year Advent of Code : jours de la version choisie.
+#[tauri::command]
+async fn nyaoc_days(state: State<'_, AppState>, niveau: String) -> CommandResult<Value> {
+    let site = state.site.clone();
+    state.with_session(|token, _| { let site = site.clone(); let niveau = niveau.clone(); async move { site.nyaoc(&token, &niveau).await } }).await
+}
+
+#[tauri::command]
+async fn nyaoc_code(state: State<'_, AppState>, niveau: String, jour: u32) -> CommandResult<Value> {
+    let site = state.site.clone();
+    state.with_session(|token, _| { let site = site.clone(); let niveau = niveau.clone(); async move { site.nyaoc_code(&token, &niveau, jour).await } }).await
+}
+
+/// Vérification d'un jour, sur le serveur (données personnelles de l'élève, réponse jamais envoyée).
+#[tauri::command]
+async fn nyaoc_check(state: State<'_, AppState>, niveau: String, jour: u32, code: String) -> CommandResult<Value> {
+    let site = state.site.clone();
+    let report = state
+        .with_session(|token, _| {
+            let site = site.clone();
+            let niveau = niveau.clone();
+            let code = code.clone();
+            async move { site.nyaoc_check(&token, &niveau, jour, &code).await }
+        })
+        .await?;
+    let mut result = report;
+    if let Some(rapport) = result.get_mut("report") {
+        *rapport = client_report(rapport.take());
+    }
+    Ok(result)
+}
+
 /// Envoi d'un texte ou d'un code à l'enseignant.
 #[tauri::command]
 async fn message_send(state: State<'_, AppState>, kind: String, body: String) -> CommandResult<Value> {
@@ -571,6 +603,9 @@ pub fn run() {
             exercise,
             prefetch_sheet,
             message_thread,
+            nyaoc_days,
+            nyaoc_code,
+            nyaoc_check,
             message_send,
             message_image,
             teacher_inbox,

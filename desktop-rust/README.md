@@ -120,6 +120,16 @@ Sur l'accueil du site, le bandeau « Application de bureau » (entre les niveaux
 
 Pour retirer une version : supprimer la release sur GitHub. Le bandeau propose alors la précédente, ou disparaît s'il n'en reste aucune.
 
+## Noms des mises à jour
+
+Une mise à jour qui ajoute du contenu (onglet, fonction, illustrations) passe à la version x.Y.0 et prend le nom suivant de `src-tauri/noms-de-version.json`, une espèce de renard : 0.4.0 « Fennec », 0.5.0 « Renard polaire »… Un correctif passe à x.y.Z et garde le nom de la mise à jour qu'il corrige. Le nom apparaît dans les réglages de l'application, sur l'accueil et la page Applications du site, et dans le titre de la release ; le workflow refuse une version x.Y.0 sans nom.
+
+## Onglet « Nouvel an » (temporaire)
+
+Du 25 novembre au 15 janvier, le rail montre l'onglet du New Year Advent of Code (`ui/src/components/NouvelAn.tsx`), le seul animé : ciel étoilé en CSS et renard astronaute en vidéo (`ui/public/nouvel-an/`, boucle de 10 s tirée d'une vidéo ElevenLabs faite à partir de `public/images/fox_astronaute.png`). Les jours, le code de départ et la vérification passent par `/api/desktop/nouvel-an`, avec la même logique que la page /nouvel-an du site (`lib/nyaoc-server.ts`) : données personnelles tirées sur le serveur, réponse jamais envoyée.
+
+Les fiches d'exercices viennent du site à chaque connexion : une nouvelle fiche publiée sur le site apparaît dans l'application sans nouvelle version. Une nouvelle version n'est utile que pour les illustrations des chapitres embarquées (`npm run copy-assets`).
+
 ## Ce qui reste à faire
 
 Choix de l'enseignant (29 novembre 2026) : tout le site est refait dans l'interface de l'application, une page après l'autre. Les évaluations et le défi du lundi restent sur le site côté élève, avec leur surveillance.

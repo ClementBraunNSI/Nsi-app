@@ -1,7 +1,8 @@
 // Éditeur Monaco embarqué (aucun chargement depuis Internet), réglé pour écrire du Markdown : retour à la ligne
 // automatique, coloration des titres, du gras, des liens et du code. Les boutons de la barre d'outils passent par
 // les fonctions exposées (`wrap`, `prefixLines`, `insert`), qui montrent la syntaxe insérée.
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { api, IN_APP } from './api';
 import * as monaco from 'monaco-editor/editor/editor.api';
 import 'monaco-editor/languages/definitions/markdown/register';
 import 'monaco-editor/languages/definitions/python/register';
@@ -132,7 +133,43 @@ export type EditorHandle = {
   revealTop(): void;
   /** Place le curseur au début de la ligne (à partir de 1) et la montre en haut de l'éditeur. */
   revealLine(line: number): void;
+  cut(): Promise<void>;
+  copy(): Promise<void>;
+  paste(): Promise<void>;
+  selectAll(): void;
 };
+
+/** Texte sélectionné (plusieurs sélections : une par ligne), vide s'il n'y a pas de sélection. */
+function selectionTexte(instance: monaco.editor.IStandaloneCodeEditor): string {
+  const model = instance.getModel();
+  if (!model) return '';
+  return (instance.getSelections() ?? [])
+    .filter((selection) => !selection.isEmpty())
+    .map((selection) => model.getValueInRange(selection))
+    .join(model.getEOL());
+}
+
+async function copier(instance: monaco.editor.IStandaloneCodeEditor, couper: boolean) {
+  const texte = selectionTexte(instance);
+  if (!texte) return;
+  await api.clipboardWrite(texte);
+  if (couper) {
+    const zones = (instance.getSelections() ?? []).filter((selection) => !selection.isEmpty());
+    instance.executeEdits('plume', zones.map((range) => ({ range, text: '', forceMoveMarkers: true })));
+  }
+  instance.focus();
+}
+
+async function coller(instance: monaco.editor.IStandaloneCodeEditor) {
+  let texte = '';
+  try {
+    texte = await api.clipboardRead();
+  } catch {
+    // Presse-papiers vide ou sans texte (une image, par exemple) : rien à coller.
+  }
+  if (texte) instance.trigger('plume', 'paste', { text: texte.replace(/\r\n?/g, '\n') });
+  instance.focus();
+}
 
 type Props = {
   value: string;
@@ -181,6 +218,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ value, o
       suggestOnTriggerCharacters: false,
       wordBasedSuggestions: 'off',
       unicodeHighlight: { ambiguousCharacters: false, invisibleCharacters: false },
+      // Menu du clic droit propre à Plume (plus bas) : celui de l'éditeur proposait un « Coller » sans effet.
+      contextmenu: false,
     });
     instance.onDidChangeModelContent(() => changeRef.current(instance.getValue()));
     instance.onDidScrollChange((event) => {
@@ -195,6 +234,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ value, o
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyB, raccourci('bold'));
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyI, raccourci('italic'));
     instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK, raccourci('link'));
+    if (IN_APP) {
+      // Ctrl+V et Maj+Inser passent aussi par le presse-papiers du système : le collage marche partout pareil.
+      instance.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, () => void coller(instance));
+      instance.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Insert, () => void coller(instance));
+    }
     editor.current = instance;
     instance.focus();
     return () => {
@@ -218,8 +262,63 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ value, o
 
   useEffect(() => setEditorTheme(theme), [theme]);
 
+  // Menu du clic droit : position dans la zone de l'éditeur.
+  const [menu, setMenu] = useState<{ x: number; y: number; selection: boolean } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const fermer = () => setMenu(null);
+    const touche = (event: KeyboardEvent) => event.key === 'Escape' && fermer();
+    window.addEventListener('mousedown', fermer);
+    window.addEventListener('keydown', touche);
+    window.addEventListener('blur', fermer);
+    return () => {
+      window.removeEventListener('mousedown', fermer);
+      window.removeEventListener('keydown', touche);
+      window.removeEventListener('blur', fermer);
+    };
+  }, [menu]);
+
+  const ouvrirMenu = (event: React.MouseEvent<HTMLDivElement>) => {
+    const instance = editor.current;
+    if (!instance) return;
+    event.preventDefault();
+    const zone = event.currentTarget.getBoundingClientRect();
+    // Clic droit hors de la sélection : le curseur vient à l'endroit du clic, comme dans un traitement de texte.
+    const cible = instance.getTargetAtClientPoint(event.clientX, event.clientY);
+    const position = cible?.position;
+    const dansSelection = position && (instance.getSelections() ?? []).some((selection) => selection.containsPosition(position));
+    if (position && !dansSelection) instance.setPosition(position);
+    instance.focus();
+    setMenu({
+      x: Math.min(event.clientX - zone.left, zone.width - 200),
+      y: Math.min(event.clientY - zone.top, zone.height - 170),
+      selection: Boolean(selectionTexte(instance)),
+    });
+  };
+
+  const choisir = (action: (instance: monaco.editor.IStandaloneCodeEditor) => unknown) => {
+    setMenu(null);
+    if (editor.current) void action(editor.current);
+  };
+
   useImperativeHandle(ref, () => ({
     focus: () => editor.current?.focus(),
+    cut: async () => {
+      if (editor.current) await copier(editor.current, true);
+    },
+    copy: async () => {
+      if (editor.current) await copier(editor.current, false);
+    },
+    paste: async () => {
+      if (editor.current) await coller(editor.current);
+    },
+    selectAll() {
+      const instance = editor.current;
+      const model = instance?.getModel();
+      if (!instance || !model) return;
+      instance.setSelection(model.getFullModelRange());
+      instance.focus();
+    },
     revealTop: () => editor.current?.setScrollTop(0),
     revealLine(line) {
       const instance = editor.current;
@@ -277,5 +376,36 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ value, o
     },
   }));
 
-  return <div className="editeur-hote" ref={host} />;
+  const raccourciTexte = navigator.platform.toLowerCase().includes('mac') ? '⌘' : 'Ctrl+';
+  return (
+    <div className="editeur-zone" onContextMenu={ouvrirMenu}>
+      <div className="editeur-hote" ref={host} />
+      {menu ? (
+        <div className="menu-contextuel" role="menu" style={{ left: menu.x, top: menu.y }} onMouseDown={(event) => event.stopPropagation()}>
+          <button type="button" role="menuitem" disabled={!menu.selection} onClick={() => choisir((instance) => copier(instance, true))}>
+            Couper <kbd>{raccourciTexte}X</kbd>
+          </button>
+          <button type="button" role="menuitem" disabled={!menu.selection} onClick={() => choisir((instance) => copier(instance, false))}>
+            Copier <kbd>{raccourciTexte}C</kbd>
+          </button>
+          <button type="button" role="menuitem" onClick={() => choisir(coller)}>
+            Coller <kbd>{raccourciTexte}V</kbd>
+          </button>
+          <hr />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() =>
+              choisir((instance) => {
+                const model = instance.getModel();
+                if (model) instance.setSelection(model.getFullModelRange());
+              })
+            }
+          >
+            Tout sélectionner <kbd>{raccourciTexte}A</kbd>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 });

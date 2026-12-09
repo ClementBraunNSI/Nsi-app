@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, DEMO, errorCode, errorMessage, IN_APP, type AppInfo, type Catalogue, type ServerCheck, type Sheet } from './api';
 import { nextMission, rankOf, type Chapter } from './progress';
-import { IconCode, IconGear, IconHome, IconMap, IconMessage, IconTrophy } from './icons';
+import { IconCode, IconGear, IconHome, IconMap, IconMessage, IconStar, IconTrophy } from './icons';
+import { NouvelAn, nyaocVisible } from './components/NouvelAn';
 import { Arena } from './components/Arena';
 import { Login, OutsideApp } from './components/Login';
 import { Lobby } from './components/Lobby';
@@ -10,7 +11,7 @@ import { Collection, Settings, Victory, type Preferences } from './components/Pa
 import { Sandbox } from './components/Sandbox';
 import { Messages, TeacherMessages } from './components/Messages';
 
-type Screen = 'accueil' | 'parcours' | 'messages' | 'bac' | 'collection' | 'reglages' | 'exercice';
+type Screen = 'accueil' | 'parcours' | 'nouvel-an' | 'messages' | 'bac' | 'collection' | 'reglages' | 'exercice';
 
 const PREFS_KEY = 'preferences';
 
@@ -140,6 +141,8 @@ export function App() {
   const nav: { key: Screen; label: string; icon: React.ReactNode }[] = [
     { key: 'accueil', label: 'Accueil', icon: <IconHome /> },
     { key: 'parcours', label: 'Parcours', icon: <IconMap /> },
+    // Onglet temporaire, pendant le New Year Advent of Code (25 novembre au 15 janvier).
+    ...(nyaocVisible() ? [{ key: 'nouvel-an' as Screen, label: 'Nouvel an', icon: <IconStar /> }] : []),
     { key: 'messages', label: 'Messages', icon: <IconMessage /> },
     { key: 'bac', label: 'Bac à sable', icon: <IconCode /> },
     { key: 'collection', label: 'Collection', icon: <IconTrophy /> },
@@ -154,7 +157,7 @@ export function App() {
           <button
             key={item.key}
             type="button"
-            className={screen === item.key || (item.key === 'parcours' && screen === 'exercice') ? 'active' : undefined}
+            className={[screen === item.key || (item.key === 'parcours' && screen === 'exercice') ? 'active' : '', item.key === 'nouvel-an' ? 'rail-fete' : ''].filter(Boolean).join(' ') || undefined}
             onClick={() => {
               if (item.key === 'parcours') setChapter(null);
               setScreen(item.key);
@@ -194,6 +197,7 @@ export function App() {
             onParcours={() => { setChapter(null); setScreen('parcours'); }}
           />
         ) : null}
+        {screen === 'nouvel-an' ? <NouvelAn site={site} fontSize={preferences.fontSize} /> : null}
         {screen === 'parcours' ? <Parcours catalogue={catalogue} site={site} chapter={chapter} onChapter={setChapter} onPlay={(id, sheet) => open(id, sheet)} /> : null}
         {screen === 'messages' ? (
           catalogue.user.preview ? (

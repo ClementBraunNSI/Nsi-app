@@ -164,6 +164,28 @@ export function errorCode(error: unknown): string {
   return error && typeof error === 'object' && 'code' in error ? String((error as CommandError).code) : '';
 }
 
+/** New Year Advent of Code : un jour de la version choisie, avec l'avancement de l'élève. */
+export type NyaocDay = {
+  day: number;
+  title: string;
+  statement: string;
+  mine: { attempts: number; solvedAt: string | null; lastWrongAt: string | null } | null;
+  classSolved: number;
+  /** Illustration du jour sur le site (scène du renard astronaute), absente pour certains jours. */
+  art: { src: string; alt: string } | null;
+};
+
+export type NyaocEdition = {
+  year: number;
+  title: string;
+  intro: string | null;
+  opensHour: number;
+  classe: string | null;
+  days: NyaocDay[];
+};
+
+export type NyaocNiveau = 'premiere' | 'terminale';
+
 const realApi = {
   appInfo: () => invoke<AppInfo>('app_info'),
   preparePython: () => invoke<void>('prepare_python'),
@@ -193,6 +215,9 @@ const realApi = {
   checkServer: (id: string, code: string) => invoke<ServerCheck>('check_server', { id, code }),
   answerLast: (id: string) => invoke<{ last: Answer | null }>('answer_last', { id }),
   answerSend: (id: string, content: string) => invoke<AnswerSent>('answer_send', { id, content }),
+  nyaocDays: (niveau: NyaocNiveau) => invoke<{ edition: NyaocEdition | null }>('nyaoc_days', { niveau }),
+  nyaocCode: (niveau: NyaocNiveau, jour: number) => invoke<{ saved: string | null; starter: string }>('nyaoc_code', { niveau, jour }),
+  nyaocCheck: (niveau: NyaocNiveau, jour: number, code: string) => invoke<ServerCheck>('nyaoc_check', { niveau, jour, code }),
 };
 
 // Démonstration de l'interface (développement seulement, adresse terminée par ?demo).

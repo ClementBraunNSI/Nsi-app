@@ -1,4 +1,5 @@
 import { siteImage, type AppInfo, type Catalogue, type ServerCheck, type Sheet } from '../api';
+import { libelleVersion } from '../versionName';
 import { IconLogout, IconNext, IconShield } from '../icons';
 
 export function Collection({ catalogue, site }: { catalogue: Catalogue; site: string }) {
@@ -94,7 +95,7 @@ export function Settings({
         <div className="setting cut">
           <div>
             <strong>Site</strong>
-            <div className="muted" style={{ fontSize: 13 }}>{info?.site} · version {info?.version}</div>
+            <div className="muted" style={{ fontSize: 13 }}>{info?.site} · {libelleVersion(info?.version)}</div>
           </div>
           <button type="button" className="btn btn-ghost" onClick={onLogout}>
             <IconLogout size={16} /> Se déconnecter

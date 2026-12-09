@@ -144,9 +144,27 @@ jobs:
             echo "La release $TAG existe déjà : changer la version dans desktop-rust/src-tauri/tauri.conf.json." >&2
             exit 1
           fi
+          # Mise à jour de contenu (x.Y.0) : nom d'une espèce de renard, dans src-tauri/noms-de-version.json.
+          # Correctif (x.y.Z) : pas de nouveau nom, celui de la mise à jour qu'il corrige.
+          NOM=$(VERSION="$VERSION" node -p "const [a, b] = process.env.VERSION.split('.'); require('./desktop-rust/src-tauri/noms-de-version.json').noms[a + '.' + b] || ''")
+          CORRECTIF=${VERSION##*.}
+          if [ "$CORRECTIF" = "0" ] && [ -z "$NOM" ]; then
+            echo "Mise à jour de contenu $VERSION sans nom : l'ajouter dans desktop-rust/src-tauri/noms-de-version.json." >&2
+            exit 1
+          fi
+          if [ -z "$NOM" ]; then
+            TITRE="Application de bureau $VERSION"
+            GENRE=""
+          elif [ "$CORRECTIF" = "0" ]; then
+            TITRE="La tanière du code $VERSION « $NOM »"
+            GENRE="Mise à jour de contenu « $NOM »."
+          else
+            TITRE="La tanière du code $VERSION, correctif de « $NOM »"
+            GENRE="Correctif de la mise à jour « $NOM » : corrections, sans nouveau contenu."
+          fi
           (cd installateurs && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
           cat > notes.md <<NOTES
-          Application de bureau « La tanière du code », version $VERSION.
+          Application de bureau « La tanière du code », version $VERSION. $GENRE
 
           - Windows 10 et 11 : taniere-du-code-windows-x64-setup.exe
           - macOS 11 ou plus récent (puces Apple et Intel) : taniere-du-code-macos-universal.dmg
@@ -157,5 +175,5 @@ jobs:
           NOTES
           gh release create "$TAG" installateurs/* \
             --target "$GITHUB_SHA" \
-            --title "Application de bureau $VERSION" \
+            --title "$TITRE" \
             --notes-file notes.md

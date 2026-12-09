@@ -2,7 +2,7 @@
 // (?demo=enseignant : compte enseignant). Données fictives (aucun élève réel) ; exécutions et vérifications simulées.
 // À la connexion, une adresse qui commence par « provisoire » demande un nouveau mot de passe, et une adresse qui
 // commence par « enseignant » ouvre le compte enseignant.
-import type { Answer, AnswerSent, Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, TeacherThread, TeacherThreadSummary, Thread } from './api';
+import type { Answer, AnswerSent, Catalogue, Exercise, LiveEvent, LocalCheck, Message, ServerCheck, TeacherThread, TeacherThreadSummary, Thread, NyaocEdition, NyaocNiveau } from './api';
 
 const ex = (id: string, label: string, verified = true) => ({ id, label, type: 'python' as const, hasVerification: verified, localCheck: verified });
 
@@ -165,6 +165,40 @@ const DEMO_WRITTEN: Exercise = {
   statement: { enonce: 'Coller ici le texte complet de `fiche-ia.md`, avec ses symboles Markdown, tel qu’il apparaît dans la zone **Écriture** de Plume.' },
 };
 
+const DEMO_NYAOC: NyaocEdition = {
+  year: 2026,
+  title: 'Retour sur Terre',
+  intro: 'L’équipage de la station rentre sur Terre pour le Nouvel An : un problème par jour pour préparer le retour.',
+  opensHour: 7,
+  classe: '1G2',
+  days: [
+    {
+      day: 1,
+      title: 'Les voyants de la station',
+      statement: '## Jour 1\n\nÉcrire `compter_voyants(voyants)` qui renvoie le nombre de voyants allumés (`"V"`).\n\n```python\n>>> compter_voyants("VRVV")\n3\n```',
+      mine: { attempts: 2, solvedAt: '2026-12-01T09:00:00Z', lastWrongAt: null },
+      classSolved: 14,
+      art: { src: '/images/nyaoc/jour-01.webp', alt: 'Le renard astronaute vérifie les voyants' },
+    },
+    {
+      day: 2,
+      title: 'Le réveil',
+      statement: '## Jour 2\n\nConvertir les heures de réveil en minutes.',
+      mine: null,
+      classSolved: 9,
+      art: { src: '/images/nyaoc/jour-02.webp', alt: 'Le renard se réveille' },
+    },
+    {
+      day: 3,
+      title: 'Le panneau solaire',
+      statement: '## Jour 3\n\nRepérer la cellule abîmée.',
+      mine: { attempts: 1, solvedAt: null, lastWrongAt: '2026-12-03T10:00:00Z' },
+      classSolved: 4,
+      art: null,
+    },
+  ],
+};
+
 export const demoApi = {
   appInfo: async () => ({ version: '0.1.0', site: 'https://www.clementbraun.info/', python: 'CPython 3.12 WebAssembly (démonstration)' }),
   preparePython: async (): Promise<void> => { await wait(400); },
@@ -251,6 +285,30 @@ export const demoApi = {
     return { report: REPORT, newBadge: false, newAchievements: [], recorded: true };
   },
   answerLast: async (id: string) => ({ last: DEMO_ANSWERS[id] ?? null }),
+  nyaocDays: async (niveau: NyaocNiveau): Promise<{ edition: NyaocEdition | null }> => {
+    await wait(300);
+    return { edition: { ...DEMO_NYAOC, intro: niveau === 'premiere' ? DEMO_NYAOC.intro : 'Version Terminale.', days: DEMO_NYAOC.days.map((day) => ({ ...day })) } };
+  },
+  nyaocCode: async (_niveau: NyaocNiveau, _jour: number) => ({ saved: null, starter: 'def compter_voyants(voyants):\n    pass\n' }),
+  nyaocCheck: async (_niveau: NyaocNiveau, jour: number, code: string): Promise<ServerCheck> => {
+    await wait(900);
+    const reussi = !code.includes('pass');
+    const jourDemo = DEMO_NYAOC.days.find((item) => item.day === jour);
+    if (reussi && jourDemo) jourDemo.mine = { attempts: 1, solvedAt: new Date().toISOString(), lastWrongAt: null };
+    return {
+      report: {
+        status: reussi ? 'success' : 'failure',
+        validated: reussi,
+        tests: [
+          { ok: reussi, label: 'Exemple de l’énoncé' },
+          { ok: reussi, label: 'Données personnelles de l’élève' },
+        ],
+      },
+      newBadge: false,
+      newAchievements: [],
+      recorded: true,
+    };
+  },
   answerSend: async (id: string, content: string): Promise<AnswerSent> => {
     await wait(400);
     if (!content.trim()) return { ok: false, error: 'La réponse est vide.' };

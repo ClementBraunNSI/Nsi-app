@@ -67,6 +67,10 @@ export const api = {
     else document.title = title;
   },
 
+  /** Presse-papiers : par le cœur Rust dans l'application (la page n'y a pas accès), par le navigateur sinon. */
+  clipboardRead: (): Promise<string> => (IN_APP ? invoke<string>('clipboard_read') : navigator.clipboard.readText()),
+  clipboardWrite: (text: string): Promise<void> => (IN_APP ? invoke<void>('clipboard_write', { text }) : navigator.clipboard.writeText(text)),
+
   openLink(url: string) {
     if (IN_APP) void invoke('open_link', { url }).catch(() => {});
     else window.open(url, '_blank', 'noopener');

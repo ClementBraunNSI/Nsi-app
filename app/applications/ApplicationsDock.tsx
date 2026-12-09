@@ -101,7 +101,7 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
                 <p className={styles.kind}>{app.kind}</p>
                 <h2 className={styles.name}>{app.name}</h2>
                 <p className={styles.meta}>
-                  <span className={styles.version}>Version {app.release.version}</span>
+                  <span className={styles.version}>Version {app.release.version}{app.release.versionName && !app.release.versionName.correctif ? ` « ${app.release.versionName.nom} »` : ''}</span>
                   {app.date ? <span>publiée le {app.date}</span> : null}
                   <span className={styles.access}>{app.access}</span>
                 </p>

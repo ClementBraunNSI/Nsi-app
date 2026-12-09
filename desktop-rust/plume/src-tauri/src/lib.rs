@@ -12,6 +12,7 @@ use tauri::{AppHandle, Manager, State, WindowEvent};
 #[cfg(target_os = "macos")]
 use tauri::{Emitter, RunEvent};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_opener::OpenerExt;
 
 /// Taille maximale d'un document ouvert : largement assez pour du texte.
@@ -246,6 +247,18 @@ fn regler_webkit() {
     }
 }
 
+/// Presse-papiers du système, pour « Couper », « Copier » et « Coller » de l'éditeur : la page de l'application n'y a
+/// pas accès d'elle-même (le menu « Coller » de l'éditeur restait sans effet).
+#[tauri::command]
+fn clipboard_read(app: AppHandle) -> Result<String, String> {
+    app.clipboard().read_text().map_err(|_| "Le presse-papiers ne contient pas de texte.".to_string())
+}
+
+#[tauri::command]
+fn clipboard_write(app: AppHandle, text: String) -> Result<(), String> {
+    app.clipboard().write_text(text).map_err(|erreur| format!("Copie impossible : {erreur}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(unix)]
@@ -259,6 +272,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(etat)
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
@@ -278,6 +292,8 @@ pub fn run() {
             confirm,
             set_document_state,
             open_link,
+            clipboard_read,
+            clipboard_write,
         ])
         .build(tauri::generate_context!())
         .expect("démarrage de Plume")

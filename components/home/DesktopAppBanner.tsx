@@ -44,7 +44,8 @@ export function DesktopAppBanner() {
       <DesktopDownloads release={release} name="La tanière du code">
         {release ? (
           <a href={release.pageUrl} target="_blank" rel="noreferrer">
-            Version {release.version}, toutes les versions
+            Version {release.version}
+            {release.versionName ? (release.versionName.correctif ? `, correctif de « ${release.versionName.nom} »` : ` « ${release.versionName.nom} »`) : ''}, toutes les versions
           </a>
         ) : (
           <>Aperçu en développement : aucune version publiée, le bandeau n&apos;apparaît pas encore en ligne.</>

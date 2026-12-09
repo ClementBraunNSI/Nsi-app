@@ -1,0 +1,21 @@
+{
+  "regle": "Mise à jour de contenu (nouvelles fiches, nouvel onglet…) : version x.Y.0, qui prend le nom suivant de la liste, une espèce de renard. Correctif : version x.y.Z, sans nouveau nom, il garde celui de la mise à jour qu'il corrige. Le workflow application-bureau.yml refuse une version x.Y.0 sans nom ici.",
+  "noms": {
+    "0.4": "Fennec",
+    "0.5": "Renard polaire",
+    "0.6": "Renard véloce",
+    "0.7": "Renard corsac",
+    "0.8": "Renard du Bengale",
+    "0.9": "Renard de Rüppell",
+    "0.10": "Renard du Tibet",
+    "0.11": "Renard nain",
+    "0.12": "Renard du Cap",
+    "0.13": "Renard pâle",
+    "0.14": "Renard de Blanford",
+    "0.15": "Renard gris",
+    "0.16": "Otocyon",
+    "0.17": "Renard des Andes",
+    "0.18": "Renard de Darwin",
+    "1.0": "Renard roux"
+  }
+}

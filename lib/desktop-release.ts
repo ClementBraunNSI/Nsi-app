@@ -6,7 +6,21 @@
  * GitHub qu'au moment où il télécharge un fichier.
  */
 
+import nomsDeVersion from '../desktop-rust/src-tauri/noms-de-version.json';
+
 export const DESKTOP_REPOSITORY = 'ClementBraunNSI/Nsi-app';
+
+/**
+ * Nom d'une mise à jour de « La tanière du code » : une espèce de renard par mise à jour de contenu (x.Y.0), gardé
+ * par ses correctifs (x.y.Z). Liste dans desktop-rust/src-tauri/noms-de-version.json, lue aussi par l'application
+ * et par le workflow de publication.
+ */
+export function desktopVersionName(app: DesktopAppId, version: string): { nom: string; correctif: boolean } | null {
+  if (app !== 'taniere') return null;
+  const [majeur, mineur, correctif] = version.split('.');
+  const nom = (nomsDeVersion.noms as Record<string, string>)[`${majeur}.${mineur}`];
+  return nom ? { nom, correctif: Boolean(correctif) && correctif !== '0' } : null;
+}
 
 /** Préfixe des releases de chaque application et début des noms de ses fichiers. */
 export const DESKTOP_APPS = {
@@ -33,6 +47,8 @@ export type DesktopDownload = {
 
 export type DesktopRelease = {
   version: string;
+  /** Nom de la mise à jour (« Fennec »), pour « La tanière du code » seulement. */
+  versionName: { nom: string; correctif: boolean } | null;
   pageUrl: string;
   publishedAt: string | null;
   downloads: DesktopDownload[];
@@ -74,8 +90,10 @@ export function pickDesktopRelease(releases: unknown, app: DesktopAppId = 'tanie
     return [{ ...expected, file, url: asset.browser_download_url, size: Number(asset.size) || 0 }];
   });
   if (!downloads.some((item) => item.main)) return null;
+  const version = release.tag_name.slice(tagPrefix.length);
   return {
-    version: release.tag_name.slice(tagPrefix.length),
+    version,
+    versionName: desktopVersionName(app, version),
     pageUrl: release.html_url,
     publishedAt: release.published_at,
     downloads,
@@ -91,6 +109,7 @@ export function expectedDesktopRelease(app: DesktopAppId, version: string): Desk
   const tag = `${tagPrefix}${version}`;
   return {
     version,
+    versionName: desktopVersionName(app, version),
     pageUrl: `https://github.com/${DESKTOP_REPOSITORY}/releases/tag/${tag}`,
     publishedAt: null,
     downloads: FILES.map(({ suffix, ...expected }) => ({

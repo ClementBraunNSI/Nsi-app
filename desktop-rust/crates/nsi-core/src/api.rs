@@ -178,6 +178,23 @@ impl SiteClient {
         read_json(self.post(token, "/api/desktop/reponse", &body).await?).await
     }
 
+    /// New Year Advent of Code : jours ouverts de la version (« premiere » ou « terminale ») et avancement.
+    pub async fn nyaoc(&self, token: &str, niveau: &str) -> Result<Value, ApiError> {
+        self.get(token, "/api/desktop/nouvel-an", &[("niveau", niveau)]).await
+    }
+
+    /// Code à mettre dans l'éditeur pour un jour : le dernier vérifié, sinon celui de départ.
+    pub async fn nyaoc_code(&self, token: &str, niveau: &str, jour: u32) -> Result<Value, ApiError> {
+        let jour = jour.to_string();
+        self.get(token, "/api/desktop/nouvel-an", &[("niveau", niveau), ("jour", &jour)]).await
+    }
+
+    /// Vérification d'un jour : faite sur le serveur, avec les données personnelles de l'élève.
+    pub async fn nyaoc_check(&self, token: &str, niveau: &str, jour: u32, code: &str) -> Result<Value, ApiError> {
+        let body = serde_json::json!({ "niveau": niveau, "jour": jour, "code": code });
+        read_json(self.post(token, "/api/desktop/nouvel-an", &body).await?).await
+    }
+
     /// Conversation avec l'enseignant (50 derniers messages) ; les messages reçus sont marqués lus.
     pub async fn messages(&self, token: &str) -> Result<Value, ApiError> {
         self.get(token, "/api/desktop/messages", &[]).await

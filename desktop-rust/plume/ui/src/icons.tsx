@@ -170,6 +170,25 @@ export const IconeTableau = () => (
     <path d="M3 10h18M3 15h18M10 4v16" />
   </Icone>
 );
+export const IconeCouper = () => (
+  <Icone>
+    <circle cx="6" cy="18" r="3" />
+    <circle cx="18" cy="18" r="3" />
+    <path d="M8.1 16L19 4M15.9 16L5 4" />
+  </Icone>
+);
+export const IconeCopier = () => (
+  <Icone>
+    <rect x="8" y="8" width="12" height="12" rx="2" />
+    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+  </Icone>
+);
+export const IconeColler = () => (
+  <Icone>
+    <rect x="5" y="4" width="14" height="17" rx="2" />
+    <path d="M9 4V3h6v1M9 4h6v3H9z" />
+  </Icone>
+);
 export const IconeSeparateur = () => (
   <Icone>
     <path d="M3 12h18M8 6h8M8 18h8" />

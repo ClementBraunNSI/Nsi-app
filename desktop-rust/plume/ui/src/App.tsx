@@ -8,6 +8,9 @@ import type { EditorHandle } from './editor';
 import { remarquesPlan, titres, type Titre } from './extensions';
 import {
   IconeCoche,
+  IconeColler,
+  IconeCopier,
+  IconeCouper,
   IconeDefis,
   IconeEnregistrer,
   IconeExporter,
@@ -386,6 +389,17 @@ export function App() {
       </header>
 
       <div className="outils" role="toolbar" aria-label="Mise en forme">
+        <div className="outils-groupe">
+          <button type="button" title="Couper la sélection (Ctrl+X)" aria-label="Couper" onClick={() => void editeur.current?.cut()}>
+            <IconeCouper />
+          </button>
+          <button type="button" title="Copier la sélection (Ctrl+C)" aria-label="Copier" onClick={() => void editeur.current?.copy()}>
+            <IconeCopier />
+          </button>
+          <button type="button" title="Coller (Ctrl+V)" aria-label="Coller" onClick={() => void editeur.current?.paste()}>
+            <IconeColler />
+          </button>
+        </div>
         {ACTIONS.map((groupe, index) => (
           <div className="outils-groupe" key={index}>
             {groupe.map((action) => (

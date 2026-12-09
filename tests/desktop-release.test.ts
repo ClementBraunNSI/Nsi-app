@@ -115,3 +115,13 @@ describe('installateurs de l\'application de bureau', () => {
     expect(formatSize(0)).toBe('');
   });
 });
+
+describe('noms des mises à jour', () => {
+  it('une espèce de renard par mise à jour de contenu, gardée par ses correctifs', async () => {
+    const { desktopVersionName } = await import('../lib/desktop-release');
+    expect(desktopVersionName('taniere', '0.4.0')).toEqual({ nom: 'Fennec', correctif: false });
+    expect(desktopVersionName('taniere', '0.4.2')).toEqual({ nom: 'Fennec', correctif: true });
+    expect(desktopVersionName('taniere', '0.3.0')).toBeNull();
+    expect(desktopVersionName('plume', '0.4.0')).toBeNull();
+  });
+});
