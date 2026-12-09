@@ -2238,11 +2238,18 @@ kbd {
   z-index: 1;
   margin-left: auto;
   flex: none;
+  /* Bleu du ciel du bandeau plutôt que l'orange des parcours */
+  background: #3b82f6;
+  color: #fff;
   animation: ny-appel 2.6s ease-in-out infinite;
 }
+.ny-bandeau-bouton:hover:not(:disabled) {
+  background: #2563eb;
+  color: #fff;
+}
 @keyframes ny-appel {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.55); }
-  50% { box-shadow: 0 0 0 10px rgba(251, 146, 60, 0); }
+  0%, 100% { box-shadow: 0 0 0 1px #93c5fd inset, 0 0 0 0 rgba(96, 165, 250, 0.6); }
+  50% { box-shadow: 0 0 0 1px #93c5fd inset, 0 0 0 10px rgba(96, 165, 250, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .ny-bandeau *, .ny-bandeau .ny-astronaute.petit {
