@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { AppWindow } from 'lucide-react';
-import { expectedDesktopRelease, latestDesktopRelease, type DesktopAppId } from '@/lib/desktop-release';
+import { expectedDesktopRelease, latestDesktopRelease, latestPublishedVersion, type DesktopAppId } from '@/lib/desktop-release';
 import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
 import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 // Versions publiées relues sur GitHub toutes les dix minutes au plus.
-export const revalidate = 600;
+export const revalidate = 300;
 
 type Application = {
   id: DesktopAppId;
@@ -114,7 +114,10 @@ function publishedOn(iso: string | null): string | null {
 
 export default async function ApplicationsPage() {
   const releases = await Promise.all(
-    APPLICATIONS.map(async (app) => (await latestDesktopRelease(app.id)) ?? expectedDesktopRelease(app.id, app.version)),
+    // Sans réponse de l'API de GitHub : la dernière version publiée d'après le flux des releases, sinon celle du code.
+    APPLICATIONS.map(
+      async (app) => (await latestDesktopRelease(app.id)) ?? expectedDesktopRelease(app.id, (await latestPublishedVersion(app.id)) ?? app.version),
+    ),
   );
   const jsonLd = {
     '@context': 'https://schema.org',

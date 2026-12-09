@@ -125,3 +125,17 @@ describe('noms des mises à jour', () => {
     expect(desktopVersionName('plume', '0.4.0')).toBeNull();
   });
 });
+
+describe('flux des releases (secours sans l’API de GitHub)', () => {
+  it('donne la version la plus récente de chaque application, sans confondre les préfixes', async () => {
+    const { versionFromFeed } = await import('../lib/desktop-release');
+    const flux = [
+      '<entry><link rel="alternate" href="https://github.com/ClementBraunNSI/Nsi-app/releases/tag/plume-v0.2.1"/></entry>',
+      '<entry><link rel="alternate" href="https://github.com/ClementBraunNSI/Nsi-app/releases/tag/bureau-v0.4.0"/></entry>',
+      '<entry><link rel="alternate" href="https://github.com/ClementBraunNSI/Nsi-app/releases/tag/plume-v0.2.0"/></entry>',
+    ].join('\n');
+    expect(versionFromFeed(flux, 'plume-v')).toBe('0.2.1');
+    expect(versionFromFeed(flux, 'bureau-v')).toBe('0.4.0');
+    expect(versionFromFeed(flux, 'terrier-v')).toBeNull();
+  });
+});

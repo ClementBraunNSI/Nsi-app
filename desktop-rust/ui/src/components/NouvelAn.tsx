@@ -63,6 +63,9 @@ function Ciel() {
 /** Renard astronaute animé (vidéo en boucle faite avec ElevenLabs) ; l'image flotte si la vidéo manque. */
 function Astronaute({ petit = false }: { petit?: boolean }) {
   const [video, setVideo] = useState(true);
+  const [image, setImage] = useState(true);
+  // Ni vidéo ni image (fichier introuvable) : pas de cadre vide.
+  if (!image) return null;
   return (
     <div className={`ny-astronaute${petit ? ' petit' : ''}`}>
       {video ? (
@@ -72,7 +75,7 @@ function Astronaute({ petit = false }: { petit?: boolean }) {
           <source src="/nouvel-an/renard-astronaute.mp4" type="video/mp4" onError={() => setVideo(false)} />
         </video>
       ) : (
-        <img src="/nouvel-an/renard-astronaute.png" alt="" />
+        <img src="/nouvel-an/renard-astronaute.png" alt="" onError={() => setImage(false)} />
       )}
     </div>
   );

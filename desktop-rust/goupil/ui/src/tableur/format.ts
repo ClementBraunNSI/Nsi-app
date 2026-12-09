@@ -13,7 +13,7 @@ export function interpreter(texte: string): { valeur: Valeur; format?: Style['fo
   if (texte === '') return { valeur: null };
   if (texte.startsWith("'")) return { valeur: texte.slice(1) };
   const net = texte.trim().replace(/[   ]/g, '');
-  if (/^[+-]?(\d+([,.]\d+)?|[,.]\d+)$/.test(net)) return { valeur: Number(net.replace(',', '.')) };
+  if (/^[+-]?(\d+([,.]\d+)?|[,.]\d+)([eE][+-]?\d+)?$/.test(net)) return { valeur: Number(net.replace(',', '.')) };
   // Nombre avec séparateur de milliers « 1 250,5 » : les espaces ont été retirées ci-dessus.
   const pourcent = /^([+-]?\d+([,.]\d+)?)%$/.exec(net);
   if (pourcent) return { valeur: Number(pourcent[1].replace(',', '.')) / 100, format: 'pourcent' };

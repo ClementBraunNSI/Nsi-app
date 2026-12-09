@@ -163,3 +163,11 @@ describe('saisie et affichage', () => {
     expect(classeurVide().feuilles).toHaveLength(1);
   });
 });
+
+describe('écriture des formules', () => {
+  it('met les noms en majuscules et suit les feuilles renommées', async () => {
+    const { normaliser, renommerFeuille } = await import('./formules');
+    expect(normaliser('=somme(b2:b9)+si(a1>2;"oui";faux)')).toBe('=SOMME(B2:B9)+SI(A1>2;"oui";FAUX)');
+    expect(renommerFeuille("=SOMME(Feuille1!B2:B9)+'Feuille1'!A1+A1", 'feuille1', 'Mes dépenses')).toBe("=SOMME('Mes dépenses'!B2:B9)+'Mes dépenses'!A1+A1");
+  });
+});

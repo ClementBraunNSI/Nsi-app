@@ -121,11 +121,44 @@ export function expectedDesktopRelease(app: DesktopAppId, version: string): Desk
   };
 }
 
+/**
+ * Étiquette du cache des releases : /api/applications/actualiser la vide dès qu'un workflow publie une version,
+ * pour que le site propose tout de suite la dernière. Sinon, la liste est relue toutes les cinq minutes au plus.
+ */
+export const RELEASES_CACHE_TAG = 'releases-bureau';
+const RELEASES_REVALIDATE = 300;
+
+/**
+ * Dernière version publiée d'une application d'après le flux des releases de GitHub (page publique, sans la limite
+ * de 60 demandes par heure de l'API). Secours quand l'API ne répond pas : la version proposée existe alors vraiment.
+ */
+export async function latestPublishedVersion(app: DesktopAppId): Promise<string | null> {
+  const { tagPrefix } = DESKTOP_APPS[app];
+  try {
+    const response = await fetch(`https://github.com/${DESKTOP_REPOSITORY}/releases.atom`, {
+      headers: { 'User-Agent': 'taniere-du-code-site' },
+      next: { revalidate: RELEASES_REVALIDATE, tags: [RELEASES_CACHE_TAG] },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return null;
+    return versionFromFeed(await response.text(), tagPrefix);
+  } catch {
+    return null;
+  }
+}
+
+/** Première version (la plus récente) d'un préfixe de tag dans le flux Atom des releases. */
+export function versionFromFeed(feed: string, tagPrefix: string): string | null {
+  const escaped = tagPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = new RegExp(`/releases/tag/${escaped}(\\d+\\.\\d+\\.\\d+)`).exec(feed);
+  return match ? match[1] : null;
+}
+
 export async function latestDesktopRelease(app: DesktopAppId = 'taniere'): Promise<DesktopRelease | null> {
   try {
     const response = await fetch(`https://api.github.com/repos/${DESKTOP_REPOSITORY}/releases?per_page=30`, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'taniere-du-code-site' },
-      next: { revalidate: 600 },
+      next: { revalidate: RELEASES_REVALIDATE, tags: [RELEASES_CACHE_TAG] },
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) return null;

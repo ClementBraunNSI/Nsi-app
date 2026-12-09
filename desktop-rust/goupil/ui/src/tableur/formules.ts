@@ -512,3 +512,53 @@ export function fonctions(noeud: Noeud): string[] {
   visiter(noeud);
   return liste;
 }
+
+/** Saisie validée : noms de fonctions et cellules en majuscules (« =somme(b2:b9) » → « =SOMME(B2:B9) »). */
+export function normaliser(saisie: string): string {
+  if (!saisie.startsWith('=')) return saisie;
+  let liste: Jeton[];
+  try {
+    liste = jetons(saisie.slice(1));
+  } catch {
+    return saisie;
+  }
+  let resultat = '';
+  let curseur = 0;
+  liste.forEach((j, i) => {
+    let remplacement: string | null = null;
+    if (j.t === 'ref' || j.t === 'colonnes') {
+      const texte = saisie.slice(j.debut, j.fin);
+      const bang = texte.lastIndexOf('!');
+      remplacement = texte.slice(0, bang + 1) + texte.slice(bang + 1).toUpperCase();
+    } else if (j.t === 'nom') {
+      const suivant = liste[i + 1];
+      const nom = j.v.toUpperCase();
+      if ((suivant?.t === 'op' && suivant.v === '(') || nom === 'VRAI' || nom === 'FAUX') remplacement = nom;
+    }
+    if (remplacement === null) return;
+    resultat += saisie.slice(curseur, j.debut) + remplacement;
+    curseur = j.fin;
+  });
+  return resultat + saisie.slice(curseur);
+}
+
+/** Feuille renommée : les formules qui la citent suivent son nouveau nom. */
+export function renommerFeuille(saisie: string, ancien: string, nouveau: string): string {
+  if (!saisie.startsWith('=')) return saisie;
+  let liste: Jeton[];
+  try {
+    liste = jetons(saisie.slice(1));
+  } catch {
+    return saisie;
+  }
+  let resultat = '';
+  let curseur = 0;
+  for (const j of liste) {
+    if ((j.t !== 'ref' && j.t !== 'colonnes') || j.feuille === null || j.feuille.toLowerCase() !== ancien.toLowerCase()) continue;
+    const texte = saisie.slice(j.debut, j.fin);
+    const bang = texte.lastIndexOf('!');
+    resultat += saisie.slice(curseur, j.debut) + citerFeuille(nouveau) + texte.slice(bang);
+    curseur = j.fin;
+  }
+  return resultat + saisie.slice(curseur);
+}

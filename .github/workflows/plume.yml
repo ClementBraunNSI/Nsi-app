@@ -306,3 +306,9 @@ jobs:
           gh release upload "$TAG" SHA256SUMS.txt --clobber
           notes $(gh release view "$TAG" --json assets --jq '.assets[].name') > ../notes.md
           gh release edit "$TAG" --notes-file ../notes.md
+
+      # La page Applications et le bandeau de l'accueil proposent aussitôt la nouvelle version.
+      - name: Prévenir le site
+        if: ${{ success() }}
+        run: |
+          curl -fsS -m 30 -X POST https://www.clementbraun.info/api/applications/actualiser || echo "Site injoignable : il relira les releases dans cinq minutes."
