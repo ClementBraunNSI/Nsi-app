@@ -91,13 +91,13 @@ function Celebration() {
   );
 }
 
-type Props = { site: string; fontSize: number };
+type Props = { site: string; fontSize: number; initialDay?: number | null };
 
-export function NouvelAn({ site, fontSize }: Props) {
+export function NouvelAn({ site, fontSize, initialDay = null }: Props) {
   const [niveau, setNiveau] = useState<NyaocNiveau>(() => (localStorage.getItem(CLE_NIVEAU) === 'terminale' ? 'terminale' : 'premiere'));
   const [edition, setEdition] = useState<NyaocEdition | null | undefined>(undefined);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [jour, setJour] = useState<number | null>(null);
+  const [jour, setJour] = useState<number | null>(initialDay);
 
   const charger = useCallback(async () => {
     setErreur(null);
@@ -402,5 +402,58 @@ function Jour({
         </section>
       </div>
     </div>
+  );
+}
+
+/**
+ * Bandeau de l'accueil pendant le New Year Advent of Code : jour du moment, avancement de l'élève, et un bouton
+ * qui ouvre directement ce jour. Animé comme l'onglet (ciel étoilé, renard astronaute).
+ */
+export function NyaocBanner({ onOpen }: { onOpen: (jour: number | null) => void }) {
+  const niveau: NyaocNiveau = localStorage.getItem(CLE_NIVEAU) === 'terminale' ? 'terminale' : 'premiere';
+  const [edition, setEdition] = useState<NyaocEdition | null>(null);
+
+  useEffect(() => {
+    let annule = false;
+    api
+      .nyaocDays(niveau)
+      .then((reponse) => !annule && setEdition(reponse.edition))
+      .catch(() => {});
+    return () => {
+      annule = true;
+    };
+  }, [niveau]);
+
+  if (!edition || edition.days.length === 0) return null;
+  const jours = [...edition.days].sort((a, b) => a.day - b.day);
+  const dernier = jours[jours.length - 1];
+  // Le jour à proposer : le premier ouvert pas encore résolu, sinon le dernier ouvert.
+  const aFaire = jours.find((item) => !item.mine?.solvedAt) ?? null;
+  const resolus = jours.filter((item) => item.mine?.solvedAt).length;
+  const toutFait = aFaire === null;
+  const demain = dernier.day < 31 ? dernier.day + 1 : null;
+
+  return (
+    <section className="ny-bandeau fade-in" aria-label="New Year Advent of Code">
+      <Ciel />
+      <Astronaute petit />
+      <div className="ny-bandeau-texte">
+        <span className="ny-kicker">New Year Advent of Code · {edition.title}</span>
+        <strong>
+          {toutFait
+            ? `Les ${resolus} jours ouverts sont résolus`
+            : aFaire.day === dernier.day
+              ? `Jour ${aFaire.day} ouvert : ${aFaire.title}`
+              : `Jour ${aFaire.day} à rattraper : ${aFaire.title}`}
+        </strong>
+        <span>
+          {resolus} jour{resolus > 1 ? 's' : ''} résolu{resolus > 1 ? 's' : ''} sur {jours.length} · série de {serie(jours)}
+          {toutFait && demain ? ` · jour ${demain} demain à ${edition.opensHour} h` : ''}
+        </span>
+      </div>
+      <button type="button" className="btn btn-primary ny-bandeau-bouton" onClick={() => onOpen(toutFait ? null : aFaire.day)}>
+        <IconPlay size={14} /> {toutFait ? 'Voir le calendrier' : `Résoudre le jour ${aFaire.day}`}
+      </button>
+    </section>
   );
 }

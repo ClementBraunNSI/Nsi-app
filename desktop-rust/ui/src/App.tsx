@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, DEMO, errorCode, errorMessage, IN_APP, type AppInfo, type Catalogue, type ServerCheck, type Sheet } from './api';
 import { nextMission, rankOf, type Chapter } from './progress';
 import { IconCode, IconGear, IconHome, IconMap, IconMessage, IconStar, IconTrophy } from './icons';
-import { NouvelAn, nyaocVisible } from './components/NouvelAn';
+import { NouvelAn, NyaocBanner, nyaocVisible } from './components/NouvelAn';
 import { Arena } from './components/Arena';
 import { Login, OutsideApp } from './components/Login';
 import { Lobby } from './components/Lobby';
@@ -29,6 +29,8 @@ export function App() {
   const [python, setPython] = useState<'préparation' | 'prêt' | string>('préparation');
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   const [screen, setScreen] = useState<Screen>('accueil');
+  // Jour du New Year Advent of Code à ouvrir directement (bandeau de l'accueil).
+  const [nyaocJour, setNyaocJour] = useState<number | null>(null);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [current, setCurrent] = useState<{ id: string; sheet: Sheet | null } | null>(null);
   const [victory, setVictory] = useState<ServerCheck | null>(null);
@@ -160,6 +162,7 @@ export function App() {
             className={[screen === item.key || (item.key === 'parcours' && screen === 'exercice') ? 'active' : '', item.key === 'nouvel-an' ? 'rail-fete' : ''].filter(Boolean).join(' ') || undefined}
             onClick={() => {
               if (item.key === 'parcours') setChapter(null);
+              if (item.key === 'nouvel-an') setNyaocJour(null);
               setScreen(item.key);
             }}
           >
@@ -195,9 +198,10 @@ export function App() {
             onPlay={(id, sheet) => open(id, sheet)}
             onChapter={(item) => { setChapter(item); setScreen('parcours'); }}
             onParcours={() => { setChapter(null); setScreen('parcours'); }}
+            extra={nyaocVisible() ? <NyaocBanner onOpen={(jour) => { setNyaocJour(jour); setScreen('nouvel-an'); }} /> : null}
           />
         ) : null}
-        {screen === 'nouvel-an' ? <NouvelAn site={site} fontSize={preferences.fontSize} /> : null}
+        {screen === 'nouvel-an' ? <NouvelAn key={nyaocJour ?? 'calendrier'} site={site} fontSize={preferences.fontSize} initialDay={nyaocJour} /> : null}
         {screen === 'parcours' ? <Parcours catalogue={catalogue} site={site} chapter={chapter} onChapter={setChapter} onPlay={(id, sheet) => open(id, sheet)} /> : null}
         {screen === 'messages' ? (
           catalogue.user.preview ? (

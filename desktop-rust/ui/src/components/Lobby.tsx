@@ -8,6 +8,8 @@ type Props = {
   onPlay: (exerciseId: string, sheet: Sheet) => void;
   onChapter: (chapter: Chapter) => void;
   onParcours: () => void;
+  /** Bandeau sous le bloc de la prochaine mission (New Year Advent of Code pendant l'événement). */
+  extra?: React.ReactNode;
 };
 
 export function chapterArt(art: string | null): string {
@@ -36,7 +38,7 @@ export function ChapterCard({ chapter, done, onOpen }: { chapter: Chapter; done:
   );
 }
 
-export function Lobby({ catalogue, onPlay, onChapter, onParcours }: Props) {
+export function Lobby({ catalogue, onPlay, onChapter, onParcours, extra }: Props) {
   const done = useMemo(() => new Set(catalogue.done), [catalogue.done]);
   const mission = useMemo(() => nextMission(catalogue), [catalogue]);
   const rank = rankOf(catalogue.done.length);
@@ -78,6 +80,8 @@ export function Lobby({ catalogue, onPlay, onChapter, onParcours }: Props) {
           )}
         </div>
       </section>
+
+      {extra}
 
       <div className="lobby-grid">
         <div className="stat cut">
