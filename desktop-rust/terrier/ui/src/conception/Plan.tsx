@@ -44,6 +44,8 @@ type Props = {
   onOuvrir: (noeud: Noeud) => void;
   onMenu: (x: number, y: number, cible: Cible) => void;
   onOutilFini: () => void;
+  /** Largeur couverte à gauche par un panneau ouvert (Apprendre) : le réseau se cadre dans la partie visible. */
+  margeGauche?: (largeurPlan: number) => number;
 };
 
 const TAILLE_ICONE = 64;
@@ -114,10 +116,11 @@ export function Plan(props: Props) {
       return;
     }
     const [minX, minY, maxX, maxY] = [Math.min(...xs), Math.min(...ys), Math.max(...xe), Math.max(...ye)];
-    const l = el.clientWidth;
+    const marge = propsRef.current.margeGauche?.(el.clientWidth) ?? 0;
+    const l = el.clientWidth - marge;
     const h = el.clientHeight;
     const k = Math.max(0.3, Math.min(1.25, Math.min(l / (maxX - minX + 40), h / (maxY - minY + 40))));
-    setVue({ k, x: (l - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k });
+    setVue({ k, x: marge + (l - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k });
   }, []);
 
   // Recentrage à chaque nouveau projet (identité de l'objet).

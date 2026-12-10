@@ -1353,6 +1353,9 @@ table.donnees select {
   border-right: 1px solid var(--line-strong);
   box-shadow: var(--shadow);
 }
+.tiroir-apprendre.large {
+  width: min(520px, 56%);
+}
 .tiroir-apprendre .tiroir-tete {
   display: flex;
   align-items: center;
@@ -1454,6 +1457,108 @@ ol.liste-activites small {
 }
 .notion-corps .observer {
   color: var(--muted);
+}
+
+/* Tutoriel : la grille des éléments, puis la fiche de l'élément choisi. */
+ul.grille-fiches {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+ul.grille-fiches button {
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px 6px;
+  white-space: normal;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+ul.grille-fiches img,
+.tete-fiche img {
+  object-fit: contain;
+}
+.icone-cable {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.icone-cable svg {
+  width: 24px;
+  height: 24px;
+}
+.fiche-tutoriel {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.navigation-fiche {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.navigation-fiche > span {
+  display: flex;
+  gap: 2px;
+}
+.navigation-fiche .icone {
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 10px;
+}
+.tete-fiche {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tete-fiche img,
+.tete-fiche .icone-cable {
+  width: 52px;
+  height: 52px;
+}
+.tete-fiche h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+.role-fiche {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+.partie-fiche h4 {
+  margin: 14px 0 4px;
+  color: var(--sarcelle);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.partie-fiche ul,
+.partie-fiche ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.partie-fiche li {
+  margin: 0 0 5px;
+}
+.essai-fiche {
+  margin-top: 10px;
+  padding: 2px 12px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2, var(--bg-2));
+}
+.essai-fiche button {
+  margin-top: 8px;
 }
 
 .plan {

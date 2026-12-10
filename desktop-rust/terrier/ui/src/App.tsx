@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Aide } from './Aide';
 import { ACTIVITES, type Activite } from './apprendre/activites';
 import { BandeauActivite, PanneauApprendre, type ActiviteEnCours, type OngletApprendre } from './apprendre/Apprendre';
+import type { Fiche } from './apprendre/tutoriel';
 import type { Verdict } from './apprendre/essai';
 import { api, depuisBase64 } from './api';
 import { ICONES_NOEUDS, iconeLogiciel } from './composants';
@@ -423,6 +424,22 @@ export function App() {
     charger(a.depart(), { path: null, name: `${a.titre}.terrier` });
     setActivite({ id: a.id, verdict: null, verification: false, indice: false, replie: false });
     setApprendre(null);
+  };
+
+  // Panneau Apprendre ouvert (largeurs de styles.css, .tiroir-apprendre) : le plan cadre le réseau à côté de lui.
+  const apprendreRef = useRef(apprendre);
+  apprendreRef.current = apprendre;
+  const margeGauche = useCallback((largeur: number) => {
+    const onglet = apprendreRef.current;
+    if (!onglet) return 0;
+    return onglet === 'tutoriel' ? Math.min(520, largeur * 0.56) : Math.min(440, largeur * 0.48);
+  }, []);
+
+  /** Réseau d'exemple d'une fiche du tutoriel : le panneau reste ouvert, pour suivre les étapes de l'essai. */
+  const ouvrirExemple = async (f: Fiche) => {
+    if (!f.exemple || !(await confirmerAbandon())) return;
+    charger(f.exemple(), { path: null, name: `Exemple — ${f.nom}.terrier` });
+    afficher(`Réseau d’exemple « ${f.nom} » ouvert : suivre les étapes de l’essai.`);
   };
 
   const verifierActivite = async () => {
@@ -918,6 +935,7 @@ export function App() {
             />
           )}
           <Plan
+            margeGauche={margeGauche}
             projet={projet}
             version={version}
             mode={mode}
@@ -949,6 +967,7 @@ export function App() {
               enCours={activite?.id ?? null}
               commencer={(a) => void commencerActivite(a)}
               effacer={() => void api.confirm('Effacer la progression des activités ?', 'Effacer').then((ok) => ok && setReussies([]))}
+              ouvrirExemple={(f) => void ouvrirExemple(f)}
               onFermer={() => setApprendre(null)}
             />
           )}

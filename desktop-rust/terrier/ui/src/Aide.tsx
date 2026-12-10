@@ -41,6 +41,7 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
         <ul>
           <li><strong>Activités</strong> : un réseau de départ, des étapes, du SNT à la Terminale (relier, adresses, passerelle, tables de routage, DHCP, DNS, RIP, OSPF, pannes). « Vérifier » simule le réseau à part et explique le premier problème trouvé.</li>
           <li><strong>Notions</strong> : le cours de chaque notion, ce qu'il faut retenir et ce qu'il faut observer dans Terrier.</li>
+          <li><strong>Tutoriel</strong> : une fiche pour chaque composant (ordinateur, portable, switch, routeur, routeur domestique, modem, câble), chaque logiciel et chaque outil : son rôle, comment le régler, comment s'en servir, et un essai pas à pas, souvent avec un réseau d'exemple à ouvrir.</li>
         </ul>
 
         <h3>4. Les logiciels</h3>

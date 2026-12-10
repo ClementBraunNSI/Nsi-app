@@ -2,12 +2,13 @@
 // l'activité en cours, avec sa vérification.
 
 import { useState } from 'react';
-import { IconeCoche, IconeFermer } from '../icons';
+import { IconeCable, IconeCoche, IconeFermer, IconeRetour } from '../icons';
 import { ACTIVITES, NIVEAUX, type Activite } from './activites';
 import type { Verdict } from './essai';
 import { NOTIONS } from './notions';
+import { CATEGORIES, FICHES, type Fiche } from './tutoriel';
 
-export type OngletApprendre = 'activites' | 'notions';
+export type OngletApprendre = 'activites' | 'notions' | 'tutoriel';
 export type ActiviteEnCours = { id: string; verdict: Verdict | null; verification: boolean; indice: boolean; replie: boolean };
 
 export function PanneauApprendre({
@@ -19,6 +20,7 @@ export function PanneauApprendre({
   enCours,
   commencer,
   effacer,
+  ouvrirExemple,
   onFermer,
 }: {
   onglet: OngletApprendre;
@@ -29,10 +31,12 @@ export function PanneauApprendre({
   enCours: string | null;
   commencer: (activite: Activite) => void;
   effacer: () => void;
+  /** Ouvre le réseau d'exemple d'une fiche du tutoriel (le panneau reste ouvert, pour suivre les étapes). */
+  ouvrirExemple: (fiche: Fiche) => void;
   onFermer: () => void;
 }) {
   return (
-    <aside className="tiroir-apprendre" aria-label="Apprendre">
+    <aside className={`tiroir-apprendre${onglet === 'tutoriel' ? ' large' : ''}`} aria-label="Apprendre">
       <div className="tiroir-tete">
         <div className="onglets-reglages" role="tablist" style={{ marginBottom: 0 }}>
           <button className={onglet === 'activites' ? 'actif' : ''} onClick={() => setOnglet('activites')}>
@@ -41,13 +45,18 @@ export function PanneauApprendre({
           <button className={onglet === 'notions' ? 'actif' : ''} onClick={() => setOnglet('notions')}>
             Notions
           </button>
+          <button className={onglet === 'tutoriel' ? 'actif' : ''} onClick={() => setOnglet('tutoriel')}>
+            Tutoriel
+          </button>
         </div>
         <button className="discret icone" onClick={onFermer} title="Fermer" aria-label="Fermer">
           <IconeFermer />
         </button>
       </div>
       <div className="tiroir-corps">
-        {onglet === 'activites' ? (
+        {onglet === 'tutoriel' ? (
+          <Tutoriel ouvrirExemple={ouvrirExemple} />
+        ) : onglet === 'activites' ? (
           <>
             <p className="aide-champ">
               Chaque activité ouvre un réseau de départ et donne les étapes à suivre. « Vérifier » simule le réseau à part et explique ce qui ne va pas encore.
@@ -193,5 +202,112 @@ export function BandeauActivite({
         </div>
       )}
     </section>
+  );
+}
+
+/** Image d'une fiche (le câble n'a pas d'icône dessinée : le trait de la palette). */
+function IconeFiche({ fiche }: { fiche: Fiche }) {
+  return fiche.icone ? <img src={fiche.icone} alt="" width={40} height={40} /> : <span className="icone-cable"><IconeCable /></span>;
+}
+
+/** Tutoriel : la liste de chaque composant, logiciel et outil, puis la fiche de celui qui est choisi. */
+function Tutoriel({ ouvrirExemple }: { ouvrirExemple: (fiche: Fiche) => void }) {
+  const [choisie, setChoisie] = useState<string | null>(null);
+  const fiche = FICHES.find((f) => f.id === choisie);
+  if (!fiche)
+    return (
+      <>
+        <p className="aide-champ">
+          Chaque élément de Terrier, avec son rôle, comment le poser et le régler, comment s’en servir, et un essai pas à pas. Beaucoup ont un petit réseau
+          d’exemple tout prêt.
+        </p>
+        {CATEGORIES.map((c) => (
+          <section key={c.id}>
+            <h3 className="titre-niveau">{c.titre}</h3>
+            <p className="aide-champ">{c.description}</p>
+            <ul className="grille-fiches">
+              {FICHES.filter((f) => f.categorie === c.id).map((f) => (
+                <li key={f.id}>
+                  <button onClick={() => setChoisie(f.id)} title={f.role}>
+                    <IconeFiche fiche={f} />
+                    <span>{f.nom}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </>
+    );
+  const index = FICHES.indexOf(fiche);
+  const voisine = (pas: number) => FICHES[(index + pas + FICHES.length) % FICHES.length];
+  const partie = (titre: string, lignes: string[] | undefined, ordonnee = false) =>
+    lignes?.length ? (
+      <section className="partie-fiche">
+        <h4>{titre}</h4>
+        {ordonnee ? (
+          <ol>
+            {lignes.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ol>
+        ) : (
+          <ul>
+            {lignes.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ) : null;
+  return (
+    <article className="fiche-tutoriel">
+      <div className="navigation-fiche">
+        <button className="discret" onClick={() => setChoisie(null)}>
+          <IconeRetour /> Tous les éléments
+        </button>
+        <span>
+          <button className="discret icone" onClick={() => setChoisie(voisine(-1).id)} title={`Précédent : ${voisine(-1).nom}`} aria-label="Fiche précédente">
+            ‹
+          </button>
+          <button className="discret icone" onClick={() => setChoisie(voisine(1).id)} title={`Suivant : ${voisine(1).nom}`} aria-label="Fiche suivante">
+            ›
+          </button>
+        </span>
+      </div>
+      <header className="tete-fiche">
+        <IconeFiche fiche={fiche} />
+        <div>
+          <span className="badge-niveau">{CATEGORIES.find((c) => c.id === fiche.categorie)?.titre.replace(/^Les /, '')}</span>
+          <h3>{fiche.nom}</h3>
+        </div>
+      </header>
+      <p className="role-fiche">{fiche.role}</p>
+      {partie('Le poser et le régler (mode conception)', fiche.conception)}
+      {partie(fiche.categorie === 'composant' ? 'Pendant la simulation' : 'S’en servir', fiche.utilisation)}
+      <section className="partie-fiche essai-fiche">
+        <h4>Essayer</h4>
+        <ol>
+          {fiche.essai.map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ol>
+        {fiche.exemple && (
+          <button className="primaire" onClick={() => ouvrirExemple(fiche)}>
+            Ouvrir le réseau d’exemple
+          </button>
+        )}
+      </section>
+      {fiche.attention?.length ? (
+        <div className="a-retenir">
+          <strong>Attention</strong>
+          <ul>
+            {fiche.attention.map((a, i) => (
+              <li key={i}>{a}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </article>
   );
 }

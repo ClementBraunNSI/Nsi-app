@@ -322,8 +322,9 @@ export class ServeurDhcp extends Serveur {
       const champs = Object.fromEntries(lignes.map((l) => l.split(': ')).filter((p) => p.length === 2)) as Record<string, string>;
       const carte = this.carte(config);
       if (!carte || !champs.mac) continue;
-      // Sans « configuration manuelle », la passerelle et le DNS distribués sont ceux de la machine.
-      const passerelle = config.manuel ? config.passerelle : this.hote.passerelle;
+      // Sans « configuration manuelle », la passerelle et le DNS distribués sont ceux de la machine ; un routeur (ou une
+      // box) se donne lui-même comme passerelle : c'est par lui que le réseau local sort.
+      const passerelle = config.manuel ? config.passerelle : this.hote.estRouteur ? carte.ip : this.hote.passerelle;
       const dns = config.manuel ? config.dns : this.hote.dns;
       const reponse = (entete: string, ip: string) =>
         [entete, `mac: ${champs.mac}`, `ip: ${ip}`, `masque: ${carte.masque}`, `passerelle: ${passerelle}`, `dns: ${dns}`, `serveur: ${carte.ip}`].join('\n');

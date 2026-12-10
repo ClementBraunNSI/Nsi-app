@@ -5,13 +5,14 @@ import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
 import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
 import terrierConfig from '@/desktop-rust/terrier/src-tauri/tauri.conf.json';
+import goupilConfig from '@/desktop-rust/goupil/src-tauri/tauri.conf.json';
 import { ApplicationsDock } from './ApplicationsDock';
 import styles from './applications.module.css';
 
 export const metadata: Metadata = {
   title: 'Applications',
   description:
-    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown, Pelage pour créer des pages web en HTML et CSS et Terrier pour simuler un réseau informatique, avec des activités guidées.',
+    'Les applications de La tanière du code, gratuites pour Windows, macOS et Linux : les exercices de Python avec Python inclus, Plume pour écrire en Markdown, Pelage pour créer des pages web en HTML et CSS, Terrier pour simuler un réseau informatique et Goupil pour apprendre la bureautique, avec des activités guidées.',
   alternates: {
     canonical: '/applications',
   },
@@ -100,6 +101,22 @@ const APPLICATIONS: Application[] = [
       'Des pannes pendant la simulation : câble coupé, routeur éteint, trames perdues. Le réseau se reconfigure sous les yeux.',
       'Des logiciels à installer sur chaque machine (ligne de commande, serveurs web, DNS, messagerie, pare-feu), et les échanges de données de chaque carte réseau, couche par couche.',
       "Les projets Filius (.fls) s'ouvrent directement. Les réseaux restent sur l'ordinateur.",
+    ],
+  },
+  {
+    id: 'goupil',
+    name: 'Goupil',
+    kind: 'Apprendre la bureautique',
+    access: 'Sans compte',
+    icon: '/images/applications/goupil',
+    version: goupilConfig.version,
+    description:
+      "Apprendre la bureautique : traitement de texte, classeur de données et présentation en diaporama, avec des défis guidés. Les fichiers Word, Excel et PowerPoint s'ouvrent et s'enregistrent directement, et LibreOffice les lit aussi.",
+    points: [
+      'Parchemin, le traitement de texte : titres, listes, emphase, sommaire.',
+      'Boulier, le classeur : formules et graphiques associés aux données.',
+      'Lanterne, la présentation : diaporama avec transitions et mode présentateur.',
+      'Un seul format, .goupil, pour les trois modules, et les formats .docx, .xlsx, .pptx, .csv et .md.',
     ],
   },
 ];

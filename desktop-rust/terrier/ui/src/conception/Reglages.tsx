@@ -523,7 +523,7 @@ export function DialogueDhcp({ noeud, carteIndex, modifier, onFermer }: { noeud:
             <Case label="Configuration manuelle" coche={config.manuel} onChange={(v) => maj((c) => (c.manuel = v))} />
             <Case label="Activer le service DHCP" coche={config.actif} onChange={(v) => maj((c) => (c.actif = v))} />
           </div>
-          <Champ label="Passerelle" valeur={config.manuel ? config.passerelle : noeud.passerelle} verification="ip-vide" desactive={!config.manuel} onChange={(v) => maj((c) => (c.passerelle = v.trim()), 'gw')} />
+          <Champ label="Passerelle" valeur={config.manuel ? config.passerelle : estRouteur(noeud.type) ? (carte?.ip ?? '') : noeud.passerelle} verification="ip-vide" desactive={!config.manuel} onChange={(v) => maj((c) => (c.passerelle = v.trim()), 'gw')} />
           <Champ label="Serveur DNS" valeur={config.manuel ? config.dns : noeud.dns} verification="ip-vide" desactive={!config.manuel} onChange={(v) => maj((c) => (c.dns = v.trim()), 'dns')} />
         </div>
       ) : (
