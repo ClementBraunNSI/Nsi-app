@@ -410,7 +410,16 @@ export function decaler(saisie: string, dLignes: number, dCols: number): string 
   }
   let resultat = '';
   let curseur = 0;
-  for (const j of liste) {
+  for (const [i, j] of liste.entries()) {
+    // Seconde colonne de « B:D », lue comme un nom par le découpage.
+    const finColonnes = j.t === 'nom' && /^\$?[A-Za-z]{1,2}$/.test(j.v) && liste[i - 1]?.t === 'op' && liste[i - 2]?.t === 'colonnes';
+    if (finColonnes) {
+      const abs = j.v.startsWith('$');
+      const col = abs ? colonne(j.v.slice(1)) : colonne(j.v) + dCols;
+      resultat += saisie.slice(curseur, j.debut) + (col < 0 || col >= COLONNES_MAX ? '#REF!' : `${abs ? '$' : ''}${lettres(col)}`);
+      curseur = j.fin;
+      continue;
+    }
     if (j.t !== 'ref' && j.t !== 'colonnes') continue;
     resultat += saisie.slice(curseur, j.debut);
     const prefixe = j.feuille !== null ? `${citerFeuille(j.feuille)}!` : '';

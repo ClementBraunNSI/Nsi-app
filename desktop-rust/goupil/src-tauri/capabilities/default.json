@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtre de Goupil : ses propres commandes, les événements de la fenêtre (fichier glissé) et le plein écran du diaporama, sans accès direct aux fichiers ni au shell.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-set-fullscreen"
+  ]
+}

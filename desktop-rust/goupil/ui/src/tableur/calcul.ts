@@ -162,7 +162,7 @@ export class Calcul {
       case 'bool':
         return n.v;
       case 'refPerdue':
-        return stop(erreur('#REF!', 'La formule désigne une cellule qui n’existe pas : une recopie l’a fait sortir de la feuille.'));
+        return stop(erreur('#REF!', 'La formule désigne une cellule qui n’existe plus : supprimée avec sa ligne ou sa colonne, ou sortie de la feuille pendant une recopie.'));
       case 'ref':
         return this.ref(n.ref, f);
       case 'plage':
@@ -508,7 +508,7 @@ export function comparer(a: Valeur, b: Valeur): number {
 
 /** Critère de NB.SI et SOMME.SI : « >10 », « <>Basket », « B* », 12, "" (cellules vides). */
 export function critere(c: Valeur): (v: Valeur) => boolean {
-  if (estErreur(c)) stop(c);
+  if (estErreur(c)) return stop(c);
   if (typeof c === 'number' || typeof c === 'boolean') return (v) => v !== null && !estErreur(v) && comparer(v, c) === 0;
   const texte = c === null ? '' : c;
   const m = /^(<=|>=|<>|<|>|=)?(.*)$/s.exec(texte)!;

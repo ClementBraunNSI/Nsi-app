@@ -249,7 +249,13 @@ async function main() {
     try {
       if (s.type === 'python') {
         if (s.usesInput && !/^\s*ENTREES\s*=/m.test(s.verification)) add(s, 'input-sans-ENTREES');
-        const ok = await runPython(code, s.verification, s.packages, s.files);
+        let ok = await runPython(code, s.verification, s.packages, s.files);
+        // Exercice de réécriture : la correction remplace tout le code de départ, elle se teste seule.
+        const passed = (r) => r.status === 'success' && (r.tests || []).every((t) => t.ok);
+        if (!passed(ok) && code !== own) {
+          const alone = await runPython(own, s.verification, s.packages, s.files);
+          if (passed(alone)) ok = alone;
+        }
         if (ok.status !== 'success' || (ok.tests || []).some((t) => !t.ok)) add(s, 'correction-refusee', summary(ok));
         if (/FileNotFoundError/.test(`${ok.error ?? ''} ${ok.errorDetail ?? ''}`)) add(s, 'fichier-introuvable', summary(ok));
         if ((ok.tests || []).length === 0) add(s, 'aucun-test-compte', summary(ok));

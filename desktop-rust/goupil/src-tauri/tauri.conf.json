@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Goupil",
+  "version": "0.1.0",
+  "identifier": "info.clementbraun.taniere.goupil",
+  "build": {
+    "beforeDevCommand": "npm run goupil:ui:dev",
+    "devUrl": "http://localhost:1424",
+    "beforeBuildCommand": "npm run goupil:ui:build",
+    "frontendDist": "../ui/dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Goupil",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 560,
+        "center": true,
+        "decorations": true,
+        "backgroundColor": "#f7f4ef"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self' data:",
+        "img-src": "'self' data: blob:",
+        "media-src": "'self' data: blob:",
+        "worker-src": "'self' blob:",
+        "connect-src": "ipc: http://ipc.localhost"
+      },
+      "freezePrototype": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg", "appimage", "deb"],
+    "category": "Education",
+    "shortDescription": "Texte, tableur et présentation, avec des guides et des défis",
+    "copyright": "Clément Braun",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["goupil"],
+        "name": "Document Goupil",
+        "description": "Document de la suite Goupil",
+        "role": "Editor",
+        "mimeType": "application/x-goupil"
+      }
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["French"],
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/accueil-100.bmp",
+        "headerImage": "installer/bandeau-100.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "customLanguageFiles": { "French": "../../installer/French.nsh" }
+      }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "installer/fond-dmg.png",
+        "windowSize": { "width": 660, "height": 400 },
+        "appPosition": { "x": 180, "y": 190 },
+        "applicationFolderPosition": { "x": 480, "y": 190 }
+      }
+    }
+  }
+}
