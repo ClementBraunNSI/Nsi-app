@@ -105,6 +105,8 @@ describe('recopie et références', () => {
     expect(decaler('=B2*C2', 1, 0)).toBe('=B3*C3');
     expect(decaler('=B2/$B$1', 3, 0)).toBe('=B5/$B$1');
     expect(decaler('=B$1*$A2', 2, 2)).toBe('=D$1*$A4');
+    expect(decaler('=SOMME(B:D)', 0, 1)).toBe('=SOMME(C:E)');
+    expect(decaler('=SOMME($B:D)', 5, 1)).toBe('=SOMME($B:E)');
     expect(decaler('=SOMME(B2:B9)', 0, 1)).toBe('=SOMME(C2:C9)');
     expect(decaler('=A1', -1, 0)).toBe('=#REF!');
     expect(decaler('="B2"&B2', 1, 0)).toBe('="B2"&B3');

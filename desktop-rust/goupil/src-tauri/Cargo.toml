@@ -1,6 +1,10 @@
 [package]
 name = "goupil"
+<<<<<<< HEAD
 description = "Goupil : la suite bureautique de la tanière (tableur, puis traitement de texte et présentation), avec des missions"
+=======
+description = "Goupil : la suite bureautique de la tanière (texte, tableur, présentation)"
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
 # Version propre à Goupil (les applications de la suite sont publiées séparément).
 version = "0.1.0"
 edition.workspace = true

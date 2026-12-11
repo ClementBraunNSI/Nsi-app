@@ -180,7 +180,7 @@ export function donneesGraphique(feuille: Feuille, f: number, calcul: Calcul, gr
   }
   const series = [];
   for (let c = colDebut; c <= plage.col2; c++) {
-    const nom = premiereLigneTexte ? afficher(v(c, plage.ligne1)) : `Série ${c - colDebut + 1}`;
+    const nom = (premiereLigneTexte && afficher(v(c, plage.ligne1))) || `Série ${c - colDebut + 1}`;
     series.push({ nom, valeurs: lignes.map((l) => (typeof v(c, l) === 'number' ? (v(c, l) as number) : null)) });
   }
   return { etiquettes, series };

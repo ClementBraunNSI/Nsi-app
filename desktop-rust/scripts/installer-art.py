@@ -32,7 +32,11 @@ ORANGE = (234, 88, 12)  # --accent
 BLEU_ENCRE = (37, 99, 235)  # bande de l'icône de Plume
 SAUGE = (133, 191, 143)  # fond de l’icône de Pelage
 SARCELLE = (31, 138, 138)  # fond de l’icône de Terrier
+<<<<<<< HEAD
 VERT_FORET = (46, 125, 80)  # fond de l’icône de Goupil
+=======
+MIEL = (233, 162, 59)  # fond de l’icône de Goupil
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
 
 # Une entrée par application : dossier des images de l'installateur, nom affiché, couleur de la bande.
 APPLICATIONS = {
@@ -40,7 +44,11 @@ APPLICATIONS = {
     "plume": {"dossier": BUREAU / "plume" / "src-tauri" / "installer", "titre": "Plume", "bande": BLEU_ENCRE},
     "pelage": {"dossier": BUREAU / "pelage" / "src-tauri" / "installer", "titre": "Pelage", "bande": SAUGE},
     "terrier": {"dossier": BUREAU / "terrier" / "src-tauri" / "installer", "titre": "Terrier", "bande": SARCELLE},
+<<<<<<< HEAD
     "goupil": {"dossier": BUREAU / "goupil" / "src-tauri" / "installer", "titre": "Goupil", "bande": VERT_FORET},
+=======
+    "goupil": {"dossier": BUREAU / "goupil" / "src-tauri" / "installer", "titre": "Goupil", "bande": MIEL},
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
 }
 # Polices de remplacement hors de Windows (macOS), pour Segoe UI et Segoe UI Semibold.
 REMPLACEMENTS = {
@@ -182,7 +190,7 @@ def fond_dmg(titre: str) -> Image.Image:
 
 
 def illustrations(application: str) -> None:
-    """Logo de la fenêtre de Plume, Pelage ou Terrier (son icône) et renards du site réduits pour l'interface."""
+    """Logo de la fenêtre de Plume, Pelage, Terrier ou Goupil (son icône) et renards du site réduits pour l'interface."""
     public = BUREAU / application / "ui" / "public"
     (public / "renards").mkdir(parents=True, exist_ok=True)
     Image.open(BUREAU / application / "src-tauri" / "icons" / "128x128@2x.png").save(public / f"{application}.png", optimize=True)

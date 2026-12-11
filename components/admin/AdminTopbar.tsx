@@ -148,6 +148,7 @@ export function AdminTopbar({ base = "/admin" }: { base?: string }) {
         event.preventDefault();
         // Dans l'admin, Ctrl K ouvre cette recherche et non la palette générale du site (écoutée plus bas, sur le document).
         event.stopPropagation();
+        setCreating(false);
         setSearching(true);
       }
     };
@@ -160,8 +161,15 @@ export function AdminTopbar({ base = "/admin" }: { base?: string }) {
     const close = (event: MouseEvent) => {
       if (!createRef.current?.contains(event.target as Node)) setCreating(false);
     };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCreating(false);
+    };
     window.addEventListener("mousedown", close);
-    return () => window.removeEventListener("mousedown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", onKey);
+    };
   }, [creating]);
 
   return (

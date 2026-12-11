@@ -6138,6 +6138,8 @@ input, textarea {
 .admin-chips a.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 /* Ce que la classe de la barre du haut cache */
 .admin-hidden-note { margin: 0; font-size: 0.82rem; color: var(--subtle); }
+/* Téléphone : statut, titre et copies rendues l'un sous l'autre dans les listes d'évaluations et de défis */
+@media (max-width: 640px) { .admin-shell .adm-eval-row { grid-template-columns: 1fr; gap: 0.4rem; justify-items: start; } }
 
 /* Tablette et téléphone : le menu passe en haut, sur une ligne qui défile. */
 @media (max-width: 1023px) {

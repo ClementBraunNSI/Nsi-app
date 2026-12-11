@@ -11,12 +11,16 @@ export const WINDOWS = typeof navigator !== 'undefined' && /Windows/.test(naviga
 /** Fichier ouvert : `chemin` reste vide tant qu'il n'est pas enregistré (ou dans un navigateur). */
 export type Fichier = { chemin: string | null; nom: string };
 export type FichierLu = Fichier & { octets: Uint8Array };
-export type TypeFichier = 'goupil' | 'xlsx' | 'csv';
+export type TypeFichier = 'goupil' | 'xlsx' | 'csv' | 'docx' | 'pptx' | 'md' | 'html';
 
 const TYPES_MIME: Record<TypeFichier, string> = {
   goupil: 'application/x-goupil',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   csv: 'text/csv;charset=utf-8',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  md: 'text/markdown;charset=utf-8',
+  html: 'text/html;charset=utf-8',
 };
 
 function telecharger(nom: string, octets: Uint8Array | string, type: string) {
@@ -28,7 +32,7 @@ function telecharger(nom: string, octets: Uint8Array | string, type: string) {
 
 function choisirDansLeNavigateur(): Promise<FichierLu | null> {
   return new Promise((resolve) => {
-    const champ = Object.assign(document.createElement('input'), { type: 'file', accept: '.goupil,.xlsx,.csv,.txt' });
+    const champ = Object.assign(document.createElement('input'), { type: 'file', accept: '.goupil,.xlsx,.csv,.docx,.pptx,.md,.txt' });
     champ.onchange = async () => {
       const fichier = champ.files?.[0];
       resolve(fichier ? { chemin: null, nom: fichier.name, octets: new Uint8Array(await fichier.arrayBuffer()) } : null);

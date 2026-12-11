@@ -9,7 +9,7 @@ import { Horloge } from './horloge';
 import { demarrerServices } from './applis/serveurs';
 import { Hote, horodatage, type Reseau } from './hote';
 import type { Trame } from './paquets';
-import { coutOspf, estHote, liaisonsSansFil, type Cable, type Projet } from './projet';
+import { coutOspf, estHote, liaisonsSansFil, type Cable, type Noeud, type Projet } from './projet';
 
 /** Durée de passage d'une trame dans un câble, en millisecondes simulées. */
 export const LATENCE = 10;
@@ -174,6 +174,14 @@ export class Simulation implements Reseau {
   }
 
   /** La liaison transporte-t-elle les trames : câble intact, machines des deux bouts allumées ? */
+  /** Adresse affichée sous une machine : celle qu'elle a vraiment (obtenue par DHCP…), « DHCP… » pendant la demande. */
+  ipAffichee(noeud: Noeud): string | undefined {
+    const hote = this.hotes.get(noeud.id);
+    if (!hote) return undefined;
+    if (hote.dhcpEtat === 'en-cours') return 'DHCP…';
+    return (noeud.type === 'domestique' ? hote.interfaces[1] : hote.interfaces[0])?.ip;
+  }
+
   lienActif(cable: Cable): boolean {
     return !this.coupes.has(cable.id) && !this.eteints.has(cable.a.noeud) && !this.eteints.has(cable.b.noeud);
   }

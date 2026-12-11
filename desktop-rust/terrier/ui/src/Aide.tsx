@@ -17,13 +17,13 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
         <h3>1. Construire le réseau (mode conception, Ctrl+D)</h3>
         <ul>
           <li>Glissez un composant de la palette sur le plan (un simple clic le pose au centre de la vue) : ordinateur, portable, switch, routeur domestique, routeur (de 2 à 8 interfaces), modem.</li>
-          <li>Câble : cliquez sur l'outil, puis sur deux machines. Un switch a 24 ports ; un routeur, autant de câbles que d'interfaces.</li>
+          <li>Câble : cliquez sur l'outil, puis sur deux machines ; Échap ou un clic droit range l'outil. Un switch a 24 ports ; un routeur, autant de câbles que d'interfaces.</li>
           <li>Cliquez sur une machine pour régler son adresse IP, son masque, sa passerelle et son serveur DNS (en bas). Une valeur incorrecte s'affiche en rouge.</li>
           <li>Sans fil : choisissez « Sans fil (Wi-Fi) » sur un ordinateur ou un portable et le SSID d'un switch : la liaison apparaît en pointillés.</li>
-          <li>DHCP : « Configuration du service DHCP » sur une machine (plage d'adresses, adresses fixes par adresse MAC), et « Adressage automatique » sur les clients.</li>
+          <li>DHCP : « Configuration du service DHCP » sur une machine (plage d'adresses, passerelle et DNS donnés aux clients, adresses fixes par adresse MAC), et « Adressage automatique » sur les clients. Un client garde la passerelle et le DNS tapés dans ses réglages si le serveur n'en donne pas.</li>
           <li>Routeur : onglets des cartes réseau, table de routage (routes ajoutées à la main), routage automatique (RIP : le moins de routeurs ; OSPF : le chemin de plus petit coût), pare-feu, gestion des interfaces.</li>
-          <li>Câble : cliquez dessus pour régler son débit (coût OSPF = 10⁸ / débit, affiché sur le plan dès qu'un routeur utilise OSPF) et une part de trames perdues.</li>
-          <li>Routeur domestique : côté Internet (WAN) et réseau local (LAN), traduction d'adresses (NAT) et redirection de ports.</li>
+          <li>Câble : cliquez dessus pour choisir la carte branchée sur un routeur (WAN ou LAN d'un routeur domestique), régler son débit (coût OSPF = 10⁸ / débit, affiché sur le plan dès qu'un routeur utilise OSPF) et une part de trames perdues.</li>
+          <li>Routeur domestique : côté Internet (WAN) et réseau local (LAN), traduction d'adresses (NAT) et redirection de ports. Un câble vers un poste ou un switch va sur le LAN, vers un routeur ou un modem sur le WAN ; entre deux routeurs domestiques, du LAN du premier cliqué vers le WAN du second. « Échanger les câbles WAN et LAN » corrige un mauvais branchement.</li>
           <li>Sélection : rectangle à la souris, Maj+clic ; Suppr efface. Molette : défiler ; Ctrl+molette : zoomer. Clic droit : menu.</li>
         </ul>
 
@@ -41,6 +41,7 @@ export function Aide({ onFermer, version }: { onFermer: () => void; version: str
         <ul>
           <li><strong>Activités</strong> : un réseau de départ, des étapes, du SNT à la Terminale (relier, adresses, passerelle, tables de routage, DHCP, DNS, RIP, OSPF, pannes). « Vérifier » simule le réseau à part et explique le premier problème trouvé.</li>
           <li><strong>Notions</strong> : le cours de chaque notion, ce qu'il faut retenir et ce qu'il faut observer dans Terrier.</li>
+          <li><strong>Tutoriel</strong> : une fiche pour chaque composant (ordinateur, portable, switch, routeur, routeur domestique, modem, câble), chaque logiciel et chaque outil : son rôle, comment le régler, comment s'en servir, et un essai pas à pas, souvent avec un réseau d'exemple à ouvrir.</li>
         </ul>
 
         <h3>4. Les logiciels</h3>

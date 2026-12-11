@@ -16,11 +16,13 @@ import {
   NOMS_TYPES,
   PAREFEU_DEFAUT,
   cableDe,
+  changerCarte,
   coutLisible,
   coutOspf,
   debitLisible,
   estPoste,
   estRouteur,
+  nomCarte,
   nouvelleCarte,
   type Cable,
   type ConfigDhcp,
@@ -95,6 +97,8 @@ export function Reglages(props: Props) {
 
 // --- Ordinateur et portable ------------------------------------------------------------------------------------
 
+const AIDE_SECOURS_DHCP = "Adressage par DHCP : la passerelle et le DNS donnés par le serveur l'emportent. Ceux tapés ici servent seulement si le serveur n'en donne pas.";
+
 function ReglagesPoste({ projet, noeud, modifier }: Props) {
   const [dhcp, setDhcp] = useState(false);
   const carte = noeud.cartes[0];
@@ -107,8 +111,15 @@ function ReglagesPoste({ projet, noeud, modifier }: Props) {
         <Champ label="Adresse MAC" valeur={carte?.mac ?? ''} />
         <Champ label="Adresse IP" valeur={carte?.ip ?? ''} verification="ip" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.cartes[0].ip = v.trim()), 'ip')} />
         <Champ label="Masque" valeur={carte?.masque ?? ''} verification="masque" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.cartes[0].masque = v.trim()), 'masque')} />
-        <Champ label="Passerelle" valeur={noeud.passerelle} verification="ip-vide" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.passerelle = v.trim()), 'gw')} />
-        <Champ label="Serveur DNS" valeur={noeud.dns} verification="ip-vide" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.dns = v.trim()), 'dns')} />
+        <Champ label="Passerelle" valeur={noeud.passerelle} verification="ip-vide" placeholder={noeud.dhcp ? 'Donnée par le serveur DHCP' : undefined} onChange={(v) => maj((n) => (n.passerelle = v.trim()), 'gw')} />
+        <Champ
+          label="Serveur DNS"
+          valeur={noeud.dns}
+          verification="ip-vide"
+          placeholder={noeud.dhcp ? 'Donné par le serveur DHCP' : undefined}
+          onChange={(v) => maj((n) => (n.dns = v.trim()), 'dns')}
+          aide={noeud.dhcp ? AIDE_SECOURS_DHCP : undefined}
+        />
         <div className="cases">
           <label className="case">
             <input type="radio" checked={!noeud.sansFil} onChange={() => maj((n) => (n.sansFil = false))} /> Filaire (LAN)
@@ -345,7 +356,7 @@ export function TableRoutage({ noeud, modifier, lectureSeule, hote }: { noeud: N
 
 // --- Câble -----------------------------------------------------------------------------------------------------
 
-/** Réglages du câble sélectionné : débit (coût OSPF) et perte de trames. */
+/** Réglages du câble sélectionné : carte branchée côté routeur, débit (coût OSPF) et perte de trames. */
 export function ReglagesCable({ projet, cable, modifier, onFermer }: { projet: Projet; cable: Cable; modifier: Modifier; onFermer: () => void }) {
   const a = projet.noeuds.find((n) => n.id === cable.a.noeud);
   const b = projet.noeuds.find((n) => n.id === cable.b.noeud);
@@ -373,6 +384,33 @@ export function ReglagesCable({ projet, cable, modifier, onFermer }: { projet: P
         </button>
       </div>
       <div className="formulaire">
+        {(['a', 'b'] as const).map((bout) => {
+          const n = bout === 'a' ? a : b;
+          if (!n || !estRouteur(n.type) || n.cartes.length < 2) return null;
+          return (
+            <label key={bout} className="champ">
+              Branché sur {n.nom}
+              <select value={cable[bout].carte} onChange={(e) => {
+                const carte = e.target.value;
+                modifier((p) => {
+                  const c = p.cables.find((x) => x.id === cable.id);
+                  if (c) changerCarte(p, c, bout, carte);
+                });
+              }}>
+                {n.cartes.map((carte, i) => {
+                  const occupe = carte.id !== cable[bout].carte ? cableDe(projet, n.id, carte.id) : undefined;
+                  const voisin = occupe && projet.noeuds.find((x) => x.id === (occupe.a.noeud === n.id ? occupe.b.noeud : occupe.a.noeud));
+                  return (
+                    <option key={carte.id} value={carte.id}>
+                      {nomCarte(n, i)} — {carte.ip}
+                      {voisin ? ` (échange avec ${voisin.nom})` : ''}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+          );
+        })}
         <label className="champ">
           Débit
           <select value={DEBITS.includes(debit) ? String(debit) : 'autre'} onChange={(e) => maj((c) => (c.debit = Number(e.target.value)))}>
@@ -409,6 +447,16 @@ function ReglagesDomestique({ projet, noeud, modifier, onCarte }: Props) {
   const maj = (fn: (n: Noeud) => void, champ?: string) => surNoeud(modifier, noeud.id, fn, champ && `${noeud.id}-${champ}`);
   const [wan, lan] = noeud.cartes;
   useCarteOuverte(onCarte, (onglet === 'lan' ? lan?.id : onglet === 'wan' ? wan?.id : null) ?? null);
+  // Câbles branchés du mauvais côté : un clic les échange (le câble du WAN passe au LAN et inversement).
+  const echanger = wan && lan && (cableDe(projet, noeud.id, wan.id) || cableDe(projet, noeud.id, lan.id)) && (
+    <button onClick={() => modifier((p) => {
+      const cable = cableDe(p, noeud.id, wan.id) ?? cableDe(p, noeud.id, lan.id)!;
+      const bout = cable.a.noeud === noeud.id ? 'a' : 'b';
+      changerCarte(p, cable, bout, cable[bout].carte === wan.id ? lan.id : wan.id);
+    })}>
+      Échanger les câbles WAN et LAN
+    </button>
+  );
   return (
     <>
       <div className="onglets-reglages" role="tablist">
@@ -427,8 +475,15 @@ function ReglagesDomestique({ projet, noeud, modifier, onCarte }: Props) {
       {onglet === 'general' && (
         <div className="formulaire">
           <Champ label="Nom" valeur={noeud.nom} onChange={(v) => maj((n) => (n.nom = v), 'nom')} />
-          <Champ label="Passerelle" valeur={noeud.passerelle} verification="ip-vide" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.passerelle = v.trim()), 'gw')} />
-          <Champ label="Serveur DNS" valeur={noeud.dns} verification="ip-vide" desactive={noeud.dhcp} onChange={(v) => maj((n) => (n.dns = v.trim()), 'dns')} />
+          <Champ label="Passerelle" valeur={noeud.passerelle} verification="ip-vide" placeholder={noeud.dhcp ? 'Donnée par le serveur DHCP' : undefined} onChange={(v) => maj((n) => (n.passerelle = v.trim()), 'gw')} />
+          <Champ
+            label="Serveur DNS"
+            valeur={noeud.dns}
+            verification="ip-vide"
+            placeholder={noeud.dhcp ? 'Donné par le serveur DHCP' : undefined}
+            onChange={(v) => maj((n) => (n.dns = v.trim()), 'dns')}
+            aide={noeud.dhcp ? AIDE_SECOURS_DHCP : undefined}
+          />
           <div className="cases">
             <Case label="Activer routage des paquets" coche desactive onChange={() => {}} />
             <div className="ligne-boutons">
@@ -448,6 +503,7 @@ function ReglagesDomestique({ projet, noeud, modifier, onCarte }: Props) {
           <Champ label="Adresse MAC" valeur={lan.mac} />
           <div className="cases">
             <p className="aide-champ">{relieA(projet, noeud, lan.id)}</p>
+            {echanger}
             <button onClick={() => setDialogue('dhcp')}>
               <img src="/icones/dhcp.png" alt="" width={20} height={20} /> Configuration du service DHCP
             </button>
@@ -461,6 +517,7 @@ function ReglagesDomestique({ projet, noeud, modifier, onCarte }: Props) {
           <Champ label="Adresse MAC" valeur={wan.mac} />
           <div className="cases">
             <p className="aide-champ">{relieA(projet, noeud, wan.id)}</p>
+            {echanger}
             <Case label="Adressage automatique par serveur DHCP" coche={noeud.dhcp} onChange={(v) => maj((n) => (n.dhcp = v))} />
           </div>
         </div>
@@ -504,6 +561,16 @@ export function DialogueDhcp({ noeud, carteIndex, modifier, onFermer }: { noeud:
       fn(n.serveurDhcp);
     }, champ && `${noeud.id}-dhcp-${champ}`);
   const horsReseau = (ip: string) => carte && ipValide(ip) && ipValide(carte.ip) && masqueValide(carte.masque) && !memeReseau(ip, carte.ip, carte.masque);
+  // Sans « configuration manuelle », le serveur distribue la passerelle et le DNS de la machine (comme dans Filius) ;
+  // un routeur se donne lui-même comme passerelle.
+  const passerelleAuto = estRouteur(noeud.type) ? (carte?.ip ?? '') : noeud.passerelle;
+  const passerelle = config.manuel ? config.passerelle : passerelleAuto;
+  // Taper une passerelle ou un DNS passe en configuration manuelle, en gardant l'autre valeur telle qu'affichée.
+  const manuel = (fn: (c: ConfigDhcp) => void, champ: string) =>
+    maj((c) => {
+      if (!c.manuel) Object.assign(c, { manuel: true, passerelle: passerelleAuto, dns: noeud.dns });
+      fn(c);
+    }, champ);
   return (
     <Dialogue titre={`Configuration du service DHCP — ${noeud.nom}`} onFermer={onFermer} pied={<button className="primaire" onClick={onFermer}>OK</button>}>
       <div className="onglets-reglages">
@@ -523,8 +590,22 @@ export function DialogueDhcp({ noeud, carteIndex, modifier, onFermer }: { noeud:
             <Case label="Configuration manuelle" coche={config.manuel} onChange={(v) => maj((c) => (c.manuel = v))} />
             <Case label="Activer le service DHCP" coche={config.actif} onChange={(v) => maj((c) => (c.actif = v))} />
           </div>
-          <Champ label="Passerelle" valeur={config.manuel ? config.passerelle : noeud.passerelle} verification="ip-vide" desactive={!config.manuel} onChange={(v) => maj((c) => (c.passerelle = v.trim()), 'gw')} />
-          <Champ label="Serveur DNS" valeur={config.manuel ? config.dns : noeud.dns} verification="ip-vide" desactive={!config.manuel} onChange={(v) => maj((c) => (c.dns = v.trim()), 'dns')} />
+          <Champ
+            label="Passerelle donnée aux clients"
+            valeur={passerelle}
+            verification="ip-vide"
+            onChange={(v) => manuel((c) => (c.passerelle = v.trim()), 'gw')}
+            aide={
+              !passerelle
+                ? "Aucune passerelle : les clients ne pourront joindre que leur propre réseau. Tapez ici l'adresse du routeur de ce réseau."
+                : config.manuel
+                  ? undefined
+                  : estRouteur(noeud.type)
+                    ? 'Le routeur se donne lui-même comme passerelle.'
+                    : 'Celle de cette machine. Tapez une autre adresse pour la changer.'
+            }
+          />
+          <Champ label="Serveur DNS donné aux clients" valeur={config.manuel ? config.dns : noeud.dns} verification="ip-vide" onChange={(v) => manuel((c) => (c.dns = v.trim()), 'dns')} />
         </div>
       ) : (
         <>

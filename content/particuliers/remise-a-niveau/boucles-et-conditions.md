@@ -5,7 +5,15 @@ icon: "repeat"
 chapter: Remise à niveau
 level: particuliers
 audience:
-  accounts: []
+  accounts:
+    - 8974fd59-476b-46fb-9f5c-6fe22f20a76a # Seyfeddine
+    - 834347f5-72a7-44bf-85d0-be2202486910 # Soulemane
+    - ef39055a-6e33-4585-b8ff-ce2cb1f1768b # Rama
+    - b92e9d24-4161-4c26-addc-db50ae79c36d # Olivia
+    - 1f08fcc3-f48a-4049-987e-056a6fd239a3 # Ludwig
+    - 872771b2-6ed5-4b6f-9d07-b809bcd7b817 # Gabin
+    - 84de1d9a-151a-487a-b4a8-bcbd9c8feb48 # Abdel Nour
+    - 4161a26d-12ed-4af8-b274-ff144d770964 # Maxime
 ---
 
 Cette fiche reprend **depuis le début** les deux outils qui servent dans presque tous les programmes : les **conditions** (`if`, `elif`, `else`) et les **boucles** (`for`, `while`). Le but n'est pas d'aller vite, mais de comprendre **ce que fait Python, ligne par ligne**, quand il lit un programme.

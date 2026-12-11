@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Essai de l'AppImage d'une application de la suite (Plume, Pelage, Terrier) sur un écran virtuel (Xvfb), comme au premier
+# Essai de l'AppImage d'une application de la suite (Plume, Pelage, Terrier, Goupil) sur un écran virtuel (Xvfb), comme au premier
 # lancement d'un élève : profil vierge, puis second lancement. Mesure le temps jusqu'à la fenêtre, puis jusqu'à
 # l'interface chargée (l'interface donne alors son titre à la fenêtre : « sans titre.md — Plume »,
 # « sans titre.html — Pelage », « sans titre.terrier — Terrier »), et garde une capture d'écran de chaque lancement.
@@ -10,6 +10,7 @@
 #
 # APPLICATION vaut Plume par défaut. Pelage ouvre au premier lancement sa page d'accueil, « sans titre.html ».
 # Terrier n'a pas d'éditeur de texte au premier plan : pas de frappe, seulement la capture (plan et palette).
+# Goupil ouvre son accueil (« Accueil — Goupil ») : pas de frappe non plus. TITRE_INTERFACE donne le titre attendu.
 #
 # Outils : Xvfb, xdotool, dbus-daemon, import (ImageMagick). Sans FUSE (conteneur), lancer avec
 # APPIMAGE_EXTRACT_AND_RUN=1 : l'AppImage se décompresse alors à chaque lancement.
@@ -20,6 +21,7 @@ appimage=$(realpath "$1")
 sortie=$(realpath -m "$2")
 nom=${3:-$(. /etc/os-release && echo "$PRETTY_NAME")}
 application=${APPLICATION:-Plume}
+titre_interface=${TITRE_INTERFACE:-sans titre}
 mkdir -p "$sortie"
 chmod +x "$appimage"
 
@@ -81,7 +83,7 @@ lancer() {
   setsid "$appimage" >"$journal" 2>&1 &
   pid=$!
   local etape="la fenêtre n'apparaît pas"
-  if ! FENETRE=$(attendre "$pid" "$debut" "$application" 60) || { etape="la fenêtre est ouverte, l'interface ne se charge pas"; ! INTERFACE=$(attendre "$pid" "$debut" 'sans titre' 60); }; then
+  if ! FENETRE=$(attendre "$pid" "$debut" "$application" 60) || { etape="la fenêtre est ouverte, l'interface ne se charge pas"; ! INTERFACE=$(attendre "$pid" "$debut" "$titre_interface" 60); }; then
     capturer "$capture" 2>/dev/null || true
     local constat
     constat=$(diagnostic "$journal")
@@ -92,7 +94,7 @@ lancer() {
   fi
   # Le temps que l'éditeur se charge, puis capture : une fenêtre restée vide n'a que quelques couleurs.
   sleep 3
-  if [ "${2:-}" = frappe ] && [ "$application" != Terrier ]; then
+  if [ "${2:-}" = frappe ] && { [ "$application" = Plume ] || [ "$application" = Pelage ]; }; then
     local fenetre titre limite
     fenetre=$(xdotool search --onlyvisible --name 'sans titre' | head -n 1)
     titre=$(xdotool getwindowname "$fenetre")
@@ -123,7 +125,7 @@ lancer 1 frappe
 fenetre1=$FENETRE interface1=$INTERFACE
 lancer 2
 fenetre2=$FENETRE interface2=$INTERFACE
-frappe=$([ "$application" = Terrier ] && echo 'interface dessinée' || echo "frappe dans l'éditeur reçue")
+frappe=$({ [ "$application" = Plume ] || [ "$application" = Pelage ]; } && echo "frappe dans l'éditeur reçue" || echo 'interface dessinée')
 annoncer notice "AppImage $mode. Premier lancement (profil vierge) : fenêtre en ${fenetre1} ms, interface en ${interface1} ms, $frappe. Second lancement : fenêtre en ${fenetre2} ms, interface en ${interface2} ms."
 if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
   {

@@ -56,6 +56,14 @@ export class Montage {
     return cable;
   }
 
+  /** Routeur domestique : carte 0 côté Internet (WAN), carte 1 côté réseau local (LAN). */
+  domestique(id: string, nom: string, x: number, y: number, wan: string, lan: string): Noeud {
+    const noeud = nouveauNoeud(this.projet, 'domestique', x, y);
+    [noeud.cartes[0].ip, noeud.cartes[0].masque] = wan.split('/');
+    [noeud.cartes[1].ip, noeud.cartes[1].masque] = lan.split('/');
+    return this.ajouter(noeud, id, nom);
+  }
+
   /** Zone de couleur avec son titre (mode documentation), sous les machines d'un réseau. */
   zone(x: number, y: number, l: number, h: number, texte: string, couleur = '#dbeafe') {
     this.projet.annotations.push({ id: nouvelId('z'), type: 'cadre', x, y, l, h, couleur, texte: '' });

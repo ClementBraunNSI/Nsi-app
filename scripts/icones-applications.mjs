@@ -22,6 +22,7 @@ const ICONS = {
   plume: { source: 'plume/src-tauri/icon-source.png', inset: 32 },
   pelage: { source: 'pelage/src-tauri/icon-source.png', inset: 0 },
   terrier: { source: 'terrier/src-tauri/icon-source.png', inset: 0 },
+  goupil: { source: 'goupil/src-tauri/icon-source.png', inset: 12 },
 };
 const FRAME = { source: 'src-tauri/icon-source.png', inset: 32 };
 const SIZES = [96, 128, 192, 256, 384];

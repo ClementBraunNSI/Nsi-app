@@ -15,10 +15,17 @@
       {
         "label": "main",
         "title": "Goupil",
+<<<<<<< HEAD
         "width": 1400,
         "height": 880,
         "minWidth": 960,
         "minHeight": 600,
+=======
+        "width": 1360,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 560,
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
         "center": true,
         "decorations": true,
         "backgroundColor": "#f7f4ef"
@@ -31,6 +38,11 @@
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self' data:",
         "img-src": "'self' data: blob:",
+<<<<<<< HEAD
+=======
+        "media-src": "'self' data: blob:",
+        "worker-src": "'self' blob:",
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
         "connect-src": "ipc: http://ipc.localhost"
       },
       "freezePrototype": false
@@ -40,16 +52,26 @@
     "active": true,
     "targets": ["nsis", "dmg", "appimage", "deb"],
     "category": "Education",
+<<<<<<< HEAD
     "shortDescription": "Suite bureautique pour s'entraîner : tableur, avec des missions vérifiées",
+=======
+    "shortDescription": "Texte, tableur et présentation, avec des guides et des défis",
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
     "copyright": "Clément Braun",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "fileAssociations": [
       {
         "ext": ["goupil"],
         "name": "Document Goupil",
+<<<<<<< HEAD
         "description": "Document Goupil",
         "mimeType": "application/x-goupil",
         "role": "Editor"
+=======
+        "description": "Document de la suite Goupil",
+        "role": "Editor",
+        "mimeType": "application/x-goupil"
+>>>>>>> 27bdd0da5afc343b2b4ed1e6a90e23f9a0938c9b
       }
     ],
     "windows": {

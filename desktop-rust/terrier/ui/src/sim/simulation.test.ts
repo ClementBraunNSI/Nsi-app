@@ -6,7 +6,7 @@ import { PairAPair, ServeurDns, ServeurEcho, ServeurMail, ServeurWeb, installerS
 import { Terminal } from './applis/terminal';
 import * as fs from './fichiers';
 import { lignes } from './paquets';
-import { carteLibre, nouveauNoeud, projetVide, type Noeud, type Projet, type TypeNoeud } from './projet';
+import { cableDe, carteLibre, changerCarte, nomAffiche, nouveauNoeud, projetVide, type Noeud, type Projet, type TypeNoeud } from './projet';
 import { Simulation } from './simulation';
 
 type Options = { ip?: string; masque?: string; passerelle?: string; dns?: string; interfaces?: number };
@@ -178,6 +178,45 @@ describe('services', () => {
     expect(hote.interfaces[0].ip).toBe('192.168.0.100');
     expect(hote.passerelle).toBe('192.168.0.1');
     expect(hote.dns).toBe('192.168.0.10');
+  });
+
+  it('DHCP sans configuration manuelle : le serveur donne sa propre passerelle, le client sort du réseau', async () => {
+    const { p, a, b, c } = deuxReseaux();
+    a.serveurDhcp = { actif: true, debut: '192.168.0.100', fin: '192.168.0.110', manuel: false, passerelle: '', dns: '', statiques: [] };
+    b.dhcp = true;
+    b.passerelle = '';
+    const sim = demarrer(p);
+    await sim.horloge.avancer(15_000);
+    expect(sim.hotes.get(b.id)!.passerelle).toBe('192.168.0.1');
+    expect(await commande(sim, b, `ping ${c.cartes[0].ip}`)).toContain('4 paquets reçus');
+  });
+
+  it('DHCP : un serveur sans passerelle le signale, le client garde celle tapée dans ses réglages', async () => {
+    const { p, a, b, c } = deuxReseaux();
+    a.passerelle = '';
+    a.serveurDhcp = { actif: true, debut: '192.168.0.100', fin: '192.168.0.110', manuel: false, passerelle: '', dns: '', statiques: [] };
+    b.dhcp = true;
+    b.passerelle = '192.168.0.1';
+    const sim = demarrer(p);
+    const messages: string[] = [];
+    sim.surMessage((m) => messages.push(m));
+    await sim.horloge.avancer(15_000);
+    expect(messages.join('\n')).toContain("A : le serveur DHCP n'a pas de passerelle");
+    const hote = sim.hotes.get(b.id)!;
+    expect(hote.interfaces[0].ip).toBe('192.168.0.100');
+    expect(hote.passerelle).toBe('192.168.0.1');
+    expect(await commande(sim, b, `ping ${c.cartes[0].ip}`)).toContain('4 paquets reçus');
+  });
+
+  it("DHCP : le nom affiché d'un client « adresse IP comme nom » est l'adresse obtenue", async () => {
+    const { p, a, b } = deuxReseaux();
+    a.serveurDhcp = { actif: true, debut: '192.168.0.100', fin: '192.168.0.110', manuel: false, passerelle: '', dns: '', statiques: [] };
+    b.dhcp = true;
+    b.ipCommeNom = true;
+    expect(nomAffiche(b)).toBe('DHCP');
+    const sim = demarrer(p);
+    await sim.horloge.avancer(15_000);
+    expect(nomAffiche(b, sim.ipAffichee(b))).toBe('192.168.0.100');
   });
 
   it("DHCP sans serveur : adresse de secours 169.254.x.y", async () => {
@@ -445,5 +484,36 @@ describe('OSPF et pannes', () => {
     expect(reponse.statut).toBe(200);
     expect(reponse.corps).toBe('<h1>Bonjour</h1>');
     void b;
+  });
+});
+
+describe('branchement des câbles', () => {
+  it('routeur domestique : LAN vers un poste ou un switch, WAN vers un routeur ; entre deux box, LAN du premier vers WAN du second', () => {
+    const p = projetVide();
+    const box = machine(p, 'domestique', 'Box');
+    const box2 = machine(p, 'domestique', 'Box 2');
+    const pc = machine(p, 'ordinateur', 'PC');
+    const r = machine(p, 'routeur', 'R');
+    expect(carteLibre(p, box, pc)).toBe(box.cartes[1]);
+    expect(carteLibre(p, box, r)).toBe(box.cartes[0]);
+    const ca = carteLibre(p, box, box2)!;
+    expect(ca).toBe(box.cartes[1]);
+    expect(carteLibre(p, box2, box, ca)).toBe(box2.cartes[0]);
+    // Côté préféré déjà pris : l'autre carte libre.
+    relier(p, box, pc, 1);
+    expect(carteLibre(p, box, machine(p, 'ordinateur', 'PC 2'))).toBe(box.cartes[0]);
+  });
+
+  it('changer la carte d’un câble échange avec le câble déjà branché dessus', () => {
+    const p = projetVide();
+    const box = machine(p, 'domestique', 'Box');
+    const pc = machine(p, 'ordinateur', 'PC');
+    const r = machine(p, 'routeur', 'R');
+    relier(p, box, pc, 0);
+    relier(p, box, r, 1);
+    const versPc = cableDe(p, box.id, box.cartes[0].id)!;
+    changerCarte(p, versPc, 'a', box.cartes[1].id);
+    expect(cableDe(p, box.id, box.cartes[1].id)).toBe(versPc);
+    expect(cableDe(p, box.id, box.cartes[0].id)!.b.noeud).toBe(r.id);
   });
 });
