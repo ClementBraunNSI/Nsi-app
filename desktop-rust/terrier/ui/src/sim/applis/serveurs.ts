@@ -268,6 +268,7 @@ export class ServeurDns extends Serveur {
 export class ServeurDhcp extends Serveur {
   private socket: SocketUDP | null = null;
   baux = new Map<string, string>();
+  private sansPasserelleSignale = false;
 
   get config(): ConfigDhcp | null {
     return this.hote.noeud.serveurDhcp;
@@ -336,6 +337,10 @@ export class ServeurDhcp extends Serveur {
         }
         socket.envoyer(IP_DIFFUSION, PORT_DHCP_CLIENT, reponse('DHCPOFFER', ip), { source: carte.ip, carte: carte.id });
         this.noter(`Proposition de ${ip} à ${champs.mac}.`);
+        if (!passerelle && !this.sansPasserelleSignale) {
+          this.sansPasserelleSignale = true;
+          this.hote.reseau.signaler(`${this.hote.nom} : le serveur DHCP n'a pas de passerelle à donner, ses clients ne joindront que leur propre réseau (réglez-la dans « Configuration du service DHCP »).`);
+        }
       } else if (type === 'DHCPREQUEST' && champs.serveur === carte.ip) {
         const ip = this.choisir(config, champs.mac);
         if (ip && ip === champs.ip) {

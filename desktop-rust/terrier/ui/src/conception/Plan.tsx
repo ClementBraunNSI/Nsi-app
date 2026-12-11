@@ -44,6 +44,8 @@ type Props = {
   onOuvrir: (noeud: Noeud) => void;
   onMenu: (x: number, y: number, cible: Cible) => void;
   onOutilFini: () => void;
+  /** Clic droit pendant le tracé d'un câble : l'outil est rangé. */
+  onQuitterOutil: () => void;
   /** Largeur couverte à gauche par un panneau ouvert (Apprendre) : le réseau se cadre dans la partie visible. */
   margeGauche?: (largeurPlan: number) => number;
 };
@@ -374,6 +376,14 @@ export function Plan(props: Props) {
           props.onOutilFini();
         }
       }}
+      onContextMenuCapture={(e) => {
+        // Comme dans Filius : un clic droit range l'outil câble (et abandonne le câble commencé), sans menu.
+        if (outil !== 'cable') return;
+        e.preventDefault();
+        e.stopPropagation();
+        setCableDepart(null);
+        props.onQuitterOutil();
+      }}
     >
       <svg ref={svg} onPointerDown={fondPointerDown} onContextMenu={(e) => {
         e.preventDefault();
@@ -477,6 +487,7 @@ export function Plan(props: Props) {
 
           {projet.noeuds.map((n) => {
             const choisi = selection.noeuds.includes(n.id);
+            const ipCourante = mode === 'simulation' && n.type !== 'switch' && n.type !== 'modem' ? sim?.ipAffichee(n) : undefined;
             return (
               <g
                 key={n.id}
@@ -495,18 +506,13 @@ export function Plan(props: Props) {
                 <rect className={choisi || cableDepart === n.id ? 'halo' : 'survol'} x={n.x - DEMI - 8} y={n.y - DEMI - 6} width={TAILLE_ICONE + 16} height={TAILLE_ICONE + 30} rx={14} />
                 <image href={icone(n)} x={n.x - DEMI} y={n.y - DEMI} width={TAILLE_ICONE} height={TAILLE_ICONE} />
                 <text className="etiquette" x={n.x} y={n.y + DEMI + 16} textAnchor="middle">
-                  {nomAffiche(n)}
+                  {nomAffiche(n, ipCourante)}
                 </text>
-                {mode === 'simulation' && sim && n.type !== 'switch' && n.type !== 'modem' && (() => {
-                  const hote = sim.hotes.get(n.id);
-                  const carte = n.type === 'domestique' ? hote?.interfaces[1] : hote?.interfaces[0];
-                  if (!carte || n.ipCommeNom) return null;
-                  return (
-                    <text className="etiquette ip" x={n.x} y={n.y + DEMI + 30} textAnchor="middle">
-                      {hote?.dhcpEtat === 'en-cours' ? 'DHCP…' : carte.ip}
-                    </text>
-                  );
-                })()}
+                {ipCourante && !n.ipCommeNom && (
+                  <text className="etiquette ip" x={n.x} y={n.y + DEMI + 30} textAnchor="middle">
+                    {ipCourante}
+                  </text>
+                )}
               </g>
             );
           })}

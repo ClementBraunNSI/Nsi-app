@@ -48,6 +48,7 @@ import {
   estPoste,
   estRouteur,
   nomAffiche,
+  nomCarte,
   normaliser,
   nouveauNoeud,
   nouvelId,
@@ -532,15 +533,21 @@ export function App() {
       );
       return;
     }
+    const branchements: string[] = [];
     modifier((pr) => {
       const x = pr.noeuds.find((n) => n.id === a)!;
       const y = pr.noeuds.find((n) => n.id === b)!;
-      const ca = carteLibre(pr, x)!;
-      const cb = carteLibre(pr, y)!;
+      const ca = carteLibre(pr, x, y)!;
+      const cb = carteLibre(pr, y, x, ca)!;
       pr.cables.push({ id: nouvelId('k'), a: { noeud: x.id, carte: ca.id }, b: { noeud: y.id, carte: cb.id } });
       if (x.sansFil && estPoste(x.type)) x.sansFil = false;
       if (y.sansFil && estPoste(y.type)) y.sansFil = false;
+      for (const [n, c] of [[x, ca], [y, cb]] as const) {
+        if (n.type === 'domestique') branchements.push(`côté ${nomCarte(n, n.cartes.indexOf(c))} de ${n.nom}`);
+      }
     });
+    // Le côté d'un routeur domestique compte (NAT, DHCP) : on dit lequel a été pris, et où le changer.
+    if (branchements.length) afficher(`Câble branché ${branchements.join(' et ')}. Pour changer, cliquez sur le câble.`);
   };
 
   const supprimerSelection = useCallback(() => {
@@ -601,7 +608,7 @@ export function App() {
   const elementsMenu = (cible: Cible): Array<{ texte: string; action: () => void } | 'separation'> => {
     if (cible.type === 'cable' && mode === 'conception') {
       return [
-        { texte: 'Débit et pertes du câble', action: () => setSelection({ noeuds: [], cable: cible.id, annotation: null }) },
+        { texte: 'Réglages du câble (branchement, débit, pertes)', action: () => setSelection({ noeuds: [], cable: cible.id, annotation: null }) },
         'separation',
         { texte: 'Supprimer le câble', action: () => modifier((p) => void (p.cables = p.cables.filter((c) => c.id !== cible.id))) },
       ];
@@ -767,7 +774,7 @@ export function App() {
 
   const titreFenetre = (f: FenetreOuverte): { titre: string; icone?: string } => {
     const n = projet.noeuds.find((x) => x.id === f.noeud);
-    const nom = n ? nomAffiche(n) : '';
+    const nom = n ? nomAffiche(n, sim?.ipAffichee(n)) : '';
     switch (f.type) {
       case 'echanges':
         return { titre: 'Échanges de données', icone: iconeLogiciel('echanges') };
@@ -956,6 +963,7 @@ export function App() {
               if (elements.length) setMenu({ x, y, cible });
             }}
             onOutilFini={() => setOutil((o) => (o === 'cable' ? o : null))}
+            onQuitterOutil={() => setOutil(null)}
           />
           {apprendre && (
             <PanneauApprendre
@@ -999,7 +1007,7 @@ export function App() {
 
       <footer className="etat">
         <span>
-          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan, ou cliquez dessus.`)}
+          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap ou clic droit pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan, ou cliquez dessus.`)}
           {mode === 'simulation' && 'Simulation en cours. Clic droit sur un câble pour le couper, sur une machine pour l’éteindre. Revenez en mode conception pour modifier le réseau.'}
           {mode === 'documentation' && (outil ? (outil === 'texte' ? 'Cliquez sur le plan pour poser le texte.' : 'Glissez sur le plan pour tracer le bloc.') : 'Double-cliquez sur un texte pour le modifier ; clic droit pour la couleur et la taille.')}
         </span>

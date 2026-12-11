@@ -223,10 +223,26 @@ export function nouveauNoeud(projet: Projet, type: TypeNoeud, x: number, y: numb
 }
 
 /** Carte du nœud libre (sans câble) ; un switch en ajoute une au besoin, jusqu'à 24 ports. */
-export function carteLibre(projet: Projet, noeud: Noeud): Carte | null {
+/** Nom d'une carte tel que les réglages l'affichent. */
+export const nomCarte = (noeud: Noeud, i: number) =>
+  noeud.type === 'domestique' ? (i === 0 ? 'Internet (WAN)' : 'Réseau local (LAN)') : `Carte réseau ${i + 1}`;
+
+/** Côté d'un routeur domestique où brancher un câble vers `autre` : un poste ou un switch rejoint le réseau local,
+ * un routeur ou un modem le côté Internet. Entre deux routeurs domestiques, le premier distribue au second : le
+ * réseau local de l'un va sur le côté Internet de l'autre (`carteAutre` : carte déjà choisie chez `autre`). */
+function cotePrefere(noeud: Noeud, autre: Noeud, carteAutre?: Carte): number {
+  if (estPoste(autre.type) || autre.type === 'switch') return 1;
+  if (autre.type === 'domestique') return carteAutre && autre.cartes.indexOf(carteAutre) === 1 ? 0 : 1;
+  return 0;
+}
+
+/** Carte libre de `noeud` pour un nouveau câble vers `autre` (la première libre, sauf préférence d'un routeur domestique). */
+export function carteLibre(projet: Projet, noeud: Noeud, autre?: Noeud, carteAutre?: Carte): Carte | null {
   const occupees = new Set(
     projet.cables.flatMap((cable) => [cable.a, cable.b]).filter((bout) => bout.noeud === noeud.id).map((bout) => bout.carte),
   );
+  const preferee = noeud.type === 'domestique' && autre ? noeud.cartes[cotePrefere(noeud, autre, carteAutre)] : undefined;
+  if (preferee && !occupees.has(preferee.id)) return preferee;
   const libre = noeud.cartes.find((carte) => !occupees.has(carte.id));
   if (libre) return libre;
   if (noeud.type === 'switch' && noeud.cartes.length < PORTS_SWITCH) {
@@ -241,6 +257,19 @@ export function cableDe(projet: Projet, noeud: string, carte: string): Cable | u
   return projet.cables.find(
     (cable) => (cable.a.noeud === noeud && cable.a.carte === carte) || (cable.b.noeud === noeud && cable.b.carte === carte),
   );
+}
+
+/** Branche le bout `bout` de `cable` sur une autre carte de la même machine ; si un câble y était déjà, il prend la
+ * carte libérée (échange WAN ↔ LAN d'un routeur domestique, par exemple). */
+export function changerCarte(projet: Projet, cable: Cable, bout: 'a' | 'b', carte: string) {
+  const { noeud, carte: ancienne } = cable[bout];
+  if (ancienne === carte) return;
+  const autre = cableDe(projet, noeud, carte);
+  if (autre) {
+    if (autre.a.noeud === noeud && autre.a.carte === carte) autre.a.carte = ancienne;
+    else autre.b.carte = ancienne;
+  }
+  cable[bout].carte = carte;
 }
 
 /** Liaisons sans fil : chaque poste « sans fil » rejoint le premier switch qui porte son SSID. */
@@ -319,10 +348,12 @@ export const PAREFEU_DEFAUT = (): ConfigParefeu => ({
   interfaces: [],
 });
 
-/** Nom affiché sous la machine : son adresse IP et/ou MAC si demandé, son nom sinon. */
-export function nomAffiche(noeud: Noeud): string {
+/** Nom affiché sous la machine : son adresse IP et/ou MAC si demandé, son nom sinon. `ipCourante` : l'adresse que la
+ * machine a vraiment pendant la simulation (obtenue par DHCP…) ; en conception, un client DHCP n'a pas encore d'adresse. */
+export function nomAffiche(noeud: Noeud, ipCourante?: string): string {
   const carte = noeud.type === 'domestique' ? noeud.cartes[1] : noeud.cartes[0];
-  const ip = noeud.ipCommeNom && carte?.ip ? carte.ip : '';
+  const adresse = ipCourante ?? (noeud.dhcp && !estRouteur(noeud.type) ? 'DHCP' : carte?.ip);
+  const ip = noeud.ipCommeNom && adresse ? adresse : '';
   const mac = noeud.macCommeNom && carte?.mac ? carte.mac : '';
   if (ip && mac) return `${ip} (${mac})`;
   return ip || mac || noeud.nom;

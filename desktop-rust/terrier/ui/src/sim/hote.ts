@@ -660,8 +660,9 @@ export class Hote implements MachineTCP {
         if (!accord) continue;
         carte.ip = accord.ip;
         carte.masque = accord.masque;
-        this.passerelle = accord.passerelle ?? '';
-        this.dns = accord.dns ?? '';
+        // La passerelle et le DNS tapés dans les réglages servent si le serveur n'en donne pas.
+        this.passerelle = accord.passerelle || this.noeud.passerelle.trim();
+        this.dns = accord.dns || this.noeud.dns.trim();
         this.dhcpEtat = 'obtenue';
         this.reseau.notifier();
         return true;

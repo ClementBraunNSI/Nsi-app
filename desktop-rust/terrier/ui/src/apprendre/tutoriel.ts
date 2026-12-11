@@ -651,7 +651,7 @@ export const FICHES: Fiche[] = [
     role: 'Donne automatiquement une adresse IP (et le masque, la passerelle, le DNS) aux machines qui la demandent au démarrage.',
     conception: [
       'Sur une machine à l’adresse fixe : « Configuration du service DHCP ». Début et fin de plage (les adresses à distribuer), « Activer le service DHCP ».',
-      '« Configuration manuelle » : choisir la passerelle et le DNS distribués (sinon, ceux de la machine).',
+      'Passerelle et DNS donnés aux clients : ceux de la machine (un routeur se donne lui-même), ou d’autres adresses tapées dans ces champs (« Configuration manuelle »). Sans passerelle, les clients ne joignent que leur propre réseau.',
       'Onglet des adresses fixes : toujours la même adresse pour une adresse MAC donnée (une imprimante, un serveur).',
       'Sur les clients : cocher « Adressage automatique par serveur DHCP ».',
     ],

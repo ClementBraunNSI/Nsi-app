@@ -29,7 +29,7 @@ export function Bureau({ noeud, hote, ouvrir }: { noeud: Noeud; hote: Hote; ouvr
           {carte?.ip} / {carte?.masque}
         </span>
         {hote.dhcpEtat === 'en-cours' && <span>Demande d'adresse au serveur DHCP…</span>}
-        {hote.dhcpEtat === 'obtenue' && <span>Adresse obtenue par DHCP</span>}
+        {hote.dhcpEtat === 'obtenue' && <span>Adresse obtenue par DHCP — passerelle {hote.passerelle || 'aucune'}</span>}
         {hote.dhcpEtat === 'echec' && <span>Pas de réponse DHCP : adresse de secours</span>}
         <span style={{ marginLeft: 'auto', opacity: 0.8 }}>Double-clic pour ouvrir</span>
       </div>
