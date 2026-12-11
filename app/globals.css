@@ -6118,6 +6118,27 @@ input, textarea {
 .admin-tabs a:hover { color: var(--fg); }
 .admin-tabs a.is-on { border-color: var(--accent); color: var(--fg); }
 
+/* Onglets de rubrique (rendus par la coque, au-dessus de chaque page) et leurs pastilles */
+.admin-section-tabs { margin-bottom: -0.5rem; }
+.admin-section-tabs a { display: inline-flex; align-items: center; gap: 0.4rem; }
+.admin-tab-count { min-width: 1.3rem; padding: 0 0.4rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.72rem; font-style: normal; font-weight: 700; text-align: center; }
+/* Sélecteur de classe grisé sur une page qui ne dépend pas d'une classe */
+.admin-top-classes.is-off { opacity: 0.45; }
+.admin-top-classes.is-off button { cursor: not-allowed; }
+.admin-top-classes.is-off button:hover { color: var(--muted); }
+.admin-top-classes.is-off button[aria-pressed="true"]:hover { color: var(--bg); }
+/* Menu « Créer » rangé par rubrique */
+.admin-top-menu { max-height: calc(100dvh - var(--sticky-top) - 5rem); overflow-y: auto; }
+.admin-top-menu > div { display: grid; }
+.admin-top-menu > div + div { margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px solid var(--border); }
+.admin-top-menu-h { margin: 0; padding: 0.35rem 0.7rem 0.15rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+/* Filtres en liens (statut des évaluations) */
+.admin-chips a { padding: 0.35rem 0.8rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); font-size: 0.8rem; font-weight: 600; color: var(--muted); transition: border-color 150ms, color 150ms; }
+.admin-chips a:hover { color: var(--fg); }
+.admin-chips a.is-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+/* Ce que la classe de la barre du haut cache */
+.admin-hidden-note { margin: 0; font-size: 0.82rem; color: var(--subtle); }
+
 /* Tablette et téléphone : le menu passe en haut, sur une ligne qui défile. */
 @media (max-width: 1023px) {
   .admin-top { position: static; padding: 0.6rem 1rem; }
@@ -6938,8 +6959,6 @@ button.home-ex.renart-card:hover { border-color: var(--accent); transform: trans
 .home-extras > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .renart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 @media (max-width: 480px) { .renart-row { grid-template-columns: 1fr; } }
-.admin-top-renarts { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.5rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--fg); font-size: 0.88rem; font-weight: 650; }
-.admin-top-renarts:hover { border-color: var(--accent); color: var(--accent); }
 .renart-gallery { display: grid; gap: 1.25rem; }
 .renart-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .renart-search { display: flex; align-items: center; gap: 0.4rem; flex: 0 1 14rem; padding: 0.4rem 0.8rem; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--subtle); }
@@ -7049,6 +7068,8 @@ button.home-ex.renart-card:hover { border-color: var(--accent); transform: trans
 .admin-nav-more a.is-active { background: var(--surface); color: var(--fg); box-shadow: inset 3px 0 0 var(--accent); }
 .admin-nav-more .admin-nav-live { margin-left: auto; }
 .admin-nav-mini { margin-left: auto; min-width: 1.3rem; padding: 0 0.35rem; border-radius: 999px; background: var(--surface-2); color: var(--fg); font-size: 0.7rem; font-style: normal; font-weight: 700; text-align: center; }
+.admin-nav-more summary { display: flex; align-items: center; gap: 0.25rem; }
+.admin-nav-more summary .admin-nav-mini { order: 1; }
 @media (max-width: 1023px) {
   .admin-nav-more { position: relative; flex-shrink: 0; margin: 0; padding: 0; border: 0; }
   .admin-nav-more summary { display: flex; align-items: center; height: 100%; padding: 0.5rem 0.7rem; white-space: nowrap; }

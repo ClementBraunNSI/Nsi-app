@@ -101,7 +101,6 @@ export function LiveClass({ initialBoard, others = [] }: { initialBoard: Evaluat
     <div className="admin-page">
       <header className="admin-page-head">
         <div className="admin-today-head">
-          <p className="admin-kicker">En classe · {label}</p>
           <h1>
             {evaluation.title} <span className={`admin-pill ${closed ? "" : "is-ok"}`}>{closed ? "fermée" : "ouverte"}</span>
           </h1>

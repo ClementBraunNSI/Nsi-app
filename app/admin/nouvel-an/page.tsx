@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/ui";
+import { AdminHiddenNote, AdminPageHead } from "@/components/admin/AdminPageHead";
+import { inAdminClass } from "@/lib/admin-class";
+import { readAdminClass } from "@/lib/admin-class-server";
 import { getNyaocEditorDays, getNyaocProgress } from "@/app/actions/nyaoc";
 import NyaocDayEditor from "@/components/nyaoc/NyaocDayEditor";
 import NyaocImport from "@/components/nyaoc/NyaocImport";
@@ -10,13 +12,14 @@ export const maxDuration = 60;
 export const metadata = { title: "New Year Advent of Code" };
 
 export default async function AdminNyaocPage() {
-  const [{ edition, students }, editorDays] = await Promise.all([getNyaocProgress(), getNyaocEditorDays()]);
+  const [{ edition, students: everyone }, editorDays, { selection }] = await Promise.all([getNyaocProgress(), getNyaocEditorDays(), readAdminClass()]);
+  // Le tableau d'avancement suit la classe de la barre du haut.
+  const students = everyone.filter((student) => inAdminClass(selection, student));
   const days = Array.from({ length: NYAOC_DAYS }, (_, index) => index + 1);
 
   return (
     <div className="admin-page">
-      <PageHeader
-        eyebrow="Événement de décembre"
+      <AdminPageHead
         title="New Year Advent of Code"
         description="Un problème par jour du 1er au 31 décembre, ouvert à 7 h, en version Première ou Terminale au choix de l'élève. Énoncés, tests, générateur et corrections restent en base ; à chaque vérification, les fonctions de l'élève sont testées sur les exemples puis sur ses données personnelles."
       />
@@ -53,7 +56,9 @@ export default async function AdminNyaocPage() {
       <section className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
         <h2 className="mb-4 text-lg font-semibold text-[var(--fg)]">Avancement des élèves</h2>
         {students.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">Aucun élève n&apos;a encore demandé ses données.</p>
+          <p className="text-sm text-[var(--muted)]">
+            {everyone.length ? "Aucun élève de cette classe n'a encore demandé ses données." : "Aucun élève n'a encore demandé ses données."}
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
@@ -90,6 +95,7 @@ export default async function AdminNyaocPage() {
             </table>
           </div>
         )}
+        <AdminHiddenNote count={everyone.length - students.length} what="autre élève" />
       </section>
     </div>
   );

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtre de Goupil : ses propres commandes et les événements de la fenêtre (fichier glissé), sans accès direct aux fichiers ni au shell.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Mail, Search, TrendingDown, TrendingUp } from "lucide-react";
 import { useAdminClass } from "@/components/admin/AdminClassContext";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { ADMIN_PRIVATE } from "@/lib/admin-class";
 import { averageBins, rankStudents, type BoardEvaluation, type BoardGrade, type BoardStudent, type ClassesBoard as Board, type Stats } from "@/lib/admin-classes";
 
@@ -245,20 +246,17 @@ function Figures({ stats }: { stats: Stats }) {
 
 /** Onglet « Classes » : une carte par classe, la classe choisie en détail, ou la comparaison de toutes les classes. */
 export function ClassesBoard({ board }: { board: Board }) {
-  const { selection, label, select } = useAdminClass();
+  const { selection, select } = useAdminClass();
   const chosen = board.classes.find((item) => item.name === selection) ?? null;
   const challenges = Object.fromEntries(board.classes.map((item) => [item.name, item.challenges]));
 
   if (selection === ADMIN_PRIVATE) {
     return (
       <div className="admin-page">
-        <header className="admin-page-head">
-          <div>
-            <p className="admin-kicker">Classes · {label}</p>
-            <h1>Cours particuliers</h1>
-          </div>
-        </header>
-        <p className="admin-card admin-muted">Pas de moyenne de classe pour les cours particuliers. Choisis une classe dans la barre du haut.</p>
+        <AdminPageHead title="Cours particuliers" />
+        <p className="admin-card admin-muted">
+          Pas de moyenne de classe pour les cours particuliers : leur suivi est sur leur fiche, depuis l&apos;onglet « Liste et comptes ».
+        </p>
       </div>
     );
   }
@@ -268,13 +266,10 @@ export function ClassesBoard({ board }: { board: Board }) {
 
   return (
     <div className="admin-page">
-      <header className="admin-page-head">
-        <div>
-          <p className="admin-kicker">Classes · {label}</p>
-          <h1>{chosen ? chosen.name : "Vue d'ensemble"}</h1>
-          <p>Moyennes calculées sur les notes validées. Une copie encore à corriger s&apos;affiche en gris et ne compte pas.</p>
-        </div>
-      </header>
+      <AdminPageHead
+        title={chosen ? chosen.name : "Vue d'ensemble"}
+        description="Moyennes calculées sur les notes validées. Une copie encore à corriger s'affiche en gris et ne compte pas."
+      />
 
       {board.classes.length ? (
         <div className="admin-classes">

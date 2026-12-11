@@ -23,6 +23,9 @@ export type Submission = {
   feedback: string | null;
   createdAt: string;
   reviewedAt: string | null;
+  /** Classe de l'élève et cours particuliers, pour le choix de classe de la barre du haut. */
+  classe?: string | null;
+  privateLessons?: boolean;
 };
 
 type Row = {
@@ -62,9 +65,13 @@ async function describe(rows: Row[]): Promise<Submission[]> {
   const labels = await listExerciseLabels();
   const ids = [...new Set(rows.map((row) => row.user_id))];
   const names = new Map<string, string>();
+  const groups = new Map<string, { classe: string | null; privateLessons: boolean }>();
   if (admin && ids.length > 0) {
-    const { data } = await admin.from("profiles").select("id, full_name").in("id", ids);
-    for (const profile of data || []) names.set(String(profile.id), String(profile.full_name || "Élève"));
+    const { data } = await admin.from("profiles").select("id, full_name, classe, has_private_lessons").in("id", ids);
+    for (const profile of data || []) {
+      names.set(String(profile.id), String(profile.full_name || "Élève"));
+      groups.set(String(profile.id), { classe: profile.classe ?? null, privateLessons: Boolean(profile.has_private_lessons) });
+    }
   }
   return rows.map((row) => {
     const label = labels[row.exercise_id];
@@ -84,6 +91,8 @@ async function describe(rows: Row[]): Promise<Submission[]> {
       feedback: row.feedback,
       createdAt: row.created_at,
       reviewedAt: row.reviewed_at,
+      classe: groups.get(row.user_id)?.classe ?? null,
+      privateLessons: groups.get(row.user_id)?.privateLessons ?? false,
     };
   });
 }

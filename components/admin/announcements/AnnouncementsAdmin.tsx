@@ -11,6 +11,9 @@ import {
 } from "@/app/actions/announcements";
 import { ANNOUNCEMENT_MAX_LENGTH } from "@/lib/announcements";
 import { AnnouncementText } from "@/components/announcements/AnnouncementText";
+import { useAdminClass } from "@/components/admin/AdminClassContext";
+import { AdminHiddenNote } from "@/components/admin/AdminPageHead";
+import { ADMIN_PRIVATE, touchesAdminClass } from "@/lib/admin-class";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -21,10 +24,12 @@ const dateFormat = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
+/** Annonces par classe : la classe de la barre du haut filtre la liste et se coche d'avance pour une nouvelle annonce. */
 export default function AnnouncementsAdmin({ announcements, classes }: { announcements: AdminAnnouncement[]; classes: string[] }) {
   const router = useRouter();
-  const [filter, setFilter] = useState<string | null>(null);
-  const [targets, setTargets] = useState<string[]>([]);
+  const { selection, label } = useAdminClass();
+  const chosen = selection && selection !== ADMIN_PRIVATE && classes.includes(selection) ? selection : "";
+  const [targets, setTargets] = useState<string[]>(chosen ? [chosen] : []);
   const [body, setBody] = useState("");
   const [pinned, setPinned] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
@@ -51,7 +56,7 @@ export default function AnnouncementsAdmin({ announcements, classes }: { announc
     }
   };
 
-  const shown = filter ? announcements.filter((item) => item.classes.includes(filter)) : announcements;
+  const shown = announcements.filter((item) => touchesAdminClass(selection, item.classes));
 
   return (
     <div className="space-y-6">
@@ -105,25 +110,10 @@ export default function AnnouncementsAdmin({ announcements, classes }: { announc
       </section>
 
       <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold text-slate-800">Annonces publiées</h2>
-          <div className="adm-eval-chips" role="group" aria-label="Filtrer par classe">
-            {[null, ...classes].map((classe) => (
-              <button
-                key={classe ?? "toutes"}
-                type="button"
-                aria-pressed={filter === classe}
-                className={`annonce-filter${filter === classe ? " is-on" : ""}`}
-                onClick={() => setFilter(classe)}
-              >
-                {classe ?? "Toutes"}
-              </button>
-            ))}
-          </div>
-        </div>
+        <h2 className="text-xl font-semibold text-slate-800">Annonces publiées</h2>
 
         {shown.length === 0 ? (
-          <p className="text-sm text-slate-500">Aucune annonce{filter ? ` pour ${filter}` : ""}.</p>
+          <p className="text-sm text-slate-500">{selection === ADMIN_PRIVATE ? "Les annonces vont aux classes, pas aux cours particuliers." : `Aucune annonce${selection ? ` pour ${label}` : ""}.`}</p>
         ) : (
           <ul className="space-y-3">
             {shown.map((item) => (
@@ -166,6 +156,7 @@ export default function AnnouncementsAdmin({ announcements, classes }: { announc
             ))}
           </ul>
         )}
+        <AdminHiddenNote count={announcements.length - shown.length} what="autre annonce" />
       </section>
     </div>
   );

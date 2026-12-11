@@ -193,6 +193,8 @@ export type EvaluationSummary = {
   kind: 'evaluation' | 'rattrapage' | 'travail';
   /** Élèves visés par une fiche. */
   targeted: number;
+  /** Leurs identifiants, pour le choix de classe de la barre du haut. */
+  studentIds: string[];
   /** Révision : classes de l'interrogation d'origine. */
   sourceClasses: string[];
   /** Défi du lundi noté : le défi d'où viennent le sujet et les copies. */
@@ -217,6 +219,7 @@ export async function listEvaluations(): Promise<EvaluationSummary[]> {
     sourceClasses: row.from_evaluation ? classesOf.get(row.from_evaluation) ?? [] : [],
     kind: (row.kind ?? 'evaluation') as 'evaluation' | 'rattrapage' | 'travail',
     targeted: Array.isArray(row.students) ? row.students.length : 0,
+    studentIds: Array.isArray(row.students) ? (row.students as unknown[]).map(String) : [],
     id: row.id,
     title: row.title,
     status: row.status,

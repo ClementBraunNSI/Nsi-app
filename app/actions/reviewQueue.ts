@@ -22,23 +22,27 @@ export type QueueItem =
 
 export type QueueKind = QueueItem['kind'];
 
-export async function getReviewQueue(): Promise<QueueItem[] | null> {
+/** `kinds` : seulement ces types d'éléments (l'onglet « Copies d'évaluation » ne lit que les notes à valider). */
+export async function getReviewQueue(kinds?: QueueKind[]): Promise<QueueItem[] | null> {
   const auth = await getAuthContext();
   if (!auth.user || !auth.isElevated) return null;
   const supabase = await createClient();
+  const wants = (kind: QueueKind) => !kinds || kinds.includes(kind);
 
   const [attempts, pending, inbox, bugs, profiles] = await Promise.all([
     // Le résumé de la copie n'est écrit qu'à la validation de la note : sans résumé, la note reste à valider.
-    supabase
-      .from('evaluation_attempts')
-      .select('id, user_id, submitted_at, evaluations(id, title, created_at)')
-      .eq('status', 'rendue')
-      .is('result', null)
-      .order('submitted_at', { ascending: true })
-      .limit(400),
-    listPendingSubmissions(),
-    getTeacherInbox(),
-    listBugReports('nouveau'),
+    wants('note')
+      ? supabase
+          .from('evaluation_attempts')
+          .select('id, user_id, submitted_at, evaluations(id, title, created_at)')
+          .eq('status', 'rendue')
+          .is('result', null)
+          .order('submitted_at', { ascending: true })
+          .limit(400)
+      : Promise.resolve({ data: [], error: null }),
+    wants('ecrit') ? listPendingSubmissions() : Promise.resolve([]),
+    wants('message') ? getTeacherInbox() : Promise.resolve(null),
+    wants('bug') ? listBugReports('nouveau') : Promise.resolve([]),
     supabase.from('profiles').select('id, full_name, classe, has_private_lessons').eq('role', 'student'),
   ]);
 

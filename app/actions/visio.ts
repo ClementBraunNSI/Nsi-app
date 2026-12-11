@@ -67,7 +67,8 @@ export async function listVisios(): Promise<AdminVisio[]> {
 }
 
 function revalidateVisio() {
-  revalidatePath('/admin/devoirs');
+  revalidatePath('/admin/visio');
+  revalidatePath('/admin/preparer');
   revalidatePath('/espace/classe');
 }
 

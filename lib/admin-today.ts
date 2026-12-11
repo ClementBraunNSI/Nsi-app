@@ -167,7 +167,7 @@ export function buildAdminToday(input: TodayInput): AdminTodayData {
       who: item.classes.join(", "),
       day: item.day,
       time: item.time ? item.time.slice(0, 5) : null,
-      href: "/admin/devoirs#interros",
+      href: "/admin/evaluations/ds#dates",
     });
   }
   for (const row of input.lessons) {
@@ -179,7 +179,7 @@ export function buildAdminToday(input: TodayInput): AdminTodayData {
   for (const visio of input.visios) {
     for (const session of visio.sessions) {
       if (session.day < today || (session.day === today && session.end < nowTime)) continue;
-      dates.push({ key: `v-${session.id}`, kind: "visio", title: visio.title || "Visio", who: visio.classes.join(", "), day: session.day, time: session.start, href: "/admin/devoirs#visio" });
+      dates.push({ key: `v-${session.id}`, kind: "visio", title: visio.title || "Visio", who: visio.classes.join(", "), day: session.day, time: session.start, href: "/admin/visio" });
     }
   }
   dates.sort((a, b) => `${a.day} ${a.time ?? "00:00"}`.localeCompare(`${b.day} ${b.time ?? "00:00"}`));

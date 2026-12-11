@@ -94,7 +94,8 @@ export async function listAssessments(): Promise<AdminAssessment[]> {
 }
 
 function revalidateClassInfo() {
-  revalidatePath('/admin/devoirs');
+  revalidatePath('/admin/evaluations/ds');
+  revalidatePath('/admin/preparer');
   revalidatePath('/espace/classe');
   revalidatePath('/espace');
 }

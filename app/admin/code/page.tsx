@@ -1,14 +1,11 @@
-import { PageHeader } from "@/components/ui";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { SolvedCodePanel } from "@/components/admin/SolvedCodePanel";
 
+/** Élèves › Codes réussis. */
 export default function AdminSolvedCodePage() {
   return (
     <div className="admin-page">
-      <PageHeader
-        eyebrow="Évaluer"
-        title="Codes réussis"
-        description="Dernière version réussie de chaque exercice, par classe, fiche ou élève, avec export."
-      />
+      <AdminPageHead title="Codes réussis" description="Dernière version réussie de chaque exercice, par fiche ou par élève, avec export." />
       <SolvedCodePanel />
     </div>
   );

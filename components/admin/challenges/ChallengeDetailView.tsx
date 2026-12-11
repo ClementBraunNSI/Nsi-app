@@ -71,7 +71,7 @@ export default function ChallengeDetailView({ detail, classes }: { detail: Chall
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/defis" className="adm-eval-back"><ArrowLeft size={15} aria-hidden /> Tous les défis</Link>
+      <Link href="/admin/defis" className="adm-eval-back"><ArrowLeft size={15} aria-hidden /> Défis du lundi</Link>
       <PageHeader
         eyebrow={<span className="inline-flex items-center gap-2">Défi du lundi <span className={`adm-eval-status is-${state.key === "ouvert" ? "ouverte" : state.key === "ferme" ? "fermee" : "brouillon"}`}>{state.label}</span></span>}
         title={challenge.title}

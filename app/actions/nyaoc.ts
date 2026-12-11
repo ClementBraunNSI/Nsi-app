@@ -193,6 +193,8 @@ export type NyaocProgress = {
     id: string;
     name: string;
     classe: string | null;
+    /** Cours particuliers : pour le choix de classe de la barre du haut. */
+    privateLesson: boolean;
     solved: Record<NyaocNiveau, number[]>;
   }[];
 };
@@ -215,8 +217,8 @@ export async function getNyaocProgress(): Promise<NyaocProgress> {
   ]);
   const userIds = [...new Set((inputs ?? []).map((row) => row.user_id as string))];
   const { data: profiles } = userIds.length
-    ? await supabase.from('profiles').select('id, full_name, classe').in('id', userIds)
-    : { data: [] as { id: string; full_name: string | null; classe: string | null }[] };
+    ? await supabase.from('profiles').select('id, full_name, classe, has_private_lessons').in('id', userIds)
+    : { data: [] as { id: string; full_name: string | null; classe: string | null; has_private_lessons: boolean | null }[] };
 
   const students = (profiles ?? []).map((profile) => {
     const mine = (inputs ?? []).filter((row) => row.user_id === profile.id && row.solved_at);
@@ -227,7 +229,7 @@ export async function getNyaocProgress(): Promise<NyaocProgress> {
     }
     solved.premiere.sort((a, b) => a - b);
     solved.terminale.sort((a, b) => a - b);
-    return { id: profile.id, name: profile.full_name || 'Élève', classe: profile.classe, solved };
+    return { id: profile.id, name: profile.full_name || 'Élève', classe: profile.classe, privateLesson: Boolean(profile.has_private_lessons), solved };
   });
   students.sort((a, b) => (a.classe ?? '').localeCompare(b.classe ?? '') || a.name.localeCompare(b.name));
 

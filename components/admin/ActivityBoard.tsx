@@ -50,7 +50,7 @@ type Row = { student: BoardStudent; stats: StudentStats };
  * Activité des élèves : barre de filtres qui reste visible, puis un tableau par classe (une ligne par élève,
  * détail dépliable groupé par jour) ou un fil d'activité jour par jour.
  */
-export function ActivityBoard({ students, now: nowIso, detailBase = "/admin/activite" }: { students: BoardStudent[]; now: string; detailBase?: string }) {
+export function ActivityBoard({ students, now: nowIso, detailBase = "/admin/eleves" }: { students: BoardStudent[]; now: string; detailBase?: string }) {
   const now = useMemo(() => new Date(nowIso), [nowIso]);
   const privateCount = students.filter((student) => student.privateLesson).length;
   const [audience, setAudience] = useState<Audience>(students.length > privateCount ? "classe" : "particuliers");
@@ -416,7 +416,7 @@ function StudentRow({
             {student.undated.length ? (
               <p className="act-subtle act-undated">Devoirs particuliers rendus, date non enregistrée : {student.undated.join(", ")}</p>
             ) : null}
-            <Link href={`${detailBase}/${student.id}`} className="act-more">
+            <Link href={`${detailBase}/${student.id}?onglet=activite`} className="act-more">
               Toutes ses fiches et ses exercices
             </Link>
           </td>

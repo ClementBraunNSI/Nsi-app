@@ -9,6 +9,8 @@ import {
   type Submission,
 } from '@/app/actions/submissions';
 import { isAbortError } from '@/lib/is-abort-error';
+import { inAdminClass } from '@/lib/admin-class';
+import { useAdminClass } from '@/components/admin/AdminClassContext';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -180,10 +182,13 @@ export function SubmissionsReview({ studentId }: { studentId?: string }) {
     };
   }, [studentId]);
 
+  // Toutes les réponses en attente : la classe de la barre du haut s'applique. Fiche d'un élève : tout son travail.
+  const { selection, label } = useAdminClass();
   const items = useMemo(() => {
     const all = latestByExercise(submissions || []);
-    return onlyPending ? all.filter((item) => item.submission.status === 'en_attente') : all;
-  }, [submissions, onlyPending]);
+    const mine = studentId ? all : all.filter((item) => inAdminClass(selection, { classe: item.submission.classe, privateLesson: item.submission.privateLessons }));
+    return onlyPending ? mine.filter((item) => item.submission.status === 'en_attente') : mine;
+  }, [submissions, onlyPending, studentId, selection]);
 
   const onReviewed = (id: string, status: Submission['status'], feedback: string | null) => {
     setSubmissions((rows) => (rows || []).map((row) => (row.id === id ? { ...row, status, feedback } : row)));
@@ -210,6 +215,9 @@ export function SubmissionsReview({ studentId }: { studentId?: string }) {
           Seulement ce qui reste à corriger
         </label>
       )}
+      {!studentId && items.length === 0 ? (
+        <p className="admin-card admin-muted">Aucune réponse à corriger pour {label.toLowerCase()}.</p>
+      ) : null}
       <ul className="space-y-2">
         {items.map(({ submission, attempts }) => (
           <SubmissionCard

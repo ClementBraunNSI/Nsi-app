@@ -8,6 +8,9 @@ import {
   updateHomework,
 } from "@/app/actions/followup";
 import { PageSuggest } from "@/components/admin/PageSuggest";
+import { AdminHiddenNote } from "@/components/admin/AdminPageHead";
+import { useAdminClass } from "@/components/admin/AdminClassContext";
+import { ADMIN_PRIVATE, touchesAdminClass } from "@/lib/admin-class";
 import { Button } from "@/components/ui";
 
 type Board = NonNullable<Awaited<ReturnType<typeof getClassHomeworkBoard>>>;
@@ -18,9 +21,12 @@ function toLocalInput(iso: string) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+/** Devoirs de classe : la classe de la barre du haut filtre la liste et se coche d'avance pour un nouveau devoir. */
 export function ClassHomeworkPanel() {
+  const { selection } = useAdminClass();
+  const chosen = selection && selection !== ADMIN_PRIVATE ? selection : "";
   const [board, setBoard] = useState<Board | null>(null);
-  const [classes, setClasses] = useState<string[]>([]);
+  const [classes, setClasses] = useState<string[]>(chosen ? [chosen] : []);
   const [otherClass, setOtherClass] = useState("");
   const [title, setTitle] = useState("");
   const [dueAt, setDueAt] = useState("");
@@ -46,6 +52,7 @@ export function ClassHomeworkPanel() {
   }, []);
 
   if (!board) return <p className="text-sm text-slate-400">Chargement des devoirs</p>;
+  const shown = board.homework.filter((item) => touchesAdminClass(selection, [item.classe]));
 
   return (
     <div className="space-y-8">
@@ -81,7 +88,7 @@ export function ClassHomeworkPanel() {
               reload();
               return;
             }
-            setClasses([]);
+            setClasses(chosen ? [chosen] : []);
             setOtherClass("");
             setTitle("");
             setDescription("");
@@ -159,10 +166,10 @@ export function ClassHomeworkPanel() {
       </form>
 
       <ul className="space-y-3">
-        {board.homework.length === 0 ? (
+        {shown.length === 0 ? (
           <li className="text-sm text-slate-400">Aucun devoir de classe pour le moment.</li>
         ) : (
-          board.homework.map((item) => (
+          shown.map((item) => (
             <li key={item.id} className="bg-white rounded-2xl border border-slate-200 p-4 text-sm">
               {editing === item.id ? (
                 <form
@@ -241,6 +248,7 @@ export function ClassHomeworkPanel() {
           ))
         )}
       </ul>
+      <AdminHiddenNote count={board.homework.length - shown.length} what="autre devoir" />
     </div>
   );
 }

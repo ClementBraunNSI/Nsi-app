@@ -51,7 +51,7 @@ export default function EvaluationManager({
   classes: string[];
   initialTab: Tab;
   initialAttempt?: string | null;
-  /** Ouvre le bilan à l'arrivée sur la page (lien « ?bilan=1 », après la fermeture depuis « En classe »). */
+  /** Ouvre le bilan à l'arrivée sur la page (lien « ?bilan=1 », après la fermeture depuis « En direct »). */
   initialSummary?: boolean;
 }) {
   const router = useRouter();
@@ -157,7 +157,7 @@ export default function EvaluationManager({
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/evaluations" className="adm-eval-back"><ArrowLeft size={15} aria-hidden /> Toutes les évaluations</Link>
+      <Link href="/admin/evaluations" className="adm-eval-back"><ArrowLeft size={15} aria-hidden /> Évaluations</Link>
       <PageHeader
         eyebrow={
           <span className="inline-flex items-center gap-2">

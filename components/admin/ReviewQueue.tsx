@@ -10,6 +10,7 @@ import AttemptPanel from "@/components/admin/evaluations/AttemptPanel";
 import { SubmissionCard } from "@/components/admin/SubmissionsReview";
 import { BugReportItem } from "@/components/admin/bugs/BugReportsAdmin";
 import { useAdminClass } from "@/components/admin/AdminClassContext";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { inAdminClass } from "@/lib/admin-class";
 import { timeAgo } from "@/lib/revisions";
 
@@ -104,7 +105,7 @@ export function ReviewQueue({ initial, initialType = "", only }: { initial: Queu
   const position = open ? shown.indexOf(open) : -1;
 
   const reload = useCallback(async () => {
-    const next = await getReviewQueue();
+    const next = await getReviewQueue(only ? [only] : undefined);
     if (next) setItems(only ? next.filter((item) => item.kind === only) : next);
   }, [only]);
 
@@ -158,19 +159,18 @@ export function ReviewQueue({ initial, initialType = "", only }: { initial: Queu
 
   return (
     <div className="admin-page">
-      <header className="admin-today-head">
-        <p className="admin-kicker">À corriger · {label}</p>
-        <h1>
-          {only === "note"
+      <AdminPageHead
+        title={
+          only === "note"
             ? inClass.length
               ? `${inClass.length} copie${inClass.length > 1 ? "s" : ""} à corriger`
               : "Tout est corrigé"
             : inClass.length
               ? `${inClass.length} chose${inClass.length > 1 ? "s" : ""} à traiter`
-              : "Tout est à jour"}
-        </h1>
-        {only === "note" ? <p className="admin-hero-lead">Les copies d&apos;évaluation rendues dont la note n&apos;est pas encore validée.</p> : null}
-      </header>
+              : "Tout est à jour"
+        }
+        description={only === "note" ? "Copies d'évaluation rendues dont la note n'est pas encore validée, défis du lundi notés compris." : undefined}
+      />
 
       {only ? null : (
         <div className="admin-chips is-flush" role="group" aria-label="Type d'élément">

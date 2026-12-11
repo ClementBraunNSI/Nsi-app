@@ -17,7 +17,7 @@ export default async function AdminEvaluationPage({
   const { onglet, copie, bilan } = await searchParams;
   const [board, classes] = await Promise.all([getEvaluationBoard(id), listClasses()]);
   if (!board) {
-    return <ResourceNotFound title="Évaluation introuvable" description="Elle a peut-être été supprimée." actionHref="/admin/evaluations" actionLabel="Toutes les évaluations" />;
+    return <ResourceNotFound title="Évaluation introuvable" description="Elle a peut-être été supprimée." actionHref="/admin/evaluations" actionLabel="Évaluations" />;
   }
   const tab = onglet === "sujets" || onglet === "reglages" ? onglet : "suivi";
   return (

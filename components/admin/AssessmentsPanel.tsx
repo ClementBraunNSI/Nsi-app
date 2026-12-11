@@ -8,12 +8,26 @@ import type { ExerciseSheet } from "@/app/actions/getExercises";
 import { ASSESSMENT_LABELS, formatAssessmentDate } from "@/lib/class-info";
 import { matchAssessmentSheets } from "@/lib/revisions";
 
-const empty = (): AssessmentInput => ({ classes: [], kind: "interro", title: "", day: "", time: "", chapters: "", courseIds: [] });
+const empty = (classes: string[] = []): AssessmentInput => ({ classes, kind: "interro", title: "", day: "", time: "", chapters: "", courseIds: [] });
 
-/** Dates d'interrogations et de DS par classe. Une saisie peut viser plusieurs classes. */
-export function AssessmentsPanel({ assessments, classes, sheets = [] }: { assessments: AdminAssessment[]; classes: string[]; sheets?: ExerciseSheet[] }) {
+/**
+ * Dates d'interrogations et de DS par classe. Une saisie peut viser plusieurs classes.
+ * `defaultClass` : la classe de la barre du haut, cochée d'avance.
+ */
+export function AssessmentsPanel({
+  assessments,
+  classes,
+  sheets = [],
+  defaultClass = "",
+}: {
+  assessments: AdminAssessment[];
+  classes: string[];
+  sheets?: ExerciseSheet[];
+  defaultClass?: string;
+}) {
   const router = useRouter();
-  const [draft, setDraft] = useState<AssessmentInput>(empty);
+  const fresh = () => empty(defaultClass ? [defaultClass] : []);
+  const [draft, setDraft] = useState<AssessmentInput>(fresh);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -38,7 +52,7 @@ export function AssessmentsPanel({ assessments, classes, sheets = [] }: { assess
       setError(result.error);
       return;
     }
-    setDraft(empty());
+    setDraft(fresh());
     router.refresh();
   };
 
@@ -146,7 +160,7 @@ export function AssessmentsPanel({ assessments, classes, sheets = [] }: { assess
             {draft.id ? "Enregistrer" : "Ajouter"}
           </button>
           {draft.id ? (
-            <button type="button" className="adm-eval-secondary" onClick={() => setDraft(empty())}>
+            <button type="button" className="adm-eval-secondary" onClick={() => setDraft(fresh())}>
               Annuler
             </button>
           ) : null}

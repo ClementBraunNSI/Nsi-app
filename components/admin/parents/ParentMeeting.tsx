@@ -15,7 +15,7 @@ const num = (value: number | null, digits = 2) => (value === null ? "—" : valu
  * dans le désordre). Un clic sur un nom ouvre le bilan de l'élève.
  */
 export function ParentMeeting({ board }: { board: ClassesBoard }) {
-  const { selection, label } = useAdminClass();
+  const { selection } = useAdminClass();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<string | null>(null);
 
@@ -36,7 +36,6 @@ export function ParentMeeting({ board }: { board: ClassesBoard }) {
     <div className="admin-page">
       <header className="admin-page-head">
         <div>
-          <p className="admin-kicker">Réunion parents · {label}</p>
           <h1>Bilan de chaque élève</h1>
           <p>Un clic sur un nom ouvre le bilan à montrer aux parents : moyenne et place dans la classe, évaluations, fiches d&apos;exercices faites.</p>
         </div>
@@ -47,7 +46,7 @@ export function ParentMeeting({ board }: { board: ClassesBoard }) {
       </header>
 
       {selection === ADMIN_PRIVATE ? (
-        <p className="admin-card admin-muted">Les élèves en cours particuliers n&apos;ont pas de classe : leur suivi est sur leur fiche, depuis « Élèves et comptes ».</p>
+        <p className="admin-card admin-muted">Les élèves en cours particuliers n&apos;ont pas de classe : leur suivi est sur leur fiche, depuis l&apos;onglet « Liste et comptes ».</p>
       ) : classes.length === 0 ? (
         <p className="admin-card admin-muted">{query ? "Aucun élève ne correspond." : "Aucun élève rangé dans une classe pour le moment."}</p>
       ) : (

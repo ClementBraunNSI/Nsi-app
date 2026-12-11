@@ -10,7 +10,7 @@ export default async function AdminChallengePage({ params }: { params: Promise<{
   const { id } = await params;
   const [detail, classes] = await Promise.all([getChallengeDetail(id), listClasses()]);
   if (!detail) {
-    return <ResourceNotFound title="Défi introuvable" description="Il a peut-être été supprimé." actionHref="/admin/defis" actionLabel="Tous les défis" />;
+    return <ResourceNotFound title="Défi introuvable" description="Il a peut-être été supprimé." actionHref="/admin/defis" actionLabel="Défis du lundi" />;
   }
   return (
     <div className="admin-page">

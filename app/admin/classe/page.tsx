@@ -3,8 +3,9 @@ import { CalendarClock, Radio, Trophy } from "lucide-react";
 import { getEvaluationBoard, listEvaluations } from "@/app/actions/evaluations";
 import { listChallenges } from "@/app/actions/challenges";
 import { LiveClass } from "@/components/admin/LiveClass";
-import { adminClassLabel, touchesAdminClass } from "@/lib/admin-class";
+import { touchesAdminClass } from "@/lib/admin-class";
 import { readAdminClass } from "@/lib/admin-class-server";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 
 export const dynamic = "force-dynamic";
 // La copie ouverte depuis une tuile peut lancer la correction automatique (Python dans un processus séparé).
@@ -12,7 +13,7 @@ export const maxDuration = 60;
 
 const when = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
 
-/** « En classe » : le suivi en direct de l'évaluation ouverte pour la classe choisie, sinon ce qui est programmé. */
+/** « En direct » : le suivi en direct de l'évaluation ouverte pour la classe choisie, sinon ce qui est programmé. */
 export default async function AdminLivePage({ searchParams }: { searchParams: Promise<{ evaluation?: string }> }) {
   const [{ evaluation: wanted }, { selection }, evaluations, challenges] = await Promise.all([searchParams, readAdminClass(), listEvaluations(), listChallenges()]);
   // Interrogations de classe seulement : une fiche particulière reste ouverte des jours, elle n'est pas « en classe ».
@@ -36,11 +37,10 @@ export default async function AdminLivePage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="admin-page">
-      <header className="admin-today-head">
-        <p className="admin-kicker">En classe · {adminClassLabel(selection)}</p>
-        <h1>Aucune évaluation ouverte</h1>
-        <p className="admin-hero-lead">Dès qu&apos;une évaluation s&apos;ouvre, cette page montre une tuile par élève, les élèves verrouillés et leur code de déverrouillage.</p>
-      </header>
+      <AdminPageHead
+        title="Aucune évaluation ouverte"
+        description="Dès qu'une évaluation s'ouvre, cette page montre une tuile par élève, les élèves verrouillés et leur code de déverrouillage."
+      />
 
       {planned.length ? (
         <section className="admin-card" aria-labelledby="live-planned">
@@ -88,8 +88,8 @@ export default async function AdminLivePage({ searchParams }: { searchParams: Pr
         <Link href="/admin/evaluations?nouveau=1" className="admin-btn">
           <Radio size={15} aria-hidden /> Préparer une évaluation
         </Link>
-        <Link href="/admin/evaluations" className="admin-btn is-quiet">
-          Toutes les évaluations
+        <Link href="/admin/evaluations?statut=a-venir" className="admin-btn is-quiet">
+          Évaluations à venir
         </Link>
       </div>
     </div>

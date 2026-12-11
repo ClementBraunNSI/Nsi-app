@@ -4,7 +4,7 @@ import { WEEK_LABELS, type WeekDay, type WeekKind } from "@/lib/admin-week";
 
 const ADD = [
   { label: "Évaluation", href: "/admin/evaluations?nouveau=1" },
-  { label: "Interro ou DS", href: "/admin/devoirs#interros" },
+  { label: "Interro ou DS", href: "/admin/evaluations/ds#dates" },
   { label: "Défi", href: "/admin/defis?nouveau=1" },
   { label: "Devoir", href: "/admin/devoirs#devoirs-classe" },
   { label: "Annonce", href: "/admin/annonces#nouvelle" },

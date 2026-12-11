@@ -2,6 +2,7 @@ import { getActivityBoard } from "@/app/actions/activity";
 import { listPracticeSessions } from "@/app/actions/revisions";
 import { ActivityBoard } from "@/components/admin/ActivityBoard";
 import { PracticeSessionsList } from "@/components/admin/PracticeSessionsList";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 
 export const dynamic = "force-dynamic";
 
@@ -10,16 +11,10 @@ export default async function AdminActivityPage() {
 
   return (
     <div className="admin-page act-page">
-      <header className="admin-page-head">
-        <div>
-          <p className="admin-eyebrow">Élèves</p>
-          <h1>Activité</h1>
-          <p>
-            Exercices validés, fiches terminées, devoirs rendus. Un clic sur un élève déplie son activité jour par jour ; un clic sur un exercice
-            affiche son code et son suivi de frappe.
-          </p>
-        </div>
-      </header>
+      <AdminPageHead
+        title="Activité"
+        description="Exercices validés, fiches terminées, devoirs rendus. Un clic sur un élève déplie son activité jour par jour ; un clic sur un exercice affiche son code et son suivi de frappe."
+      />
       {students ? (
         <ActivityBoard students={students} now={new Date().toISOString()} />
       ) : (

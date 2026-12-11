@@ -1,13 +1,13 @@
-import { PageHeader } from "@/components/ui";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { SubmissionsReview } from "@/components/admin/SubmissionsReview";
 
+/** À corriger › Réponses écrites. */
 export default function AdminCorrectionsPage() {
   return (
     <div className="admin-page">
-      <PageHeader
-        eyebrow="Évaluer"
-        title="Corrections"
-        description="Réponses écrites aux exercices sans éditeur, tous élèves confondus, de la plus ancienne à la plus récente. « Valider l'exercice » le compte comme fait ; « Renvoyer à l'élève » lui rend la réponse avec le commentaire."
+      <AdminPageHead
+        title="Réponses écrites"
+        description="Réponses aux exercices sans éditeur, de la plus ancienne à la plus récente. « Valider l'exercice » le compte comme fait ; « Renvoyer à l'élève » lui rend la réponse avec le commentaire."
       />
       <SubmissionsReview />
     </div>

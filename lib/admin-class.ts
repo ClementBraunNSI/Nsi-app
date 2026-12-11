@@ -50,3 +50,24 @@ export function adminClassLabel(selection: string) {
   if (!selection) return "Toutes les classes";
   return selection === ADMIN_PRIVATE ? "Cours particuliers" : selection;
 }
+
+/** Élève vu par le filtre de classe : sa classe, et s'il suit des cours particuliers. */
+export type AdminClassPerson = { classe: string | null; privateLesson: boolean };
+
+/**
+ * Une évaluation concerne-t-elle la sélection ? Interrogation : ses classes. Révision : les classes de l'interrogation
+ * d'origine ou l'un des élèves visés. Fiche particulière : l'un des élèves visés.
+ */
+export function evaluationInAdminClass(
+  selection: string,
+  item: { kind: "evaluation" | "rattrapage" | "travail"; classes: string[]; sourceClasses?: string[]; studentIds?: string[] },
+  people: Map<string, AdminClassPerson> = new Map(),
+) {
+  if (!selection) return true;
+  if (item.kind === "evaluation") return touchesAdminClass(selection, item.classes);
+  const targeted = (item.studentIds ?? []).some((id) => {
+    const person = people.get(id);
+    return person ? inAdminClass(selection, person) : false;
+  });
+  return targeted || (item.kind === "rattrapage" && touchesAdminClass(selection, item.sourceClasses));
+}

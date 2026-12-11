@@ -1,62 +1,46 @@
-import { PageHeader } from "@/components/ui";
 import { ClassHomeworkPanel } from "@/components/admin/ClassHomeworkPanel";
 import { PrivateHomeworkPanel } from "@/components/admin/PrivateHomeworkPanel";
-import { AssessmentsPanel } from "@/components/admin/AssessmentsPanel";
-import { VisioPanel } from "@/components/admin/VisioPanel";
-import { listAssessments } from "@/app/actions/classInfo";
-import { listVisios } from "@/app/actions/visio";
-import { listClasses } from "@/app/actions/evaluations";
-import { listExerciseSheets } from "@/app/actions/getExercises";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
+import { LegacyDevoirsAnchor } from "@/components/admin/LegacyAnchor";
+import { ADMIN_PRIVATE } from "@/lib/admin-class";
+import { readAdminClass } from "@/lib/admin-class-server";
 
 export const dynamic = "force-dynamic";
 
-const SECTIONS = [
-  { id: "devoirs-classe", label: "Devoirs de classe" },
-  { id: "interros", label: "Interros et DS" },
-  { id: "visio", label: "Visio" },
-  { id: "devoirs-particuliers", label: "Devoirs particuliers" },
-];
-
+/**
+ * Préparer › Devoirs : devoirs de classe et devoirs particuliers. Les dates d'interros et de DS sont dans
+ * « Interros et DS », la visio dans la messagerie. Une classe choisie en haut ne montre que ses devoirs de classe,
+ * « Particuliers » que les devoirs particuliers.
+ */
 export default async function AdminClassHomeworkPage() {
-  const [assessments, visios, classes, sheets] = await Promise.all([listAssessments(), listVisios(), listClasses(), listExerciseSheets()]);
+  const { selection, hasPrivate } = await readAdminClass();
+  const showClass = selection !== ADMIN_PRIVATE;
+  const showPrivate = (!selection && hasPrivate) || selection === ADMIN_PRIVATE;
   return (
     <div className="admin-page">
-      <PageHeader
-        eyebrow="Classe"
-        title="Devoirs et dates"
+      <LegacyDevoirsAnchor />
+      <AdminPageHead
+        title="Devoirs"
         description="Un devoir de classe va à tous les élèves qui ont cette classe ; un devoir particulier va à un seul élève. Une semaine après sa date limite, un devoir est supprimé automatiquement ; sans date limite, il reste jusqu'à sa suppression."
       />
-      <nav className="admin-jump" aria-label="Sections de la page">
-        {SECTIONS.map((section) => (
-          <a key={section.id} href={`#${section.id}`}>
-            {section.label}
-          </a>
-        ))}
-      </nav>
-      <section id="devoirs-classe" className="admin-section">
-        <h2>Devoirs de classe</h2>
-        <ClassHomeworkPanel />
-      </section>
-      <section id="interros" className="admin-section">
-        <h2>Interros et DS</h2>
-        <p>
-          Les élèves des classes choisies voient la date sur la page Ma classe et dans l&apos;extension. Dans les 14 jours qui précèdent, leur espace
-          propose des exercices à refaire, pris dans les fiches des chapitres annoncés.
-        </p>
-        <AssessmentsPanel assessments={assessments} classes={classes} sheets={sheets} />
-      </section>
-      <section id="visio" className="admin-section">
-        <h2>Visio</h2>
-        <p>
-          Lien invité vers une classe virtuelle de l&apos;Éducation nationale. Seuls les élèves connectés de la classe voient le bouton, quand la visio est
-          ouverte ou dans les 15 minutes qui précèdent une séance planifiée.
-        </p>
-        <VisioPanel visios={visios} classes={classes} />
-      </section>
-      <section id="devoirs-particuliers" className="admin-section">
-        <h2>Devoirs particuliers</h2>
-        <PrivateHomeworkPanel />
-      </section>
+      {showClass && showPrivate ? (
+        <nav className="admin-jump" aria-label="Sections de la page">
+          <a href="#devoirs-classe">Devoirs de classe</a>
+          <a href="#devoirs-particuliers">Devoirs particuliers</a>
+        </nav>
+      ) : null}
+      {showClass ? (
+        <section id="devoirs-classe" className="admin-section">
+          <h2>Devoirs de classe</h2>
+          <ClassHomeworkPanel />
+        </section>
+      ) : null}
+      {showPrivate ? (
+        <section id="devoirs-particuliers" className="admin-section">
+          <h2>Devoirs particuliers</h2>
+          <PrivateHomeworkPanel />
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -125,7 +125,7 @@ export function buildWeek(input: WeekInput, monday: string, selection: string, n
   }
   for (const item of input.assessments) {
     if (!touchesAdminClass(selection, item.classes)) continue;
-    add(item.day, { key: `a-${item.id}`, kind: item.kind, title: item.title, time: item.time ? item.time.slice(0, 5) : null, who: who(item.classes), href: "/admin/devoirs#interros" });
+    add(item.day, { key: `a-${item.id}`, kind: item.kind, title: item.title, time: item.time ? item.time.slice(0, 5) : null, who: who(item.classes), href: "/admin/evaluations/ds#dates" });
   }
   for (const item of input.homework) {
     if (!item.due_at || !item.classe || !touchesAdminClass(selection, [item.classe])) continue;
@@ -146,7 +146,7 @@ export function buildWeek(input: WeekInput, monday: string, selection: string, n
   for (const visio of input.visios) {
     if (!touchesAdminClass(selection, visio.classes)) continue;
     for (const session of visio.sessions) {
-      add(session.day, { key: `v-${session.id}`, kind: "visio", title: visio.title || "Visio", time: session.start.slice(0, 5), who: who(visio.classes), href: "/admin/devoirs#visio" });
+      add(session.day, { key: `v-${session.id}`, kind: "visio", title: visio.title || "Visio", time: session.start.slice(0, 5), who: who(visio.classes), href: "/admin/visio" });
     }
   }
 

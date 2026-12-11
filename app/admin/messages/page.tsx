@@ -1,15 +1,12 @@
 import { Suspense } from "react";
-import { PageHeader } from "@/components/ui";
+import { AdminPageHead } from "@/components/admin/AdminPageHead";
 import { TeacherInbox } from "@/components/admin/TeacherInbox";
 
+/** Messagerie › Messages. */
 export default function AdminMessagesPage() {
   return (
     <div className="admin-page">
-      <PageHeader
-        eyebrow="Messagerie"
-        title="Messages des élèves"
-        description="Une conversation par élève. Les messages reçus apparaissent dès l'ouverture du fil."
-      />
+      <AdminPageHead title="Messages" description="Une conversation par élève. Les messages reçus sont marqués lus à l'ouverture du fil." />
       <Suspense fallback={<p className="admin-muted">Chargement en cours</p>}>
         <TeacherInbox />
       </Suspense>

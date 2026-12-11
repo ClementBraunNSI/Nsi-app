@@ -7,11 +7,15 @@ import { Button } from "@/components/ui";
 import { sendTeacherCodeMessage, sendTeacherImageMessage } from "@/app/actions/messaging";
 import { AttachmentButton } from "@/components/messaging/AttachmentButton";
 import { MessageContent } from "@/components/messaging/MessageContent";
+import { useAdminClass } from "@/components/admin/AdminClassContext";
+import { ADMIN_PRIVATE, inAdminClass } from "@/lib/admin-class";
 
 type Inbox = NonNullable<Awaited<ReturnType<typeof getTeacherInbox>>>;
 type Thread = NonNullable<Awaited<ReturnType<typeof getTeacherThread>>>;
 
+/** Messagerie : un fil par élève, limité à la classe de la barre du haut. */
 export function TeacherInbox() {
+  const { selection, label } = useAdminClass();
   const params = useSearchParams();
   const initial = params.get("eleve") || "";
   const [inbox, setInbox] = useState<Inbox | null>(null);
@@ -43,7 +47,7 @@ export function TeacherInbox() {
     });
   }, [selected]);
 
-  const threads = inbox?.threads || [];
+  const threads = (inbox?.threads || []).filter((student) => inAdminClass(selection, student));
   const particuliers = threads.filter((student) => student.has_private_lessons);
   const classe = threads.filter((student) => !student.has_private_lessons);
 
@@ -51,18 +55,22 @@ export function TeacherInbox() {
     <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-4 min-h-[32rem]">
       <aside className="rounded-3xl border border-slate-200 bg-white overflow-hidden">
         <div className="max-h-[36rem] overflow-y-auto">
-          <ThreadGroup
-            title="Cours particuliers"
-            students={particuliers}
-            selected={selected}
-            onSelect={setSelected}
-          />
-          <ThreadGroup
-            title="Élèves de classe"
-            students={classe}
-            selected={selected}
-            onSelect={setSelected}
-          />
+          {selection && selection !== ADMIN_PRIVATE ? null : (
+            <ThreadGroup
+              title="Cours particuliers"
+              students={particuliers}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          )}
+          {selection === ADMIN_PRIVATE ? null : (
+            <ThreadGroup
+              title={selection ? label : "Élèves de classe"}
+              students={classe}
+              selected={selected}
+              onSelect={setSelected}
+            />
+          )}
         </div>
       </aside>
 

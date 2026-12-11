@@ -189,9 +189,8 @@ export function StudentsDashboard({
     <div className="admin-page">
       <header className="admin-page-head">
         <div>
-          <p className="admin-eyebrow">Élèves</p>
           <h1>Liste des élèves</h1>
-          <p>Un clic sur un élève ouvre son détail : place dans la classe, dernières évaluations, activité, message et fiches particulières. La classe se choisit dans la barre du haut.</p>
+          <p>Un clic sur un élève ouvre sa fiche : place dans la classe, dernières évaluations, activité, messages et fiches particulières.</p>
         </div>
         <div className="admin-head-actions">
           <button type="button" className="admin-btn" onClick={() => { setAccountStudent(null); setAccountMode('create'); }}>

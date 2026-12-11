@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ClipboardCheck, LifeBuoy, Loader2, Lock, Plus, Trash2 } from "lucide-react";
@@ -32,6 +32,8 @@ export default function EvaluationsAdmin({
   challenges = [],
   startCreating = false,
   startRevision = false,
+  filters,
+  emptyLabel = "Aucune évaluation pour le moment.",
 }: {
   evaluations: EvaluationSummary[];
   classes: string[];
@@ -39,6 +41,9 @@ export default function EvaluationsAdmin({
   challenges?: GradableChallenge[];
   startCreating?: boolean;
   startRevision?: boolean;
+  /** Filtres posés juste au-dessus de la liste (statut). */
+  filters?: ReactNode;
+  emptyLabel?: string;
 }) {
   const router = useRouter();
   // Une évaluation de classe, ou une évaluation de révision pour les élèves sous 12 d'une interrogation fermée.
@@ -161,8 +166,9 @@ export default function EvaluationsAdmin({
           </ul>
         </section>
       ) : null}
+      {filters}
       {evaluations.length === 0 ? (
-        <p className="text-sm text-slate-500">Aucune évaluation pour le moment.</p>
+        <p className="text-sm text-slate-500">{emptyLabel}</p>
       ) : (
         <ul className="adm-eval-list">
           {evaluations.map((evaluation) => (

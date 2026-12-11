@@ -2,45 +2,20 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ClipboardCheck, Code2, Palette, Plus, Search, Trophy, User, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { ClipboardCheck, Code2, LayoutGrid, Plus, Search, Trophy, User, X } from "lucide-react";
 import { getAdminSearchIndex, type AdminSearchItem } from "@/app/actions/adminToday";
 import { useAdminClass } from "@/components/admin/AdminClassContext";
 import { foldText } from "@/lib/revisions";
+import { ADMIN_CREATE, adminPages, adminPlaceOf } from "@/lib/admin-nav";
 
-const CREATE = [
-  { label: "Annonce", path: "/annonces#nouvelle" },
-  { label: "Devoir de classe", path: "/devoirs#devoirs-classe" },
-  { label: "Interro ou DS", path: "/devoirs#interros" },
-  { label: "Défi", path: "/defis?nouveau=1" },
-  { label: "Évaluation", path: "/evaluations?nouveau=1" },
-  { label: "Évaluation de révision", path: "/evaluations?revision=1" },
-  { label: "Correction de DS", path: "/evaluations/ds?nouveau=1" },
-  { label: "Élève", path: "/eleves?nouveau=1" },
-  { label: "Élèves en lot", path: "/eleves?lot=1" },
-];
+/** Pages du plan, pour la recherche : mêmes libellés que le menu et les onglets. */
+const PAGES = adminPages();
 
-const PAGES: AdminSearchItem[] = [
-  { kind: "eleve", id: "p-classes", label: "Classes", hint: "Moyennes et classement", href: "/admin/classes" },
-  { kind: "evaluation", id: "p-file", label: "À corriger", hint: "Notes à valider", href: "/admin/a-corriger" },
-  { kind: "evaluation", id: "p-semaine", label: "Préparer", hint: "Évaluations et défis du lundi", href: "/admin/preparer" },
-  { kind: "evaluation", id: "p-messages", label: "Messagerie", hint: "Messages des élèves", href: "/admin/messages" },
-  { kind: "eleve", id: "p-parents", label: "Réunion parents", hint: "Bilan de chaque élève", href: "/admin/parents" },
-  { kind: "evaluation", id: "p-classe", label: "En classe", hint: "Suivi en direct", href: "/admin/classe" },
-  { kind: "eleve", id: "p-eleves", label: "Élèves et comptes", hint: "Autres pages", href: "/admin/eleves" },
-  { kind: "evaluation", id: "p-evals", label: "Toutes les évaluations", hint: "Autres pages", href: "/admin/evaluations" },
-  { kind: "evaluation", id: "p-ds", label: "Corrections de DS", hint: "Autres pages", href: "/admin/evaluations/ds" },
-  { kind: "defi", id: "p-defis", label: "Tous les défis", hint: "Autres pages", href: "/admin/defis" },
-  { kind: "evaluation", id: "p-annonces", label: "Annonces", hint: "Autres pages", href: "/admin/annonces" },
-  { kind: "evaluation", id: "p-devoirs", label: "Devoirs et dates", hint: "Autres pages", href: "/admin/devoirs" },
-  { kind: "evaluation", id: "p-ecrits", label: "Réponses écrites", hint: "Autres pages", href: "/admin/corrections" },
-  { kind: "evaluation", id: "p-bugs", label: "Bugs signalés", hint: "Autres pages", href: "/admin/bugs" },
-  { kind: "eleve", id: "p-activite", label: "Activité", hint: "Autres pages", href: "/admin/activite" },
-  { kind: "exercice", id: "p-code", label: "Codes réussis", hint: "Autres pages", href: "/admin/code" },
-  { kind: "evaluation", id: "p-renarts", label: "Chasse aux Ren'Arts", hint: "Tableaux des élèves", href: "/admin/renarts" },
-];
+type FindItem = AdminSearchItem | { kind: "page"; id: string; label: string; hint: string; href: string };
 
 const KIND = {
+  page: { label: "Page", icon: LayoutGrid },
   eleve: { label: "Élève", icon: User },
   evaluation: { label: "Évaluation", icon: ClipboardCheck },
   defi: { label: "Défi", icon: Trophy },
@@ -49,11 +24,15 @@ const KIND = {
 
 const MAX_RESULTS = 12;
 
-/** Recherche de l'admin (Ctrl K) : élèves d'abord, puis évaluations, défis, pages et exercices. */
+/** Recherche de l'admin (Ctrl K) : pages et élèves d'abord, puis évaluations, défis et exercices. */
 function AdminSearch({ base, onClose }: { base: string; onClose: () => void }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState<AdminSearchItem[] | null>(null);
+  const pages = useMemo<FindItem[]>(
+    () => PAGES.map((page) => ({ kind: "page" as const, id: `p-${page.path}`, label: page.label, hint: page.section, href: `${base}${page.path}` })),
+    [base],
+  );
   const [cursor, setCursor] = useState(0);
   const input = useRef<HTMLInputElement>(null);
 
@@ -72,20 +51,20 @@ function AdminSearch({ base, onClose }: { base: string; onClose: () => void }) {
     };
   }, []);
 
-  const results = useMemo(() => {
+  const results = useMemo<FindItem[]>(() => {
     const words = foldText(query).split(" ").filter(Boolean);
-    const all = [...(index ?? []), ...PAGES.map((page) => ({ ...page, id: page.id, href: page.href.replace("/admin", base) }))];
-    if (words.length === 0) return all.filter((item) => item.id.startsWith("p-")).slice(0, MAX_RESULTS);
-    const rank = { eleve: 0, evaluation: 1, defi: 2, exercice: 3 } as const;
+    if (words.length === 0) return pages.slice(0, MAX_RESULTS);
+    const all: FindItem[] = [...pages, ...(index ?? [])];
+    const rank = { page: 0, eleve: 1, evaluation: 2, defi: 3, exercice: 4 } as const;
     return all
       .map((item) => ({ item, text: foldText(`${item.label} ${item.hint}`) }))
       .filter(({ text }) => words.every((word) => text.includes(word)))
-      .sort((a, b) => rank[a.item.kind] - rank[b.item.kind] || a.item.label.localeCompare(b.item.label, "fr", { numeric: true }))
+      .sort((a, b) => rank[a.item.kind] - rank[b.item.kind] || (a.item.kind === "page" ? 0 : a.item.label.localeCompare(b.item.label, "fr", { numeric: true })))
       .slice(0, MAX_RESULTS)
       .map(({ item }) => item);
-  }, [query, index, base]);
+  }, [query, index, pages]);
 
-  const open = (item: AdminSearchItem | undefined) => {
+  const open = (item: FindItem | undefined) => {
     if (!item) return;
     onClose();
     router.push(item.href.startsWith("/admin") ? item.href.replace("/admin", base) : item.href);
@@ -99,7 +78,7 @@ function AdminSearch({ base, onClose }: { base: string; onClose: () => void }) {
           <input
             ref={input}
             value={query}
-            placeholder="Chercher un élève, un exercice, une évaluation…"
+            placeholder="Chercher un élève, une page, une évaluation…"
             aria-label="Recherche"
             onChange={(event) => {
               setQuery(event.target.value);
@@ -134,7 +113,7 @@ function AdminSearch({ base, onClose }: { base: string; onClose: () => void }) {
                     {item.label}
                     <small>{item.hint}</small>
                   </span>
-                  <i>{item.id.startsWith("p-") ? "Page" : KIND[item.kind].label}</i>
+                  <i>{KIND[item.kind].label}</i>
                 </button>
               </li>
             );
@@ -150,11 +129,15 @@ function AdminSearch({ base, onClose }: { base: string; onClose: () => void }) {
 }
 
 /**
- * Barre du haut de l'admin : la classe affichée (valable sur toutes les pages), la recherche,
- * les tableaux de la Chasse aux Ren'Arts et le menu « Créer ».
+ * Barre du haut de l'admin : la classe affichée (valable sur toutes les pages), la recherche et le menu « Créer ».
+ * Sur une page qui ne dépend pas d'une classe, le sélecteur est grisé ; sur une page de détail (fiche d'un élève,
+ * une évaluation), choisir une classe ramène à la liste de l'onglet.
  */
 export function AdminTopbar({ base = "/admin" }: { base?: string }) {
   const { selection, choices, select } = useAdminClass();
+  const router = useRouter();
+  const place = adminPlaceOf(usePathname(), base);
+  const classOff = Boolean(place?.tab.noClassFilter);
   const [searching, setSearching] = useState(false);
   const [creating, setCreating] = useState(false);
   const createRef = useRef<HTMLDivElement>(null);
@@ -184,9 +167,23 @@ export function AdminTopbar({ base = "/admin" }: { base?: string }) {
   return (
     <div className="admin-top">
       {choices.length > 1 ? (
-        <div className="admin-top-classes" role="group" aria-label="Classe affichée">
+        <div
+          className={`admin-top-classes${classOff ? " is-off" : ""}`}
+          role="group"
+          aria-label="Classe affichée"
+          title={classOff ? "Cette page ne dépend pas de la classe choisie" : undefined}
+        >
           {choices.map((choice) => (
-            <button key={choice.value} type="button" aria-pressed={selection === choice.value} onClick={() => select(choice.value)}>
+            <button
+              key={choice.value}
+              type="button"
+              aria-pressed={selection === choice.value}
+              disabled={classOff}
+              onClick={() => {
+                select(choice.value);
+                if (place?.detail) router.push(`${base}${place.tab.path}`);
+              }}
+            >
               {choice.label}
             </button>
           ))}
@@ -194,23 +191,27 @@ export function AdminTopbar({ base = "/admin" }: { base?: string }) {
       ) : null}
       <button type="button" className="admin-top-search" onClick={() => setSearching(true)}>
         <Search size={16} aria-hidden />
-        <span>Chercher un élève, un exercice, une évaluation…</span>
+        <span>Chercher un élève, une page, une évaluation…</span>
         <kbd>Ctrl</kbd>
         <kbd>K</kbd>
       </button>
-      <Link href={`${base}/renarts`} className="admin-top-renarts">
-        <Palette size={16} aria-hidden /> Ren&apos;Arts
-      </Link>
       <div className="admin-top-create" ref={createRef}>
         <button type="button" aria-expanded={creating} aria-haspopup="menu" onClick={() => setCreating(!creating)}>
           <Plus size={16} aria-hidden /> Créer
         </button>
         {creating ? (
           <div role="menu" className="admin-top-menu">
-            {CREATE.map((item) => (
-              <Link key={item.path} role="menuitem" href={`${base}${item.path}`} onClick={() => setCreating(false)}>
-                {item.label}
-              </Link>
+            {ADMIN_CREATE.map((group) => (
+              <div key={group.section} role="group" aria-label={group.section}>
+                <p className="admin-top-menu-h" aria-hidden>
+                  {group.section}
+                </p>
+                {group.items.map((item) => (
+                  <Link key={item.path} role="menuitem" href={`${base}${item.path}`} onClick={() => setCreating(false)}>
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             ))}
           </div>
         ) : null}

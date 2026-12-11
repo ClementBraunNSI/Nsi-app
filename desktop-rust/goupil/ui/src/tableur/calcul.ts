@@ -510,7 +510,7 @@ export function comparer(a: Valeur, b: Valeur): number {
 export function critere(c: Valeur): (v: Valeur) => boolean {
   if (estErreur(c)) stop(c);
   if (typeof c === 'number' || typeof c === 'boolean') return (v) => v !== null && !estErreur(v) && comparer(v, c) === 0;
-  const texte = c === null ? '' : c;
+  const texte = c === null ? '' : (c as string);
   const m = /^(<=|>=|<>|<|>|=)?(.*)$/s.exec(texte)!;
   const op = m[1] ?? '=';
   const reste = m[2];

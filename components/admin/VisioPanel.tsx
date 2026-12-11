@@ -15,14 +15,18 @@ import {
 import { formatAssessmentDate } from "@/lib/class-info";
 import { checkVisioUrl, formatTimeRange } from "@/lib/visio";
 
-const empty = (): VisioInput => ({ classes: [], title: "", url: "", code: "", note: "", isOpen: false });
+const empty = (classes: string[] = []): VisioInput => ({ classes, title: "", url: "", code: "", note: "", isOpen: false });
 
 type Outcome = { ok: true; warning?: string | null } | { ok: false; error: string };
 
-/** Lien de classe virtuelle par classe : adresse, code d'accès, note, ouverture et séances planifiées. */
-export function VisioPanel({ visios, classes }: { visios: AdminVisio[]; classes: string[] }) {
+/**
+ * Lien de classe virtuelle par classe : adresse, code d'accès, note, ouverture et séances planifiées.
+ * `defaultClass` : la classe de la barre du haut, cochée d'avance.
+ */
+export function VisioPanel({ visios, classes, defaultClass = "" }: { visios: AdminVisio[]; classes: string[]; defaultClass?: string }) {
   const router = useRouter();
-  const [draft, setDraft] = useState<VisioInput>(empty);
+  const fresh = () => empty(defaultClass ? [defaultClass] : []);
+  const [draft, setDraft] = useState<VisioInput>(fresh);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -54,7 +58,7 @@ export function VisioPanel({ visios, classes }: { visios: AdminVisio[]; classes:
       return;
     }
     setWarning(result.warning ?? null);
-    setDraft(empty());
+    setDraft(fresh());
     router.refresh();
   };
 
@@ -129,7 +133,7 @@ export function VisioPanel({ visios, classes }: { visios: AdminVisio[]; classes:
             {draft.id ? "Enregistrer" : "Ajouter"}
           </button>
           {draft.id ? (
-            <button type="button" className="adm-eval-secondary" onClick={() => setDraft(empty())}>
+            <button type="button" className="adm-eval-secondary" onClick={() => setDraft(fresh())}>
               Annuler
             </button>
           ) : null}

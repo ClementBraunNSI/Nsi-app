@@ -90,7 +90,7 @@ export type AdminNavCounts = {
 
 const NO_COUNTS: AdminNavCounts = { corrections: 0, messages: 0, bugs: 0, grades: 0, live: false };
 
-/** Pastilles du menu : ce qui attend dans « À corriger », et le voyant « En classe ». Des comptes seulement, sans contenu. */
+/** Pastilles du menu : ce qui attend dans « À corriger », et le voyant « En direct ». Des comptes seulement, sans contenu. */
 export async function getAdminNavCounts(): Promise<AdminNavCounts> {
   const auth = await getAuthContext();
   if (!auth.user || !auth.isElevated) return NO_COUNTS;
