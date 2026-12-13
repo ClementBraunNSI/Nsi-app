@@ -7,6 +7,14 @@ export const NSI_LEVEL_ORDER = ['0', '1', '2', '3', '4', 'ressources', 'particul
  */
 export const NESTED_LEVELS = new Set(['ressources', 'particuliers']);
 
+/**
+ * Parcours cachés : absents de l'accueil, du plan du site et de la recherche pour qui n'y a pas accès.
+ * `iai` est l'aperçu du futur programme de Seconde « Intelligence artificielle et informatique » ; ses fiches
+ * portent `audience: apercu` (comptes admin et enseignant, ou code d'aperçu, voir lib/preview-access.ts).
+ * Ils ne figurent pas dans NSI_LEVEL_ORDER.
+ */
+export const HIDDEN_LEVELS = new Set(['iai']);
+
 export const NSI_LEVELS = {
   '0': {
     urlSlug: 'sni',
@@ -65,6 +73,16 @@ export const NSI_LEVELS = {
     audience: 'Ouvert à tous',
     description: 'Cours et exercices en plus des programmes, triés par langage. Accessibles sans compte.',
     image: '/images/fox_c.svg',
+    profileCode: '',
+    featured: false,
+  },
+  iai: {
+    urlSlug: 'iai',
+    label: 'IA et informatique',
+    short: '2de',
+    audience: 'Seconde · aperçu du futur programme',
+    description: 'Neuf chapitres d\'après le projet de programme de décembre 2026 : données, algorithmes, traces, entraînement d\'une IA, IA générative et coût du numérique.',
+    image: '/images/fox_1.png',
     profileCode: '',
     featured: false,
   },

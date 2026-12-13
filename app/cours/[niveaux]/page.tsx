@@ -8,7 +8,8 @@ import ChaptersPreviewTabs from "./ChaptersPreviewTabs";
 import { canAccessCourse, isRestrictedCourse, parseAudience } from "@/lib/course-access";
 import { listMarkdownFilesForContentLevel } from "@/lib/course-utils";
 import { levelFoxFromNiveau } from "@/lib/chapter-utils";
-import { contentFolderFromParam, coursePath, getNsiLevel, seoLevelName } from "@/lib/nsi-levels";
+import { HIDDEN_LEVELS, contentFolderFromParam, coursePath, getNsiLevel, seoLevelName } from "@/lib/nsi-levels";
+import PreviewUnlock from "@/components/preview/PreviewUnlock";
 import { getAuthContext, viewerFromAuth } from "@/lib/auth";
 import { parseCourseGroup, type CourseGroupRef } from "@/lib/course-groups";
 import { EmptyState, PageHeader } from "@/components/ui";
@@ -28,6 +29,13 @@ export async function generateMetadata({
   const { niveaux } = await params;
   const folder = contentFolderFromParam(niveaux);
   if (!folder) return { title: "Parcours introuvable" };
+  if (HIDDEN_LEVELS.has(folder)) {
+    const auth = await getAuthContext();
+    return {
+      title: auth.previewUnlocked ? getNsiLevel(folder).label : "Espace réservé",
+      robots: { index: false, follow: false },
+    };
+  }
 
   const level = getNsiLevel(folder);
   return {
@@ -67,6 +75,9 @@ export default async function PageNiveau({ params }: { params: Promise<{ niveaux
   const levelFox = levelFoxFromNiveau(folder);
   const auth = await getAuthContext();
   const viewer = viewerFromAuth(auth);
+
+  // Parcours caché : sans compte admin ou enseignant ni code d'aperçu, seul le formulaire du code s'affiche.
+  if (HIDDEN_LEVELS.has(folder) && !auth.previewUnlocked) return <PreviewUnlock />;
 
   let privateCourses: CoursData[] = [];
 

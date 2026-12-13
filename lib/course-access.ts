@@ -4,12 +4,15 @@
  * - `audience: public`
  * - `audience: { class: "1NSI1" }` — correspond à `profiles.classe`
  * - `audience: { accounts: ["<user id ou email>"] }`
+ * - `audience: apercu` — parcours d'aperçu caché (content/iai) : comptes admin ou enseignant, ou navigateur
+ *   déverrouillé par le code d'aperçu (cookie signé, lib/preview-access.ts)
  *
  * Le dossier, le nom affiché et la partie locale de l'e-mail ne donnent aucun accès.
  */
 
 export type CourseAudience =
   | { kind: "public" }
+  | { kind: "apercu" }
   | { kind: "class"; classe: string }
   | { kind: "accounts"; accounts: string[] };
 
@@ -20,6 +23,8 @@ export type CourseViewer = {
   userEmail?: string | null;
   hasPrivateLessons?: boolean;
   classe?: string | null;
+  /** Navigateur déverrouillé par le code d'aperçu (cookie signé vérifié côté serveur). */
+  previewUnlocked?: boolean;
 };
 
 const text = (value: unknown) => String(value ?? "").trim();
@@ -48,6 +53,9 @@ export function parseAudience(data: { audience?: unknown } | null | undefined): 
   const audience = data?.audience;
   if (typeof audience === "string" && audience.trim().toLowerCase() === "public") {
     return { kind: "public" };
+  }
+  if (typeof audience === "string" && audience.trim().toLowerCase() === "apercu") {
+    return { kind: "apercu" };
   }
   const record = asRecord(audience);
   if (record) {
@@ -83,6 +91,7 @@ export function canAccessCourse(data: { audience?: unknown } | null | undefined,
 
   // Un élève en cours particuliers voit les cours publics comme tout le monde, en plus des fiches qui le nomment.
   if (audience.kind === "public") return true;
+  if (audience.kind === "apercu") return viewer.previewUnlocked === true;
   if (!viewer.isAuthenticated) return false;
   if (audience.kind === "class") {
     const classe = text(viewer.classe);

@@ -87,6 +87,7 @@ export const ADMIN_MORE: AdminTab[] = [
   // Les classes de la chasse sont celles de tout le lycée : la galerie garde son propre filtre.
   { path: "/renarts", label: "Chasse aux Ren'Arts", noClassFilter: true },
   { path: "/bugs", label: "Bugs signalés", count: "bugs", noClassFilter: true },
+  { path: "/programme-iai", label: "Aperçu IA et informatique", searchLabel: "Aperçu du futur programme de Seconde (IA et informatique)", noClassFilter: true },
 ];
 
 /** Pastille d'une rubrique : la somme de celles de ses onglets. */

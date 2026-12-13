@@ -25,6 +25,7 @@ const LEVEL_FOX = {
   4: 'fox_4.png',
   ressources: 'fox_c.svg',
   particuliers: 'fox_2.png',
+  iai: 'fox_1.png',
 };
 
 // Accessoire de chaque chapitre, par niveau, clé = nom normalisé (comme normalizeChapterName).
@@ -85,6 +86,18 @@ const CHAPTERS = {
     'langage c : revisions': 'cards',
   },
   // Cours des élèves suivis en ce moment.
+  // Aperçu « IA et informatique » : illustrations ElevenLabs (flow « Chapitres – illustrations renards », nœuds « iai – … »).
+  iai: {
+    "1 · coder le monde": 'binary',
+    "2 · fichiers et tables": 'table',
+    "3 · le voyage d'une donnee": 'server',
+    "4 · algorithmes et programmes": 'flowchart',
+    "5 · recommandation et attention": 'social',
+    "6 · traces, droits et securite": 'shieldlock',
+    "7 · entrainer une ia": 'tree',
+    "8 · l'ia generative et nous": 'speech',
+    "9 · le cout du numerique": 'bulb',
+  },
   particuliers: {
     'bases de python': 'terminal',
     'programmation fonctionnelle': 'lambda',

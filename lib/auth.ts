@@ -1,7 +1,9 @@
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { isElevatedUser, type CourseViewer } from "@/lib/course-access";
+import { PREVIEW_COOKIE, isValidPreviewToken } from "@/lib/preview-access";
 
 export type AuthContext = {
   user: { id: string } | null;
@@ -12,6 +14,8 @@ export type AuthContext = {
   hasPrivateLessons: boolean;
   classe: string | null;
   mustChangePassword: boolean;
+  /** Parcours d'aperçu (content/iai) : compte admin ou enseignant, ou code d'aperçu saisi dans ce navigateur. */
+  previewUnlocked: boolean;
 };
 
 export function viewerFromAuth(auth: AuthContext): CourseViewer {
@@ -22,6 +26,7 @@ export function viewerFromAuth(auth: AuthContext): CourseViewer {
     userEmail: auth.email,
     hasPrivateLessons: auth.hasPrivateLessons,
     classe: auth.classe,
+    previewUnlocked: auth.previewUnlocked,
   };
 }
 
@@ -36,7 +41,17 @@ function safeNextPath(next?: string | null): string {
  */
 export const getAuthContext = cache(loadAuthContext);
 
+async function hasPreviewCookie(): Promise<boolean> {
+  try {
+    const store = await cookies();
+    return isValidPreviewToken(store.get(PREVIEW_COOKIE)?.value);
+  } catch {
+    return false;
+  }
+}
+
 async function loadAuthContext(): Promise<AuthContext> {
+  const previewCookie = await hasPreviewCookie();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -49,6 +64,7 @@ async function loadAuthContext(): Promise<AuthContext> {
       hasPrivateLessons: false,
       classe: null,
       mustChangePassword: false,
+      previewUnlocked: previewCookie,
     };
   }
 
@@ -68,6 +84,7 @@ async function loadAuthContext(): Promise<AuthContext> {
     hasPrivateLessons: Boolean(profile?.has_private_lessons),
     classe: typeof profile?.classe === "string" && profile.classe.trim() ? profile.classe.trim() : null,
     mustChangePassword: Boolean(profile?.must_change_password),
+    previewUnlocked: previewCookie || isElevatedUser(role),
   };
 }
 

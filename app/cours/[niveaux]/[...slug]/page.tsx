@@ -10,7 +10,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { Metadata } from 'next';
-import { contentFolderFromParam, coursePath, getNsiLevel, nsiLevelLabel, seoLevelName } from '@/lib/nsi-levels';
+import { HIDDEN_LEVELS, contentFolderFromParam, coursePath, getNsiLevel, nsiLevelLabel, seoLevelName } from '@/lib/nsi-levels';
+import PreviewUnlock from '@/components/preview/PreviewUnlock';
 import { levelFoxFromNiveau } from '@/lib/chapter-utils';
 import { isChasseProjectSlug } from '@/lib/chasse-project-editions';
 import ChasseEditionPicker from '@/components/chasse/ChasseEditionPicker';
@@ -56,6 +57,10 @@ export async function generateMetadata({ params }: { params: Promise<{ niveaux: 
     : decodeURIComponent(slug);
 
   const folder = contentFolderFromParam(niveaux);
+  // Parcours caché : ni titre ni existence de la fiche avant le code d'aperçu.
+  if (folder && HIDDEN_LEVELS.has(folder) && !(await getAuthContext()).previewUnlocked) {
+    return { ...reservedCourseMetadata(), robots: { index: false, follow: false } };
+  }
   const filePath = folder ? resolveCourseFile(folder, slugStr) : null;
 
   if (!folder || !filePath) {
@@ -79,6 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ niveaux: 
   return {
     title,
     description,
+    ...(HIDDEN_LEVELS.has(folder) ? { robots: { index: false, follow: false } } : {}),
     alternates: {
       canonical: coursePath(folder, slugStr),
     },
@@ -162,6 +168,7 @@ import { getAdjacentCourses } from '@/lib/course-utils';
 import { PageHeader } from '@/components/ui';
 import ResourceNotFound from '@/components/ResourceNotFound';
 import InteractiveShell from '@/components/interactive/InteractiveShell';
+import { IAI_WIDGETS } from '@/components/interactive/iai/registry';
 
 import Breadcrumbs from '@/components/experimental/Breadcrumbs';
 
@@ -214,6 +221,9 @@ export default async function CoursePage({
     : decodeURIComponent(slug);
 
   const folder = contentFolderFromParam(niveaux);
+  if (folder && HIDDEN_LEVELS.has(folder) && !(await getAuthContext()).previewUnlocked) {
+    return <PreviewUnlock />;
+  }
   const filePath = folder ? resolveCourseFile(folder, slugStr) : null;
 
   if (!folder || !filePath) {
@@ -329,6 +339,7 @@ export default async function CoursePage({
     TreeVisualizer,
     GraphVisualizer,
     LinearStructureVisualizer,
+    ...IAI_WIDGETS,
   };
 
   const level = getNsiLevel(folder);

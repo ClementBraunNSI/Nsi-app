@@ -57,5 +57,16 @@
     "bases de python": "/images/chapitres/particuliers/chap_bases-de-python.png",
     "programmation fonctionnelle": "/images/chapitres/particuliers/chap_programmation-fonctionnelle.png",
     "programmation orientee objet": "/images/chapitres/particuliers/chap_programmation-orientee-objet-v2.png"
+  },
+  "iai": {
+    "1 · coder le monde": "/images/chapitres/iai/chap_1-coder-le-monde.png",
+    "2 · fichiers et tables": "/images/chapitres/iai/chap_2-fichiers-et-tables.png",
+    "3 · le voyage d'une donnee": "/images/chapitres/iai/chap_3-voyage-d-une-donnee.png",
+    "4 · algorithmes et programmes": "/images/chapitres/iai/chap_4-algorithmes-et-programmes.png",
+    "5 · recommandation et attention": "/images/chapitres/iai/chap_5-recommandation-et-attention.png",
+    "6 · traces, droits et securite": "/images/chapitres/iai/chap_6-traces-droits-et-securite.png",
+    "7 · entrainer une ia": "/images/chapitres/iai/chap_7-entrainer-une-ia.png",
+    "8 · l'ia generative et nous": "/images/chapitres/iai/chap_8-ia-generative.png",
+    "9 · le cout du numerique": "/images/chapitres/iai/chap_9-cout-du-numerique.png"
   }
 }
