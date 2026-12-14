@@ -197,6 +197,7 @@ export const GENERATED_SHEET_BADGES = new Set([
   "terminale-piles-files",
   "revision-types-fonctions",
   "revision-bases-python",
+  "revision-listes",
   "proj_caisse_bilan",
   "proj_caisse_client",
   "proj_caisse_journee",
