@@ -104,6 +104,10 @@ Une règle de recommandation dépend des données et de la façon dont elle est 
 
 Avant d'appliquer une règle modifiée, il est utile de prévoir son effet, puis de vérifier en l'appliquant.
 
+Le simulateur reprend le tableau de goûts. Choisir un utilisateur et une règle, prévoir les vidéos proposées, puis vérifier. Cocher ou décocher une case du tableau modifie les goûts : prévoir l'effet avant de cliquer.
+
+<Recommandeur />
+
 <Quiz
   question="Avec la règle 2 (contenus proches), quelles vidéos sont proposées à Farah, qui aime V2, V3 et V9 ?"
   options={["V1 et V8", "V1 seulement", "V4 et V10", "Aucune vidéo"]}

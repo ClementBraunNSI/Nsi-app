@@ -45,6 +45,10 @@ Deux ordres de grandeur, à titre d'exemple, souvent cités par l'ADEME (l'agenc
 
 La seconde affirmation surprend souvent. Elle s'explique par deux raisons : la fabrication des puces et des écrans demande énormément d'énergie, souvent produite à partir de charbon dans les pays où ont lieu ces étapes, alors que l'électricité française, en grande partie d'origine nucléaire et renouvelable, émet peu de gaz à effet de serre. Le premier levier pour réduire l'impact d'un équipement est donc de **le faire durer**.
 
+Le comparateur ci-dessous met côte à côte deux équipements, fabrication et utilisation comprises, selon quatre indicateurs. Les valeurs sont des estimations d'exemple, arrondies : elles servent à comparer des ordres de grandeur, pas à faire un bilan précis.
+
+<ComparateurImpacts gauche="telephone" droite="telephone-recond" />
+
 ## 2. L'empreinte carbone
 
 > **Définition**
@@ -141,6 +145,10 @@ Un système d'IA mobilise des ressources à deux moments.
 **L'utilisation.** Chaque demande à un agent conversationnel fait calculer le modèle : la réponse est produite **jeton par jeton**, et chaque jeton demande un très grand nombre d'opérations (chapitre 8). Une demande coûte donc davantage qu'une recherche classique dans un moteur de recherche, plusieurs fois plus selon la plupart des estimations, avec de grands écarts selon le modèle et la longueur de la réponse. Une image générée, une vidéo ou une réponse avec un long raisonnement coûtent encore plus. Prise seule, une demande pèse peu ; mais des centaines de millions de personnes en envoient chaque jour, si bien qu'au total l'utilisation peut dépasser l'entraînement.
 
 L'IA peut aussi avoir des **impacts indirects positifs** : optimiser la consommation d'un réseau électrique, repérer des fuites d'eau, accélérer certaines recherches scientifiques. Et des **impacts indirects négatifs** : rendre plus efficace la publicité ciblée, ou faciliter la production de contenus en masse.
+
+Le comparateur permet de confronter quelques services courants, avec des fourchettes d'estimations publiques. Les écarts entre le bas et le haut de chaque fourchette rappellent à quel point ces chiffres sont incertains.
+
+<ComparateurImpacts jeu="services" gauche="recherche" droite="agent-court" />
 
 Les deux leviers s'appliquent :
 
