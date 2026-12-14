@@ -61,6 +61,8 @@ export async function desktopAuth(request: Request, options: { temporaryPassword
       hasPrivateLessons: Boolean(profile?.has_private_lessons),
       classe: typeof profile?.classe === 'string' && profile.classe.trim() ? profile.classe.trim() : null,
       mustChangePassword,
+      // Pas de cookie d'aperçu dans l'application de bureau : seuls les comptes admin ou enseignant y ont accès.
+      previewUnlocked: isElevatedUser(role),
     },
   };
 }
