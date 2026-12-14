@@ -2,7 +2,7 @@
 title: 'Révision : les listes'
 description: 'Les listes reprises point par point, avec un rappel de cours à côté de chaque exercice.'
 icon: "repeat"
-chapter: Introduction à Python
+chapter: Structures de données linéaires
 badgeId: revision-listes
 meta: 'Indices, parcours, construction et fonctions : 20 exercices pour réviser'
 level: premiere
@@ -11,8 +11,6 @@ prerequisites:
   - python_exercices_for_valeurs_indices
   - python_exercices_comprehension
 audience: public
-groupe: revision-python
-groupeTitre: "Révisions"
 ---
 
 Cette fiche reprend les listes dans l'ordre du cours : **indices**, **parcours**, **construction** d'une liste, puis **fonctions** qui travaillent sur des listes.
