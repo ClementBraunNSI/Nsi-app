@@ -44,16 +44,16 @@ jobs:
     steps:
       # Seuls les dossiers utiles : le dépôt contient encore des fichiers de node_modules dont les chemins
       # dépassent la limite de Windows, ce qui fait échouer une copie complète.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             desktop-rust
             lib
             public
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: desktop-rust/package-lock.json
 
@@ -114,7 +114,7 @@ jobs:
           test -f "$point/.DS_Store"
           hdiutil detach "$point"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installateur-${{ matrix.systeme }}
           path: installateurs/*
@@ -125,11 +125,11 @@ jobs:
     needs: construire
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop-rust/src-tauri
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: installateurs
           merge-multiple: true
@@ -173,6 +173,14 @@ jobs:
           Les installateurs ne sont pas signés : au premier lancement, Windows et macOS demandent une confirmation.
           Empreintes SHA-256 dans SHA256SUMS.txt.
           NOTES
+          # Le jeton de l'exécution ne peut pas poser l'étiquette de la release sur un commit dont les workflows diffèrent
+          # de ceux de main (GitHub y voit une modification de workflow, refusée : « 403 Resource not accessible by
+          # integration »). Cela arrive quand des workflows changent sur main pendant la construction.
+          workflows() { gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows?ref=$1" --jq '.[] | .name + " " + .sha' | sort; }
+          if [ "$(workflows "$GITHUB_SHA")" != "$(workflows main)" ]; then
+            echo "::error title=Workflows modifiés sur main pendant la construction::La release ne peut pas être créée sur ${GITHUB_SHA::8}. Relancer « Run workflow » depuis main (pas « Re-run », qui reprend le même commit), sans envoyer de modification de .github/workflows avant la fin."
+            exit 1
+          fi
           gh release create "$TAG" installateurs/* \
             --target "$GITHUB_SHA" \
             --title "$TITRE" \

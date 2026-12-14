@@ -48,7 +48,7 @@ jobs:
     outputs:
       systemes: ${{ steps.choix.outputs.systemes }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop-rust/pelage/src-tauri
 
@@ -85,13 +85,13 @@ jobs:
         shell: bash
         working-directory: desktop-rust
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop-rust
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: desktop-rust/package-lock.json
 
@@ -147,14 +147,14 @@ jobs:
           APPLICATION: Pelage
         run: bash scripts/essai-appimage-linux.sh ../pelage-installateurs/pelage-linux-x86_64.AppImage ../pelage-essai
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && matrix.systeme == 'linux'
         with:
           name: essai-ubuntu-22.04
           path: pelage-essai/
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: pelage-${{ matrix.systeme }}
           path: pelage-installateurs/*
@@ -194,11 +194,11 @@ jobs:
             paquets: dnf
             gles: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop-rust/scripts
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: pelage-linux
           path: essai
@@ -238,7 +238,7 @@ jobs:
             bash -c "$installer >/dev/null && bash /essai/essai-appimage-linux.sh /essai/pelage-linux-x86_64.AppImage /essai/resultats '${{ matrix.nom }}'"
           cat essai/resume.md >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: essai-${{ strategy.job-index }}
@@ -253,11 +253,11 @@ jobs:
     if: ${{ !cancelled() && needs.essayer.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: desktop-rust/pelage/src-tauri
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: pelage-*
           path: telechargements
@@ -290,6 +290,14 @@ jobs:
           }
 
           if ! gh release view "$TAG" >/dev/null 2>&1; then
+            # Le jeton de l'exécution ne peut pas poser l'étiquette de la release sur un commit dont les workflows diffèrent
+            # de ceux de main (GitHub y voit une modification de workflow, refusée : « 403 Resource not accessible by
+            # integration »). Cela arrive quand des workflows changent sur main pendant la construction.
+            workflows() { gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows?ref=$1" --jq '.[] | .name + " " + .sha' | sort; }
+            if [ "$(workflows "$GITHUB_SHA")" != "$(workflows main)" ]; then
+              echo "::error title=Workflows modifiés sur main pendant la construction::La release ne peut pas être créée sur ${GITHUB_SHA::8}. Relancer « Run workflow » depuis main (pas « Re-run », qui reprend le même commit), sans envoyer de modification de .github/workflows avant la fin."
+              exit 1
+            fi
             sha256sum * > SHA256SUMS.txt
             notes * > ../notes.md
             gh release create "$TAG" * --target "$GITHUB_SHA" --title "Pelage $VERSION" --notes-file ../notes.md --latest=false
