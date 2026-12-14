@@ -54,6 +54,7 @@ const FIRST_STEPS_SHEETS = [
 /** Fiche de révision par thème (« 2.3 [Conditions] - … ») : cinq exercices par thème, un post-it de cours chacun. */
 const THEME_SHEETS: Record<string, string[]> = {
   "2/python_exercices_revision_bases.md": ["Variables", "Conditions", "Boucles", "Fonctions"],
+  "2/python_exercices_revision_listes.md": ["Indices", "Parcours", "Construire", "Fonctions"],
 };
 
 type Section = {
