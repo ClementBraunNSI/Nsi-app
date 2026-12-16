@@ -202,3 +202,11 @@ Exemple : si 100 millions de photos (10⁸) sont publiées en un jour, chacune o
   answer={1}
   explanation="1 Po = 1 000 To, donc 2 000 To = 2 Po."
 />
+
+## <Icone nom="arrow-right" /> Pour s'entraîner
+
+- [TP : le voyage d'une photo](/cours/iai/c3_tp_voyage_photo) : jeu de rôle des routeurs, DNS et routage dans les simulateurs, schéma du parcours.
+- [TP : copies, suppression et droit applicable](/cours/iai/c3_tp_copies_et_droit) : ce qui reste après une suppression, et à quel droit obéissent les données.
+- [TP : estimer les volumes de données](/cours/iai/c3_tp_ordres_de_grandeur) : photos d'un réseau social et données d'un modèle de langue, en ordre de grandeur.
+- [Fiche d'exercices : le voyage d'une donnée](/cours/iai/c3_exercices)
+- [Projet : la Chasse aux Ren'Arts](/cours/iai/c3_projet_chasse_aux_renarts) : le site web de la SNT, avec quatre consignes liées au chapitre.

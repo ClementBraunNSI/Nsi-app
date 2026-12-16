@@ -43,28 +43,10 @@ Les cartes sont données dans le désordre.
 
 ## Consignes
 
-<Etapes>
-<Etape titre="Remettre les étapes dans l'ordre">
-
-Ranger les cartes de la mine à la fin de vie. Deux cartes décrivent la même étape vue de deux façons : les repérer.
-
-</Etape>
-<Etape titre="Tracer le voyage sur la carte">
-
-Placer chaque étape sur la carte du monde et relier les étapes par des flèches. Écrire le mode de transport sur chaque flèche.
-
-</Etape>
-<Etape titre="Colorier les indicateurs">
-
-Pour chaque étape, dessiner une pastille de couleur par indicateur fortement concerné : énergie, eau, ressources minérales, empreinte carbone.
-
-</Etape>
-<Etape titre="Repérer l'étape qui pèse le plus">
-
-D'après le cours, entourer l'étape qui représente la plus grande part de l'empreinte carbone d'un téléphone utilisé en France.
-
-</Etape>
-</Etapes>
+1. **Remettre les étapes dans l'ordre.** Ranger les cartes de la mine à la fin de vie. Deux cartes décrivent la même étape vue de deux façons : les repérer.
+2. **Tracer le voyage sur la carte.** Placer chaque étape sur la carte du monde et relier les étapes par des flèches. Écrire le mode de transport sur chaque flèche.
+3. **Colorier les indicateurs.** Pour chaque étape, dessiner une pastille de couleur par indicateur fortement concerné : énergie, eau, ressources minérales, empreinte carbone.
+4. **Repérer l'étape qui pèse le plus.** D'après le cours, entourer l'étape qui représente la plus grande part de l'empreinte carbone d'un téléphone utilisé en France.
 
 <Correction>
 

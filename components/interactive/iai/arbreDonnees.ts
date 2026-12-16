@@ -163,7 +163,7 @@ const TEST_ANIMAUX: JeuTest = {
     ani('Renard B', 7, true, false, REN),
     ani('Renard C', 5, true, false, REN),
     ani('Renard D (sous la pluie)', 8, false, false, REN),
-    ani('Shiba', 10, true, true, CHI),
+    ani('Husky', 23, true, true, CHI),
     ani('Caniche', 5, false, true, CHI),
   ],
 };

@@ -221,3 +221,10 @@ Chaque étape repose sur des **choix**, faits par des personnes.
 - Dans l'**apprentissage supervisé**, les paramètres sont réglés sur des exemples étiquetés, puis **ne changent plus**.
 - On mesure un modèle sur les données de test : **taux de réussite** et **tableau croisé des erreurs** (faux positifs, faux négatifs). Toutes les erreurs ne se valent pas.
 - Des données peu **représentatives** ou trop anciennes (**date de coupure**) produisent des **biais** : le système se trompe davantage pour certaines situations ou certaines personnes.
+
+## Pour s'entraîner
+
+- [TP : Règle écrite ou arbre appris](c7_tp_regle_ou_arbre.md)
+- [TP : Le neurone artificiel](c7_tp_neurone.md)
+- [TP : Tester et juger un classifieur](c7_tp_tester_et_juger.md)
+- [Fiche d'exercices : entraîner une IA](c7_exercices.md)

@@ -234,3 +234,10 @@ Rendre un texte généré comme s'il avait été écrit sans aide revient à tro
 - La **fiabilité** se mesure sur le système, la **crédibilité** est un jugement de l'utilisateur.
 - Un **hypertrucage** imite une personne réelle ; le **règlement européen sur l'IA** encadre ces systèmes.
 - Ne mettre dans une demande que les informations nécessaires, préférer les usages qui soutiennent la réflexion, et rédiger une **déclaration d'usage de l'IA**.
+
+## Pour pratiquer
+
+- [TP : La machine à fables](/cours/iai/c8_tp_machine_a_fables) : construire un modèle bigramme sur papier, puis avec le widget, et comparer des corpus.
+- [TP : Qui façonne la réponse ?](/cours/iai/c8_tp_qui_faconne_la_reponse) : jouer un agent à consigne secrète, comparer une même demande avec deux instructions cachées.
+- [TP : Utiliser une IA de façon responsable](/cours/iai/c8_tp_ia_responsable) : retirer les informations personnelles, trier le vrai du généré, débattre, rédiger une déclaration d'usage.
+- [Fiche d'exercices : la machine à fables](/cours/iai/c8_exercices) : tableaux de bigrammes, probabilités du mot suivant et programmes Python à compléter.

@@ -4,13 +4,19 @@
     {
       "name": "nsi-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
     },
     {
       "name": "nsi-dev-demo",
       "runtimeExecutable": "cmd",
-      "runtimeArgs": ["/c", "set NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321&& set NEXT_PUBLIC_SUPABASE_ANON_KEY=demo-local-key&& npm run dev -- -p 3001"],
+      "runtimeArgs": [
+        "/c",
+        "set NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321&& set NEXT_PUBLIC_SUPABASE_ANON_KEY=demo-local-key&& npm run dev -- -p 3001"
+      ],
       "port": 3001
     },
     {
@@ -21,25 +27,50 @@
     {
       "name": "maquettes",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4173",
+        "--bind",
+        "127.0.0.1"
+      ],
       "port": 4173
     },
     {
       "name": "lanceur-interface",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "desktop-rust", "run", "ui:dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "desktop-rust",
+        "run",
+        "ui:dev"
+      ],
       "port": 1420
     },
     {
       "name": "plume-interface",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "desktop-rust", "run", "plume:ui:dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "desktop-rust",
+        "run",
+        "plume:ui:dev"
+      ],
       "port": 1421
     },
     {
       "name": "nsi-dev-en-cours",
       "url": "http://localhost:3000",
       "port": 3000
+    },
+    {
+      "name": "nsi-dev-apercu",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set SUPABASE_SERVICE_ROLE_KEY=cle-locale-de-test&& npm run dev -- -p 3002"
+      ],
+      "port": 3002
     }
   ]
 }

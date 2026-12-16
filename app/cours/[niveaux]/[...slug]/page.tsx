@@ -345,6 +345,12 @@ export default async function CoursePage({
   const level = getNsiLevel(folder);
   const levelFox = levelFoxFromNiveau(folder);
 
+  // Le parcours IA et informatique passe des props en expressions (options={[…]}, a={3}, initialCode={`…`}) :
+  // next-mdx-remote les retire par défaut. Ses fichiers sont écrits dans le dépôt ; eval, Function et les
+  // autres expressions dangereuses restent bloqués (blockDangerousJS, actif par défaut). Les autres niveaux
+  // gardent le blocage complet, leurs fiches n'ayant jamais été écrites pour l'évaluation des accolades.
+  const blockJS = folder !== 'iai';
+
   const mdxComponents = Object.fromEntries(
     Object.entries(baseMdxComponents).map(([name, Component]) => {
       const meta = folder === '1' ? SNT_WIDGET_META[name] : undefined;
@@ -436,7 +442,7 @@ export default async function CoursePage({
                   <MDXRemote
                     source={contentWithAdmonitions}
                     components={mdxComponents}
-                    options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex] } }}
+                    options={{ blockJS, mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex] } }}
                   />
                 </article>
               </ProjectionShell>
@@ -446,6 +452,7 @@ export default async function CoursePage({
                 source={contentWithAdmonitions}
                 components={mdxComponents}
                 options={{
+                  blockJS,
                   mdxOptions: {
                     remarkPlugins: [remarkGfm, remarkMath],
                     rehypePlugins: [rehypeKatex],

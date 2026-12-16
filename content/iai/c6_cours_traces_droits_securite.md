@@ -178,3 +178,10 @@ Face à un message douteux, quelques réflexes suffisent : ne pas cliquer, ouvri
 - Une **donnée personnelle** se rapporte à une personne identifiée ou identifiable, même sans son nom. Le **RGPD** donne des droits d'**accès**, de **rectification**, d'**opposition** et d'**effacement**, qui s'exercent par les réglages de l'application ou par une demande écrite au **responsable de traitement**, tenu de répondre sous un mois.
 - À chaque menace sa parade : **sauvegarde** contre la perte, **chiffrement des données stockées** contre le vol d'un appareil, **double authentification** contre la prise de contrôle d'un compte, **chiffrement des flux** contre l'interception.
 - L'**hameçonnage** exploite une erreur humaine. Expéditeur, lien, urgence, demande inhabituelle : les indices se relèvent avant de cliquer.
+
+## Pour s'entraîner
+
+- [TP : l'enquête sur Renardgram](/cours/iai/c6_tp_enquete_renardgram) : classer les traces d'un export de compte et rédiger une demande d'effacement.
+- [TP : trente positions pour retrouver Nina](/cours/iai/c6_tp_positions) : déduire un domicile et des habitudes à partir de positions horodatées.
+- [TP : menaces, parades et hameçonnage](/cours/iai/c6_tp_menaces_hameconnage) : choisir la bonne protection et déjouer des faux messages.
+- [Fiche d'exercices : traces, droits et sécurité](/cours/iai/c6_exercices)
