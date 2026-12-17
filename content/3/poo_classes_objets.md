@@ -84,7 +84,7 @@ class CompteBancaire:
   <ExerciseSection id="poo-ex-1" label="Création de Classe" type="python">
     <Enonce>
     ### La Classe `Chien` <Icone nom="dog" />
-    1.  Créer une classe `Chien` avec les attributs `nom` et `race`.
+    1.  Créer une classe `Chien` dont le constructeur `__init__(self, nom, race)` range ses paramètres dans les attributs `nom` et `race`.
     2.  Ajouter une méthode `aboyer()` qui affiche "Wouaf ! Je suis [nom] !".
     3.  Créer un chien nommé "Rex", de race "Berger Allemand", et le faire aboyer.
 
@@ -124,7 +124,7 @@ class CompteBancaire:
     <Enonce>
     ### Personnage de Jeu <Icone nom="swords" />
     Créer une classe `Personnage` :
-    1.  Attributs : `pseudo`, `pv` (points de vie, defaut 100), `force`.
+    1.  Constructeur : `__init__(self, pseudo, force, pv=100)`, qui crée les attributs `pseudo`, `force` et `pv` (points de vie, 100 par défaut).
     2.  Méthode `attaquer(self, cible)` : Enlève `self.force` aux PV de la `cible`.
     3.  Méthode `est_vivant(self)` : Renvoie `True` si PV > 0, sinon `False`.
 

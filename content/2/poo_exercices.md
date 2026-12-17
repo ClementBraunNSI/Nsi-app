@@ -24,7 +24,7 @@ Les noms de variables et de fonctions demandés servent aux tests du bouton **V�
 <Enonce>
 ### Une première classe
 
-Écrire une classe `Renard` dont le constructeur reçoit un `nom` et un `age` et les range dans deux attributs du même nom.
+Écrire une classe `Renard` dont le constructeur `__init__(self, nom, age)` reçoit un `nom` et un `age` et les range dans deux attributs du même nom.
 
 Exemple : `r = Renard("Roux", 4)` donne `r.nom == "Roux"` et `r.age == 4`.
 
@@ -91,7 +91,7 @@ assert g.nom == "Goupil" and r.nom == "Roux", "Chaque objet a ses propres attrib
 <Enonce>
 ### Une méthode
 
-Reprendre la classe `Renard` et lui ajouter une méthode `fiche()` qui renvoie le texte `"Roux, 4 ans"` pour le renard de l'exemple, et une méthode `anniversaire()` qui augmente son âge de 1.
+Reprendre la classe `Renard` (constructeur `__init__(self, nom, age)`) et lui ajouter une méthode `fiche()` qui renvoie le texte `"Roux, 4 ans"` pour le renard de l'exemple, et une méthode `anniversaire()` qui augmente son âge de 1.
 
 <PostIt>
 
@@ -160,7 +160,7 @@ assert r.age == 6 and r.fiche() == "Roux, 6 ans", "Deux anniversaires : 6 ans."
 ### Compteur
 
 Écrire une classe `Compteur` :
-- à la création, son attribut `valeur` vaut 0 ;
+- le constructeur `__init__(self)` n'a pas d'autre paramètre : à la création, l'attribut `valeur` vaut 0 ;
 - `incrementer()` ajoute 1 ;
 - `reinitialiser()` remet à 0.
 
@@ -233,7 +233,7 @@ assert c.valeur == 0, "Remise à zéro."
 <Enonce>
 ### Rectangle
 
-Écrire une classe `Rectangle` construite avec une `largeur` et une `hauteur`, qui a deux méthodes : `aire()` et `perimetre()`.
+Écrire une classe `Rectangle` dont le constructeur `__init__(self, largeur, hauteur)` range ses paramètres dans des attributs du même nom, et qui a deux méthodes : `aire()` et `perimetre()`.
 
 <PostIt>
 
@@ -300,7 +300,7 @@ assert c.aire() == 6.25 and c.perimetre() == 10, "Carré de côté 2,5."
 <Enonce>
 ### Distance entre deux points
 
-Écrire une classe `Point` construite avec `x` et `y`, et une méthode `distance(autre)` qui renvoie la distance à un autre `Point`.
+Écrire une classe `Point` dont le constructeur `__init__(self, x, y)` range les coordonnées dans les attributs `x` et `y`, et qui a une méthode `distance(autre)` qui renvoie la distance à un autre `Point`.
 
 <PostIt>
 
@@ -364,7 +364,7 @@ assert a.distance(a) == 0, "Un point et lui-même."
 <Enonce>
 ### Compte bancaire
 
-Écrire une classe `Compte` construite avec le nom du `titulaire`. Son `solde` part de 0.
+Écrire une classe `Compte` dont le constructeur `__init__(self, titulaire)` reçoit le nom du titulaire, rangé dans l'attribut `titulaire`. Son attribut `solde` part de 0.
 - `deposer(montant)` ajoute le montant ;
 - `retirer(montant)` retire le montant et renvoie `True` si le solde suffit. Sinon, elle ne change rien et renvoie `False`.
 
@@ -441,7 +441,7 @@ assert c.retirer(70) is True and c.solde == 0, "Retrait de tout le solde."
 ### Station météo
 
 Écrire une classe `Station` qui enregistre des températures :
-- à la création, son attribut `mesures` est une liste vide ;
+- le constructeur `__init__(self)` n'a pas d'autre paramètre : à la création, l'attribut `mesures` est une liste vide ;
 - `ajouter(t)` enregistre une mesure ;
 - `moyenne()` renvoie la moyenne arrondie au dixième, ou `None` sans mesure ;
 - `ecart()` renvoie l'écart entre la plus haute et la plus basse mesure (0 sans mesure).
@@ -521,7 +521,7 @@ assert autre.mesures == [], "Une autre station a sa propre liste, vide."
 <Enonce>
 ### Horloge
 
-Écrire une classe `Horloge` construite avec `h` et `m` (heures et minutes), qui a :
+Écrire une classe `Horloge` dont le constructeur `__init__(self, h, m)` range les heures et les minutes dans les attributs `h` et `m`, et qui a :
 - une méthode `avancer(minutes)` qui avance l'heure, en revenant à 0 h après 23 h 59 ;
 - une méthode spéciale `__str__` qui renvoie l'heure sous la forme `"07:05"`. Ainsi, `str(horloge)` et `print(horloge)` affichent l'heure.
 
@@ -597,7 +597,7 @@ assert str(h) == "00:10", "Passage de minuit."
 <Enonce>
 ### Fraction
 
-Écrire une classe `Fraction` construite avec un numérateur `num` et un dénominateur `den` (non nul), qui :
+Écrire une classe `Fraction` dont le constructeur `__init__(self, num, den)` reçoit un numérateur `num` et un dénominateur `den` (non nul), rangés dans les attributs `num` et `den`, et qui :
 - est **toujours simplifiée** dès sa création, avec un dénominateur positif (`Fraction(6, -8)` a pour attributs `num = -3` et `den = 4`) ;
 - a une méthode `plus(autre)` qui renvoie une **nouvelle** `Fraction`, somme des deux ;
 - a une méthode `__str__` qui renvoie `"-3/4"`, ou seulement `"2"` si le dénominateur vaut 1.
@@ -680,7 +680,7 @@ assert (a.num, a.den) == (1, 2), "plus ne modifie pas la fraction de départ."
 <Enonce>
 ### Panier d'achats
 
-Écrire une classe `Panier` dont l'attribut `articles` est un dictionnaire qui associe à chaque nom d'article le tuple `(prix, quantite)`.
+Écrire une classe `Panier` dont le constructeur `__init__(self)` n'a pas d'autre paramètre. Son attribut `articles`, vide au départ, est un dictionnaire qui associe à chaque nom d'article le tuple `(prix, quantite)`.
 - `ajouter(nom, prix, quantite)` ajoute l'article, ou augmente sa quantité s'il est déjà là ;
 - `retirer(nom)` enlève complètement l'article (sans erreur s'il est absent) ;
 - `total()` renvoie le prix total, arrondi au centime ;
@@ -760,7 +760,7 @@ assert p.total() == 3.5 and p.nb_objets() == 10, "Le pain est retiré ; le lait 
 
 Une **pile** range des éléments les uns sur les autres : on ne peut ajouter ou retirer qu'au sommet (comme une pile d'assiettes).
 
-Écrire une classe `Pile` avec les méthodes `empiler(x)`, `depiler()` (retire et renvoie le sommet, ou `None` si la pile est vide), `sommet()` (renvoie le sommet sans le retirer, ou `None`), `est_vide()` et `taille()`.
+Écrire une classe `Pile` dont le constructeur `__init__(self)` n'a pas d'autre paramètre (la pile est vide au départ), avec les méthodes `empiler(x)`, `depiler()` (retire et renvoie le sommet, ou `None` si la pile est vide), `sommet()` (renvoie le sommet sans le retirer, ou `None`), `est_vide()` et `taille()`.
 
 <Indices>
 <Indice>
@@ -836,7 +836,7 @@ assert p.est_vide() is False, "Il reste un élément."
 <Enonce>
 ### Vecteur
 
-Écrire une classe `Vecteur` construite avec `x` et `y`, avec les méthodes :
+Écrire une classe `Vecteur` dont le constructeur `__init__(self, x, y)` range les coordonnées dans les attributs `x` et `y`, avec les méthodes :
 - `somme(autre)` : renvoie un **nouveau** vecteur, somme des deux ;
 - `fois(k)` : renvoie un nouveau vecteur multiplié par le nombre `k` ;
 - `scalaire(autre)` : renvoie le produit scalaire `x × x' + y × y'` ;
@@ -909,8 +909,8 @@ assert u.scalaire(v) == 1 and Vecteur(3, 4).norme() == 5, "Produit scalaire et n
 ### Médiathèque
 
 Une médiathèque contient des livres. Écrire :
-- une classe `Livre` construite avec un `titre` et un `auteur`, avec un attribut `emprunte` qui vaut `False` au départ ;
-- une classe `Mediatheque` dont l'attribut `livres` est une liste de `Livre`, avec les méthodes `ajouter(livre)`, `emprunter(titre)` (renvoie `True` si le livre existe et était disponible, et le marque emprunté), `rendre(titre)` et `disponibles()` (liste triée des titres disponibles).
+- une classe `Livre` dont le constructeur `__init__(self, titre, auteur)` range ses paramètres dans des attributs du même nom, avec un attribut `emprunte` qui vaut `False` au départ ;
+- une classe `Mediatheque` dont le constructeur `__init__(self)` n'a pas d'autre paramètre, avec un attribut `livres` (une liste de `Livre`, vide au départ) et les méthodes `ajouter(livre)`, `emprunter(titre)` (renvoie `True` si le livre existe et était disponible, et le marque emprunté), `rendre(titre)` et `disponibles()` (liste triée des titres disponibles).
 
 <Indices>
 <Indice>
@@ -1004,7 +1004,7 @@ assert "Dune" in m.disponibles() and m.livres[0].emprunte is False, "Dune est re
 ### Morpion
 
 Écrire une classe `Morpion` :
-- à la création, `grille` est une liste de 3 listes de 3 cases `" "`, et `joueur` vaut `"X"` ;
+- le constructeur `__init__(self)` n'a pas d'autre paramètre : à la création, `grille` est une liste de 3 listes de 3 cases `" "`, et `joueur` vaut `"X"` ;
 - `jouer(l, c)` place le symbole du joueur courant si la case est libre, passe la main à l'autre joueur et renvoie `True`. Sinon, elle renvoie `False` sans rien changer ;
 - `gagnant()` renvoie `"X"`, `"O"` ou `None`.
 
@@ -1082,7 +1082,7 @@ assert Morpion().gagnant() is None, "Grille vide : aucun gagnant."
 <Enonce>
 ### Premier héritage
 
-Écrire une classe `Animal` construite avec un `nom`, avec une méthode `cri()` qui renvoie `"..."` et une méthode `presenter()` qui renvoie par exemple `"Rex dit Wouf"` (le nom, « dit », puis le cri).
+Écrire une classe `Animal` dont le constructeur `__init__(self, nom)` range le nom dans l'attribut `nom`, avec une méthode `cri()` qui renvoie `"..."` et une méthode `presenter()` qui renvoie par exemple `"Rex dit Wouf"` (le nom, « dit », puis le cri).
 
 Écrire ensuite deux classes **filles** `Chien` et `Chat`, qui héritent d'`Animal` et redéfinissent seulement `cri()` : `"Wouf"` et `"Miaou"`.
 
@@ -1155,7 +1155,7 @@ assert "presenter" not in Chien.__dict__ and "__init__" not in Chat.__dict__, "L
 <Enonce>
 ### Comparer des dates
 
-Écrire une classe `Date` construite avec `jour`, `mois` et `annee`, avec :
+Écrire une classe `Date` dont le constructeur `__init__(self, jour, mois, annee)` range ses paramètres dans des attributs du même nom, avec :
 - `avant(autre)` : `True` si la date est strictement antérieure à `autre` ;
 - `jours_depuis_debut()` : le numéro du jour dans l'année (1 pour le 1er janvier), en tenant compte des années bissextiles ;
 - `__str__` : `"05/03/2026"`.
@@ -1231,7 +1231,7 @@ assert Date(5, 3, 2024).jours_depuis_debut() == 65 and Date(31, 12, 2024).jours_
 
 Un polynôme est représenté par la liste de ses coefficients, du degré 0 au plus haut : `[1, 0, 3]` représente `1 + 3x²`.
 
-Écrire une classe `Polynome` construite avec cette liste, avec :
+Écrire une classe `Polynome` dont le constructeur `__init__(self, coefs)` reçoit cette liste, rangée dans l'attribut `coefs`, avec :
 - `valeur(x)` : la valeur du polynôme en `x` ;
 - `plus(autre)` : un nouveau polynôme, somme des deux (les listes peuvent avoir des longueurs différentes) ;
 - `derivee()` : un nouveau polynôme, la dérivée (`[1, 0, 3]` donne `[0, 6]`) ;
@@ -1332,8 +1332,8 @@ assert str(p) == "3x^2 + 1" and str(Polynome([0, 2, 0, 5])) == "5x^3 + 2x" and s
 Une **liste chaînée** est une suite de maillons : chaque maillon contient une valeur et une référence vers le maillon suivant (`None` pour le dernier).
 
 Écrire :
-- une classe `Maillon` construite avec `valeur` et `suivant` ;
-- une classe `ListeChainee` dont l'attribut `tete` (premier maillon) vaut `None` au départ, avec les méthodes `ajouter_debut(x)`, `taille()`, `contient(x)`, `vers_liste()` (une liste Python des valeurs, dans l'ordre) et `ajouter_fin(x)`.
+- une classe `Maillon` dont le constructeur `__init__(self, valeur, suivant)` range ses paramètres dans des attributs du même nom ;
+- une classe `ListeChainee` dont le constructeur `__init__(self)` n'a pas d'autre paramètre et dont l'attribut `tete` (premier maillon) vaut `None` au départ, avec les méthodes `ajouter_debut(x)`, `taille()`, `contient(x)`, `vers_liste()` (une liste Python des valeurs, dans l'ordre) et `ajouter_fin(x)`.
 
 Contrainte : sans liste Python pour stocker les éléments.
 
@@ -1446,7 +1446,7 @@ assert isinstance(l.tete, Maillon) and l.tete.valeur == 1 and l.tete.suivant.val
 
 Dans un jeu, le sac d'un aventurier a un **poids maximal**. Un objet est décrit par un nom et un poids. Plusieurs objets de même nom s'empilent.
 
-Écrire une classe `Sac` construite avec `poids_max`, avec :
+Écrire une classe `Sac` dont le constructeur `__init__(self, poids_max)` reçoit le poids maximal, avec :
 - `ajouter(nom, poids_unitaire, quantite)` : ajoute les objets si le poids total le permet et renvoie `True`, sinon ne change rien et renvoie `False` ;
 - `retirer(nom, quantite)` : retire au plus la quantité possédée et renvoie le nombre réellement retiré. Un objet dont la quantité tombe à 0 disparaît du sac ;
 - `poids()` : le poids total ;
@@ -1535,7 +1535,7 @@ assert s.retirer("arc", 1) == 0, "Objet absent : 0."
 
 Un ascenseur dessert les étages 0 à `n`. Il répond aux appels **dans l'ordre où ils arrivent**, un étage à la fois.
 
-Écrire une classe `Ascenseur` construite avec `n` (l'étage courant vaut 0), avec :
+Écrire une classe `Ascenseur` dont le constructeur `__init__(self, n)` reçoit le dernier étage `n` et crée les attributs `etage` (l'étage courant, 0 au départ) et `appels` (la liste des appels en attente, vide au départ), avec :
 - `appeler(etage)` : ajoute un appel (ignoré s'il est hors limites ou identique au dernier appel en attente) ;
 - `etape()` : déplace l'ascenseur d'**un** étage vers le premier appel en attente. Arrivé à cet étage, l'appel est retiré. Sans appel, rien ne se passe ;
 - `trajet()` : effectue des étapes jusqu'à ce qu'il n'y ait plus d'appel et renvoie la liste des étages traversés, étage de départ compris.
@@ -1641,9 +1641,9 @@ assert b.etage == 0, "Sans appel, rien ne se passe."
 
 **Les données** : le parking accueille des voitures et des motos. Ses capacités sont données par un dictionnaire, par exemple `{"voiture": 3, "moto": 2}`. Chaque passage est représenté par un ticket.
 
-**Les classes et leurs méthodes**
+**Les classes et leurs méthodes**. Chaque constructeur reçoit les paramètres écrits entre parenthèses, dans cet ordre (`Ticket(immat, categorie, entree)` s'écrit `def __init__(self, immat, categorie, entree):`), et les range dans des attributs du même nom.
 - `Ticket(immat, categorie, entree)` : la trace d'un passage. Elle garde l'immatriculation, la catégorie (`"voiture"` ou `"moto"`) et l'heure d'entrée. Ses attributs `sortie` et `prix` valent `None` tant que le véhicule n'est pas sorti.
-- `Parking(capacites)` : le logiciel lui-même, qui garde la liste de tous ses tickets. Ses méthodes :
+- `Parking(capacites)` : le logiciel lui-même, qui garde la liste de tous ses tickets dans l'attribut `tickets` (vide au départ). Ses méthodes :
   - `libres(categorie)` : affiché sur le panneau à l'entrée. Renvoie le nombre de places libres de la catégorie.
   - `entrer(immat, categorie, heure)` : appelée par la barrière d'entrée. Crée un ticket et renvoie `True`, ou renvoie `False` (la barrière reste fermée) si la catégorie est inconnue, s'il n'y a plus de place, ou si le véhicule est déjà dans le parking.
   - `tarif(categorie, duree)` : la grille de prix. Les 30 premières minutes sont gratuites. Ensuite, chaque heure **commencée** coûte 2 € (1 € pour une moto), avec un maximum de 15 € (8 € pour une moto). Renvoie le prix d'une durée.
@@ -1782,9 +1782,9 @@ assert p.plus_longue_visite() == ("MO-1", 360) and Parking({"voiture": 1}).plus_
 
 **Règles du jeu** : chaque joueur retourne la première carte de son tas. La plus forte remporte les deux cartes, qui passent **sous** le tas du gagnant (d'abord la carte du joueur 1, puis celle du joueur 2). En cas d'égalité, c'est la bataille : chacun pose une carte face cachée puis une nouvelle carte face visible, et la plus forte des nouvelles cartes remporte **toutes** les cartes posées (celles du joueur 1, dans l'ordre où il les a posées, puis celles du joueur 2). S'il y a de nouveau égalité, la bataille continue de la même façon. Un joueur qui n'a plus assez de cartes pour jouer perd la partie.
 
-**Les classes et leurs rôles**
+**Les classes et leurs rôles**. Chaque constructeur reçoit les paramètres écrits entre parenthèses, dans cet ordre (`Carte(valeur, couleur)` s'écrit `def __init__(self, valeur, couleur):`), et les range dans des attributs du même nom.
 - `Carte(valeur, couleur)` : une carte, de valeur 2 à 14 (valet 11, dame 12, roi 13, as 14). Sa méthode `__str__` donne le nom affiché, comme `"dame de pique"` ou `"7 de coeur"`.
-- `Paquet()` : le paquet neuf, avec les 52 cartes dans l'ordre (couleurs `pique`, `coeur`, `carreau`, `trefle`, valeurs croissantes). `melanger(graine)` le mélange de façon reproductible (`random.Random(graine).shuffle`). `distribuer()` partage le paquet et renvoie deux listes : les cartes d'indice pair et celles d'indice impair.
+- `Paquet()` : le paquet neuf, créé sans paramètre. Son attribut `cartes` est la liste des 52 cartes dans l'ordre (couleurs `pique`, `coeur`, `carreau`, `trefle`, valeurs croissantes). `melanger(graine)` le mélange de façon reproductible (`random.Random(graine).shuffle`). `distribuer()` partage le paquet et renvoie deux listes : les cartes d'indice pair et celles d'indice impair.
 - `Joueur(nom, cartes)` : un joueur et son tas. `nb_cartes()` renvoie la taille du tas, `poser()` retire et renvoie la première carte, `ramasser(cartes)` ajoute les cartes gagnées sous le tas, dans l'ordre.
 - `Bataille(j1, j2)` : la partie entre deux joueurs.
   - `tour()` : joue un tour complet, bataille comprise. Renvoie le nom du gagnant du tour. Si un joueur ne peut plus jouer pendant une bataille, toutes les cartes posées vont à son adversaire et la méthode renvoie le nom de ce dernier.

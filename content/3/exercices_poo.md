@@ -22,7 +22,7 @@ Les noms de variables et de fonctions demandés servent aux tests du bouton **V�
 <Enonce>
 ### Température protégée
 
-Écrire une classe `Temperature` construite avec une valeur en degrés Celsius, rangée dans un attribut **protégé** `_celsius` (par convention, le `_` signale qu'il ne faut pas y toucher de l'extérieur).
+Écrire une classe `Temperature` dont le constructeur `__init__(self, c)` reçoit une température `c` en degrés Celsius, rangée dans un attribut **protégé** `_celsius` (par convention, le `_` signale qu'il ne faut pas y toucher de l'extérieur).
 - `celsius()` renvoie la valeur ;
 - `fahrenheit()` renvoie la valeur en degrés Fahrenheit (`c × 9 / 5 + 32`) ;
 - `regler(c)` change la valeur, mais lève une `ValueError` si `c` est sous le zéro absolu (-273,15 °C). Le constructeur applique la même vérification.
@@ -110,7 +110,7 @@ except ValueError:
 <Enonce>
 ### Égalité et affichage
 
-Écrire une classe `Point` construite avec `x` et `y`, avec deux méthodes spéciales :
+Écrire une classe `Point` dont le constructeur `__init__(self, x, y)` range les coordonnées dans les attributs `x` et `y`, avec deux méthodes spéciales :
 - `__eq__(self, autre)` : deux points sont égaux (`==`) si leurs coordonnées sont égales ;
 - `__repr__(self)` : renvoie `"Point(1, 2)"`, le texte qu'affiche la console pour l'objet.
 
@@ -179,7 +179,7 @@ assert Point(3, 4) in [Point(0, 0), Point(3, 4)], "in utilise __eq__."
 
 Un **attribut de classe** est partagé par tous les objets de la classe.
 
-Écrire une classe `Eleve` construite avec un `nom`, qui a un attribut de classe `effectif` (0 au départ) augmenté de 1 à chaque création d'élève, et un attribut d'instance `numero` qui vaut l'effectif au moment de la création (le premier élève a le numéro 1).
+Écrire une classe `Eleve` dont le constructeur `__init__(self, nom)` range le nom dans l'attribut `nom`. La classe a un attribut de classe `effectif` (0 au départ) augmenté de 1 à chaque création d'élève, et chaque élève a un attribut d'instance `numero` qui vaut l'effectif au moment de sa création (le premier élève a le numéro 1).
 
 <PostIt>
 
@@ -246,7 +246,7 @@ assert "effectif" not in a.__dict__, "effectif reste un attribut de la classe."
 <Enonce>
 ### Additionner des durées
 
-Écrire une classe `Duree` construite avec un nombre de `minutes` et de `secondes`, toujours **normalisée** (les secondes restent entre 0 et 59 : `Duree(1, 75)` vaut 2 min 15 s), avec :
+Écrire une classe `Duree` dont le constructeur `__init__(self, minutes, secondes)` range la durée dans les attributs `minutes` et `secondes`, toujours **normalisée** (les secondes restent entre 0 et 59 : `Duree(1, 75)` vaut 2 min 15 s), avec :
 - `__add__(self, autre)` : `d1 + d2` renvoie une nouvelle `Duree` ;
 - `__str__` : `"2 min 15 s"`.
 
@@ -319,7 +319,7 @@ assert str(Duree(0, 0) + Duree(0, 0)) == "0 min 0 s", "Durées nulles."
 <Enonce>
 ### Propriétés
 
-Écrire une classe `Rectangle` construite avec `largeur` et `hauteur`, où :
+Écrire une classe `Rectangle` dont le constructeur est `__init__(self, largeur, hauteur)`, où :
 - `largeur` est une **propriété** : lire `r.largeur` renvoie la valeur, écrire `r.largeur = -2` lève une `ValueError` (une largeur négative est refusée) ;
 - `aire` est une propriété en **lecture seule**, calculée : `r.aire` (sans parenthèses) renvoie la surface.
 
@@ -415,7 +415,7 @@ except AttributeError:
 <Enonce>
 ### Trier des objets
 
-Écrire une classe `Joueur` construite avec `nom` et `score`, avec une méthode `__lt__(self, autre)` (l'opérateur `<`) telle que `sorted(joueurs)` range les joueurs par **score croissant**, et à score égal par ordre alphabétique des noms.
+Écrire une classe `Joueur` dont le constructeur `__init__(self, nom, score)` range ses paramètres dans les attributs `nom` et `score`, avec une méthode `__lt__(self, autre)` (l'opérateur `<`) telle que `sorted(joueurs)` range les joueurs par **score croissant**, et à score égal par ordre alphabétique des noms.
 
 Ajouter `__repr__` qui renvoie `"Léa (120)"`.
 
@@ -483,7 +483,7 @@ assert max(j).nom == "Léa", "max utilise aussi la comparaison."
 <Enonce>
 ### Longueur et appartenance
 
-Écrire une classe `Playlist` construite avec un `nom`, qui contient une liste de titres, avec :
+Écrire une classe `Playlist` qui contient une liste de titres, vide au départ. Son constructeur `__init__(self, nom)` reçoit le nom de la playlist. Elle a les méthodes :
 - `ajouter(titre)` ;
 - `__len__` : `len(p)` renvoie le nombre de titres ;
 - `__contains__` : `"Titre" in p` renvoie `True` si le titre y est ;
@@ -564,9 +564,9 @@ assert p[0] == "Lofi" and p[-1] == "Pluie" and list(p) == ["Lofi", "Jazz", "Plui
 <Enonce>
 ### Héritage et super()
 
-Écrire une classe `Vehicule` construite avec `marque` et `vitesse_max`, avec une méthode `description()` qui renvoie `"Renault, 180 km/h"`.
+Écrire une classe `Vehicule` dont le constructeur `__init__(self, marque, vitesse_max)` range ses paramètres dans des attributs du même nom, avec une méthode `description()` qui renvoie `"Renault, 180 km/h"`.
 
-Écrire une classe `Voiture` qui hérite de `Vehicule`, construite avec `marque`, `vitesse_max` et `places`. Son constructeur et sa méthode `description()` **réutilisent** ceux de `Vehicule` grâce à `super()` : la description d'une voiture est `"Renault, 180 km/h, 5 places"`.
+Écrire une classe `Voiture` qui hérite de `Vehicule`, dont le constructeur est `__init__(self, marque, vitesse_max, places)` (le nombre de places va dans l'attribut `places`). Son constructeur et sa méthode `description()` **réutilisent** ceux de `Vehicule` grâce à `super()` : la description d'une voiture est `"Renault, 180 km/h, 5 places"`.
 
 <PostIt>
 
@@ -644,7 +644,7 @@ assert "super()" in PROGRAMME, "Les méthodes de la classe mère sont réutilis�
 
 Une **file** sert les éléments dans leur ordre d'arrivée (premier entré, premier sorti). On peut la réaliser avec deux piles : une pile d'**entrée** où l'on empile les arrivées, et une pile de **sortie** d'où l'on dépile.
 
-Écrire une classe `File` avec `enfiler(x)`, `defiler()` (lève une `IndexError` si la file est vide), `est_vide()` et `__len__`, en n'utilisant que deux listes manipulées comme des piles (`append` et `pop()` sans argument).
+Écrire une classe `File`, dont le constructeur `__init__(self)` n'a pas d'autre paramètre (la file est vide au départ), avec `enfiler(x)`, `defiler()` (lève une `IndexError` si la file est vide), `est_vide()` et `__len__`, en n'utilisant que deux listes manipulées comme des piles (`append` et `pop()` sans argument).
 
 <Indices>
 <Indice>
@@ -729,7 +729,7 @@ assert "pop(0)" not in PROGRAMME and "insert" not in PROGRAMME, "Seulement des o
 
 Écrire une classe `Forme` dont la méthode `aire()` lève une `NotImplementedError` (elle doit être redéfinie), et une méthode `decrire()` qui renvoie par exemple `"Cercle d'aire 3.14"` (le nom de la classe et l'aire arrondie au centième).
 
-Écrire trois classes filles : `Cercle(rayon)`, `Carre(cote)` et `Triangle(base, hauteur)`, puis une fonction `aire_totale(formes)` qui additionne les aires d'une liste de formes, arrondie au centième.
+Écrire trois classes filles, avec leurs constructeurs : `Cercle` avec `__init__(self, rayon)`, `Carre` avec `__init__(self, cote)` et `Triangle` avec `__init__(self, base, hauteur)`, puis une fonction `aire_totale(formes)` qui additionne les aires d'une liste de formes, arrondie au centième.
 
 <Indices>
 <Indice>
@@ -823,11 +823,11 @@ assert all(isinstance(f, Forme) for f in [Cercle(1), Carre(1), Triangle(1, 1)]),
 <Enonce>
 ### Compte épargne
 
-Écrire une classe `Compte` dont le solde est **privé** (`__solde`, avec deux tirets bas) :
+Écrire une classe `Compte` dont le constructeur `__init__(self)` n'a pas d'autre paramètre (le solde part de 0) et dont le solde est **privé** (`__solde`, avec deux tirets bas) :
 - `solde()` le renvoie ;
 - `deposer(m)` et `retirer(m)` lèvent une `ValueError` si `m` n'est pas strictement positif, et `retirer` aussi si le solde est insuffisant.
 
-Écrire une classe `CompteEpargne(Compte)` construite avec un `taux` (par exemple `0.03`), avec une méthode `appliquer_interets()` qui dépose les intérêts du solde actuel (arrondis au centime).
+Écrire une classe `CompteEpargne(Compte)` dont le constructeur `__init__(self, taux)` reçoit un taux (par exemple `0.03`) et appelle celui de `Compte`, avec une méthode `appliquer_interets()` qui dépose les intérêts du solde actuel (arrondis au centime).
 
 <Indices>
 <Indice>
@@ -920,7 +920,7 @@ assert isinstance(e, Compte) and CompteEpargne(0.05).solde() == 0, "Un compte é
 <Enonce>
 ### Classe et élèves
 
-Écrire une classe `Eleve` (`nom`, et une liste `notes`) avec une méthode `moyenne()` (arrondie au centième, 0 sans note), puis une classe `Classe` qui **contient** des élèves :
+Écrire une classe `Eleve` dont le constructeur `__init__(self, nom, notes)` reçoit un nom et une liste de notes, rangés dans les attributs `nom` et `notes`, avec une méthode `moyenne()` (arrondie au centième, 0 sans note), puis une classe `Classe` qui **contient** des élèves, dont le constructeur `__init__(self)` n'a pas d'autre paramètre (la classe est vide au départ) :
 - `inscrire(eleve)` ;
 - `meilleur()` renvoie l'élève de meilleure moyenne (`None` si la classe est vide) ;
 - `__iter__` permet d'écrire `for e in classe:` ;
@@ -1008,7 +1008,7 @@ assert c.moyenne_generale() == 14.33, "Moyenne des moyennes : (15 + 11 + 17) / 3
 <Enonce>
 ### Fractions et opérateurs
 
-Écrire une classe `Fraction` (toujours simplifiée, dénominateur positif) qui se manipule avec les opérateurs de Python :
+Écrire une classe `Fraction` dont le constructeur `__init__(self, n, d)` reçoit le numérateur `n` et le dénominateur `d` (toujours simplifiée, dénominateur positif), et qui se manipule avec les opérateurs de Python :
 - `+`, `-` et `*` entre fractions (`__add__`, `__sub__`, `__mul__`) ;
 - `==` et `<` (`__eq__`, `__lt__`) ;
 - `float(f)` (`__float__`) ;
@@ -1104,7 +1104,7 @@ except ZeroDivisionError:
 
 Un arbre binaire est fait de nœuds. Chaque nœud a une `valeur`, un sous-arbre `gauche` et un sous-arbre `droit` (`None` si absent).
 
-Écrire une classe `Noeud` avec les méthodes **récursives** :
+Écrire une classe `Noeud` dont le constructeur est `__init__(self, valeur, gauche=None, droit=None)` : `Noeud(1)` est une feuille, `Noeud(3, Noeud(1), Noeud(4))` a deux enfants. Elle a les méthodes **récursives** :
 - `taille()` : le nombre de nœuds de l'arbre ;
 - `hauteur()` : le nombre de nœuds du plus long chemin de la racine à une feuille (1 pour une feuille) ;
 - `infixe()` : la liste des valeurs en parcours infixe (gauche, nœud, droit) ;
@@ -1193,7 +1193,9 @@ assert f.taille() == 1 and f.hauteur() == 1 and f.infixe() == ["x"] and f.feuill
 <Enonce>
 ### Pile chaînée
 
-Écrire une classe `Pile` réalisée avec des **maillons chaînés** (une classe `Maillon` avec `valeur` et `suivant`), sans liste Python :
+Écrire une classe `Pile` réalisée avec des **maillons chaînés**, sans liste Python :
+- une classe `Maillon` dont le constructeur `__init__(self, valeur, suivant=None)` range ses paramètres dans des attributs du même nom ;
+- le constructeur de `Pile`, `__init__(self)`, n'a pas d'autre paramètre : son attribut `sommet` (le maillon du sommet) vaut `None` au départ ;
 - `empiler(x)`, `depiler()` (lève une `IndexError` si la pile est vide), `est_vide()` ;
 - `__len__` en temps constant (un compteur mis à jour) ;
 - `__repr__` : `"Pile[3, 2, 1]"`, du sommet vers le fond.
@@ -1294,7 +1296,7 @@ assert "[]" not in PROGRAMME.split("def __repr__")[0], "Pas de liste Python pour
 <Enonce>
 ### Matrices
 
-Écrire une classe `Matrice` construite avec une liste de lignes, avec :
+Écrire une classe `Matrice` dont le constructeur `__init__(self, lignes)` reçoit une liste de lignes (par exemple `[[1, 2], [3, 4]]`), rangée dans l'attribut `lignes`, avec :
 - `__add__` et `__mul__` (produit matriciel) qui renvoient une nouvelle `Matrice` et lèvent une `ValueError` si les dimensions ne conviennent pas ;
 - `__eq__` ;
 - une **méthode de classe** `identite(n)` qui renvoie la matrice identité `n × n` : `Matrice.identite(3)`.
@@ -1378,7 +1380,7 @@ assert "classmethod" in PROGRAMME, "identite est une méthode de classe."
 <Enonce>
 ### Graphe et parcours
 
-Écrire une classe `Graphe` (non orienté) dont l'attribut `adj` est un dictionnaire qui associe à chaque sommet la liste de ses voisins, avec :
+Écrire une classe `Graphe` (non orienté) dont le constructeur `__init__(self)` n'a pas d'autre paramètre. Son attribut `adj`, vide au départ, est un dictionnaire qui associe à chaque sommet la liste de ses voisins, avec :
 - `ajouter_arete(a, b)` (crée les sommets si besoin, sans arête en double) ;
 - `voisins(s)` : la liste triée des voisins ;
 - `largeur(depart)` : la liste des sommets dans l'ordre d'un **parcours en largeur**, les voisins étant visités par ordre croissant ;
@@ -1490,7 +1492,7 @@ assert g.chemin("A", "G") is None and g.chemin("A", "Z") is None, "Pas de chemin
 
 Dans un **arbre binaire de recherche**, les valeurs du sous-arbre gauche d'un nœud sont plus petites que la sienne, celles du sous-arbre droit plus grandes.
 
-Écrire une classe `ABR` (avec une classe `Noeud` interne ou séparée) :
+Écrire une classe `Noeud` dont le constructeur `__init__(self, valeur)` crée les attributs `valeur`, `gauche` et `droit` (ces deux derniers à `None`), puis une classe `ABR` dont le constructeur `__init__(self)` n'a pas d'autre paramètre : son attribut `racine` vaut `None` au départ. `ABR` a les méthodes :
 - `inserer(x)` (une valeur déjà présente est ignorée) ;
 - `__contains__` : `x in arbre`, en descendant d'un seul côté à chaque nœud ;
 - `__len__` ;
@@ -1610,7 +1612,7 @@ assert b.en_liste() == sorted(valeurs) and all(x in b for x in valeurs[:200]), "
 
 Un objet est **itérable** (utilisable dans un `for`) si sa méthode `__iter__` renvoie un **itérateur** : un objet dont la méthode `__next__` donne l'élément suivant, puis lève `StopIteration` quand il n'y en a plus.
 
-Écrire une classe `Intervalle(debut, fin, pas)` qui se comporte comme `range` pour des **flottants** : `list(Intervalle(0, 1, 0.25))` vaut `[0, 0.25, 0.5, 0.75]` (la fin est exclue, le pas peut être négatif, un pas nul lève une `ValueError`). Elle doit pouvoir être parcourue **plusieurs fois**.
+Écrire une classe `Intervalle` dont le constructeur est `__init__(self, debut, fin, pas)`, qui se comporte comme `range` pour des **flottants** : `list(Intervalle(0, 1, 0.25))` vaut `[0, 0.25, 0.5, 0.75]` (la fin est exclue, le pas peut être négatif, un pas nul lève une `ValueError`). Elle doit pouvoir être parcourue **plusieurs fois**.
 
 Contrainte : sans liste ni `range` pour stocker les valeurs.
 
@@ -1712,7 +1714,7 @@ except ValueError:
 
 Une **file de priorité** sert toujours en premier le plus petit élément. On la réalise efficacement avec un **tas binaire** : une liste où l'élément d'indice `i` est plus petit que ses enfants d'indices `2i + 1` et `2i + 2`. Le minimum est donc toujours en tête.
 
-Écrire une classe `FilePriorite` avec `ajouter(x)`, `retirer_min()` (lève une `IndexError` si vide), `minimum()` et `__len__`.
+Écrire une classe `FilePriorite`, dont le constructeur `__init__(self)` n'a pas d'autre paramètre (la file est vide au départ), avec `ajouter(x)`, `retirer_min()` (lève une `IndexError` si vide), `minimum()` et `__len__`.
 
 Contrainte : sans `heapq`, `sort`, `sorted` ni `min`.
 
@@ -1826,11 +1828,11 @@ assert "heapq" not in PROGRAMME and not re.search(r"\b(sorted|min)\s*\(|\.sort\s
 
 **Les données** : une salle a un nom, une capacité et un **ensemble** d'équipements, par exemple `Salle("Info1", 18, {"projecteur", "ordinateurs"})`. Une réservation associe une salle, un créneau, un groupe (`"1NSI"`) et un effectif.
 
-**Les classes et leurs rôles**
+**Les classes et leurs rôles**. Chaque constructeur reçoit les paramètres écrits entre parenthèses, dans cet ordre (`Creneau(debut, fin)` s'écrit `def __init__(self, debut, fin):`), et les range dans des attributs du même nom.
 - `Creneau(debut, fin)` : une plage horaire. Le constructeur lève une `ValueError` si `fin <= debut`. `duree()` renvoie sa longueur en heures. `chevauche(autre)` dit si deux créneaux se recouvrent (deux créneaux qui se touchent seulement, comme 8-10 et 10-12, ne se chevauchent pas). `__repr__` renvoie `"[8-10]"` pour l'affichage.
 - `Salle(nom, capacite, equipements)` : une salle du lycée.
 - `Reservation(salle, creneau, groupe, effectif)` : une réservation enregistrée.
-- `Planning` : le système lui-même, qui connaît les salles et toutes les réservations.
+- `Planning()` : le système lui-même, créé sans paramètre, qui connaît les salles et toutes les réservations.
   - `ajouter_salle(salle)` : enregistre une salle.
   - `reserver(nom_salle, debut, fin, groupe, effectif)` : appelée quand un professeur réserve. Crée et renvoie la réservation, ou lève une `ValueError` dont le message, affiché au professeur, vaut `"salle inconnue"`, `"capacité"` ou `"conflit"` (dans cet ordre de vérification).
   - `annuler(groupe, debut)` : supprime la réservation de ce groupe qui commence à cette heure. Renvoie `True`, ou `False` si elle n'existe pas.
@@ -1998,9 +2000,9 @@ assert p.disponibles(9, 10, 10, {"projecteur"}) == ["B12"], "La salle annulée r
 
 **Les données** : un personnage a un nom, des points de vie, une attaque et une vitesse, par exemple `Guerrier("Gus", 30, 5, 3)`. Une équipe a un nom et une liste de membres.
 
-**Les classes et leurs rôles**
+**Les classes et leurs rôles**. Chaque constructeur reçoit les paramètres écrits entre parenthèses, dans cet ordre (`Equipe(nom, membres)` s'écrit `def __init__(self, nom, membres):`), et les range dans des attributs du même nom.
 - `Personnage(nom, pv, attaque, vitesse)` : le personnage de base. `est_vivant()` dit s'il lui reste des points de vie. `subir(degats)` lui retire des points de vie (sans descendre sous 0). `agir(allies, ennemis)` est son action pendant un tour : par défaut, il attaque l'ennemi **vivant** qui a le moins de points de vie (le premier de la liste en cas d'égalité) en lui infligeant `attaque` dégâts.
-- Trois spécialités, qui redéfinissent `agir` :
+- Trois spécialités, qui héritent de `Personnage` (même constructeur, mêmes paramètres) et redéfinissent `agir` :
   - `Guerrier` : frappe comme un personnage ordinaire, mais une action sur trois (la 3ᵉ, la 6ᵉ…) inflige le double de dégâts ;
   - `Mage` : frappe **tous** les ennemis vivants à la fois, avec `attaque // 2` dégâts (au moins 1) ;
   - `Soigneur` : si un allié vivant (lui compris) a au plus la moitié de ses points de vie de départ, il soigne le plus blessé d'entre eux (le moins de points de vie, le premier en cas d'égalité) de `2 × attaque`, sans dépasser ses points de vie de départ. Sinon, il attaque comme un personnage ordinaire.
