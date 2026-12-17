@@ -51,6 +51,10 @@ Un téléphone se géolocalise plusieurs fois par jour, souvent sans qu'on le lu
 
 Une position isolée dit peu de choses. Une suite de positions horodatées en dit beaucoup. Le lieu où le téléphone passe la nuit est très probablement le domicile. Celui où il reste en semaine, de 8 h à 17 h, est l'établissement scolaire ou le lieu de travail. Les lieux qui reviennent le même jour chaque semaine révèlent une activité. Ces conclusions sont des traces **déduites**, obtenues sans que la personne ait rien déclaré.
 
+![Plan d'une ville avec trois lieux horodatés : une maison de 23 h à 7 h, un lycée de 8 h à 17 h, une salle d'escalade le mercredi à 14 h](/content/iai/c6-traces-geolocalisation.png)
+
+*Trois lieux qui reviennent, avec leurs horaires, suffisent à déduire le domicile, le lycée et l'activité du mercredi. Illustration générée par IA pour ce cours.*
+
 ### À quoi servent ces traces ?
 
 Ces données ont une **valeur commerciale**. Un service gratuit gagne en général de l'argent en vendant à des annonceurs l'attention de ses utilisateurs, et les traces permettent de cibler la publicité : montrer des chaussons d'escalade à une grimpeuse rapporte plus qu'une publicité au hasard. Les mêmes traces alimentent les algorithmes de recommandation vus au chapitre précédent.
@@ -106,6 +110,10 @@ Il n'existe pas de protection universelle. Pour choisir la bonne mesure, il faut
 
 > **Définition : chiffrement**
 > Le **chiffrement** transforme des données en une suite illisible pour qui ne possède pas la clé. Seul le détenteur de la clé peut retrouver les données d'origine : on dit qu'il les **déchiffre**. Le détail des calculs n'est pas étudié ici.
+
+![Machine Enigma dans sa boîte en bois, avec son clavier et ses lampes](/content/iai/c6-enigma.jpg)
+
+*La machine Enigma, utilisée par l'armée allemande pendant la Seconde Guerre mondiale pour chiffrer ses messages. Sa clé changeait chaque jour ; des mathématiciens polonais, puis l'équipe britannique de Bletchley Park, dont Alan Turing, sont parvenus à déchiffrer une grande partie des messages. Photo : gouvernement des États-Unis, domaine public (Wikimedia Commons).*
 
 ### Le chiffrement des données stockées
 
@@ -169,6 +177,10 @@ Plusieurs indices permettent de repérer un faux message. Aucun ne suffit seul, 
 | **La demande** | Mot de passe, code reçu par SMS, coordonnées bancaires, petit paiement : un service sérieux ne les demande pas ainsi |
 | **L'offre trop belle** | Un gain à un concours auquel on n'a pas participé |
 | **La forme** | Formule impersonnelle (« Cher utilisateur »), fautes, logo approximatif ; un message soigné peut toutefois être faux |
+
+![Faux SMS sur un téléphone : « Votre colis est bloqué. Payez 1,99 € avant 24 h », suivi d'un lien pris dans un hameçon](/content/iai/c6-hameconnage.png)
+
+*Un faux SMS typique : numéro inconnu, urgence (« avant 24 h »), petit paiement demandé et lien vers un site qui imite un transporteur. Illustration générée par IA pour ce cours.*
 
 Face à un message douteux, quelques réflexes suffisent : ne pas cliquer, ouvrir soi-même l'application ou le site officiel pour vérifier, ne jamais communiquer un code de double authentification. Un SMS frauduleux se signale en le transférant au **33700**. Si un mot de passe a été saisi, il faut le changer tout de suite et activer la double authentification. Le site `cybermalveillance.gouv.fr` aide les victimes.
 

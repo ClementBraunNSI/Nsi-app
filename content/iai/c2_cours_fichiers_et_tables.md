@@ -39,12 +39,20 @@ Le fichier des réponses de la classe, 24 lignes de texte, pèse moins de 1 ko. 
 
 Un fichier « dans le nuage » est lui aussi enregistré sur un support : le disque d'un serveur, dans un centre de données, qui appartient à une entreprise. Le chapitre 3 suit ce voyage.
 
+![Mécanisme du disque dur IBM 350 avec sa pile de plateaux](/content/iai/c2-disque-ramac.jpg)
+
+*Le mécanisme du disque IBM 350 (1956), le premier disque dur commercialisé : 50 plateaux de 61 cm de diamètre pour environ 3,75 Mo, à peine la taille d'une photo de téléphone. L'ensemble pesait environ une tonne. Photo : Arnold Reinhold, CC BY-SA 3.0 (Wikimedia Commons).*
+
 > **Définition : métadonnées**
 > Les **métadonnées** sont des données qui décrivent le fichier lui-même : son nom, sa taille, ses dates de création et de modification, son auteur, l'appareil qui l'a produit, parfois le lieu.
 
 Certaines métadonnées sont gérées par le système de l'ordinateur (nom, taille, date de modification). D'autres sont écrites **à l'intérieur** du fichier par l'application qui l'a créé, et voyagent avec lui. Une photo de téléphone contient ainsi des données **EXIF** : date et heure de la prise de vue, modèle de l'appareil, réglages, et coordonnées GPS si la localisation était activée. Un document de traitement de texte garde le nom de son auteur, la date de création, parfois la durée totale d'édition.
 
 Ces informations en disent parfois plus que le contenu : une photo de jardin peut révéler l'adresse exacte d'un domicile. Avant de partager un fichier, il est utile de vérifier ses métadonnées, et de les effacer si besoin.
+
+![Une photo de jardin et ses métadonnées : date, appareil et coordonnées GPS qui situent la maison sur une carte](/content/iai/c2-metadonnees.png)
+
+*Les métadonnées d'une photo de jardin : la date, l'appareil et les coordonnées GPS suffisent à situer la maison sur une carte. Illustration générée par IA pour ce cours.*
 
 Un fichier se caractérise donc par une petite fiche d'identité :
 
@@ -123,6 +131,10 @@ Extrait de la table de la classe :
 | 5 | 275 | 7 | TikTok | voiture | 15 |
 
 La table compte 24 enregistrements et 6 descripteurs. L'enregistrement n° 4 décrit un élève qui passe 210 minutes par jour devant un écran et met 35 minutes en bus pour venir au lycée.
+
+![Tabulatrice de Herman Hollerith : un meuble en bois surmonté de cadrans compteurs](/content/iai/c2-tabulatrice-hollerith.jpg)
+
+*Une tabulatrice de Herman Hollerith, conçue pour le recensement des États-Unis de 1900 (une première version avait servi en 1890). Chaque habitant était une carte perforée, donc un enregistrement ; la position de chaque trou codait la valeur d'un descripteur (âge, sexe, profession…). La machine comptait les cartes sur ses cadrans. Photo : Erik Pitti, CC BY 2.0 (Wikimedia Commons).*
 
 Construire une table demande quelques choix :
 

@@ -38,8 +38,8 @@ export function wantsSteps(data: { chapter?: unknown; etapes?: unknown }) {
   return data.etapes === true || String(data.chapter || "") === "Projets";
 }
 
-export function splitIntoSteps(markdown: string): { markdown: string; steps: string[] } {
-  const lines = markdown.split("\n");
+/** Lignes des titres `## …` de premier niveau : hors bloc de code et hors composant. */
+export function topLevelHeadings(lines: string[]): number[] {
   const starts: number[] = [];
   let fence: string | null = null;
   let depth = 0;
@@ -54,6 +54,12 @@ export function splitIntoSteps(markdown: string): { markdown: string; steps: str
     if (depth === 0 && /^##\s+\S/.test(line)) starts.push(index);
     depth = Math.max(0, depth + depthChange(line));
   });
+  return starts;
+}
+
+export function splitIntoSteps(markdown: string): { markdown: string; steps: string[] } {
+  const lines = markdown.split("\n");
+  const starts = topLevelHeadings(lines);
   if (starts.length < 2) return { markdown, steps: [] };
 
   const steps = starts.map((start) => stepTitle(lines[start]));

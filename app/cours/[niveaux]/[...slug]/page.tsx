@@ -108,7 +108,10 @@ import { Icone, Renard, Renards } from '@/components/mdx/CourseMarks';
 import { Indice, Indices } from '@/components/mdx/Indices';
 import { PostIt } from '@/components/mdx/PostIt';
 import { Etape, Etapes } from '@/components/mdx/CourseSteps';
+import { CoursParties, Partie } from '@/components/mdx/CourseParts';
+import { Encadre } from '@/components/mdx/Encadre';
 import { splitIntoSteps, wantsSteps } from '@/lib/course-steps';
+import { splitIntoParts, transformEncadres, wantsParts } from '@/lib/course-parts';
 import { transformAdmonitions } from '@/lib/admonition-utils';
 import { stripHiddenExerciseBlocks } from '@/lib/exercise-statement';
 // Widgets interactifs MDX: lazy-load pour réduire le bundle "cours"
@@ -265,8 +268,20 @@ export default async function CoursePage({
   // Solution and test blocks are removed before MDX reaches the browser.
   // En projection, la correction reste, cachée derrière un bouton (RevealCorrection).
   const withoutHidden = stripHiddenExerciseBlocks(content, { keepCorrection: projecting });
+  // Cours en parties (lib/course-parts.ts) : une partie à la fois, avec un sommaire ; pas en projection,
+  // ni pour une fiche d'exercices ou un projet à étapes.
   // Projet : chaque titre ## devient une étape, choisie dans une mini-barre (lib/course-steps.ts).
-  const contentWithAdmonitions = transformAdmonitions(wantsSteps(data) ? splitIntoSteps(withoutHidden).markdown : withoutHidden);
+  const parted = !projecting && !wantsSteps(data) && wantsParts(data, withoutHidden);
+  // next-mdx-remote 6 ignore par défaut les expressions ({…}) : les quiz IAI (options={[…]}) et
+  // <MachineCompteurs a={3} /> en ont besoin. Le contenu vient du dépôt ; les expressions dangereuses restent bloquées.
+  const allowExpressions = folder === 'iai';
+  const contentWithAdmonitions = transformAdmonitions(
+    parted
+      ? splitIntoParts(transformEncadres(withoutHidden)).markdown
+      : wantsSteps(data)
+        ? splitIntoSteps(withoutHidden).markdown
+        : withoutHidden,
+  );
 
   // Fiche d'exercices (<ExerciseTabs>) : la page prend toute la largeur de l'écran (fiche-large.css).
   // Un cours sans fiche garde sa largeur de lecture ; la projection a sa propre mise en page.
@@ -274,6 +289,8 @@ export default async function CoursePage({
 
   // Navigation entre les cours
   const { prev, next } = getAdjacentCourses(folder, slugStr);
+  // Cours en parties : la navigation entre chapitres ferme la dernière partie.
+  const FinCours = () => <CourseNavigation prevCourse={prev || undefined} nextCourse={next || undefined} currentLevel={niveaux} />;
 
   const baseMdxComponents = {
     ExerciseTabs,
@@ -290,6 +307,10 @@ export default async function CoursePage({
     PostIt,
     Etapes,
     Etape,
+    CoursParties,
+    Partie,
+    Encadre,
+    FinCours,
     VonNeumann,
     SqlEditor,
     SqlTable,
@@ -361,9 +382,9 @@ export default async function CoursePage({
   );
 
   return (
-    <div className={`min-h-screen course-shell${wideSheet ? ' course-sheet-page' : ''}`}>
+    <div className={`min-h-screen course-shell${wideSheet ? ' course-sheet-page' : ''}${parted ? ' course-parted' : ''}`}>
       <MobileBlocker />
-      <ReadingProgressBar />
+      {parted ? null : <ReadingProgressBar />}
 
       {/* Barre de navigation haute */}
       <nav className="course-topnav">
@@ -436,7 +457,7 @@ export default async function CoursePage({
                   <MDXRemote
                     source={contentWithAdmonitions}
                     components={mdxComponents}
-                    options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex] } }}
+                    options={{ blockJS: !allowExpressions, mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex] } }}
                   />
                 </article>
               </ProjectionShell>
@@ -446,6 +467,7 @@ export default async function CoursePage({
                 source={contentWithAdmonitions}
                 components={mdxComponents}
                 options={{
+                  blockJS: !allowExpressions,
                   mdxOptions: {
                     remarkPlugins: [remarkGfm, remarkMath],
                     rehypePlugins: [rehypeKatex],
@@ -456,11 +478,13 @@ export default async function CoursePage({
             )}
           </div>
 
-          <CourseNavigation 
-            prevCourse={prev || undefined} 
-            nextCourse={next || undefined} 
-            currentLevel={niveaux} 
-          />
+          {parted ? null : (
+            <CourseNavigation
+              prevCourse={prev || undefined}
+              nextCourse={next || undefined}
+              currentLevel={niveaux}
+            />
+          )}
         </div>
       </div>
     </div>

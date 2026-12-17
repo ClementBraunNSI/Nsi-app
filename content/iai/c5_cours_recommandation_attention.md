@@ -124,6 +124,10 @@ La règle 2 a un autre effet. Elle ne propose jamais une vidéo d'un thème que 
 > **Définition : bulle de filtres**
 > Une **bulle de filtres** est la situation d'un utilisateur à qui les règles de recommandation ne proposent plus que des contenus semblables à ceux qu'il a déjà consultés. Les contenus différents, et parfois les avis contraires, n'arrivent plus jusqu'à son écran.
 
+![Un renard dans une bulle transparente entouré de vidéos de cuisine ; les vidéos d'autres thèmes rebondissent sur la bulle](/content/iai/c5-bulle-de-filtres.png)
+
+*Dans la bulle, toutes les vidéos proposées parlent de cuisine : les autres thèmes n'arrivent plus jusqu'au fil. Illustration générée par IA pour ce cours.*
+
 Le simulateur ci-dessous montre ce mécanisme : chaque mention « j'aime » augmente la part de ce thème dans le fil.
 
 <FilterBubble />
@@ -167,6 +171,10 @@ Quelques procédés reviennent dans de nombreuses applications :
 - les **séries de jours consécutifs** (« flammes », « séries ») font craindre de perdre ce qui a été accumulé ;
 - les **récompenses imprévisibles**, comme le geste « tirer pour actualiser » qui fait parfois apparaître du nouveau et parfois rien, poussent à recommencer, à la manière d'une machine à sous ;
 - les **compteurs** de mentions « j'aime » et d'abonnés transforment l'usage en compétition.
+
+![Page d'accueil de RenardTube sur un téléphone : fil de vidéos, lecture automatique, notifications et série de jours](/content/iai/c5-renardtube.png)
+
+*Sur cette page d'accueil de RenardTube, plusieurs procédés de conception persuasive se repèrent : lecture automatique, défilement sans fin, pastille de notifications, série de jours consécutifs (la flamme). Illustration générée par IA pour ce cours.*
 
 Certains procédés vont plus loin et trompent l'utilisateur.
 

@@ -29,6 +29,10 @@ Un ordinateur, un téléphone ou un serveur ne manipule que des données. La tem
 
 Le morse est un codage : la lettre S devient « · · · ». Le code d'un casier, la couleur d'un feu tricolore en sont d'autres. Les machines utilisent le binaire parce que deux états se distinguent facilement : courant ou pas de courant, zone aimantée dans un sens ou dans l'autre, creux ou plat sur un disque.
 
+![Manipulateur Morse en laiton sur un socle en bois](/content/iai/c1-manipulateur-morse.jpg)
+
+*Un manipulateur Morse de la maison Breguet (musée des Arts et Métiers, Paris). Un appui court envoie un point, un appui long un trait : chaque lettre devient une suite de deux symboles. Photo : Rama, CC BY-SA 3.0 FR (Wikimedia Commons).*
+
 > **Définition : bit et octet**
 > Un **bit** (de l'anglais *binary digit*) est un chiffre binaire : il vaut 0 ou 1.
 > Un **octet** est un groupe de **8 bits**, par exemple `01001110`.
@@ -69,6 +73,10 @@ Le mot RENARD devient ainsi six octets :
 
 Le décodage redonne **exactement** le texte de départ : rien n'est perdu, rien n'est approché. Un texte de 2 000 caractères occupe environ 2 000 octets, soit 2 ko.
 
+![Téléscripteur Teletype Model 33 avec son clavier et son rouleau de papier](/content/iai/c1-teletype-asr33.jpg)
+
+*Un téléscripteur Teletype Model 33, commercialisé en 1963, l'année de la table ASCII (Computer History Museum, Californie). Chaque touche frappée part sur la ligne sous la forme d'un code de 7 bits, et le texte reçu s'imprime sur le rouleau de papier. Photo : Arnold Reinhold, CC BY-SA 3.0 (Wikimedia Commons).*
+
 > **Remarque : et les accents ?**
 > ASCII ne connaît ni « é » ni « ç », ni les alphabets arabe, chinois ou cyrillique. La table **Unicode** numérote aujourd'hui plus de 150 000 caractères, émojis compris. Dans le codage le plus répandu (UTF-8), une lettre sans accent prend toujours un octet, un « é » en prend deux, un émoji quatre. Quand une page affiche « Ã© » à la place de « é », c'est que le texte a été décodé avec une autre table que celle qui a servi à le coder.
 
@@ -86,6 +94,10 @@ Une image de 1 200 × 1 800 pixels imprimée à 300 ppp mesure 4 × 6 pouces, so
 ### Le codage d'une couleur
 
 Un écran fabrique chaque couleur en mélangeant trois lumières : **rouge**, **vert** et **bleu** (synthèse additive, codage **RVB**). L'intensité de chaque composante est codée sur **un octet**, de 0 (éteint) à 255 (intensité maximale).
+
+![Sous-pixels rouges, verts et bleus d'un écran LCD vus au microscope](/content/iai/c1-sous-pixels-lcd.jpg)
+
+*Un écran LCD vu au microscope : chaque pixel est formé de trois sous-pixels, rouge, vert et bleu, dont l'intensité varie. Vus de loin, ils se mélangent en une seule couleur. Photo : Pengo, CC BY-SA 3.0 (Wikimedia Commons), recadrée.*
 
 | Couleur | Rouge | Vert | Bleu |
 |---|---|---|---|
@@ -115,6 +127,10 @@ Le widget ci-dessous numérise une même image avec plus ou moins de pixels et p
 > Un **capteur** mesure une grandeur physique (lumière, son, température, accélération) et la convertit en signal électrique.
 
 Le capteur photo d'un téléphone contient des millions de cellules sensibles à la lumière ; le micro transforme les vibrations de l'air en tension électrique ; la montre connectée mesure ses accélérations pour compter les pas. Pour obtenir des données numériques, la mesure passe par deux étapes.
+
+![Capteur d'image CMOS dans son boîtier](/content/iai/c1-capteur-cmos.jpg)
+
+*Un capteur d'image CMOS. La zone colorée au centre est couverte de millions de cellules ; chacune mesure la lumière reçue en un point de l'image. Photo : Filya1, CC BY-SA 3.0 (Wikimedia Commons).*
 
 > **Définition : échantillonnage et quantification**
 > L'**échantillonnage** consiste à ne retenir la grandeur qu'en certains points : à intervalles réguliers dans le temps pour un son ou une température, sur une grille de pixels pour une image.

@@ -65,6 +65,10 @@ Un modèle de langue réel compte des milliards de paramètres. Pour voir le pri
 > **Définition : modèle bigramme**
 > Dans un **modèle bigramme**, chaque jeton est un mot et le mot suivant ne dépend **que du mot précédent**. Le modèle est un tableau qui donne, pour chaque mot d'un texte de départ (le **corpus**), les mots qui l'ont suivi et le nombre de fois où chacun l'a suivi.
 
+![Portrait d'Andreï Markov en 1886](/content/iai/c8-andrei-markov.jpg)
+
+*Le mathématicien russe Andreï Markov (1856-1922). En 1913, il compte, dans les 20 000 premières lettres du roman en vers « Eugène Onéguine » de Pouchkine, combien de fois une voyelle suit une voyelle ou une consonne. C'est le premier modèle où l'élément suivant dépend de l'élément précédent : l'ancêtre du modèle bigramme. Photo de 1886, domaine public (Wikimedia Commons).*
+
 Avec le corpus « Le renard mange une poule. Le renard dort dans sa tanière. Le chien voit le renard. », le point est compté comme un mot qui marque la fin d'une phrase. Le tableau commence ainsi.
 
 | Mot | Mots qui le suivent dans le corpus |
@@ -179,6 +183,10 @@ Des principes proches permettent de générer des images, des sons et des vidéo
 Les hypertrucages servent à tromper (fausse déclaration d'une personnalité, arnaque par imitation de la voix d'un proche), à harceler ou à humilier (faux montages de camarades). Fabriquer ou diffuser un tel contenu sur une personne sans son accord porte atteinte à ses droits et peut constituer une infraction.
 
 Les indices visuels (mains déformées, texte illisible, reflets incohérents) disparaissent à mesure que les générateurs progressent. Les réflexes les plus solides restent ceux de l'éducation aux médias : chercher la source d'origine, la date et le contexte de publication, et vérifier si des médias reconnus rapportent le même fait.
+
+![Vidéo sur un téléphone : le visage d'une personne se décolle comme un masque et révèle une grille de pixels ; une loupe l'examine](/content/iai/c8-hypertrucage.png)
+
+*Le visage d'une vidéo peut être fabriqué. Plutôt que de chercher des défauts dans l'image, on vérifie la source, la date et le contexte de publication. Illustration générée par IA pour ce cours.*
 
 L'IA est encadrée par la loi. Dans l'Union européenne, le **règlement européen sur l'IA**, adopté en 2024, fixe des règles aux fournisseurs et aux déployeurs, notamment des obligations de transparence pour les contenus générés. Il s'ajoute au RGPD, qui protège les données personnelles.
 

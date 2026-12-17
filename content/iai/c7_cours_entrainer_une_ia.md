@@ -45,6 +45,10 @@ Quelqu'un a choisi ces règles et ces seuils. Pour reconnaître un visage, en re
 > **Repères historiques**
 > 1943 : W. McCulloch et W. Pitts proposent le **neurone formel**, un modèle mathématique très simplifié du neurone. 1958 : F. Rosenblatt construit le **perceptron**, une machine qui règle ses poids à partir d'exemples. Années 1980 : les **arbres de décision** se répandent. 2012 : un **réseau de neurones** profond, entraîné sur plus d'un million d'images étiquetées, réduit fortement les erreurs de reconnaissance d'images ; l'essor actuel de l'IA commence, porté par de grands volumes de données et de calcul.
 
+![Schéma du perceptron Mark I : une caméra sur trépied reliée à des armoires de câblage](/content/iai/c7-perceptron-mark1.png)
+
+*Le perceptron Mark I de Frank Rosenblatt, construit au laboratoire aéronautique de Cornell, d'après son manuel d'utilisation (1960). L'entrée est une caméra de 20 × 20 = 400 cellules photoélectriques ; les poids sont des potentiomètres, que des moteurs électriques font tourner pendant l'apprentissage. Schéma : John C. Hay et Albert E. Murray, domaine public (Wikimedia Commons).*
+
 ## 2. Le jeu de données
 
 > **Définition : jeu de données, caractéristiques, étiquette**
@@ -190,6 +194,10 @@ Les conséquences sont plus graves quand le système sert à **identifier ou sur
 | Freinage d'urgence d'une voiture | caméra, radar | piéton devant ou non | freins |
 
 Une erreur du modèle devient alors une **action** dans le monde réel : la pompe qui ne s'arrête pas, le frein qui ne se déclenche pas.
+
+![Arrosage automatique : capteurs d'humidité et de température, puis un modèle, puis une pompe qui arrose](/content/iai/c7-systeme-qui-agit.png)
+
+*Un arrosage automatique : les capteurs mesurent l'humidité du sol et la température, le modèle calcule sa sortie, et la pompe (l'actionneur) arrose ou non. C'est la situation de l'atelier sur le neurone. Illustration générée par IA pour ce cours.*
 
 ## 9. Les étapes de fabrication d'un système d'IA
 

@@ -21,6 +21,10 @@ Ce dernier chapitre fait **le bilan de l'année** : que coûte le numérique à 
 
 Un téléphone suit un long parcours avant d'arriver dans une poche, et un autre après l'avoir quittée.
 
+![Cycle de vie d'un téléphone en cinq étapes : extraction, fabrication, transport, utilisation, fin de vie](/content/iai/c9-cycle-de-vie.png)
+
+*Les cinq grandes étapes du cycle de vie d'un téléphone. Illustration générée par IA pour ce cours.*
+
 | Étape | Ce qui s'y passe | Exemples d'impacts |
 |---|---|---|
 | **Extraction** | Des mines fournissent les métaux : cuivre, or, étain, cobalt et lithium pour la batterie, terres rares pour les aimants du haut-parleur et du vibreur. | Énergie des engins, eau, pollution des sols, conditions de travail |
@@ -42,6 +46,10 @@ Deux ordres de grandeur, à titre d'exemple, souvent cités par l'ADEME (l'agenc
 
 - un téléphone de 200 grammes demande l'extraction de **plusieurs dizaines de kilogrammes** de matières ;
 - pour un téléphone utilisé en France, **la majeure partie** de l'empreinte carbone vient de sa **fabrication**, pas de son utilisation.
+
+![Gradins d'une immense mine de cuivre à ciel ouvert, avec des camions minuscules](/content/iai/c9-mine-chuquicamata.jpg)
+
+*La mine de cuivre à ciel ouvert de Chuquicamata, au Chili, l'une des plus grandes du monde : les camions, en bas, paraissent minuscules. Le cuivre se retrouve dans les circuits, les câbles et les chargeurs des appareils. Photo : Diego Delso, CC BY-SA 4.0 (Wikimedia Commons), recadrée.*
 
 La seconde affirmation surprend souvent. Elle s'explique par deux raisons : la fabrication des puces et des écrans demande énormément d'énergie, souvent produite à partir de charbon dans les pays où ont lieu ces étapes, alors que l'électricité française, en grande partie d'origine nucléaire et renouvelable, émet peu de gaz à effet de serre. Le premier levier pour réduire l'impact d'un équipement est donc de **le faire durer**.
 
@@ -113,6 +121,10 @@ L'obsolescence prend plusieurs formes :
 La frontière entre obsolescence programmée et simple mauvaise conception est souvent difficile à prouver. Plusieurs mesures cherchent à allonger la durée de vie des appareils : un indice de réparabilité affiché en magasin, l'obligation de proposer des pièces détachées pendant plusieurs années, un chargeur commun (USB-C) dans l'Union européenne.
 
 Puisque la fabrication pèse le plus, garder un appareil plus longtemps, le faire réparer ou acheter un appareil **reconditionné** (réparé, vérifié et remis en vente) réduit fortement ses impacts.
+
+![Sol couvert de cartes électroniques et de débris d'appareils](/content/iai/c9-dechets-electroniques.jpg)
+
+*Déchets électroniques à Agbogbloshie, à Accra (Ghana). Des appareils usagés, venus en partie d'Europe, y étaient démontés et brûlés à l'air libre pour en récupérer les métaux, au prix d'une forte pollution ; le site a été démantelé en 2021. Photo : Muntaka Chasant, CC BY-SA 4.0 (Wikimedia Commons).*
 
 ## 5. Efficacité, sobriété et effet rebond
 

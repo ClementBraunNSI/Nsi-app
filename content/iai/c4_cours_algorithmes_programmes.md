@@ -34,6 +34,10 @@ Avant d'écrire la moindre instruction, on formule le problème en précisant, e
 
 Le mot vient du nom du savant **al-Khwârizmî**, qui écrivait à Bagdad au IXᵉ siècle des méthodes de calcul pas à pas. Une recette de cuisine ressemble à un algorithme, à une différence près : une machine n'interprète rien. « Saler à votre goût » n'a pas de sens pour elle ; chaque instruction doit être précise et ne laisser aucun choix.
 
+![Timbre soviétique de 1983 à l'effigie d'al-Khwârizmî](/content/iai/c4-al-khwarizmi-timbre.jpg)
+
+*Timbre soviétique de 1983, émis pour les 1 200 ans de la naissance d'al-Khwârizmî. Son visage est imaginé : aucun portrait de lui n'a été conservé. Domaine public (Wikimedia Commons).*
+
 ### La machine à compteurs
 
 Une machine très simple suffit à le montrer. Elle a deux boîtes de jetons, **A** et **B**, et ne sait faire que **trois instructions élémentaires** :
@@ -80,6 +84,10 @@ Remplir d'abord le tableau à la main pour 3 jetons, puis vérifier avec la mach
 
 > **Définition : programme**
 > Un **programme** est un algorithme écrit dans un **langage de programmation**, que la machine peut exécuter. Python est l'un de ces langages.
+
+![Margaret Hamilton debout à côté d'une pile de listings aussi haute qu'elle](/content/iai/c4-margaret-hamilton.jpg)
+
+*Margaret Hamilton en 1969, à côté des listings du programme de guidage des missions Apollo, écrit par son équipe du MIT. Chaque page est remplie d'instructions que l'ordinateur de bord exécute sans rien interpréter. Photo : Draper Laboratory, restaurée par Adam Cuerden, domaine public (Wikimedia Commons).*
 
 ### Variables et affectation
 

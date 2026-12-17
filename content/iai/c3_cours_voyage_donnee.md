@@ -41,7 +41,9 @@ Les étapes ne se suivent pas toujours dans cet ordre, et certaines se répèten
 
 Internet est né d'un projet modeste. En 1969, le réseau ARPANET relie quatre universités américaines. Dans les années 1970 et 1980, on fixe des règles communes pour que des machines très différentes puissent s'échanger des données : ces règles sont des **protocoles**. En 1991, le Web, inventé au CERN, devient une application parmi d'autres qui utilise ce réseau.
 
-![Un réseau local relié à Internet](/content/1/rlinternet.png)
+![Deux réseaux locaux, chacun avec ses ordinateurs, son switch et sa box, reliés entre eux par les deux box](/content/iai/c3-reseaux-terrier.png)
+
+*Deux réseaux locaux, celui de la maison d'Alice et celui de la maison de Dimitri. Dans chaque maison, le switch relie les appareils entre eux ; la box relie ce réseau local aux autres réseaux. Plan réalisé avec [Terrier](/applications), le simulateur de réseau de La tanière du code.*
 
 ### Les équipements rencontrés par la photo
 
@@ -57,6 +59,10 @@ Un **réseau local** reste dans un même lieu : la maison, le lycée. À la mais
 > Un **centre de données** (*data center*) est un bâtiment qui regroupe des milliers, parfois des centaines de milliers de serveurs, avec leur alimentation électrique, leur refroidissement et leurs liaisons au réseau.
 
 Quand la photo est publiée, le téléphone est le **client** : il envoie une requête. Le **serveur** du réseau social, dans un centre de données, la reçoit et la range.
+
+![Rangées de baies de serveurs dans un centre de données](/content/iai/c3-serveurs.jpg)
+
+*Des baies de serveurs de la fondation Wikimedia, qui héberge Wikipédia. Chaque tiroir est un serveur, sans écran ni clavier ; un centre de données en aligne des milliers. Photo : Victor Grigas, CC BY-SA 3.0 (Wikimedia Commons).*
 
 ### Adresses, paquets, routes et débit
 
