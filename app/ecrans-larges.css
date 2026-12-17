@@ -43,19 +43,8 @@
   /* Admin : la barre du haut s'aligne sur le contenu (110rem moins 2 × 1,5rem de marge), elle était calée sur 81rem. */
   .admin-top { padding-inline: max(1.5rem, calc((100% - 107rem) / 2)); }
 
-  /* Accueil : illustration, tuiles des niveaux et dessins des renards en rem, pour suivre la taille du texte. */
-  .home-hero { gap: 4rem; padding: 4.5rem 0 3.5rem; }
-  .home-stage { height: 31rem; }
-  .home-stage::before { width: 29rem; height: 29rem; }
-  .home-stage-fox { height: 23.5rem; }
-
-  .home-bento { grid-auto-rows: 11.5rem; gap: 1rem; }
-  .home-bt-plate { width: 9.5rem; height: 9.5rem; }
-  .home-bt-plate img { width: 7.25rem; height: 7.25rem; }
-  .home-bt.is-big .home-bt-plate { width: 20rem; height: 20rem; }
-  .home-bt.is-big .home-bt-plate img { width: 16rem; height: 16rem; }
-  .home-bt.is-big h3 { font-size: 2.85rem; }
-  .home-bt.is-big .home-bt-desc { max-width: 26rem; }
+  /* Accueil : paysage et vidéo du renard un peu plus grands. */
+  .home-pano-hero { --pano-h: 840px; --clip-h: 600px; }
 }
 
 /* ---------- Palier 2 : 1920 px ---------- */
@@ -70,10 +59,7 @@
 
   .home-title { font-size: 5.1rem; }
   .home-lead { max-width: 36rem; font-size: 1.2rem; }
-  .home-stage { height: 33rem; }
-  .home-stage-fox { height: 25rem; }
-  .home-bento { grid-auto-rows: 12rem; }
-  .home-bt.is-big h3 { font-size: 3.1rem; }
+  .home-pano-hero { --pano-h: 880px; --clip-h: 640px; }
 }
 
 /* ---------- Palier 3 : 2400 px (écrans 27 pouces et plus) ---------- */

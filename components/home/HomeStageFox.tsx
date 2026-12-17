@@ -9,14 +9,14 @@ import { seasonAt, seasonOverride, type SeasonId } from "@/lib/seasons";
  * `idle` est le clip calme, `actions` les gestes du renard ; la première action (il s'ébroue) répond au clic.
  * `surprises` sont des clips plus rares (easter eggs), joués chacun une fois avant de revoir le premier.
  */
-type Scene = { idle: string; actions: string[]; surprises?: string[]; poster: string; label: string };
+export type Scene = { idle: string; actions: string[]; surprises?: string[]; poster: string; label: string };
 
 /**
  * Scènes animées générées avec ElevenLabs (image clé Seedream 4.5, puis clips Kling dont la première et la dernière
  * image sont l'image clé : 2.5 Turbo en automne, 3 Pro à Noël) : pour ces périodes, elles remplacent le renard dessiné
  * dans la carte de l'accueil.
  */
-const SCENES: Partial<Record<SeasonId, Scene>> = {
+export const SCENES: Partial<Record<SeasonId, Scene>> = {
   automne: {
     idle: "/videos/renard-automne.mp4",
     actions: [
@@ -66,7 +66,7 @@ const FADE = 0.2;
  * ou, parfois, une surprise.
  * Un clic fait s'ébrouer le renard au clip suivant. Tout s'arrête hors de l'écran.
  */
-function SceneClips({ scene, className, onShown }: { scene: Scene; className?: string; onShown: () => void }) {
+export function SceneClips({ scene, className, onShown }: { scene: Scene; className?: string; onShown: () => void }) {
   const firstRef = useRef<HTMLVideoElement>(null);
   const secondRef = useRef<HTMLVideoElement>(null);
   const shakeNow = useRef<() => void>(() => undefined);
