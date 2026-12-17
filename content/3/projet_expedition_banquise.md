@@ -1266,6 +1266,34 @@ Frimas mesure un bloc ainsi : elle se place sur une case de glace, y plante un *
 
 Pour planter les fanions, la carte doit être modifiable : c'est ici une **liste de listes** de caractères, et la case de la ligne `l`, colonne `c` est `carte[l][c]`.
 
+#### Les quatre voisines d'une case
+
+Les voisines de la case `(l, c)` sont les quatre cases qui la touchent par un côté : au **nord**, au **sud**, à l'**ouest** et à l'**est**. Les lignes sont numérotées de haut en bas et les colonnes de gauche à droite :
+
+```text
+                 nord
+              (l - 1, c)
+
+  ouest         (l, c)          est
+(l, c - 1)                  (l, c + 1)
+
+                 sud
+              (l + 1, c)
+```
+
+| Voisine | Où est-elle ? | Sa position | Son caractère dans la carte |
+|---|---|---|---|
+| nord | sur la ligne du dessus, même colonne | `(l - 1, c)` | `carte[l - 1][c]` |
+| sud | sur la ligne du dessous, même colonne | `(l + 1, c)` | `carte[l + 1][c]` |
+| ouest | sur la même ligne, colonne de gauche | `(l, c - 1)` | `carte[l][c - 1]` |
+| est | sur la même ligne, colonne de droite | `(l, c + 1)` | `carte[l][c + 1]` |
+
+Par exemple, dans la banquise, la case `(2, 2)` est de la glace. Sa voisine nord `carte[1][2]` est de la glace, sa voisine sud `carte[3][2]` de l'eau, sa voisine ouest `carte[2][1]` de la glace et sa voisine est `carte[2][3]` de l'eau.
+
+**Attention au bord de la carte.** La case `(0, 0)` n'a pas de voisine au nord : sa position serait `(-1, 0)`. Or Python accepte `carte[-1]`, qui désigne la **dernière** ligne ! Sans erreur ni avertissement, on lirait une case à l'autre bout de la carte. Il faut donc toujours vérifier qu'une position est dans la carte, avec `0 <= l < len(carte)` et `0 <= c < len(carte[0])`, **avant** de lire `carte[l][c]`.
+
+#### La fonction
+
 Écrire la fonction récursive `mesurer(carte, l, c)` qui renvoie le nombre de cases du bloc qui contient la case `(l, c)` :
 
 - si `(l, c)` est hors de la carte, ou si la case n'est pas `"#"`, elle renvoie 0 ;
@@ -1469,17 +1497,65 @@ Une fissure traverse le bloc du camp : il faut déménager les caisses empilées
 - on ne prend que la caisse du **dessus** d'une plaque ;
 - on ne pose **jamais** une caisse sur une caisse plus légère : elle l'écraserait.
 
-Chaque plaque est une `Pile` de poids. Au départ, la plaque A porte les caisses de la plus lourde, au fond, à la plus légère, au sommet.
+Chaque plaque est une `Pile` de poids, des entiers. Au départ, la plaque A porte les caisses de la plus lourde, au fond, à la plus légère, au sommet. Dans l'éditeur, `a` porte 5 caisses de 50, 40, 30, 20 et 10 kg ; `b` et `c` sont vides. Un **déplacement** consiste à dépiler une caisse d'une plaque pour l'empiler sur une autre : `c.empiler(a.depiler())` déplace la caisse du dessus de A vers C.
 
-L'idée récursive : pour déplacer `n` caisses de `depart` vers `arrivee`,
+#### Avec une, puis deux caisses
+
+**Une caisse** : un seul déplacement, de A vers C.
+
+**Deux caisses** (20 kg au fond, 10 kg dessus) : la caisse de 20 kg ne peut pas aller sur C tant que la caisse de 10 kg est sur elle. On range donc d'abord la petite sur la plaque B, qui sert de **relais**. Les plaques sont notées du fond vers le sommet :
+
+| Déplacement | A | B | C |
+|---|---|---|---|
+| départ | 20, 10 | | |
+| 10 kg de A vers B | 20 | 10 | |
+| 20 kg de A vers C | | 10 | 20 |
+| 10 kg de B vers C | | | 20, 10 |
+
+Il faut 3 déplacements.
+
+#### Avec trois caisses
+
+Trois caisses de 30, 20 et 10 kg. La caisse de 30 kg doit aller sur C, mais deux caisses sont posées sur elle. Il faut les mettre de côté sur B, ce qui revient à **déménager deux caisses** de A vers B : c'est le problème précédent, avec C comme relais.
+
+| Phase | Déplacement | A | B | C |
+|---|---|---|---|---|
+| | départ | 30, 20, 10 | | |
+| 1. les 2 caisses du dessus de A vers B (relais : C) | 10 kg de A vers C | 30, 20 | | 10 |
+| | 20 kg de A vers B | 30 | 20 | 10 |
+| | 10 kg de C vers B | 30 | 20, 10 | |
+| 2. la plus lourde de A vers C | 30 kg de A vers C | | 20, 10 | 30 |
+| 3. les 2 caisses de B vers C (relais : A) | 10 kg de B vers A | 10 | 20 | 30 |
+| | 20 kg de B vers C | 10 | | 30, 20 |
+| | 10 kg de A vers C | | | 30, 20, 10 |
+
+Les phases 1 et 3 sont toutes les deux un déménagement de **deux** caisses, déjà résolu plus haut, mais pas entre les mêmes plaques. En tout : 3 + 1 + 3 = 7 déplacements.
+
+#### L'idée récursive
+
+Pour déplacer `n` caisses de la plaque `depart` vers la plaque `arrivee`, en s'aidant de la plaque `relais` :
 
 1. on déplace les `n - 1` caisses du dessus de `depart` vers `relais`, en se servant de `arrivee` comme relais ;
-2. on déplace la plus lourde, restée seule, de `depart` vers `arrivee` ;
+2. on déplace la plus lourde, restée seule sur `depart`, vers `arrivee` : c'est un seul déplacement ;
 3. on déplace les `n - 1` caisses de `relais` vers `arrivee`, en se servant de `depart` comme relais.
 
-Les étapes 1 et 3 sont le même problème, avec une caisse de moins.
+Les phases 1 et 3 sont le **même problème avec une caisse de moins** : ce sont les appels récursifs. On n'a pas besoin de savoir comment ils s'y prennent. Il suffit de leur faire confiance, comme on a fait confiance au déménagement de deux caisses dans le tableau précédent. À chaque phase, les trois plaques **changent de rôle** :
 
-Écrire la fonction récursive `demenager(n, depart, arrivee, relais)` qui déplace les `n` caisses du dessus de `depart` vers `arrivee`, en respectant les règles, et renvoie le **nombre de déplacements** effectués. Pour 5 caisses, il en faut 31.
+| Phase | Plaque de départ | Plaque d'arrivée | Plaque relais | Nombre de caisses |
+|---|---|---|---|---|
+| 1 | `depart` | `relais` | `arrivee` | `n - 1` |
+| 2 | `depart` | `arrivee` | — | 1 |
+| 3 | `relais` | `arrivee` | `depart` | `n - 1` |
+
+Quand il n'y a aucune caisse à déplacer (`n == 0`), il n'y a rien à faire : c'est le cas de base.
+
+Le nombre de déplacements s'obtient de la même manière : celui de la phase 1, plus 1, plus celui de la phase 3. Avec 0, 1, 2, 3 caisses, on trouve 0, 1, 3, 7 déplacements ; avec 5 caisses, 31.
+
+#### La fonction
+
+Écrire la fonction récursive `demenager(n, depart, arrivee, relais)` qui déplace les `n` caisses du dessus de `depart` vers `arrivee`, en respectant les règles, et renvoie le **nombre de déplacements** effectués. `depart`, `arrivee` et `relais` sont des objets `Pile`.
+
+L'appel `demenager(5, a, c, b)` du programme déplace les 5 caisses de A vers C en se servant de B : il renvoie 31, et à la fin `c` porte les caisses de 50 kg au fond à 10 kg au sommet.
 
 <PostIt>
 
