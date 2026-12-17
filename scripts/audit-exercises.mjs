@@ -55,7 +55,7 @@ const stripFences = (code) => code
 const FILE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
 function exerciseFiles(body) {
   return [...body.matchAll(/<Fichier\s+nom="([^"]*)"\s*>([\s\S]*?)<\/Fichier>/g)].map(([, name, raw]) => {
-    const text = dedent(raw);
+    const text = dedent(raw.replace(/\r\n?/g, '\n'));
     const fenced = text.match(/^```[\w-]*[ \t]*\n([\s\S]*?)\n?```$/);
     const content = fenced ? dedent(fenced[1]) : text;
     return { name, content: content ? `${content}\n` : '' };

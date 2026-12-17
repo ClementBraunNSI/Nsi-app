@@ -174,12 +174,7 @@ Après le septième tour, `jetons` vaut 128 : la condition `jetons < 100` devien
 
 Prédire sur papier ce qu'affiche chaque programme, l'exécuter pour vérifier, puis le modifier : remplacer `100` par `1000`, ou `* 2` par `* 3`, et prévoir l'effet avant de relancer.
 
-<PythonPlayground initialCode="jetons = 1
-tours = 0
-while jetons < 100:
-    jetons = jetons * 2
-    tours = tours + 1
-print(tours, jetons)" height="220px" />
+<PythonPlayground initialCode={"jetons = 1\ntours = 0\nwhile jetons < 100:\n    jetons = jetons * 2\n    tours = tours + 1\nprint(tours, jetons)"} height="220px" />
 
 > **Méthode : prédire ce qu'affiche un programme**
 > 1. Faire une colonne par variable dans un tableau d'état.
@@ -232,4 +227,9 @@ Si la liste est **triée**, comme un dictionnaire, on peut ouvrir au milieu, reg
 - Les instructions s'organisent en **séquence**, en **instruction conditionnelle** (`if`, `else`) et en **boucles** : « pour » (`for`, nombre de tours connu) et « tant que » (`while`, nombre de tours inconnu).
 - Le **nombre d'opérations** dépend de la taille des données et de l'algorithme : il peut grandir comme les données, beaucoup plus vite ou beaucoup plus lentement.
 
-La fiche d'exercices du chapitre propose huit programmes à lire, prédire, modifier et compléter.
+## Pour pratiquer
+
+- [TP : Les machines humaines](/cours/iai/c4_tp_machines_humaines) : jouer la machine à compteurs et tenir son tableau d'état.
+- [TP : Prédire, exécuter, modifier](/cours/iai/c4_tp_predire_modifier) : un programme de moyenne de notes, prédit puis modifié.
+- [TP : Compter les opérations](/cours/iai/c4_tp_compter_operations) : cartes mélangées ou triées, programmes qui comptent leurs tours de boucle.
+- [Fiche d'exercices : lire, prédire, modifier, compléter](/cours/iai/c4_exercices) : huit programmes à lire, prédire, modifier et compléter.

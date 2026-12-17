@@ -23,7 +23,8 @@ export function readExerciseFiles(section: string): ExerciseFile[] {
   const files: ExerciseFile[] = [];
   for (const [, name, body] of section.matchAll(FILE_BLOCK)) {
     if (!EXERCISE_FILE_NAME.test(name) || files.some((file) => file.name === name)) continue;
-    const text = dedent(body);
+    // Fiches en CRLF (copie de travail Windows) : sans cette normalisation, le bloc ```python n'est pas reconnu.
+    const text = dedent(body.replace(/\r\n?/g, '\n'));
     const fenced = text.match(/^```[\w-]*[ \t]*\n([\s\S]*?)\n?```$/);
     const content = fenced ? dedent(fenced[1]) : text;
     files.push({ name, content: content ? `${content}\n` : '' });

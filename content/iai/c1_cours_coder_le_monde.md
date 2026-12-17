@@ -189,3 +189,10 @@ Un texte ou un programme se compressent **toujours sans perte** : une lettre cha
 - Une **image** est un quadrillage de **pixels** ; sa **définition** est son nombre de pixels, sa **résolution** son nombre de pixels par unité de longueur. Une couleur se code en **RVB**, sur trois octets.
 - Un **capteur** mesure une grandeur physique. La **numérisation** passe par l'**échantillonnage** et la **quantification** : c'est une **approximation**, d'autant plus fidèle et volumineuse qu'elle est précise.
 - La **compression** réduit la taille des données, **sans perte** (on retrouve tout) ou **avec perte** (des détails disparaissent définitivement).
+
+## Pour s'entraîner
+
+- [TP : les messages secrets de la tanière](/cours/iai/c1_tp_messages_secrets) : coder et décoder un texte et une petite image, à la main puis en Python.
+- [TP : pixels et précision d'une image](/cours/iai/c1_tp_pixels_precision) : définition, codage RVB, fidélité, poids et compression d'une image.
+- [TP : capteurs, son et ordres de grandeur](/cours/iai/c1_tp_capteurs_son) : échantillonner une température et un son, ranger les tailles de données de ko à To.
+- [Fiche d'exercices : coder le monde](/cours/iai/c1_exercices) : questions écrites et programmes Python à lire, prédire et modifier.

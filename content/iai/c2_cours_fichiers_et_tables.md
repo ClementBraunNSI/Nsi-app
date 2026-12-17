@@ -193,3 +193,10 @@ La table ci-dessous se manipule directement (une base de monstres, cette fois). 
 - Un format **ouvert** a une description publique et libre ; un format **propriétaire** dépend d'une entreprise. Un format **modifiable** garde la structure du contenu, un format **non modifiable** fige son apparence.
 - Une **application** exploite des fichiers ; une **plateforme** est une application en ligne qui met des utilisateurs en relation.
 - Une **table** range des **enregistrements** (lignes) décrits par des **descripteurs** (colonnes). **Filtrer** et **trier** une table répondent à une question posée à l'avance, dans les limites des données disponibles.
+
+## Pour continuer
+
+- [TP : enquête sur les métadonnées d'une photo](/cours/iai/c2_tp_metadonnees)
+- [TP : un même texte, plusieurs formats](/cours/iai/c2_tp_formats)
+- [TP : la classe en chiffres](/cours/iai/c2_tp_classe_en_chiffres)
+- [Fiche d'exercices : fichiers et tables](/cours/iai/c2_exercices)

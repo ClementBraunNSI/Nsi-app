@@ -187,3 +187,10 @@ L'effet rebond guette aussi l'IA : si chaque demande devient moins coûteuse, le
 - L'**obsolescence** (matérielle, logicielle, culturelle) raccourcit la durée de vie des appareils ; l'**obsolescence programmée** est un délit en France.
 - L'**efficacité** réduit l'impact à service égal ; la **sobriété** réduit les impacts dans l'absolu. L'**effet rebond** peut annuler un gain d'efficacité.
 - Un système d'IA mobilise des ressources pour son **entraînement** et à chaque **utilisation**.
+
+## Pour pratiquer
+
+- [Activité : De la mine au recyclage](/cours/iai/c9_activite_cycle_de_vie) : le cycle de vie d'un téléphone sur une carte du monde, puis des impacts à classer en directs et indirects.
+- [TP : Comparer deux équipements ou deux usages](/cours/iai/c9_tp_comparer_impacts) : des estimations à comparer selon plusieurs indicateurs, dont une demande à un agent conversationnel face à une recherche classique.
+- [TP : Le bilan de l'année](/cours/iai/c9_tp_bilan_annee) : le coût de chaque chapitre, une mesure et son effet rebond, un débat entre efficacité et sobriété.
+- [Fiche d'exercices : Le coût du numérique](/cours/iai/c9_exercices) : six exercices courts, surtout écrits.

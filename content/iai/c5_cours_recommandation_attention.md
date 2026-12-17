@@ -205,3 +205,10 @@ Les **modalités de désinscription**, c'est-à-dire le chemin à suivre pour r�
 - Un **moteur de recherche** classe les pages selon ses propres critères ; un **résultat sponsorisé** est placé parce qu'un annonceur a payé.
 - Le **modèle économique** (abonnement, publicité, exploitation des données) oriente les choix d'une application : financée par la publicité, elle a intérêt à maximiser le temps passé.
 - Dans l'**économie de l'attention**, la **conception persuasive** prolonge l'usage, et les **interfaces trompeuses** poussent à des choix que l'utilisateur n'aurait pas faits librement.
+
+## Pour s'entraîner
+
+- [TP : les règles de RenardTube](/cours/iai/c5_tp_renardtube) : appliquer les deux règles à la main, avec le simulateur, puis les modifier en Python.
+- [TP : analyser une application](/cours/iai/c5_tp_analyser_une_application) : revenus, conception persuasive, désinscription et interfaces trompeuses.
+- [TP : deux moteurs, une recherche](/cours/iai/c5_tp_moteurs_de_recherche) : classement des résultats et résultats sponsorisés.
+- [Fiche d'exercices : recommandation et attention](/cours/iai/c5_exercices)
