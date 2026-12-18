@@ -1,0 +1,38 @@
+/* ---------- Scène SVG du panorama ---------- */
+.b-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.dark #pano { filter: brightness(0.7) saturate(0.92); }
+#fox, #tail, #headLook, #eye, #sleigh, #birds { will-change: transform; }
+#fox { cursor: pointer; }
+#headLook { transition: transform 900ms var(--ease-out); }
+
+@media (prefers-reduced-motion: no-preference) {
+  #fox { animation: breathe 4.2s ease-in-out infinite; }
+  #pano.noel #pompom { animation: pompom 1.7s ease-in-out infinite alternate; }
+  #pano.noel #hatTip { animation: swing-sm 2.6s ease-in-out infinite alternate; }
+  #pano.noel #scarfEnd { animation: scarf 2.9s ease-in-out -1.1s infinite alternate; }
+  #pano .twinkle { animation: twinkle var(--d, 2.4s) ease-in-out var(--delay, 0s) infinite; }
+  #pano .bauble { animation: glint 3.2s ease-in-out var(--delay, 0s) infinite; }
+  #pano #treeStar { animation: star 2.4s ease-in-out infinite; }
+  #pano.noel #gift { animation: gift 7s ease-in-out 2s infinite; }
+  #pano #halo { animation: halo 6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+  #pano .flake { animation: fall var(--d) linear var(--delay) infinite; }
+  #pano .flake circle { animation: sway var(--sd) ease-in-out var(--delay) infinite alternate; }
+  #pano .bird path { animation: flap var(--d, 1s) ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+  #sleigh .legs { animation: gallop 0.36s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0%; }
+}
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.004, 1.011); } }
+@keyframes pompom { from { transform: rotate(-9deg); } to { transform: rotate(11deg); } }
+@keyframes swing-sm { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+@keyframes scarf { from { transform: rotate(-3deg); } to { transform: rotate(4deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.55) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(20deg); } }
+#pano .twinkle { transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes glint { 0%, 70%, 100% { filter: brightness(1); } 80% { filter: brightness(1.6); } }
+@keyframes star { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.18) rotate(8deg); } }
+@keyframes gift { 0%, 82%, 100% { transform: none; } 86% { transform: translateY(-34px) rotate(-6deg); } 90% { transform: translateY(0) scale(1.06, 0.92); } 94% { transform: translateY(-14px) rotate(4deg); } 97% { transform: none; } }
+@keyframes halo { 0%, 100% { opacity: 0.8; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes fall { from { transform: translateY(-120px); } to { transform: translateY(2180px); } }
+@keyframes sway { from { transform: translateX(calc(var(--sx) * -1)); } to { transform: translateX(var(--sx)); } }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-0.6); } }
+@keyframes gallop { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+#pano .flake { opacity: 0.9; }
+#pano .flake circle { fill: #ffffff; }

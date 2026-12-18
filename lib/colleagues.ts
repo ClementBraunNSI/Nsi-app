@@ -135,10 +135,49 @@ export function orderedTags(tags: ColleagueTag[]): ColleagueTag[] {
   return COLLEAGUE_TAG_ORDER.filter((tag) => tags.includes(tag));
 }
 
-export const HOMEPAGE_EXAMPLES = ["Nicolas Leal", "Timothé Vanoverberghe", "Stéphane Ramstein"];
+/** Teinte de niveau (data-level de globals.css) de chaque étiquette. */
+export const TAG_LEVEL: Record<ColleagueTag, string> = {
+  SNT: "1",
+  "Première": "2",
+  Terminale: "3",
+  Bac: "4",
+  Outils: "particuliers",
+};
 
-export function colleagueByName(name: string): Colleague {
-  const colleague = COLLEAGUES.find((item) => item.name === name);
-  if (!colleague) throw new Error(`Collègue introuvable : ${name}`);
-  return colleague;
-}
+export type Territory = {
+  /** Ce que le site couvre le mieux, en clair. */
+  short: string;
+  /** Nom du coin du territoire. */
+  label: string;
+  level: string;
+  fox: string;
+};
+
+export const TERRITORY_ORDER: ColleagueTerritory[] = ["SNT", "Première", "Terminale", "Bac"];
+
+export const TERRITORIES: Record<ColleagueTerritory, Territory> = {
+  SNT: {
+    short: "SNT",
+    label: "La prairie de Seconde",
+    level: "1",
+    fox: "/images/fox_1.png",
+  },
+  "Première": {
+    short: "Première NSI",
+    label: "La forêt de Première",
+    level: "2",
+    fox: "/images/fox_2.png",
+  },
+  Terminale: {
+    short: "Terminale NSI",
+    label: "Les montagnes de Terminale",
+    level: "3",
+    fox: "/images/fox_3.png",
+  },
+  Bac: {
+    short: "Bac et épreuves",
+    label: "Le rocher du bac",
+    level: "4",
+    fox: "/images/fox_4.png",
+  },
+};

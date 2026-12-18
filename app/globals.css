@@ -177,60 +177,52 @@ body::before {
   }
 }
 
-/* En-tête : une barre flottante, coiffée de la tête de renard dont les oreilles dépassent au-dessus.
-   La marge du haut fait partie de --header-h, pour que les éléments collants se placent toujours dessous. */
+/* En-tête : le renard et le nom du site à gauche, les liens dans un îlot central où une pastille orange glisse
+   jusqu'à la page active, l'accessibilité et le compte à droite. La marge du haut fait partie de --header-h,
+   pour que les éléments collants se placent toujours dessous. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
   view-transition-name: site-header;
   height: var(--header-h);
-  padding: 1.5rem 1.25rem 0;
-  background: linear-gradient(to bottom, var(--bg) 45%, transparent);
+  padding: 0.75rem 1.5rem 0;
+  background: linear-gradient(to bottom, var(--bg) 70%, transparent);
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
   .site-header {
     position: relative;
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
   }
 }
 
 .site-header-inner {
   position: relative;
-  max-width: 76rem;
+  max-width: 80rem;
   height: 100%;
   margin: 0 auto;
-  padding: 0 0.625rem 0 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 1rem;
-  border-radius: 18px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow);
 }
 
+/* Le nom et les outils partagent la place restante à parts égales : l'îlot reste au centre de la page,
+   et c'est lui qui rétrécit (puis défile) quand la place manque. */
 .site-brand {
-  position: relative;
   display: flex;
-  min-width: 0;
-  flex-shrink: 0;
-  align-self: stretch;
+  flex: 1 0 0%;
+  min-width: max-content;
   align-items: center;
-  padding-left: 6.5rem;
+  gap: 0.6rem;
 }
 
-/* La tête de l'onglet du navigateur (FoxHead), à cheval sur le haut de la barre. */
+/* La tête de l'onglet du navigateur (FoxHead). */
 .site-head {
-  position: absolute;
-  left: 0.5rem;
-  top: -0.95rem;
-  width: 5.5rem;
-  height: 4.6rem;
-  filter: drop-shadow(0 8px 8px rgba(20, 17, 14, 0.2));
+  flex: none;
+  width: 3.4rem;
+  height: 2.85rem;
+  filter: drop-shadow(0 6px 6px rgba(20, 17, 14, 0.18));
   transform-origin: 50% 90%;
 }
 
@@ -242,31 +234,127 @@ body::before {
 
 .site-brand-name {
   min-width: 0;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
   white-space: nowrap;
+  color: var(--fg);
+}
+
+.site-brand-name small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--subtle);
+}
+
+.site-island-wrap {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.site-island {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+.site-island-active,
+.site-island-hover {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  transition: transform 350ms var(--ease-out), width 350ms var(--ease-out), opacity 200ms;
+}
+
+.site-island-active {
+  background: var(--accent);
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.site-island-hover {
+  background: var(--surface-2);
+  transition-duration: 250ms, 250ms, 200ms;
 }
 
 .site-nav-link {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.45rem 0.75rem;
+  gap: 0.45rem;
+  padding: 0.55rem 1rem;
   border-radius: 999px;
   white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--muted);
-  transition: color 150ms, background-color 150ms;
+  transition: color 200ms;
 }
 
 .site-nav-link:hover {
-  color: var(--accent);
+  color: var(--fg);
 }
 
-.site-nav-link.is-active {
-  background: var(--accent-soft);
+.site-nav-link[aria-current="page"] {
+  color: var(--accent-fg);
+}
+
+.site-nav-link .nav-badge {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.site-nav-link[aria-current="page"] .nav-badge {
+  background: var(--accent-fg);
   color: var(--accent);
+  box-shadow: none;
+}
+
+.site-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 0 0%;
+  min-width: max-content;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Écran moyen : les liens perdent leur icône, puis le sous-titre du site s'efface. */
+@media (max-width: 1279px) {
+  .site-nav-icon {
+    display: none;
+  }
+
+  .site-nav-link {
+    padding: 0.55rem 0.85rem;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-brand-name small {
+    display: none;
+  }
+
+  .site-header {
+    padding-inline: 1rem;
+  }
 }
 
 .site-header-mobile {
@@ -275,32 +363,26 @@ body::before {
 
 @media (max-width: 767px) {
   .site-header {
-    padding: 1rem 0.5rem 0;
+    padding: 0.6rem 0.75rem 0;
   }
 
   .site-header-inner {
-    padding: 0 0.375rem 0 0;
+    display: flex;
+    justify-content: space-between;
     gap: 0.5rem;
-    border-radius: 16px;
-  }
-
-  .site-brand {
-    flex-shrink: 1;
-    padding-left: 4.75rem;
   }
 
   .site-head {
-    left: 0.3rem;
-    top: -0.7rem;
-    width: 4.125rem;
-    height: 3.45rem;
+    width: 2.9rem;
+    height: 2.45rem;
   }
 
   .site-brand-name {
-    font-size: 0.95rem;
+    font-size: 1rem;
   }
 
-  .site-header-desktop {
+  .site-island-wrap,
+  .site-tools {
     display: none;
   }
 
@@ -312,66 +394,11 @@ body::before {
   }
 }
 
-/* Petit téléphone : la tête rapetisse pour que le nom du site reste entier. */
-@media (max-width: 359px) {
-  .site-brand {
-    padding-left: 3.9rem;
-  }
-
-  .site-head {
-    width: 3.4rem;
-    height: 2.85rem;
-    top: -0.45rem;
-  }
-}
-
-/* Téléphone en paysage : barre et tête plus basses. */
+/* Téléphone en paysage : barre plus basse. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .site-brand {
-    padding-left: 4.75rem;
-  }
-
   .site-head {
-    width: 3.9rem;
-    height: 3.25rem;
-    top: -0.45rem;
-  }
-}
-
-.site-login-mobile {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 0.8rem;
-  border-radius: 0.75rem;
-  background: var(--accent);
-  color: var(--accent-fg);
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.site-login-mobile svg {
-  display: none;
-}
-
-/* Petit téléphone : « Connexion » se réduit à son icône pour que le nom du site reste entier. */
-@media (max-width: 359px) {
-  .site-login-mobile {
-    width: 2.5rem;
-    justify-content: center;
-    padding: 0;
-  }
-
-  .site-login-mobile svg {
-    display: block;
-  }
-
-  .site-login-mobile span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+    width: 2.6rem;
+    height: 2.2rem;
   }
 }
 
@@ -387,6 +414,129 @@ body::before {
 
 .site-menu-button[aria-expanded="true"] {
   background: var(--surface-2);
+}
+
+/* Le dock du téléphone : les raccourcis sous le pouce, le renard au centre pour reprendre. */
+.site-dock {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --dock-space: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+
+  body {
+    padding-bottom: var(--dock-space);
+  }
+
+  .site-dock {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    z-index: 90;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    padding: 0.4rem 0.3rem;
+    border-radius: 1.6rem;
+    border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow), 0 20px 40px -20px rgba(20, 17, 14, 0.45);
+  }
+
+  .site-dock a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.35rem 0 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--subtle);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .site-dock a[aria-current="page"] {
+    color: var(--accent);
+  }
+
+  .site-dock a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: -0.45rem;
+    width: 1.4rem;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent);
+  }
+
+  .site-dock a .nav-badge {
+    position: absolute;
+    top: 0.1rem;
+    left: 50%;
+    margin-left: 0.35rem;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  .site-dock a.site-dock-fox {
+    color: var(--accent);
+  }
+
+  .site-dock a.site-dock-fox::before {
+    display: none;
+  }
+
+  .site-dock-bubble {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-top: -1.9rem;
+    padding: 0.55rem 0.5rem 0.45rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent) 85%, transparent), 0 0 0 5px var(--bg);
+    transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .site-dock-fox:active .site-dock-bubble {
+    transform: scale(0.92);
+  }
+
+  .site-dock-bubble svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Pas de dock là où la page prend tout l'écran : exercice, évaluation, projection, fiche en plein écran. */
+  :root:has(.exercise-workspace, .eval-shell, .projection-shell),
+  .sheet-full-open {
+    --dock-space: 0px;
+  }
+
+  :root:has(.exercise-workspace, .eval-shell, .projection-shell) .site-dock,
+  .sheet-full-open .site-dock {
+    display: none;
+  }
+}
+
+/* Téléphone en paysage : la hauteur va au contenu, le menu ☰ suffit. */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root {
+    --dock-space: 0px;
+  }
+
+  .site-dock {
+    display: none;
+  }
 }
 
 .mobile-menu-backdrop {
@@ -552,7 +702,6 @@ body::before {
 .home-pano-copy .home-lead { margin: 0; }
 .home-pano-splash { position: absolute; left: 44%; top: calc(var(--header-h) + 1.5rem); z-index: 4; }
 .home-pano-chip { right: 4%; top: calc(var(--header-h) + 1.5rem); }
-.home-pano-hint { position: absolute; z-index: 4; right: 2.5%; bottom: 236px; font-size: 0.72rem; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.65rem; opacity: 0; animation: home-fade 600ms 2600ms var(--ease-out) forwards; }
 
 /* Le titre monte ligne par ligne, le trait sous « renard » se dessine, puis le reste suit. */
 .home-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
@@ -638,7 +787,7 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-pano, .home-line > span, .home-underline path, .home-fade, .home-levels, .home-lvl-pop, .home-pano-hint, .home-shine::after, .home-act.is-night::before { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
+  .home-pano, .home-line > span, .home-underline path, .home-fade, .home-levels, .home-lvl-pop, .home-shine::after, .home-act.is-night::before { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; }
   .home-shine::after { display: none; }
 }
 
@@ -4077,7 +4226,9 @@ input, textarea {
   background: var(--ex-dark);
 }
 
-.exercise-datafile-note {
+/* Plus précis que .course-prose p, qui foncerait ce texte sur le fond sombre. */
+.exercise-datafile .exercise-datafile-note {
+  max-width: none;
   margin: 0;
   padding: 0.55rem 0.9rem;
   border-bottom: 1px solid var(--ex-dark-line);
@@ -4087,13 +4238,28 @@ input, textarea {
 }
 
 .exercise-datafile-note code {
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-weight: 500;
   color: #fdba74;
 }
 
+.exercise-datafile-note code::before,
+.exercise-datafile-note code::after {
+  content: none;
+}
+
+/* Dans une fiche, l'éditeur est dans .course-prose, dont les blocs de code ont un fond clair : sans ces lignes,
+   le fichier s'affichait en gris clair sur ce fond clair en mode clair. */
 .exercise-datafile pre {
   margin: 0;
   padding: 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
   font-family: var(--font-geist-mono), ui-monospace, monospace;
   font-size: 0.82rem;
   line-height: 1.55;
@@ -4735,7 +4901,7 @@ input, textarea {
 
   .exercise-actions {
     position: sticky;
-    bottom: 0;
+    bottom: var(--dock-space, 0px);
     z-index: 20;
     padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
     box-shadow: 0 -10px 30px -20px rgba(0, 0, 0, 0.35);
@@ -5204,40 +5370,82 @@ input, textarea {
   }
 }
 
-/* Carte des sites des collègues (components/ColleagueMap.tsx) */
-.colleague-pin-ring { opacity: 0; transition: opacity 0.2s; }
-.colleague-pin[data-active] .colleague-pin-ring,
-.colleague-pin:focus-visible .colleague-pin-ring { opacity: 1; }
-.colleague-pin-tag { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.2s var(--ease-out); }
-.colleague-pin:hover .colleague-pin-tag,
-.colleague-pin[data-active] .colleague-pin-tag { transform: scale(1.12); }
-.colleague-card { border-top: 3px solid var(--pin); animation: colleague-card-in 0.25s var(--ease-out); }
-@keyframes colleague-card-in { from { opacity: 0; } }
-@media (min-width: 1024px) {
-  .colleague-card {
-    position: absolute;
-    z-index: 2;
-    width: 20rem;
-    left: var(--card-x);
-    top: var(--card-y);
-    transform: translate(var(--card-shift), var(--card-lift));
-  }
-  /* Petite pointe tournée vers le terrier choisi. */
-  .colleague-card::before {
-    content: "";
-    position: absolute;
-    left: var(--tip);
-    width: 14px;
-    height: 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    transform: translateX(-50%) rotate(45deg);
-  }
-  .colleague-card:not([data-below])::before { bottom: -8px; border-top: 0; border-left: 0; }
-  .colleague-card[data-below]::before { top: -9px; border-bottom: 0; border-right: 0; background: var(--surface); border-top-color: var(--pin); border-left-color: var(--pin); border-width: 3px; }
-}
+/* Sites des collègues (app/autres-cours-nsi, components/ColleaguePanorama.tsx) */
+.coll-hero { display: grid; gap: 1rem 3rem; align-items: end; padding-top: 2.5rem; padding-bottom: 1.75rem; }
+@media (min-width: 1024px) { .coll-hero { grid-template-columns: auto minmax(0, 1fr); padding-top: 3rem; } }
+.coll-kicker { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.coll-hero h1 { margin-top: 0.5rem; font-size: clamp(2.2rem, 5vw, 3.3rem); line-height: 1.04; font-weight: 700; letter-spacing: -0.03em; color: var(--fg); }
+.coll-hero h1 span { display: block; color: var(--accent); }
+.coll-hero-lead { max-width: 36rem; font-size: 1.02rem; line-height: 1.65; color: var(--muted); }
+.coll-hero-note { margin-top: 0.6rem; font-size: 0.9rem; color: var(--subtle); }
+.coll-hero-link { display: inline-flex; align-items: center; gap: 0.3rem; font-weight: 600; color: var(--accent); }
+.coll-hero-link:hover { text-decoration: underline; }
+
+/* Le panorama : toute la largeur, il défile de côté sur un écran étroit.
+   Les terriers sont placés en % et dimensionnés en cqw, pour garder les proportions à toutes les largeurs. */
+.pano-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.pano-scene { position: relative; min-width: 1200px; max-width: 1920px; margin: 0 auto; aspect-ratio: 2100 / 900; container-type: inline-size; }
+@media (min-width: 1921px) { .pano-scene { border-radius: var(--radius); overflow: hidden; } }
+.pano-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pano-sky-0 { stop-color: #fdf6ea; stop-opacity: 0; }
+.pano-sky-1 { stop-color: #fbeedd; }
+.pano-sky-2 { stop-color: #f8dfc4; }
+/* La nuit, un ciel de crépuscule plutôt qu'un crème assombri. */
+.dark .pano-sky-0 { stop-color: #0c1017; }
+.dark .pano-sky-1 { stop-color: #1d2333; }
+.dark .pano-sky-2 { stop-color: #4a3a44; }
+.dark .pano-bg, .dark .pano-den-fox { filter: brightness(0.8) saturate(0.95); }
+.pano-den-fox { position: absolute; width: 11cqw; height: auto; transform: translate(-50%, -100%); pointer-events: none; }
+.pano-den-label { position: absolute; transform: translate(-50%, -100%); padding: 0.25em 0.8em; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: clamp(11px, 0.85cqw, 15px); font-weight: 700; white-space: nowrap; box-shadow: 0 6px 16px -8px rgba(234, 88, 12, 0.7); }
+
+.pano-zone { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 0.1em; padding: 0.55em 1.2em 0.6em; border-radius: 1em; background: color-mix(in srgb, #fffcf8 88%, transparent); backdrop-filter: blur(4px); border: 1px solid rgba(20, 17, 14, 0.08); box-shadow: 0 10px 26px -18px rgba(20, 17, 14, 0.5); font-size: clamp(11px, 0.9cqw, 16px); color: #14110e; white-space: nowrap; transition: transform 200ms var(--ease-out); }
+.pano-zone:hover { transform: translate(-50%, -50%) translateY(-2px); }
+.pano-zone:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pano-zone strong { font-size: 1.15em; font-weight: 700; letter-spacing: -0.01em; }
+.pano-zone span { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.85em; font-weight: 600; color: #5c564e; }
+.pano-zone span::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--lc); }
+
+/* Un terrier du sentier : son nom au-dessus de la butte. */
+.pano-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 0.35cqw; font-size: clamp(11px, 0.82cqw, 15px); cursor: pointer; }
+.pano-pin:focus-visible { outline: none; }
+.pano-pin .coll-burrow { width: 5.6cqw; height: 3.25cqw; transition: transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.pano-pin:hover .coll-burrow, .pano-pin[data-active] .coll-burrow { transform: scale(1.12); }
+.pano-pin-label { padding: 0.3em 0.85em; border-radius: 999px; background: #fffcf8; border: 2px solid color-mix(in srgb, var(--lc) 70%, #fffcf8); color: #14110e; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 14px -8px rgba(20, 17, 14, 0.45); transition: background-color 200ms, color 200ms, transform 200ms var(--ease-out); }
+.pano-pin:hover .pano-pin-label { transform: translateY(-2px); }
+.pano-pin[data-active] .pano-pin-label { background: var(--lc); border-color: var(--lc); color: var(--lon); }
+.pano-pin:focus-visible .pano-pin-label { outline: 2px solid var(--ring); outline-offset: 2px; }
+.pano-pin:hover .coll-burrow-fox, .pano-pin:focus-visible .coll-burrow-fox, .pano-pin[data-active] .coll-burrow-fox { transform: translateY(14%); }
+
+/* La butte et son trou : un renard y passe la tête. */
+.coll-burrow { position: relative; display: block; width: 5.5rem; height: 3.2rem; }
+.coll-burrow-mound { position: absolute; inset: 0; width: 100%; height: 100%; }
+.coll-burrow-hole { position: absolute; left: 32.7%; bottom: 0; width: 34.6%; height: 52%; overflow: hidden; border-radius: 999px 999px 0 0; background: #3a271a; }
+.coll-burrow-fox { position: absolute; left: 6%; width: 88%; bottom: 0; aspect-ratio: 641 / 535; transform: translateY(72%); transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.coll-burrow-fox svg { display: block; width: 100%; height: 100%; }
+
+/* La fiche du terrier choisi, posée sur le bas du panorama. */
+.pano-card { position: relative; z-index: 1; display: grid; gap: 1rem 1.5rem; align-items: center; margin-top: -2.5rem; padding: 1.4rem 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); border-top: 4px solid var(--lc, var(--accent)); background: var(--surface); box-shadow: var(--shadow), 0 30px 60px -40px rgba(20, 17, 14, 0.45); animation: pano-card-in 300ms var(--ease-out); }
+@media (min-width: 768px) { .pano-card { grid-template-columns: 7.5rem minmax(0, 1fr) auto; margin-top: -4rem; padding: 1.6rem 2rem; } }
+@keyframes pano-card-in { from { opacity: 0; transform: translateY(10px); } }
+.pano-card-fox { width: 7.5rem; height: auto; }
+@media (max-width: 767px) { .pano-card-fox { width: 5rem; } }
+.pano-card-zone { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; color: var(--lt); }
+.pano-card-name { margin-top: 0.15rem; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+.pano-card-domain { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.8rem; color: var(--subtle); overflow-wrap: anywhere; }
+.pano-card-phrase { margin-top: 0.6rem; max-width: 38rem; font-size: 0.95rem; line-height: 1.6; color: var(--muted); }
+.pano-card-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; }
+.pano-card-go { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.75rem 1.2rem; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-fg); font-size: 0.95rem; font-weight: 700; white-space: nowrap; transition: opacity 200ms, transform 200ms var(--ease-out); }
+.pano-card-go:hover { opacity: 0.92; transform: translateY(-1px); }
+.pano-card-steps { display: flex; flex-direction: column; gap: 0.2rem; }
+.pano-card-steps button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.5rem; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.pano-card-steps button:last-child { justify-content: flex-end; }
+.pano-card-steps button:hover { background: var(--surface-2); color: var(--fg); }
+.coll-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.8rem; }
+.coll-tags li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.65rem; border-radius: 999px; background: var(--surface-2); font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.coll-tags li::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--lc); }
+
 @media (prefers-reduced-motion: reduce) {
-  .colleague-pin-tag, .colleague-card { transition: none; animation: none; }
+  .pano-card, .pano-zone, .pano-pin .coll-burrow, .pano-pin-label, .coll-burrow-fox { transition: none; animation: none; }
 }
 
 /* Récompenses d'enquête : badges et succès gagnés par une accusation juste */
@@ -6373,7 +6581,7 @@ input, textarea {
 .challenge-timer {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: calc(1rem + var(--dock-space, 0px));
   z-index: 60;
   box-shadow: var(--shadow);
   display: inline-flex;

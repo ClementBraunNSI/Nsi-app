@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil – propositions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Jetons du site (app/globals.css, recopiés tels quels) ===== */
+:root {
+  color-scheme: light;
+  --font-geist-sans: 'Geist'; --font-geist-mono: 'Geist Mono';
+  --bg: #f7f4ef; --surface: #fffcf8; --surface-2: #f1ece4; --fg: #14110e; --muted: #5c564e; --subtle: #8a8278;
+  --border: color-mix(in srgb, #14110e 10%, transparent);
+  --accent: #ea580c; --accent-fg: #ffffff; --accent-soft: #fff1e6; --ring: #fb923c;
+  --radius: 1.15rem; --radius-sm: 0.7rem;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow: var(--inset), 0 1px 1px rgba(20, 17, 14, 0.03), 0 22px 50px -32px rgba(20, 17, 14, 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lvl-0: #fdba74; --lvl-0-on: #431407; --lvl-1: #fb923c; --lvl-1-on: #431407; --lvl-2: #ea580c; --lvl-2-on: #1a0a03;
+  --lvl-3: #c2410c; --lvl-3-on: #ffffff; --lvl-4: #7c2d12; --lvl-4-on: #ffffff;
+  --header-h: 5rem;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0c1017; --surface: #161c27; --surface-2: #1e2633; --fg: #f6f1ea; --muted: #c4bdb3; --subtle: #8b847b;
+  --border: color-mix(in srgb, #f6f1ea 12%, transparent);
+  --accent: #fb923c; --accent-fg: #1a1204; --accent-soft: #2a2013; --ring: #fdba74;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow: var(--inset), 0 18px 44px -30px rgba(0, 0, 0, 0.7);
+  --lvl-0: #fed7aa; --lvl-0-on: #431407; --lvl-1: #fdba74; --lvl-1-on: #431407; --lvl-2: #fb923c; --lvl-2-on: #431407;
+  --lvl-3: #ea580c; --lvl-3-on: #1a0a03; --lvl-4: #c2410c; --lvl-4-on: #ffffff;
+}
+[data-level] { --lt: color-mix(in srgb, var(--lc) 60%, var(--fg)); }
+[data-level="0"] { --lc: var(--lvl-0); --lon: var(--lvl-0-on); }
+[data-level="1"] { --lc: var(--lvl-1); --lon: var(--lvl-1-on); }
+[data-level="2"] { --lc: var(--lvl-2); --lon: var(--lvl-2-on); }
+[data-level="3"] { --lc: var(--lvl-3); --lon: var(--lvl-3-on); }
+[data-level="4"] { --lc: var(--lvl-4); --lon: var(--lvl-4-on); }
+:root:not(.dark) [data-level="3"] { --lon: #1a0a03; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; background: var(--bg); color: var(--fg); }
+body { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.011em; font-feature-settings: "ss01" 1, "cv11" 1; }
+body::before { content: ""; pointer-events: none; position: fixed; inset: 0; z-index: 1; opacity: 0.045; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+.dark body::before { mix-blend-mode: overlay; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+button, input { font: inherit; color: inherit; }
+
+/* ===== En-tête du site (SiteHeader, inchangé) ===== */
+.site-header { position: sticky; top: 0; z-index: 100; height: var(--header-h); padding: 1.5rem 1.25rem 0; background: linear-gradient(to bottom, var(--bg) 45%, transparent); }
+.site-header-inner { position: relative; max-width: 76rem; height: 100%; margin: 0 auto; padding: 0 0.625rem 0 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 18px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.site-brand { position: relative; display: flex; align-self: stretch; align-items: center; padding-left: 6.5rem; }
+.site-head { position: absolute; left: 0.5rem; top: -0.95rem; width: 5.5rem; height: 4.6rem; filter: drop-shadow(0 8px 8px rgba(20, 17, 14, 0.2)); }
+.site-head img { width: 100%; height: 100%; }
+.site-brand-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
+.site-nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.875rem; font-weight: 600; }
+.site-nav-links { display: flex; gap: 0.25rem; }
+.site-nav-link { display: inline-flex; padding: 0.45rem 0.75rem; border-radius: 999px; color: var(--muted); }
+.site-nav-link.is-active { background: var(--accent-soft); color: var(--accent); }
+.site-icon { padding: 0.6rem; border-radius: 0.75rem; color: var(--muted); display: grid; place-items: center; }
+.site-cta { background: var(--accent); color: var(--accent-fg); padding: 0.6rem 1.25rem; border-radius: 0.75rem; }
+.site-space { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.35rem 0.75rem 0.35rem 0.35rem; }
+.site-space i { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-style: normal; font-size: 0.75rem; font-weight: 700; }
+
+/* ===== Éléments communs de l'accueil (home-* de globals.css) ===== */
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
+.home-title { font-size: clamp(2.6rem, 5.6vw, 4.7rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+.home-title em { font-style: normal; color: var(--accent); }
+.home-title u { text-decoration: none; position: relative; display: inline-block; }
+.home-title u::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.12em; height: 0.09em; border-radius: 99px; background: var(--accent); transform: rotate(-1deg); }
+.home-lead { font-size: 1.15rem; color: var(--muted); line-height: 1.6; font-weight: 500; max-width: 34rem; }
+.search { position: relative; max-width: 36rem; }
+.search svg { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--subtle); }
+.search input { width: 100%; padding: 1rem 1.5rem 1rem 3.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 1rem; font-weight: 500; outline: none; }
+.search input:focus { border-color: var(--accent); }
+.search kbd { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-family: var(--font-geist-mono); font-size: 0.72rem; color: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 0.1rem 0.4rem; background: var(--surface-2); }
+.home-quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.home-quick button { font-size: 0.8rem; font-weight: 500; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; }
+.home-quick button:hover { color: var(--accent); border-color: var(--accent); }
+.home-btn { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; background: var(--accent); color: var(--accent-fg); padding: 0.75rem 1.1rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem; }
+.home-eyebrow { display: block; font-size: 0.75rem; font-weight: 600; color: var(--accent); }
+.home-greet { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.45rem 1rem 0.45rem 0.45rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.home-greet b { display: block; font-size: 0.95rem; font-weight: 600; }
+.home-greet small { display: block; font-size: 0.8rem; color: var(--muted); }
+.home-avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.home-progress { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.home-progress i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.home-chip { display: flex; align-items: center; gap: 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.6rem 0.9rem; font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; }
+.home-chip small { display: block; font-weight: 500; color: var(--subtle); font-size: 0.75rem; }
+.home-chip img { width: 30px; height: 30px; }
+.dot { width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.splash { position: absolute; z-index: 3; color: var(--accent); background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.35rem 0.8rem; font-size: 0.95rem; font-weight: 700; transform: rotate(-3deg); box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent); animation: splash 1.6s ease-in-out infinite; }
+@keyframes splash { 50% { transform: rotate(-3deg) scale(1.05); } }
+.foot { border-top: 1px solid var(--border); padding: 1.5rem 0; position: relative; z-index: 2; }
+.foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.foot nav { display: flex; gap: 1.5rem; }
+.foot a:hover { color: var(--fg); }
+.foot .colleagues { color: var(--accent); font-weight: 600; }
+body:not(.is-student) .only-student { display: none !important; }
+body.is-student .only-visitor { display: none !important; }
+.levtag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 600; }
+
+/* =====================================================================
+   A — Le socle : le renard en grand, les niveaux en escalier
+   ===================================================================== */
+.a-hero { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 2rem; padding: 2.5rem 0 0; min-height: 560px; }
+.a-copy { display: flex; flex-direction: column; gap: 1.5rem; padding-bottom: 3rem; }
+.a-kicker { display: inline-flex; align-items: center; gap: 0.5rem; align-self: flex-start; font-size: 0.8rem; font-weight: 600; color: var(--muted); border: 1px solid var(--border); background: var(--surface); padding: 0.35rem 0.8rem 0.35rem 0.4rem; border-radius: 999px; }
+.a-kicker b { background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 0.1rem 0.5rem; font-size: 0.72rem; }
+.a-stage { position: relative; height: 560px; }
+.a-stage::before { content: ""; position: absolute; width: 520px; height: 520px; left: 50%; top: 48%; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 66%); }
+.a-stage .a-fox { position: absolute; left: 50%; bottom: 0; height: 540px; transform: translateX(-50%); filter: drop-shadow(0 30px 30px rgba(20, 17, 14, 0.12)); transition: transform 400ms var(--ease-out); }
+.a-stage:hover .a-fox { transform: translateX(-50%) translateY(-8px); }
+.dark .a-fox { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.5)) brightness(0.95); }
+.a-stage .splash { left: 4%; top: 6%; }
+.a-chip-1 { position: absolute; right: 0; top: 22%; }
+.a-chip-2 { position: absolute; left: 0; top: 50%; }
+.a-resume { position: absolute; left: -3%; bottom: 0.75rem; z-index: 3; width: 300px; padding: 0.9rem 1rem; border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(12px); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); box-shadow: var(--shadow); }
+.a-resume b { display: block; font-size: 1rem; margin: 0.15rem 0 0.55rem; }
+.a-resume .row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.6rem; font-size: 0.75rem; font-weight: 600; color: var(--subtle); }
+.a-resume .home-btn { padding: 0.45rem 0.8rem; font-size: 0.8rem; }
+
+.a-stairs-head { display: flex; justify-content: space-between; align-items: end; margin: 0 0 1rem; }
+.a-stairs-head h2, .a-more h2 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+.a-stairs-head h2 span, .a-more h2 span { color: var(--accent); }
+.a-stairs-head p { font-size: 0.875rem; color: var(--subtle); font-weight: 500; }
+.a-stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; padding-top: 64px; }
+.a-stairs-head { margin-top: 1rem !important; }
+.a-step { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 1rem 1.1rem; border-radius: var(--radius); color: var(--lon);
+  background: linear-gradient(160deg, rgba(255,255,255,0.18), transparent 55%), var(--lc); box-shadow: var(--shadow); transition: transform 250ms var(--ease-out); }
+.a-step:nth-child(1) { height: 150px; } .a-step:nth-child(2) { height: 172px; } .a-step:nth-child(3) { height: 194px; } .a-step:nth-child(4) { height: 216px; } .a-step:nth-child(5) { height: 238px; }
+.a-step img { position: absolute; right: 0.6rem; top: -86px; width: 120px; height: 110px; object-fit: contain; object-position: bottom; transition: transform 300ms var(--ease-out); filter: drop-shadow(0 10px 8px rgba(20,17,14,0.18)); }
+.a-step:hover { transform: translateY(-4px); }
+.a-step:hover img { transform: translateY(-6px) rotate(-3deg); }
+.a-step .n { position: absolute; top: 0.8rem; left: 1.1rem; font-family: var(--font-geist-mono); font-size: 0.75rem; font-weight: 600; opacity: 0.6; }
+.a-step small { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+.a-step h3 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; margin: 0.1rem 0 0.2rem; }
+.a-step p { font-size: 0.75rem; font-weight: 600; opacity: 0.85; }
+.a-step .bar { display: block; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--lon) 22%, transparent); margin-top: 0.5rem; overflow: hidden; }
+.a-step .bar i { display: block; height: 100%; width: 42%; background: var(--lon); border-radius: 99px; }
+.a-step.is-mine { outline: 3px solid color-mix(in srgb, var(--lc) 45%, transparent); outline-offset: 3px; }
+
+.a-ribbon { display: flex; align-items: center; gap: 0.9rem; margin: 2.25rem 0 0; padding: 0.6rem 0.75rem 0.6rem 0.6rem; border-radius: 999px; background: #1e1b4b; color: #e0e7ff; font-size: 0.85rem; }
+.a-ribbon img { width: 34px; height: 34px; border-radius: 50%; }
+.a-ribbon b { color: #fff; }
+.a-ribbon .sp { flex: 1; }
+.a-ribbon a { background: #fff; color: #1e1b4b; font-weight: 600; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; }
+.a-ribbon a + a { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.5); }
+.a-more { margin: 2.25rem 0 2.5rem; }
+.a-more h2 { margin-bottom: 1rem; }
+.a-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.a-tile { display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); transition: border-color 180ms, transform 180ms var(--ease-out); }
+.a-tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+.a-tile .pic { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--radius-sm); background: var(--surface-2); display: grid; place-items: center; }
+.a-tile .pic img { width: 54px; height: 54px; object-fit: contain; }
+.a-tile b { display: block; font-size: 0.95rem; font-weight: 600; }
+.a-tile span span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
+
+/* =====================================================================
+   B — Panorama : le renard dans un paysage pleine largeur
+   ===================================================================== */
+.b-hero { position: relative; margin-top: calc(-1 * var(--header-h)); height: 700px; overflow: hidden; }
+.b-hero .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 60%; }
+.dark .b-hero .scene { filter: brightness(0.62) saturate(0.9); }
+.b-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 38%, transparent 58%), linear-gradient(to top, var(--bg) 0%, transparent 22%); }
+.b-copy { position: relative; z-index: 2; padding-top: calc(var(--header-h) + 4.5rem); display: flex; flex-direction: column; gap: 1.5rem; max-width: 40rem; }
+.b-hero .splash { left: 55%; top: 20%; }
+.b-fox-chip { position: absolute; z-index: 3; right: 6%; top: 60%; }
+.b-levels { position: relative; z-index: 4; margin-top: -150px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-radius: 22px; padding: 0.5rem; background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.b-lvl { position: relative; display: flex; align-items: center; gap: 0.85rem; padding: 0.75rem 0.9rem; border-radius: 16px; transition: background-color 180ms; }
+.b-lvl:hover { background: color-mix(in srgb, var(--lc) 16%, transparent); }
+.b-lvl + .b-lvl::before { content: ""; position: absolute; left: -1px; top: 22%; bottom: 22%; width: 1px; background: var(--border); }
+.b-lvl .av { width: 62px; height: 62px; flex-shrink: 0; border-radius: 50%; background: color-mix(in srgb, var(--lc) 30%, var(--surface)); display: grid; place-items: center; overflow: hidden; }
+.b-lvl .av img { width: 56px; height: 56px; object-fit: contain; transform: translateY(4px); }
+.b-lvl small { display: block; font-size: 0.72rem; font-weight: 600; color: var(--lt); }
+.b-lvl b { display: block; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; }
+.b-lvl em { display: block; font-style: normal; font-size: 0.72rem; color: var(--subtle); font-weight: 500; }
+.b-lvl .bar { display: block; height: 5px; width: 90px; border-radius: 99px; background: var(--surface-2); margin-top: 0.3rem; overflow: hidden; }
+.b-lvl .bar i { display: block; width: 42%; height: 100%; background: var(--lc); }
+.b-lvl.is-mine { background: color-mix(in srgb, var(--lc) 18%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lc) 55%, transparent); }
+.b-lvl.is-mine::before { display: none; }
+.b-lvl.is-mine + .b-lvl::before { display: none; }
+.b-row { display: grid; grid-template-columns: 1.15fr 2fr; gap: 14px; margin: 1.75rem 0 2.5rem; }
+.b-card { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.25rem; }
+.b-start { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; background: linear-gradient(130deg, var(--accent-soft), transparent 70%), var(--surface); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.b-start h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.2rem; }
+.b-start p { font-size: 0.85rem; color: var(--muted); margin-top: 0.35rem; }
+.b-start .meta { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: var(--subtle); margin-top: 0.4rem; }
+.b-start .side { display: flex; gap: 0.6rem; font-size: 0.8rem; font-weight: 600; }
+.b-start .side span { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; background: var(--surface); }
+.b-start .side small { display: block; font-size: 0.7rem; color: var(--subtle); font-weight: 600; }
+.b-start .badges { display: flex; gap: 4px; margin-top: 0.25rem; }
+.b-start .badges img { width: 26px; height: 26px; }
+.b-explore { display: flex; flex-direction: column; gap: 0.9rem; }
+.b-explore header { display: flex; justify-content: space-between; align-items: baseline; }
+.b-explore h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.b-explore h3 span { color: var(--accent); }
+.b-explore header a { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+.b-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.b-act { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 168px; padding: 0.85rem; border-radius: 16px; background: var(--surface-2); overflow: hidden; transition: transform 200ms var(--ease-out); }
+.b-act:hover { transform: translateY(-3px); }
+.b-act img { position: absolute; right: -6px; top: -4px; width: 112px; height: 112px; object-fit: contain; transition: transform 300ms var(--ease-out); }
+.b-act:hover img { transform: scale(1.06) rotate(-3deg); }
+.b-act b { position: relative; font-size: 0.92rem; font-weight: 600; }
+.b-act span { position: relative; display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
+.b-act.is-night { background: #1e1b4b; color: #fff; }
+.b-act.is-night span { color: #c7d2fe; }
+
+/* =====================================================================
+   C — La tanière : tout tient sur un écran, en bento
+   ===================================================================== */
+.c-grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: 188px 150px 150px 112px; gap: 12px; margin: 1.75rem auto 2rem; }
+.c-tile { position: relative; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+.c-den { grid-column: span 5; grid-row: span 3; display: flex; flex-direction: column; }
+.c-den .pic { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #f3e3c6; }
+.c-den .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transform: scale(1.02); transition: transform 600ms var(--ease-out); }
+.c-den:hover .pic img { transform: scale(1.07); }
+.dark .c-den .pic img { filter: brightness(0.8); }
+.c-den .txt { padding: 1.1rem 1.4rem 1.25rem; }
+.c-den .txt h1 { font-size: 2.35rem; font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+.c-den .txt h1 em { font-style: normal; color: var(--accent); }
+.c-den .txt p { font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; font-weight: 500; }
+.c-den .splash { left: 1.25rem; top: 1.25rem; }
+.c-search { grid-column: span 7; padding: 1.25rem 1.4rem; display: flex; flex-direction: column; justify-content: center; gap: 0.8rem; }
+.c-search .search { max-width: none; }
+.c-search .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.c-search .top h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; }
+.c-search .home-quick { margin-top: 0; }
+.c-lvl { color: var(--lon); background: linear-gradient(150deg, rgba(255,255,255,0.2), transparent 55%), var(--lc); border: 0; padding: 1rem 1.1rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 200ms var(--ease-out); }
+.c-lvl:hover { transform: translateY(-3px); }
+.c-lvl small { font-size: 0.72rem; font-weight: 600; opacity: 0.85; }
+.c-lvl h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em; }
+.c-lvl p { position: relative; z-index: 1; font-size: 0.72rem; font-weight: 600; opacity: 0.85; max-width: 52%; }
+.c-l2 p { max-width: 62%; }
+.c-lvl img { position: absolute; right: -8px; bottom: -10px; width: 100px; height: 100px; object-fit: contain; transition: transform 300ms var(--ease-out); }
+.c-lvl:hover img { transform: scale(1.06) rotate(-4deg); }
+.c-lvl .bar { display: block; position: relative; z-index: 1; height: 6px; width: 60%; border-radius: 99px; background: color-mix(in srgb, var(--lon) 22%, transparent); overflow: hidden; }
+.c-lvl .bar i { display: block; width: 42%; height: 100%; background: var(--lon); }
+.c-lvl.is-mine { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px color-mix(in srgb, var(--lc) 55%, transparent); }
+.c-l0 { grid-column: 6 / span 2; } .c-l1 { grid-column: 8 / span 2; } .c-l2 { grid-column: 10 / span 3; grid-row: 2 / span 2; }
+.c-l3 { grid-column: 6 / span 2; grid-row: 3; } .c-l4 { grid-column: 8 / span 2; grid-row: 3; }
+.c-l2 h3 { font-size: 1.9rem; }
+.c-l2 img { width: 190px; height: 190px; right: -14px; bottom: -18px; }
+.c-ex { grid-row: 4; grid-column: span 3; display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem; transition: border-color 180ms, transform 180ms var(--ease-out); }
+.c-ex:hover { border-color: var(--accent); transform: translateY(-2px); }
+.c-ex .pic { width: 76px; height: 76px; border-radius: 16px; background: var(--surface-2); display: grid; place-items: center; flex-shrink: 0; }
+.c-ex .pic img { width: 64px; height: 64px; object-fit: contain; }
+.c-ex b { display: block; font-size: 0.95rem; font-weight: 600; }
+.c-ex span span { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+.c-ex.is-night { background: #1e1b4b; color: #fff; border-color: transparent; }
+.c-ex.is-night span span { color: #c7d2fe; }
+.c-ex.is-night .pic { background: rgba(255,255,255,0.08); }
+.c-me { display: flex; align-items: center; gap: 0.9rem; }
+.c-me .home-btn { margin-left: auto; padding: 0.5rem 0.85rem; font-size: 0.85rem; }
+.c-me .t { min-width: 0; flex: 1; }
+.c-me .t b { display: block; font-size: 0.95rem; }
+.c-me .t .home-progress { margin-top: 0.4rem; height: 6px; }
+
+/* ===== Barre de la maquette (hors site) ===== */
+.mq { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 500; display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 16px; background: #14110e; color: #f6f1ea; box-shadow: 0 20px 40px -12px rgba(0,0,0,0.45); font-size: 0.8rem; font-weight: 600; }
+.mq .grp { display: flex; gap: 2px; background: rgba(255,255,255,0.08); border-radius: 11px; padding: 3px; }
+.mq button { border: 0; background: transparent; color: #c4bdb3; padding: 0.45rem 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.mq button.on { background: #ea580c; color: #fff; }
+.mq .lbl { padding: 0 0.4rem 0 0.6rem; color: #8a8278; font-weight: 500; }
+.proposal { display: none; }
+body.shot .mq, body.shot .note { display: none; }
+.proposal.on { display: block; }
+.note { max-width: 76rem; margin: 0 auto 6rem; padding: 0 1.25rem; position: relative; z-index: 2; }
+.note div { border: 1px dashed var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--muted); line-height: 1.55; }
+.note b { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<!-- ======= En-tête du site ======= -->
+<header class="site-header">
+  <nav class="site-header-inner">
+    <a class="site-brand" href="#"><span class="site-head"><img src="img/fox_head.svg" alt=""></span>
+      <span class="site-brand-name"><span style="color:var(--accent)">La tanière du Code</span> <span style="color:var(--muted)">par Clément BRAUN</span></span></a>
+    <div class="site-nav">
+      <div class="site-nav-links"><a class="site-nav-link is-active" href="#">Accueil</a><a class="site-nav-link" href="#">Applications</a><a class="site-nav-link" href="#">À propos</a></div>
+      <span class="site-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <a class="site-cta only-visitor" href="#">Connexion</a>
+      <a class="site-space only-student" href="#"><i>L</i>Léa</a>
+    </div>
+  </nav>
+</header>
+
+<!-- =====================================================================
+     A — Le socle
+     ===================================================================== -->
+<section class="proposal" id="A">
+  <div class="wrap">
+    <div class="a-hero">
+      <div class="a-copy">
+        <div class="home-greet only-student"><span class="home-avatar">L</span><span><b>Bonjour Léa. Tu en es à 42 % de Première NSI.</b><small>Encore 34 exercices pour finir « Dictionnaires : FoxMon ».</small></span></div>
+        <span class="a-kicker only-visitor"><b>Gratuit</b> De la Seconde au BTS, sans installation</span>
+        <h1 class="home-title">Maîtrise le <em>code.</em><br>Deviens un <u>renard.</u></h1>
+        <p class="home-lead only-visitor">Des cours clairs, des exercices corrigés automatiquement et un parcours de progression, de la seconde au BTS.</p>
+        <div>
+          <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Rechercher une notion (ex : boucles, listes)"><kbd>Ctrl K</kbd></label>
+          <div class="home-quick"><button>Boucles</button><button>Listes</button><button>Dictionnaires</button><button>HTML</button><button>SQL</button><button>Récursivité</button></div>
+        </div>
+      </div>
+      <div class="a-stage">
+        <span class="splash">Réveil des renards...</span>
+        <img class="a-fox" src="img/renard-socle.png" alt="Le renard sur son socle">
+        <div class="home-chip a-chip-1 only-visitor"><span class="dot">5</span><span>niveaux<small>de la découverte au BTS</small></span></div>
+        <div class="home-chip a-chip-2 only-visitor"><span class="dot">✓</span><span>Corrigé tout de suite<small>dans l'éditeur Python</small></span></div>
+        <div class="home-chip a-chip-1 only-student"><img src="img/badge-proj_foxmon_dex.png" alt=""><span>Dernier badge<small>FoxMon : le FoxDex</small></span></div>
+        <div class="home-chip a-chip-2 only-student"><span class="dot">🔥</span><span>128 exercices réussis<small>depuis le début</small></span></div>
+        <a class="a-resume only-student" href="#"><span class="home-eyebrow">Reprendre : Projets</span><b>Dictionnaires : FoxMon</b><span class="home-progress"><i style="width:26%"></i></span><span class="row"><span>12 / 46 exercices · devoir vendredi</span><span class="home-btn">Continuer</span></span></a>
+      </div>
+    </div>
+
+    <div class="a-stairs-head"><h2>Choisis ta <span>marche</span></h2><p class="only-visitor">Chaque niveau a son renard : monte d'une marche à chaque année.</p><p class="only-student">Ton niveau est entouré, avec ta progression.</p></div>
+    <div class="a-stairs">
+      <a class="a-step" data-level="0" href="#"><span class="n">1</span><img src="img/fox_0.png" alt=""><small>Découverte</small><h3>SNI</h3><p>5 chapitres · 8 ressources</p></a>
+      <a class="a-step" data-level="1" href="#"><span class="n">2</span><img src="img/fox_1.png" alt=""><small>Seconde</small><h3>SNT</h3><p>9 chapitres · 44 ressources</p></a>
+      <a class="a-step" data-level="2" href="#" data-mine><span class="n">3</span><img src="img/fox_2.png" alt=""><small>Première</small><h3>Première NSI</h3><p class="only-visitor">12 chapitres · 68 ressources</p><p class="only-student">42 % terminé</p><span class="bar only-student"><i></i></span></a>
+      <a class="a-step" data-level="3" href="#"><span class="n">4</span><img src="img/fox_3.png" alt=""><small>Terminale</small><h3>Terminale NSI</h3><p>8 chapitres · 31 ressources</p></a>
+      <a class="a-step" data-level="4" href="#"><span class="n">5</span><img src="img/fox_4.png" alt=""><small>Post-bac</small><h3>BTS SIO</h3><p>7 chapitres · 34 ressources</p></a>
+    </div>
+
+    <div class="a-ribbon"><img src="img/nyaoc_icone.png" alt=""><span><b>New Year Advent of Code</b> · un problème Python par jour jusqu'à minuit le 31</span><span class="sp"></span><a href="#">Première</a><a href="#">Terminale</a></div>
+
+    <div class="a-more">
+      <h2>Un peu plus de <span>renards</span></h2>
+      <div class="a-tiles">
+        <a class="a-tile" href="#"><span class="pic"><img src="img/fox_act.png" alt=""></span><span><b>Le Sentier du Renard</b><span>Guide le renard en Python jusqu'à la poule.</span></span></a>
+        <a class="a-tile" href="#"><span class="pic"><img src="img/fox_enquetes.svg" alt=""></span><span><b>Enquêtes de la forêt</b><span>Blocs, Python ou SQL : démasque les coupables.</span></span></a>
+        <a class="a-tile" href="#"><span class="pic"><img src="img/fox_chasse_renard.png" alt=""></span><span><b>Chasse aux Ren'Arts</b><span>Les grands classiques revisités. Envoyer mon tableau.</span></span></a>
+        <a class="a-tile" href="#"><span class="pic"><img src="img/fox_c.svg" alt=""></span><span><b>Ressources</b><span>Cours en plus, triés par langage : le C pour commencer.</span></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     B — Panorama
+     ===================================================================== -->
+<section class="proposal" id="B">
+  <div class="b-hero">
+    <img class="scene" src="img/renard-panorama.jpg" alt="Le renard sur sa colline">
+    <span class="splash">Affûtage des griffes...</span>
+    <div class="home-chip b-fox-chip only-student"><img src="img/badge-proj_foxmon_dex.png" alt=""><span>Dernier badge<small>FoxMon : le FoxDex</small></span></div>
+    <div class="wrap">
+      <div class="b-copy">
+        <div class="home-greet only-student" style="align-self:flex-start"><span class="home-avatar">L</span><span><b>Bonsoir Léa.</b><small>128 exercices réussis · 42 % de Première NSI</small></span></div>
+        <h1 class="home-title">Maîtrise le <em>code.</em><br>Deviens un <u>renard.</u></h1>
+        <p class="home-lead only-visitor">Des cours clairs, des exercices corrigés automatiquement et un parcours de progression, de la seconde au BTS.</p>
+        <div>
+          <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Rechercher une notion (ex : boucles, listes)"><kbd>Ctrl K</kbd></label>
+          <div class="home-quick"><button>Boucles</button><button>Listes</button><button>Dictionnaires</button><button>HTML</button><button>SQL</button><button>Récursivité</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <nav class="b-levels" aria-label="Niveaux">
+      <a class="b-lvl" data-level="0" href="#"><span class="av"><img src="img/fox_0.png" alt=""></span><span><small>Découverte</small><b>SNI</b><em>8 ressources</em></span></a>
+      <a class="b-lvl" data-level="1" href="#"><span class="av"><img src="img/fox_1.png" alt=""></span><span><small>Seconde</small><b>SNT</b><em>44 ressources</em></span></a>
+      <a class="b-lvl" data-level="2" href="#" data-mine><span class="av"><img src="img/fox_2.png" alt=""></span><span><small>Première</small><b>Première NSI</b><em class="only-visitor">68 ressources</em><span class="bar only-student"><i></i></span></span></a>
+      <a class="b-lvl" data-level="3" href="#"><span class="av"><img src="img/fox_3.png" alt=""></span><span><small>Terminale</small><b>Terminale NSI</b><em>31 ressources</em></span></a>
+      <a class="b-lvl" data-level="4" href="#"><span class="av"><img src="img/fox_4.png" alt=""></span><span><small>Post-bac</small><b>BTS SIO</b><em>34 ressources</em></span></a>
+    </nav>
+    <div class="b-row">
+      <div class="b-card b-start only-visitor">
+        <div><span class="home-eyebrow">Première visite ?</span><h3>Commence par le Sentier du Renard</h3><p>Fonctions, variables, conditions et boucles, en jouant : aucun compte n'est nécessaire.</p></div>
+        <a class="home-btn" href="#" style="align-self:flex-start">Jouer maintenant →</a>
+      </div>
+      <div class="b-card b-start only-student">
+        <div><span class="home-eyebrow">Reprendre : Projets</span><h3>Dictionnaires : FoxMon</h3>
+          <span class="home-progress" style="margin-top:0.7rem"><i style="width:26%"></i></span><span class="meta"><span>12 / 46 exercices</span><span>26 %</span></span></div>
+        <div class="side"><span><small>Devoir</small>Les listes · vendredi</span><span><small>Badges 23 / 147</small><span class="badges"><img src="img/badge-binaire-base.png" alt=""><img src="img/badge-booleens-logique.png" alt=""><img src="img/badge-boucles-for-valeurs-indices.png" alt=""></span></span></div>
+        <a class="home-btn" href="#" style="align-self:flex-start">Continuer →</a>
+      </div>
+      <div class="b-card b-explore">
+        <header><h3>Un peu plus de <span>renards</span></h3><a href="#">Ressources supplémentaires →</a></header>
+        <div class="b-cards">
+          <a class="b-act" href="#"><img src="img/fox_act.png" alt=""><b>Le Sentier du Renard</b><span>Python en jouant</span></a>
+          <a class="b-act" href="#"><img src="img/fox_enquetes.svg" alt=""><b>Enquêtes de la forêt</b><span>Blocs, Python ou SQL</span></a>
+          <a class="b-act" href="#"><img src="img/fox_chasse_renard.png" alt=""><b>Chasse aux Ren'Arts</b><span>Voir et envoyer un tableau</span></a>
+          <a class="b-act is-night" href="#"><img src="img/nyaoc_icone.png" alt="" style="width:84px;height:84px;right:10px;top:10px"><b>New Year Advent of Code</b><span>Jusqu'au 31 décembre</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     C — La tanière
+     ===================================================================== -->
+<section class="proposal" id="C">
+  <div class="wrap">
+    <div class="c-grid">
+      <a class="c-tile c-den" href="#"><span class="pic"><img src="img/renard-taniere.jpg" alt="Le renard devant sa tanière"></span><span class="splash">Initialisation du terrier...</span>
+        <span class="txt"><h1>Maîtrise le <em>code.</em><br>Deviens un renard.</h1><p>Cours, exercices corrigés automatiquement et badges, de la seconde au BTS.</p></span></a>
+
+      <div class="c-tile c-search">
+        <div class="top only-visitor"><h2>Que veux-tu apprendre ?</h2><a class="home-btn" href="#" style="padding:0.5rem 0.9rem;font-size:0.85rem">Se connecter</a></div>
+        <div class="c-me only-student"><span class="home-avatar">L</span><span class="t"><b>Bonjour Léa · Reprendre « Dictionnaires : FoxMon »</b><span class="home-progress"><i style="width:26%"></i></span></span><a class="home-btn" href="#">Continuer</a></div>
+        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Rechercher une notion (ex : boucles, listes)"><kbd>Ctrl K</kbd></label>
+        <div class="home-quick"><button>Boucles</button><button>Listes</button><button>Dictionnaires</button><button>HTML</button><button>SQL</button><button>Récursivité</button></div>
+      </div>
+
+      <a class="c-tile c-lvl c-l0" data-level="0" href="#"><span><small>Découverte</small><h3>SNI</h3></span><p>8 ressources</p><img src="img/fox_0.png" alt=""></a>
+      <a class="c-tile c-lvl c-l1" data-level="1" href="#"><span><small>Seconde</small><h3>SNT</h3></span><p>44 ressources</p><img src="img/fox_1.png" alt=""></a>
+      <a class="c-tile c-lvl c-l2" data-level="2" href="#" data-mine><span><small>Première</small><h3>Première NSI</h3><p style="margin-top:0.4rem;max-width:15rem;font-weight:500">Algorithmique, Python et structures de données, le cœur du programme.</p></span><span><p class="only-visitor">12 chapitres · 68 ressources</p><p class="only-student">42 % terminé</p><span class="bar only-student" style="margin-top:0.4rem"><i></i></span></span><img src="img/fox_2.png" alt=""></a>
+      <a class="c-tile c-lvl c-l3" data-level="3" href="#"><span><small>Terminale</small><h3>Terminale NSI</h3></span><p>31 ressources</p><img src="img/fox_3.png" alt=""></a>
+      <a class="c-tile c-lvl c-l4" data-level="4" href="#"><span><small>Post-bac</small><h3>BTS SIO</h3></span><p>34 ressources</p><img src="img/fox_4.png" alt=""></a>
+
+      <a class="c-tile c-ex" href="#"><span class="pic"><img src="img/fox_act.png" alt=""></span><span><b>Le Sentier du Renard</b><span>Python en jouant</span></span></a>
+      <a class="c-tile c-ex" href="#"><span class="pic"><img src="img/fox_enquetes.svg" alt=""></span><span><b>Enquêtes de la forêt</b><span>Blocs, Python ou SQL</span></span></a>
+      <a class="c-tile c-ex" href="#"><span class="pic"><img src="img/fox_chasse_renard.png" alt=""></span><span><b>Chasse aux Ren'Arts</b><span>Voir et envoyer un tableau</span></span></a>
+      <a class="c-tile c-ex is-night" href="#"><span class="pic"><img src="img/nyaoc_icone.png" alt=""></span><span><b>Advent of Code</b><span>Un problème par jour</span></span></a>
+    </div>
+  </div>
+</section>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Clément Braun, NSI</span><nav><a class="colleagues" href="#">Sites de collègues</a><a href="#">Ressources supplémentaires</a><a href="#">Outils enseignants</a><a href="#">Mentions légales</a></nav></div></footer>
+
+<div class="note"><div id="note"></div></div>
+
+<div class="mq">
+  <span class="lbl">Proposition</span>
+  <div class="grp" data-g="p"><button data-v="A" class="on">A · Socle</button><button data-v="B">B · Panorama</button><button data-v="C">C · Tanière</button></div>
+  <div class="grp" data-g="u"><button data-v="visiteur" class="on">Visiteur</button><button data-v="eleve">Élève</button></div>
+  <div class="grp" data-g="t"><button data-v="clair" class="on">Clair</button><button data-v="sombre">Sombre</button></div>
+</div>
+
+<script>
+const NOTES = {
+  A: "<b>A · Le socle.</b> Le renard occupe la moitié droite, sans cadre, posé sur un socle en marches. Les cinq niveaux reprennent ces marches : chaque renard de niveau se tient debout sur sa marche, de plus en plus haute. Les activités tiennent sur une seule ligne, l'Advent of Code devient un bandeau fin, et les sites de collègues passent dans le pied de page. Hauteur : environ 1 400 px, contre 2 380 aujourd'hui.",
+  B: "<b>B · Panorama.</b> Le renard regarde l'horizon dans un paysage en pleine largeur, qui passe sous l'en-tête. Les niveaux forment une barre en verre dépoli posée sur le bas du paysage, comme une barre d'onglets. En dessous, une seule rangée : « Commencer » (ou « Reprendre » pour un élève connecté) et quatre cartes d'activités. Hauteur : environ 1 150 px.",
+  C: "<b>C · La tanière.</b> Tout tient sur un écran de 1440 × 900, en bento : le renard devant sa tanière, avec le titre, à gauche ; la recherche (ou la reprise pour un élève) en haut à droite ; les cinq niveaux, Première en grand ; les activités sur la dernière ligne. C'est la plus compacte, et la plus proche d'une application. Hauteur : environ 900 px."
+};
+const state = { p: "A", u: "visiteur", t: "clair" };
+function render() {
+  document.querySelectorAll(".proposal").forEach((s) => s.classList.toggle("on", s.id === state.p));
+  document.body.classList.toggle("is-student", state.u === "eleve");
+  document.documentElement.classList.toggle("dark", state.t === "sombre");
+  document.querySelectorAll("[data-mine]").forEach((el) => el.classList.toggle("is-mine", state.u === "eleve"));
+  document.querySelectorAll(".mq .grp").forEach((g) => g.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === state[g.dataset.g])));
+  document.getElementById("note").innerHTML = NOTES[state.p];
+  const q = new URLSearchParams(state).toString();
+  history.replaceState(null, "", "?" + q);
+}
+document.querySelectorAll(".mq .grp").forEach((g) => g.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state[g.dataset.g] = b.dataset.v; render(); window.scrollTo({ top: 0 });
+}));
+const init = new URLSearchParams(location.search);
+for (const k of ["p", "u", "t"]) if (init.get(k)) state[k] = init.get(k);
+if (init.get("shot")) document.body.classList.add("shot");
+render();
+</script>
+</body>
+</html>

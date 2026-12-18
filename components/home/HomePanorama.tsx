@@ -18,7 +18,6 @@ const shown = () => undefined;
  */
 export function HomePanorama() {
   const [state, setState] = useState<{ id: PanoramaId; still: boolean } | null>(null);
-  const [clicked, setClicked] = useState(false);
   const sceneRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,16 +36,13 @@ export function HomePanorama() {
 
   const scene = state ? SCENES[state.id] : undefined;
   return (
-    <>
-      <div ref={sceneRef} className="home-pano" data-scene={state?.id} onClickCapture={() => setClicked(true)}>
-        {!scene ? null : state?.still ? (
-          // eslint-disable-next-line @next/next/no-img-element -- image fixe à la place de la vidéo, déjà à la bonne taille
-          <img className="home-pano-still" src={scene.poster} alt={scene.label} />
-        ) : (
-          <SceneClips scene={scene} className="home-pano-clips" onShown={shown} />
-        )}
-      </div>
-      {scene && !state?.still && !clicked ? <span className="home-pano-hint">Clique sur le renard</span> : null}
-    </>
+    <div ref={sceneRef} className="home-pano" data-scene={state?.id}>
+      {!scene ? null : state?.still ? (
+        // eslint-disable-next-line @next/next/no-img-element -- image fixe à la place de la vidéo, déjà à la bonne taille
+        <img className="home-pano-still" src={scene.poster} alt={scene.label} />
+      ) : (
+        <SceneClips scene={scene} className="home-pano-clips" onShown={shown} />
+      )}
+    </div>
   );
 }

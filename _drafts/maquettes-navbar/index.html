@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navbar – propositions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="fox" viewBox="730 285 641 535"><path d="M818 292L983 437L848 560Q818 430 818 292Z" fill="#E4742B"/><path d="M835 337Q900 425 947 468L880 530Q852 450 835 337Z" fill="#281E1E"/><path d="M1283 292L1119 437L1254 560Q1283 430 1283 292Z" fill="#E4742B"/><path d="M1266 337Q1201 425 1155 468L1222 530Q1249 450 1266 337Z" fill="#281E1E"/><polygon points="735,662 1366,662 1080,815 1023,815" fill="#F9F6E3"/><polygon points="983,437 1051,437 1051,760 1028,766 995,660 968,613 912,598 862,634 735,662" fill="#EE973B"/><polygon points="1119,437 1051,437 1051,760 1074,766 1107,660 1133,613 1190,598 1240,634 1366,662" fill="#E4742B"/><polygon points="862,634 912,598 938,643 995,660 1028,766 980,700" fill="#C24F2E"/><polygon points="1240,634 1190,598 1164,643 1107,660 1074,766 1122,700" fill="#C24F2E"/><polygon points="912,598 968,613 984,630 995,660 938,643" fill="#281E1E"/><polygon points="1190,598 1133,613 1117,630 1107,660 1164,643" fill="#281E1E"/><polygon points="735,662 862,634 980,700 1000,745 1023,772 1051,797 1023,812" fill="#F9F6E3"/><polygon points="1366,662 1240,634 1122,700 1102,745 1080,772 1051,797 1080,812" fill="#F9F6E3"/><path d="M1030 762L1051 758L1072 762L1080 772Q1066 790 1051 797Q1036 790 1023 772Z" fill="#281E1E"/><polygon points="1023,810 1051,797 1080,810 1072,815 1030,815" fill="#281E1E"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 18V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0 0 4h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5M12 8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-eval" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4V3h6v1M9 13l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 11v3l13 5V6L3 11zM16 9a3 3 0 0 1 0 6M7 15l1 5h3l-1-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></symbol>
+</svg>
+<style>
+/* Tokens copiés de app/globals.css */
+:root {
+  --font-geist-sans: 'Geist'; --font-geist-mono: 'Geist Mono';
+  color-scheme: light;
+  --bg: #f7f4ef; --surface: #fffcf8; --surface-2: #f1ece4; --fg: #14110e; --muted: #5c564e; --subtle: #8a8278;
+  --border: color-mix(in srgb, #14110e 10%, transparent);
+  --accent: #ea580c; --accent-fg: #ffffff; --accent-soft: #fff1e6; --ring: #fb923c;
+  --radius: 1.15rem; --radius-sm: 0.7rem;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow: var(--inset), 0 1px 1px rgba(20, 17, 14, 0.03), 0 22px 50px -32px rgba(20, 17, 14, 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lvl-0: #fdba74; --lvl-1: #fb923c; --lvl-2: #ea580c; --lvl-3: #c2410c; --lvl-4: #7c2d12;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0c1017; --surface: #161c27; --surface-2: #1e2633; --fg: #f6f1ea; --muted: #c4bdb3; --subtle: #8b847b;
+  --border: color-mix(in srgb, #f6f1ea 12%, transparent);
+  --accent: #fb923c; --accent-fg: #1a1204; --accent-soft: #2a2013; --ring: #fdba74;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow: var(--inset), 0 18px 44px -30px rgba(0, 0, 0, 0.7);
+  --lvl-0: #fed7aa; --lvl-1: #fdba74; --lvl-2: #fb923c; --lvl-3: #ea580c; --lvl-4: #c2410c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--fg); font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg.i { width: 18px; height: 18px; flex: none; }
+body[data-who="guest"] .student, body[data-who="student"] .guest { display: none !important; }
+
+/* ---------- La planche ---------- */
+.board { max-width: 1320px; margin: 0 auto; padding: 32px 24px 80px; }
+.board-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.board-top h1 { font-size: 30px; letter-spacing: -0.03em; }
+.board-top h1 span { color: var(--accent); }
+.board-top p { margin-top: 6px; color: var(--muted); max-width: 640px; line-height: 1.55; }
+.switches { display: flex; gap: 8px; }
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.seg button { padding: 7px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+
+.prop { margin-top: 44px; }
+.prop-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 6px; }
+.prop-letter { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-fg); font-weight: 700; flex: none; transform: translateY(6px); }
+.prop-head h2 { font-size: 22px; letter-spacing: -0.02em; }
+.prop-head small { font-size: 14px; color: var(--subtle); font-weight: 500; }
+.prop-pitch { margin: 4px 0 14px 48px; color: var(--muted); line-height: 1.55; max-width: 860px; font-size: 15px; }
+.prop-pitch b { color: var(--fg); }
+.stage { position: relative; border-radius: 22px; border: 1px solid var(--border); background: var(--bg); overflow: hidden; box-shadow: 0 30px 60px -50px rgba(20,17,14,.5); }
+.stage-label { position: absolute; right: 14px; bottom: 12px; font-size: 11px; font-weight: 600; color: var(--subtle); letter-spacing: .04em; text-transform: uppercase; }
+.fake { padding: 46px 64px 54px; }
+.fake h3 { font-size: 46px; line-height: 1.02; letter-spacing: -0.04em; }
+.fake h3 span { color: var(--accent); }
+.fake p { margin-top: 14px; color: var(--muted); max-width: 480px; line-height: 1.55; }
+
+/* Éléments communs */
+.badge { display: inline-grid; min-width: 1.15rem; height: 1.15rem; place-items: center; padding: 0 .3rem; border-radius: 99px; background: var(--accent); color: var(--accent-fg); font-size: .7rem; font-weight: 700; line-height: 1; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 14px; background: var(--accent); color: var(--accent-fg); font-weight: 600; font-size: 14px; white-space: nowrap; }
+.iconbtn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--muted); }
+.iconbtn:hover { background: var(--surface-2); }
+.avatar { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 12px; border: 1px solid var(--border); font-weight: 600; font-size: 14px; }
+.avatar i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); font-style: normal; font-size: 12px; font-weight: 700; }
+.foxhead { display: block; filter: drop-shadow(0 8px 8px rgba(20,17,14,.2)); }
+
+/* ---------- 0. Actuelle (copie de globals.css) ---------- */
+.cur { padding: 24px 20px 0; height: 80px; }
+.cur-inner { position: relative; max-width: 76rem; height: 100%; margin: 0 auto; padding: 0 10px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 18px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.cur-brand { position: relative; align-self: stretch; display: flex; align-items: center; padding-left: 6.5rem; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; }
+.cur-brand .foxhead { position: absolute; left: .5rem; top: -.95rem; width: 5.5rem; height: 4.6rem; }
+.cur-links { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
+.cur-links a { display: inline-flex; align-items: center; gap: 6px; padding: .45rem .75rem; border-radius: 999px; color: var(--muted); }
+.cur-links a.on { background: var(--accent-soft); color: var(--accent); }
+.cur-right { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- A. L'îlot ---------- */
+.a { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; padding: 22px 28px 0; }
+.a-brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 700; letter-spacing: -.03em; font-size: 17px; }
+.a-brand .foxhead { width: 52px; height: 44px; transition: transform .3s var(--ease-out); }
+.a-brand:hover .foxhead { transform: rotate(-8deg); }
+.a-brand small { display: block; font-size: 12px; font-weight: 500; color: var(--subtle); letter-spacing: 0; }
+.a-brand b { color: var(--accent); }
+.a-island { position: relative; display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 85%, transparent); border: 1px solid var(--border); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+.a-island a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--muted); transition: color .2s; white-space: nowrap; }
+.a-island a.on { color: var(--accent-fg); }
+.a-island a:hover:not(.on) { color: var(--fg); }
+.a-ind { position: absolute; z-index: 0; top: 5px; height: calc(100% - 10px); border-radius: 999px; background: var(--accent); box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 80%, transparent); transition: left .35s var(--ease-out), width .35s var(--ease-out); }
+.a-hover { position: absolute; z-index: 0; top: 5px; height: calc(100% - 10px); border-radius: 999px; background: var(--surface-2); opacity: 0; transition: left .25s var(--ease-out), width .25s var(--ease-out), opacity .2s; }
+.a-island:hover .a-hover { opacity: 1; }
+.a-island a .badge { box-shadow: 0 0 0 2px var(--surface); }
+.a-island a.on .badge { background: var(--accent-fg); color: var(--accent); }
+.a-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* ---------- B. La barre qui se resserre ---------- */
+.b-top { display: flex; align-items: center; justify-content: space-between; padding: 26px 40px 0; }
+.b-brand { position: relative; display: flex; align-items: center; gap: 14px; }
+.b-brand .foxhead { width: 74px; height: 62px; }
+.b-brand strong { display: block; font-size: 20px; letter-spacing: -.03em; color: var(--accent); }
+.b-brand span { font-size: 13px; color: var(--muted); }
+.b-links { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 600; }
+.b-links a { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); padding: 6px 0; }
+.b-links a.on { color: var(--fg); }
+.b-links a.on svg.u { position: absolute; left: -4px; right: -4px; bottom: -8px; width: calc(100% + 8px); height: 10px; }
+.b-links a:hover { color: var(--fg); }
+.b-right { display: flex; align-items: center; gap: 10px; }
+.b-compact { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 8px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--border); box-shadow: var(--shadow), 0 18px 40px -24px rgba(20,17,14,.35); backdrop-filter: blur(16px); white-space: nowrap; }
+.b-compact .foxhead { width: 34px; height: 29px; margin-right: 6px; filter: none; }
+.b-compact a.l { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.b-compact a.l.on { background: var(--accent-soft); color: var(--accent); }
+.b-compact .sep { width: 1px; height: 22px; background: var(--border); margin: 0 6px; }
+.b-compact .btn { padding: 8px 16px; border-radius: 999px; font-size: 13px; }
+.b-scroller { height: 380px; overflow-y: auto; position: relative; }
+.b-scroller .b-stick { position: sticky; top: 0; z-index: 2; height: 0; }
+.b-scroller .b-full, .b-scroller .b-compact { transition: opacity .35s var(--ease-out), transform .45s var(--ease-out); }
+.b-scroller .b-compact { opacity: 0; transform: translate(-50%, -16px) scale(.96); pointer-events: none; }
+.b-scroller.scrolled .b-compact { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
+.b-scroller.scrolled .b-full { opacity: 0; transform: translateY(-14px); }
+.b-fill { padding: 130px 64px 40px; }
+.b-fill .row { height: 120px; margin-top: 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.hint { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; }
+
+/* ---------- C. Le menu Cours ---------- */
+.c { padding: 24px 20px 0; height: 80px; position: relative; z-index: 3; }
+.c-inner { position: relative; max-width: 76rem; height: 100%; margin: 0 auto; padding: 0 10px 0 0; display: flex; align-items: center; gap: 14px; border-radius: 18px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.c-brand { position: relative; align-self: stretch; display: flex; align-items: center; padding-left: 6.5rem; font-weight: 600; letter-spacing: -.025em; white-space: nowrap; color: var(--accent); }
+.c-brand .foxhead { position: absolute; left: .5rem; top: -.95rem; width: 5.5rem; height: 4.6rem; }
+.c-links { display: flex; align-items: center; gap: 2px; margin-left: 10px; font-size: 14px; font-weight: 600; }
+.c-links > a, .c-links > button { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; padding: .5rem .8rem; border-radius: 999px; color: var(--muted); }
+.c-links > a:hover, .c-links > button:hover { color: var(--accent); }
+.c-links > button.open { background: var(--accent-soft); color: var(--accent); }
+.c-links > button svg { width: 14px; height: 14px; transition: transform .25s; }
+.c-links > button.open svg { transform: rotate(180deg); }
+.c-search { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: 0 1 270px; min-width: 150px; white-space: nowrap; overflow: hidden; height: 40px; padding: 0 8px 0 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--subtle); font-size: 13.5px; }
+/* Barre chargée (élève) : la recherche se réduit à sa loupe et son raccourci. */
+body[data-who="student"] .c-search { flex: none; min-width: 0; }
+body[data-who="student"] .c-search-text { display: none; }
+.c-search kbd { flex: none; margin-left: auto; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); font: 600 11px var(--font-geist-mono), monospace; color: var(--muted); }
+.c-mega { position: absolute; top: calc(100% + 10px); left: 0; right: 0; max-width: 76rem; margin: 0 auto; display: grid; grid-template-columns: 1fr 250px; gap: 18px; padding: 20px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow), 0 40px 80px -40px rgba(20,17,14,.45); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .25s var(--ease-out), transform .3s var(--ease-out); }
+.c.open .c-mega { opacity: 1; transform: none; pointer-events: auto; }
+.c-levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.c-lvl { position: relative; display: flex; flex-direction: column; align-items: center; padding: 70px 8px 14px; border-radius: 16px; text-align: center; transition: background-color .2s; }
+.c-lvl:hover { background: color-mix(in srgb, var(--lc) 16%, transparent); }
+.c-lvl .plate { position: absolute; top: 6px; left: 50%; width: 70px; height: 70px; margin-left: -35px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--lc) 38%, var(--surface)), color-mix(in srgb, var(--lc) 18%, var(--surface)) 70%); }
+.c-lvl img { position: absolute; left: 50%; bottom: 2px; width: 84px; transform: translateX(-50%); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.c-lvl:hover img { transform: translateX(-50%) translateY(-4px) scale(1.08); }
+.c-lvl small { margin-top: 10px; font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--lc) 60%, var(--fg)); }
+.c-lvl b { font-size: 15px; letter-spacing: -.01em; }
+.c-lvl em { font-style: normal; font-size: 12px; color: var(--subtle); margin-top: 2px; }
+.c-side { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; border-left: 1px solid var(--border); }
+.c-side h4 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--subtle); margin: 4px 0 6px 10px; }
+.c-side a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.c-side a:hover { background: var(--surface-2); }
+.c-side a span { color: var(--subtle); font-weight: 500; font-size: 12px; display: block; }
+.c-side img { width: 36px; height: 36px; object-fit: contain; }
+.c-stage { min-height: 480px; }
+
+/* ---------- D. Le dock (téléphone) ---------- */
+.d-wrap { display: flex; flex-wrap: wrap; gap: 40px; justify-content: center; padding: 36px 20px 40px; }
+.phone { position: relative; width: 360px; height: 720px; border-radius: 46px; border: 10px solid #1d1a17; background: var(--bg); overflow: hidden; box-shadow: 0 30px 60px -30px rgba(0,0,0,.5); }
+.dark .phone { border-color: #2c333f; }
+.phone-cap { text-align: center; margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--subtle); }
+.d-top { display: flex; align-items: center; justify-content: space-between; padding: 40px 18px 0; }
+.d-top .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -.03em; color: var(--accent); }
+.d-top .foxhead { width: 40px; height: 34px; }
+.d-body { padding: 26px 20px; }
+.d-body h3 { font-size: 34px; line-height: 1.02; letter-spacing: -.04em; }
+.d-body h3 span { color: var(--accent); }
+.d-body .card { height: 120px; margin-top: 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.d-dock { position: absolute; left: 12px; right: 12px; bottom: 18px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 8px 6px; border-radius: 26px; background: color-mix(in srgb, var(--surface) 86%, transparent); border: 1px solid var(--border); backdrop-filter: blur(18px); box-shadow: var(--shadow), 0 20px 40px -20px rgba(20,17,14,.45); }
+.d-dock a { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0 4px; font-size: 10.5px; font-weight: 600; color: var(--subtle); }
+.d-dock a svg { width: 22px; height: 22px; }
+.d-dock a.on { color: var(--accent); }
+.d-dock a.on::before { content: ""; position: absolute; top: -8px; width: 22px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+.d-dock a .badge { position: absolute; top: 0; left: 50%; margin-left: 6px; box-shadow: 0 0 0 2px var(--surface); }
+.d-fox { position: relative; display: flex !important; }
+.d-fox .bubble { display: grid; place-items: center; width: 58px; height: 58px; margin-top: -30px; border-radius: 50%; background: var(--accent); box-shadow: 0 10px 22px -8px color-mix(in srgb, var(--accent) 85%, transparent), 0 0 0 5px var(--bg); }
+.d-fox .bubble svg { width: 40px !important; height: 34px !important; }
+.d-fox { color: var(--accent) !important; }
+</style>
+</head>
+<body data-who="guest">
+<div class="board">
+  <div class="board-top">
+    <div>
+      <h1>La barre du site : <span>quatre propositions</span></h1>
+      <p>Toutes reprennent les couleurs, la police, les rayons et la tête de renard du site. Basculer en sombre et en élève connecté pour voir les pastilles (Évaluations, Défi, Ma classe).</p>
+    </div>
+    <div class="switches">
+      <div class="seg" id="who"><button aria-pressed="true" data-v="guest">Visiteur</button><button aria-pressed="false" data-v="student">Élève connecté</button></div>
+      <div class="seg" id="theme"><button aria-pressed="true" data-v="light">Clair</button><button aria-pressed="false" data-v="dark">Sombre</button></div>
+    </div>
+  </div>
+
+  <!-- 0. Actuelle -->
+  <section class="prop">
+    <div class="prop-head"><span class="prop-letter" style="background:var(--surface-2);color:var(--muted)">0</span><h2>Aujourd'hui <small>pour comparer</small></h2></div>
+    <div class="stage">
+      <div class="cur"><div class="cur-inner">
+        <a class="cur-brand"><svg class="foxhead"><use href="#fox"/></svg><span style="color:var(--accent)">La tanière du Code</span>&nbsp;<span style="color:var(--muted)">par Clément BRAUN</span></a>
+        <div class="cur-right">
+          <nav class="cur-links"><a class="on">Accueil</a><a>Applications</a><a>À propos</a><a class="student">Évaluations <span class="badge">2</span></a><a class="student">Défi <span class="badge">1</span></a><a class="student">Ma classe</a></nav>
+          <button class="iconbtn"><svg class="i"><use href="#i-eye"/></svg></button>
+          <a class="btn guest">Connexion</a>
+          <span class="avatar student"><i>L</i>Léa</span>
+        </div>
+      </div></div>
+      <div class="fake"><h3>Maîtrise le <span>code.</span><br>Deviens un renard.</h3></div>
+    </div>
+  </section>
+
+  <!-- A. L'îlot -->
+  <section class="prop">
+    <div class="prop-head"><span class="prop-letter">A</span><h2>L'îlot <small>moderne, aéré</small></h2></div>
+    <p class="prop-pitch">Plus de grande carte : le nom du site respire à gauche, les liens se regroupent dans <b>un îlot central</b> où une pastille orange <b>glisse</b> d'une page à l'autre, et l'accessibilité et la connexion restent à droite. Survoler les liens pour voir la pastille de survol suivre la souris.</p>
+    <div class="stage">
+      <header class="a">
+        <a class="a-brand"><svg class="foxhead"><use href="#fox"/></svg><span>La tanière <b>du Code</b><small class="guest">par Clément BRAUN</small></span></a>
+        <nav class="a-island">
+          <span class="a-hover"></span><span class="a-ind"></span>
+          <a class="on"><svg class="i"><use href="#i-house"/></svg>Accueil</a>
+          <a><svg class="i"><use href="#i-apps"/></svg>Applications</a>
+          <a class="student"><svg class="i"><use href="#i-eval"/></svg>Évaluations <span class="badge">2</span></a>
+          <a class="student"><svg class="i"><use href="#i-cal"/></svg>Défi <span class="badge">1</span></a>
+          <a class="student"><svg class="i"><use href="#i-mega"/></svg>Ma classe</a>
+          <a><svg class="i"><use href="#i-info"/></svg>À propos</a>
+        </nav>
+        <div class="a-tools">
+          <button class="iconbtn"><svg class="i"><use href="#i-eye"/></svg></button>
+          <a class="btn guest">Connexion</a>
+          <span class="avatar student"><i>L</i>Léa</span>
+        </div>
+      </header>
+      <div class="fake"><h3>Maîtrise le <span>code.</span><br>Deviens un renard.</h3><p>Des cours clairs, des exercices corrigés automatiquement et un parcours de progression.</p></div>
+    </div>
+  </section>
+
+  <!-- B. La barre qui se resserre -->
+  <section class="prop">
+    <div class="prop-head"><span class="prop-letter">B</span><h2>La barre qui se resserre <small>intégrée à la page</small></h2></div>
+    <p class="prop-pitch">En haut de page, <b>pas de barre du tout</b> : le renard et le nom font partie de la page, et la page active est soulignée du même <b>trait orange dessiné</b> que « renard » sur l'accueil. Dès qu'on défile, tout se <b>resserre en une pilule flottante</b> au centre. <b>Faire défiler le cadre</b> pour voir la transition.</p>
+    <div class="stage">
+      <div class="b-scroller" id="bscroll">
+        <div class="b-stick">
+          <div class="b-full b-top">
+            <a class="b-brand"><svg class="foxhead"><use href="#fox"/></svg><span><strong>La tanière du Code</strong><span>par Clément BRAUN</span></span></a>
+            <nav class="b-links">
+              <a class="on">Accueil<svg class="u" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 7 C 25 2, 60 2, 98 6" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/></svg></a>
+              <a>Applications</a>
+              <a class="student">Évaluations <span class="badge">2</span></a>
+              <a class="student">Défi <span class="badge">1</span></a>
+              <a class="student">Ma classe</a>
+              <a>À propos</a>
+            </nav>
+            <div class="b-right">
+              <button class="iconbtn"><svg class="i"><use href="#i-eye"/></svg></button>
+              <a class="btn guest">Connexion</a>
+              <span class="avatar student"><i>L</i>Léa</span>
+            </div>
+          </div>
+          <div class="b-compact">
+            <svg class="foxhead"><use href="#fox"/></svg>
+            <a class="l on">Accueil</a><a class="l">Applications</a>
+            <a class="l student">Évaluations <span class="badge">2</span></a><a class="l student">Défi <span class="badge">1</span></a><a class="l student">Ma classe</a>
+            <a class="l">À propos</a>
+            <span class="sep"></span>
+            <button class="iconbtn" style="width:34px;height:34px"><svg class="i"><use href="#i-eye"/></svg></button>
+            <a class="btn guest">Connexion</a>
+            <span class="avatar student" style="padding:3px 10px 3px 3px;border-radius:999px"><i>L</i>Léa</span>
+          </div>
+        </div>
+        <div class="b-fill">
+          <h3 style="font-size:46px;line-height:1.02;letter-spacing:-.04em">Maîtrise le <span style="color:var(--accent)">code.</span><br>Deviens un renard.</h3>
+          <span class="hint">↓ Faire défiler ce cadre</span>
+          <div class="row"></div><div class="row"></div><div class="row"></div><div class="row"></div>
+        </div>
+      </div>
+      <span class="stage-label">Défiler pour voir la barre se resserrer</span>
+    </div>
+  </section>
+
+  <!-- C. Le menu Cours -->
+  <section class="prop">
+    <div class="prop-head"><span class="prop-letter">C</span><h2>Le menu « Cours » <small>plus utile</small></h2></div>
+    <p class="prop-pitch">La barre actuelle garde sa forme, mais gagne ce qui lui manque : <b>un menu Cours</b> qui s'ouvre sur les cinq niveaux avec leurs renards (comme sur l'accueil) et des raccourcis, et <b>une recherche toujours là</b> (Ctrl K). On atteint n'importe quel cours depuis n'importe quelle page. Survoler « Cours » pour l'ouvrir et le fermer.</p>
+    <div class="stage c-stage">
+      <header class="c open" id="cnav">
+        <div class="c-inner">
+          <a class="c-brand"><svg class="foxhead"><use href="#fox"/></svg>La tanière du Code</a>
+          <nav class="c-links">
+            <button class="open" id="cbtn">Cours <svg><use href="#i-down"/></svg></button>
+            <a>Applications</a>
+            <a class="student">Évaluations <span class="badge">2</span></a>
+            <a class="student">Défi <span class="badge">1</span></a>
+            <a class="student">Ma classe</a>
+            <a class="guest">Autres cours NSI</a>
+            <a>À propos</a>
+          </nav>
+          <div class="c-search"><svg class="i"><use href="#i-search"/></svg><span class="c-search-text">Rechercher une notion</span><kbd>Ctrl K</kbd></div>
+          <button class="iconbtn"><svg class="i"><use href="#i-eye"/></svg></button>
+          <a class="btn guest">Connexion</a>
+          <span class="avatar student"><i>L</i>Léa</span>
+        </div>
+        <div class="c-mega">
+          <div class="c-levels">
+            <a class="c-lvl" style="--lc:var(--lvl-0)"><span class="plate"><img src="../../public/images/fox_0.png" alt=""></span><small>Découverte</small><b>SNI</b><em>8 ressources</em></a>
+            <a class="c-lvl" style="--lc:var(--lvl-1)"><span class="plate"><img src="../../public/images/fox_1.png" alt=""></span><small>Seconde</small><b>SNT</b><em>44 ressources</em></a>
+            <a class="c-lvl" style="--lc:var(--lvl-2)"><span class="plate"><img src="../../public/images/fox_2.png" alt=""></span><small>Première</small><b>Première NSI</b><em>68 ressources</em></a>
+            <a class="c-lvl" style="--lc:var(--lvl-3)"><span class="plate"><img src="../../public/images/fox_3.png" alt=""></span><small>Terminale</small><b>Terminale NSI</b><em>31 ressources</em></a>
+            <a class="c-lvl" style="--lc:var(--lvl-4)"><span class="plate"><img src="../../public/images/fox_4.png" alt=""></span><small>Post-bac</small><b>BTS SIO</b><em>34 ressources</em></a>
+          </div>
+          <div class="c-side">
+            <h4>Aussi</h4>
+            <a><img src="../../public/images/fox_c.svg" alt=""><div>Ressources<span>Par langage, sans compte</span></div></a>
+            <a><img src="../../public/images/fox_chasse_renard.png" alt=""><div>Projets<span>FoxMon, Banquise…</span></div></a>
+            <a><img src="../../public/images/fox_act.png" alt=""><div>Autres cours NSI<span>Les terriers des collègues</span></div></a>
+          </div>
+        </div>
+      </header>
+      <div class="fake" style="padding-top:40px"><h3>Maîtrise le <span>code.</span><br>Deviens un renard.</h3></div>
+    </div>
+  </section>
+
+  <!-- D. Le dock (téléphone) -->
+  <section class="prop">
+    <div class="prop-head"><span class="prop-letter">D</span><h2>Le dock <small>pour le téléphone, en plus de A, B ou C</small></h2></div>
+    <p class="prop-pitch">Sur téléphone, les liens sont aujourd'hui cachés derrière le menu ☰. Ici, ils passent dans <b>un dock en bas de l'écran</b>, sous le pouce, avec les pastilles visibles. Au centre, <b>la tête de renard</b> fait « Reprendre » là où l'élève s'était arrêté (ou « Commencer » pour un visiteur).</p>
+    <div class="stage">
+      <div class="d-wrap">
+        <div>
+          <div class="phone">
+            <div class="d-top"><a class="brand"><svg class="foxhead"><use href="#fox"/></svg>La tanière du Code</a><button class="iconbtn"><svg class="i"><use href="#i-eye"/></svg></button></div>
+            <div class="d-body"><h3>Maîtrise le <span>code.</span><br>Deviens un renard.</h3><div class="card"></div><div class="card"></div><div class="card"></div></div>
+            <nav class="d-dock">
+              <a class="on"><svg><use href="#i-house"/></svg>Accueil</a>
+              <a><svg><use href="#i-book"/></svg>Cours</a>
+              <a class="d-fox"><span class="bubble"><svg><use href="#fox"/></svg></span><span class="guest">Commencer</span><span class="student">Reprendre</span></a>
+              <a class="guest"><svg><use href="#i-apps"/></svg>Applis</a>
+              <a class="student"><svg><use href="#i-cal"/></svg>Défi<span class="badge">1</span></a>
+              <a class="guest"><svg><use href="#i-user"/></svg>Connexion</a>
+              <a class="student"><svg><use href="#i-eval"/></svg>Évals<span class="badge">2</span></a>
+            </nav>
+          </div>
+          <p class="phone-cap">Accueil, dock en bas</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const seg = (id, apply) => document.querySelectorAll(`#${id} button`).forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(`#${id} button`).forEach((o) => o.setAttribute("aria-pressed", o === b));
+  apply(b.dataset.v);
+}));
+seg("theme", (v) => document.documentElement.classList.toggle("dark", v === "dark"));
+seg("who", (v) => { document.body.dataset.who = v; placeA(); });
+
+// A : la pastille active et celle du survol glissent sous les liens.
+const island = document.querySelector(".a-island");
+const ind = island.querySelector(".a-ind"), hov = island.querySelector(".a-hover");
+const put = (el, a) => { el.style.left = a.offsetLeft + "px"; el.style.width = a.offsetWidth + "px"; };
+function placeA() { put(ind, island.querySelector("a.on")); }
+island.querySelectorAll("a").forEach((a) => {
+  a.addEventListener("mouseenter", () => put(hov, a));
+  a.addEventListener("click", () => { island.querySelector("a.on").classList.remove("on"); a.classList.add("on"); placeA(); });
+});
+document.fonts.ready.then(placeA); placeA();
+
+// B : la barre se resserre au défilement du cadre.
+const bs = document.getElementById("bscroll");
+bs.addEventListener("scroll", () => bs.classList.toggle("scrolled", bs.scrollTop > 40));
+
+// C : le menu Cours s'ouvre au survol.
+const cnav = document.getElementById("cnav"), cbtn = document.getElementById("cbtn");
+cbtn.addEventListener("mouseenter", () => { cnav.classList.add("open"); cbtn.classList.add("open"); });
+cnav.addEventListener("mouseleave", () => { cnav.classList.remove("open"); cbtn.classList.remove("open"); });
+cbtn.addEventListener("click", () => { cnav.classList.toggle("open"); cbtn.classList.toggle("open"); });
+</script>
+</body>
+</html>

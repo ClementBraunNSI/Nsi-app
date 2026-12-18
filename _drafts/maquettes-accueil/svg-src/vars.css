@@ -1,0 +1,26 @@
+#pano {
+  --f-k: #241712; --f-o: #e46620; --f-r: #b5351c; --f-cr: #fbf4e6; --f-g: #d6c2b0; --f-ol: #f08b31;
+  --shadow: rgba(120, 60, 30, .16);
+  --sky1: #fbeccb; --sky2: #fcf2dd; --sky3: #fdf8ee;
+  --disc1: #fcc9a2; --disc2: #fbe1c8; --glow: #fdd9b8; --crater: transparent;
+  --h0: #fbeecf; --h1: #e4805b; --h2: #f9c8a4; --h5: #f7c984; --h6: #d5664d; --h7: #f7b26c; --h8: #fcf2dc;
+  --h10: #eca888; --h11: #fbdec6; --h13: #fcf7eb; --h14: #f49457; --h15: #fad6b1;
+  --silhouette: #3b2d4f;
+  --hbase: #f7c984; --hr10: #eca888; --hr2: #f9c8a4;
+  --fore: #fad9b6; --rock: #f6ece4; --rock-d: #d9c1b6; --rock-l: #fffaf4;
+  --far0: #fbe8cc; --far1: #f8caa3; --far2: #f1b498; --far3: #f6c39e;
+}
+#pano.noel {
+  --shadow: rgba(70, 90, 150, .2);
+  --sky1: #a9bdf0; --sky2: #d4c6ee; --sky3: #fbefe2;
+  --disc1: #f8e3a2; --disc2: #f3cf78; --glow: #fbe9b0; --crater: #e9c46a;
+  --h0: #f3f1fb; --h1: #9bb5e6; --h2: #d9d4f1; --h5: #f6f8fe; --h6: #84a2da; --h7: #d8e3f7; --h8: #f7f6fc;
+  --h10: #c6c6ee; --h11: #ece9f8; --h13: #ffffff; --h14: #b9ccf0; --h15: #e6e5f7;
+  --hbase: #f6f8fe; --hr10: #c6c6ee; --hr2: #d9d4f1;
+  --fore: #eef0fb; --rock: #f4f6fd; --rock-d: #b9c6e6; --rock-l: #ffffff;
+  --far0: #e9e3f6; --far1: #dcd8f3; --far2: #c9c6ec; --far3: #d3d7f2;
+  --hat: #dc2626; --hat-d: #b91c1c; --fur: #fbf7ee; --fur-d: #e2dccd;
+  --scarf: #1f9d57; --scarf-d: #137a40; --gold: #fbbf24; --tree: #22a45a; --tree-d: #15803d;
+}
+#pano:not(.noel) .noel-only { display: none; }
+#pano.noel .neutre-only { display: none; }

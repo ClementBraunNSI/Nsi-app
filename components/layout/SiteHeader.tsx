@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { FoxHead } from "@/components/ui/FoxHead";
-import { AppWindow, CalendarDays, ClipboardCheck, Eye, House, Info, LayoutDashboard, LogIn, LogOut, Megaphone, Menu, X } from "lucide-react";
+import { AppWindow, BookOpen, CalendarDays, ClipboardCheck, Eye, House, Info, LayoutDashboard, LogIn, LogOut, Megaphone, Menu, X } from "lucide-react";
 import AccessibilityMenu from "./AccessibilityMenu";
 import MobileMenu, { type MenuLink } from "./MobileMenu";
 import { useFoxEasterEgg } from "./FoxEasterEggProvider";
@@ -117,6 +117,46 @@ export default function SiteHeader({
     setMenuOpen(false);
   }, [pathname]);
 
+  // L'îlot : une pastille orange glisse sous la page active, une plus discrète suit le survol.
+  const islandRef = useRef<HTMLDivElement>(null);
+  const [activePill, setActivePill] = useState<Pill | null>(null);
+  const [hoverPill, setHoverPill] = useState<Pill | null>(null);
+  const linkKey = links.map((item) => `${item.href}:${item.badge ?? ""}`).join("|");
+  useLayoutEffect(() => {
+    const island = islandRef.current;
+    if (!island) return;
+    const measure = () => setActivePill(pillOf(island.querySelector<HTMLElement>('[aria-current="page"]')));
+    measure();
+    // Îlot trop étroit (tablette, élève avec tous ses liens) : il défile jusqu'à la page active.
+    const active = island.querySelector<HTMLElement>('[aria-current="page"]');
+    if (active && island.scrollWidth > island.clientWidth) {
+      island.scrollLeft = active.offsetLeft - (island.clientWidth - active.offsetWidth) / 2;
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(island);
+    return () => observer.disconnect();
+  }, [pathname, linkKey]);
+
+  // Le dock du téléphone : quatre raccourcis et, au centre, le renard qui reprend là où on s'était arrêté.
+  const dockCenter: MenuLink = !user
+    ? { href: "/academie", label: "Commencer", icon: House, match: (path: string) => path.startsWith("/academie") }
+    : { href: spaceHref, label: elevated ? "Admin" : "Reprendre", icon: House, match: (path: string) => path.startsWith(spaceHref) };
+  const linkTo = (href: string) => links.find((item) => item.href === href);
+  const apps = { ...NAV[1], label: "Applis" };
+  const dockSide: MenuLink[] = !user
+    ? [apps, { href: "/connexion", label: "Connexion", icon: LogIn, match: (path: string) => path === "/connexion" }]
+    : showChallenge
+      ? [linkTo("/defi")!, { ...linkTo("/evaluations")!, label: "Évals" }]
+      : elevated
+        ? [{ ...linkTo("/admin/evaluations")!, label: "Évals" }, apps]
+        : [apps, NAV[2]];
+  const dockLinks: MenuLink[] = [
+    NAV[0],
+    // Le catalogue des cours est l'accueil : le lien descend directement au choix du niveau.
+    { href: "/#niveaux-mobile", label: "Cours", icon: BookOpen, match: (path: string) => path.startsWith("/cours/") || path.startsWith("/niveaux") },
+    ...dockSide,
+  ];
+
   const avatar = (
     <Link
       href={spaceHref}
@@ -136,8 +176,9 @@ export default function SiteHeader({
   );
 
   return (
+    <>
     <header className="site-header print:hidden">
-      <nav className="site-header-inner">
+      <nav className="site-header-inner" aria-label="Navigation principale">
         <Link
           href="/"
           className="site-brand"
@@ -157,65 +198,59 @@ export default function SiteHeader({
             <FoxHead size="100%" />
           </span>
           <span className="site-brand-name">
-            <span className="text-[var(--accent)]">La tanière du Code</span>{" "}
-            <span className="text-[var(--muted)] hidden lg:inline">par Clément BRAUN</span>
+            La tanière <span className="text-[var(--accent)]">du Code</span>
+            <small>par Clément BRAUN</small>
           </span>
         </Link>
 
-        <div className="site-header-desktop flex min-w-0 flex-1 items-center justify-end gap-3 text-sm font-semibold lg:gap-5">
-          <div className="hide-scrollbar flex min-w-0 items-center gap-1 overflow-x-auto">
-          {links.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={item.match(pathname) ? "page" : undefined}
-              className={`site-nav-link ${item.match(pathname) ? "is-active" : ""}`}
-            >
-              {item.label}
-              {item.badge ? <span className="nav-badge" aria-label={item.badgeLabel}>{item.badge}</span> : null}
-            </Link>
-          ))}
-          </div>
-
-          <div className="relative flex shrink-0 items-center gap-2">
-            <button
-              onClick={() => setShowA11yMenu(!showA11yMenu)}
-              className={`p-2.5 rounded-xl transition-colors ${showA11yMenu ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--surface-2)]"}`}
-              title="Accessibilité"
-            >
-              <Eye size={20} />
-            </button>
-
-            {showA11yMenu && <AccessibilityMenu onClose={() => setShowA11yMenu(false)} {...accessibility} />}
-
-            {user ? (
-              <>
-                <Link href={spaceHref} className="hidden xl:inline-flex px-3 py-2 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-80 transition-opacity text-xs font-semibold">
-                  Reprendre
-                </Link>
-                {avatar}
-                <button onClick={signOut} title="Déconnexion" className="flex items-center p-2.5 text-[var(--muted)] hover:text-red-600 hover:bg-[var(--surface-2)] rounded-xl transition-colors cursor-pointer relative z-[110]">
-                  <LogOut size={18} aria-hidden />
-                  <span className="sr-only">Déconnexion</span>
-                </button>
-              </>
-            ) : (
-              <Link href="/connexion" className="px-5 py-2.5 bg-[var(--accent)] text-[var(--accent-fg)] rounded-[14px] font-semibold text-sm hover:brightness-105 transition-[filter]">
-                Connexion
+        <div className="site-island-wrap">
+          <div ref={islandRef} className="site-island hide-scrollbar" onMouseLeave={() => setHoverPill(null)}>
+            <span className="site-island-hover" style={pillStyle(hoverPill)} aria-hidden="true" />
+            <span className="site-island-active" style={pillStyle(activePill)} aria-hidden="true" />
+            {links.map(({ href, label, icon: Icon, match, badge, badgeLabel }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={match(pathname) ? "page" : undefined}
+                className="site-nav-link"
+                onMouseEnter={(event) => setHoverPill(pillOf(event.currentTarget))}
+              >
+                <Icon size={16} aria-hidden className="site-nav-icon" />
+                {label}
+                {badge ? <span className="nav-badge" aria-label={badgeLabel}>{badge}</span> : null}
               </Link>
-            )}
+            ))}
           </div>
         </div>
 
-        <div className="site-header-mobile">
+        <div className="site-tools">
+          <button
+            onClick={() => setShowA11yMenu(!showA11yMenu)}
+            className={`p-2.5 rounded-xl transition-colors ${showA11yMenu ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--surface-2)]"}`}
+            title="Accessibilité"
+          >
+            <Eye size={20} />
+          </button>
+
+          {showA11yMenu && <AccessibilityMenu onClose={() => setShowA11yMenu(false)} {...accessibility} />}
+
           {user ? (
-            avatar
+            <>
+              {avatar}
+              <button onClick={signOut} title="Déconnexion" className="flex items-center p-2.5 text-[var(--muted)] hover:text-red-600 hover:bg-[var(--surface-2)] rounded-xl transition-colors cursor-pointer relative z-[110]">
+                <LogOut size={18} aria-hidden />
+                <span className="sr-only">Déconnexion</span>
+              </button>
+            </>
           ) : (
-            <Link href="/connexion" className="site-login-mobile">
-              <LogIn size={16} aria-hidden />
-              <span>Connexion</span>
+            <Link href="/connexion" className="px-5 py-2.5 bg-[var(--accent)] text-[var(--accent-fg)] rounded-[14px] font-semibold text-sm hover:brightness-105 transition-[filter]">
+              Connexion
             </Link>
           )}
+        </div>
+
+        <div className="site-header-mobile">
+          {user ? avatar : null}
           <button
             ref={menuButtonRef}
             type="button"
@@ -242,5 +277,44 @@ export default function SiteHeader({
         {...accessibility}
       />
     </header>
+
+    <nav className="site-dock print:hidden" aria-label="Raccourcis">
+      {dockLinks.slice(0, 2).map((item) => (
+        <DockLink key={item.href} item={item} pathname={pathname} />
+      ))}
+      <Link
+        href={dockCenter.href}
+        className="site-dock-fox"
+        aria-current={dockCenter.match(pathname) ? "page" : undefined}
+      >
+        <span className="site-dock-bubble" aria-hidden="true">
+          <FoxHead size="100%" />
+        </span>
+        {dockCenter.label}
+      </Link>
+      {dockLinks.slice(2).map((item) => (
+        <DockLink key={item.href} item={item} pathname={pathname} />
+      ))}
+    </nav>
+    </>
+  );
+}
+
+type Pill = { left: number; width: number };
+
+const pillOf = (element: HTMLElement | null): Pill | null =>
+  element ? { left: element.offsetLeft, width: element.offsetWidth } : null;
+
+const pillStyle = (pill: Pill | null) =>
+  pill ? { transform: `translateX(${pill.left}px)`, width: pill.width, opacity: 1 } : { opacity: 0 };
+
+function DockLink({ item, pathname }: { item: MenuLink; pathname: string }) {
+  const { href, label, icon: Icon, match, badge, badgeLabel } = item;
+  return (
+    <Link href={href} aria-current={match(pathname) ? "page" : undefined}>
+      <Icon size={22} aria-hidden />
+      {label}
+      {badge ? <span className="nav-badge" aria-label={badgeLabel}>{badge}</span> : null}
+    </Link>
   );
 }

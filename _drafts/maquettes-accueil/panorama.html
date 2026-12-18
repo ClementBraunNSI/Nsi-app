@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accueil – Panorama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Jetons du site (app/globals.css, recopiés tels quels) ===== */
+:root {
+  color-scheme: light;
+  --font-geist-sans: 'Geist'; --font-geist-mono: 'Geist Mono';
+  --bg: #f7f4ef; --surface: #fffcf8; --surface-2: #f1ece4; --fg: #14110e; --muted: #5c564e; --subtle: #8a8278;
+  --border: color-mix(in srgb, #14110e 10%, transparent);
+  --accent: #ea580c; --accent-fg: #ffffff; --accent-soft: #fff1e6; --ring: #fb923c;
+  --radius: 1.15rem; --radius-sm: 0.7rem;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow: var(--inset), 0 1px 1px rgba(20, 17, 14, 0.03), 0 22px 50px -32px rgba(20, 17, 14, 0.28);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --lvl-0: #fdba74; --lvl-0-on: #431407; --lvl-1: #fb923c; --lvl-1-on: #431407; --lvl-2: #ea580c; --lvl-2-on: #1a0a03;
+  --lvl-3: #c2410c; --lvl-3-on: #ffffff; --lvl-4: #7c2d12; --lvl-4-on: #ffffff;
+  --header-h: 5rem;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0c1017; --surface: #161c27; --surface-2: #1e2633; --fg: #f6f1ea; --muted: #c4bdb3; --subtle: #8b847b;
+  --border: color-mix(in srgb, #f6f1ea 12%, transparent);
+  --accent: #fb923c; --accent-fg: #1a1204; --accent-soft: #2a2013; --ring: #fdba74;
+  --inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow: var(--inset), 0 18px 44px -30px rgba(0, 0, 0, 0.7);
+  --lvl-0: #fed7aa; --lvl-0-on: #431407; --lvl-1: #fdba74; --lvl-1-on: #431407; --lvl-2: #fb923c; --lvl-2-on: #431407;
+  --lvl-3: #ea580c; --lvl-3-on: #1a0a03; --lvl-4: #c2410c; --lvl-4-on: #ffffff;
+}
+[data-level] { --lt: color-mix(in srgb, var(--lc) 60%, var(--fg)); }
+[data-level="0"] { --lc: var(--lvl-0); --lon: var(--lvl-0-on); }
+[data-level="1"] { --lc: var(--lvl-1); --lon: var(--lvl-1-on); }
+[data-level="2"] { --lc: var(--lvl-2); --lon: var(--lvl-2-on); }
+[data-level="3"] { --lc: var(--lvl-3); --lon: var(--lvl-3-on); }
+[data-level="4"] { --lc: var(--lvl-4); --lon: var(--lvl-4-on); }
+:root:not(.dark) [data-level="3"] { --lon: #1a0a03; }
+
+* { box-sizing: border-box; margin: 0; }
+html, body { overflow-x: clip; background: var(--bg); color: var(--fg); }
+body { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.011em; font-feature-settings: "ss01" 1, "cv11" 1; }
+body::before { content: ""; pointer-events: none; position: fixed; inset: 0; z-index: 1; opacity: 0.045; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); }
+.dark body::before { mix-blend-mode: overlay; }
+a { color: inherit; text-decoration: none; }
+img { display: block; }
+button, input { font: inherit; color: inherit; }
+
+/* ===== En-tête du site (SiteHeader, inchangé) ===== */
+.site-header { position: sticky; top: 0; z-index: 100; height: var(--header-h); padding: 1.5rem 1.25rem 0; background: linear-gradient(to bottom, var(--bg) 45%, transparent); }
+.site-header-inner { position: relative; max-width: 76rem; height: 100%; margin: 0 auto; padding: 0 0.625rem 0 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 18px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.site-brand { position: relative; display: flex; align-self: stretch; align-items: center; padding-left: 6.5rem; }
+.site-head { position: absolute; left: 0.5rem; top: -0.95rem; width: 5.5rem; height: 4.6rem; filter: drop-shadow(0 8px 8px rgba(20, 17, 14, 0.2)); }
+.site-head img { width: 100%; height: 100%; }
+.site-brand-name { font-size: 1rem; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
+.site-nav { display: flex; align-items: center; gap: 1.25rem; font-size: 0.875rem; font-weight: 600; }
+.site-nav-links { display: flex; gap: 0.25rem; }
+.site-nav-link { display: inline-flex; padding: 0.45rem 0.75rem; border-radius: 999px; color: var(--muted); }
+.site-nav-link.is-active { background: var(--accent-soft); color: var(--accent); }
+.site-icon { padding: 0.6rem; border-radius: 0.75rem; color: var(--muted); display: grid; place-items: center; }
+.site-cta { background: var(--accent); color: var(--accent-fg); padding: 0.6rem 1.25rem; border-radius: 0.75rem; }
+.site-space { display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border); border-radius: 0.75rem; padding: 0.35rem 0.75rem 0.35rem 0.35rem; }
+.site-space i { width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-style: normal; font-size: 0.75rem; font-weight: 700; }
+
+/* ===== Éléments communs de l'accueil (home-* de globals.css) ===== */
+.wrap { max-width: 76rem; margin: 0 auto; padding: 0 1.25rem; position: relative; z-index: 2; }
+.home-title { font-size: clamp(2.6rem, 5.6vw, 4.7rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.035em; text-wrap: balance; }
+.home-title em { font-style: normal; color: var(--accent); }
+.home-title u { text-decoration: none; position: relative; display: inline-block; }
+.home-title u::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.12em; height: 0.09em; border-radius: 99px; background: var(--accent); transform: rotate(-1deg); }
+.home-lead { font-size: 1.15rem; color: var(--muted); line-height: 1.6; font-weight: 500; max-width: 34rem; }
+.search { position: relative; max-width: 36rem; }
+.search svg { position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--subtle); }
+.search input { width: 100%; padding: 1rem 1.5rem 1rem 3.4rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); font-size: 1rem; font-weight: 500; outline: none; }
+.search input:focus { border-color: var(--accent); }
+.search kbd { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-family: var(--font-geist-mono); font-size: 0.72rem; color: var(--subtle); border: 1px solid var(--border); border-radius: 6px; padding: 0.1rem 0.4rem; background: var(--surface-2); }
+.home-quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+.home-quick button { font-size: 0.8rem; font-weight: 500; color: var(--muted); border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.3rem 0.75rem; cursor: pointer; }
+.home-quick button:hover { color: var(--accent); border-color: var(--accent); }
+.home-btn { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; background: var(--accent); color: var(--accent-fg); padding: 0.75rem 1.1rem; border-radius: var(--radius-sm); font-weight: 600; font-size: 0.95rem; }
+.home-eyebrow { display: block; font-size: 0.75rem; font-weight: 600; color: var(--accent); }
+.home-greet { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.45rem 1rem 0.45rem 0.45rem; border-radius: 999px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.home-greet b { display: block; font-size: 0.95rem; font-weight: 600; }
+.home-greet small { display: block; font-size: 0.8rem; color: var(--muted); }
+.home-avatar { width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
+.home-progress { display: block; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.home-progress i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.home-chip { display: flex; align-items: center; gap: 0.6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0.6rem 0.9rem; font-size: 0.8rem; font-weight: 600; box-shadow: var(--shadow); white-space: nowrap; }
+.home-chip small { display: block; font-weight: 500; color: var(--subtle); font-size: 0.75rem; }
+.home-chip img { width: 30px; height: 30px; }
+.dot { width: 30px; height: 30px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.splash { position: absolute; z-index: 3; color: var(--accent); background: var(--surface); border: 2px solid var(--accent); border-radius: 10px; padding: 0.35rem 0.8rem; font-size: 0.95rem; font-weight: 700; transform: rotate(-3deg); box-shadow: 4px 4px 0 color-mix(in srgb, var(--accent) 35%, transparent); animation: splash 1.6s ease-in-out infinite; }
+@keyframes splash { 50% { transform: rotate(-3deg) scale(1.05); } }
+.foot { border-top: 1px solid var(--border); padding: 1.5rem 0; position: relative; z-index: 2; }
+.foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+.foot nav { display: flex; gap: 1.5rem; }
+.foot a:hover { color: var(--fg); }
+.foot .colleagues { color: var(--accent); font-weight: 600; }
+body:not(.is-student) .only-student { display: none !important; }
+body.is-student .only-visitor { display: none !important; }
+.levtag { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 600; }
+
+
+
+/* =====================================================================
+   Panorama : le renard dans un paysage pleine largeur, animé selon la période
+   ===================================================================== */
+.home-title u::after { content: none; }
+.home-title u svg { position: absolute; left: -2%; bottom: -0.24em; width: 104%; height: 0.3em; overflow: visible; color: var(--accent); }
+.home-title u path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 900ms 950ms var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* Le titre monte ligne par ligne, puis le reste suit. */
+.line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.line > span { display: inline-block; transform: translateY(105%); animation: rise 850ms var(--ease-out) forwards; }
+.line:nth-child(2) > span { animation-delay: 120ms; }
+@keyframes rise { to { transform: none; } }
+.fade-up { opacity: 0; transform: translateY(14px); animation: fade-up 700ms var(--ease-out) forwards; }
+@keyframes fade-up { to { opacity: 1; transform: none; } }
+
+.b-hero { position: relative; margin-top: calc(-1 * var(--header-h)); height: 800px; overflow: hidden; isolation: isolate; }
+.b-scene { position: absolute; inset: -40px 0 0; z-index: 0; animation: settle 1600ms var(--ease-out) both; will-change: transform; }
+@keyframes settle { from { opacity: 0; transform: scale(1.07); } to { opacity: 1; transform: none; } }
+.b-hero::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 38%, transparent 58%), linear-gradient(to top, var(--bg) 0%, transparent 24%); }
+.b-copy { position: relative; z-index: 3; padding-top: calc(var(--header-h) + 4.5rem); display: flex; flex-direction: column; gap: 1.5rem; max-width: 40rem; }
+.b-hero .splash { left: 44%; top: 15%; z-index: 4; }
+.b-fox-chip { position: absolute; z-index: 4; right: 6%; top: 60%; }
+.b-hint { position: absolute; z-index: 4; right: 2.5%; bottom: 236px; font-size: 0.72rem; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.65rem; opacity: 0; animation: fade-up 600ms 2600ms var(--ease-out) forwards; }
+
+/* Niveaux : barre en verre dépoli, renards en grand qui débordent de leur pastille */
+.b-levels { position: relative; z-index: 5; margin-top: -196px; display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 26px; padding: 0.6rem; background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--border); box-shadow: var(--shadow); opacity: 0; transform: translateY(30px); animation: fade-up 800ms 500ms var(--ease-out) forwards; }
+.b-lvl { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3.4rem 0.75rem 0.9rem; border-radius: 20px; transition: background-color 200ms; }
+.b-lvl:hover { background: color-mix(in srgb, var(--lc) 16%, transparent); }
+.b-lvl + .b-lvl::before { content: ""; position: absolute; left: -1px; top: 30%; bottom: 14%; width: 1px; background: var(--border); }
+.b-lvl .av { position: absolute; top: -58px; left: 50%; width: 104px; height: 104px; margin-left: -52px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--lc) 38%, var(--surface)), color-mix(in srgb, var(--lc) 18%, var(--surface)) 70%); border: 3px solid var(--surface); box-shadow: 0 14px 28px -16px color-mix(in srgb, var(--lc) 90%, transparent); }
+/* Apparition sur l'enveloppe, saut au survol sur l'image : les deux animations ne se remplacent jamais. */
+.b-lvl .av .pop { position: absolute; inset: 0; transform-origin: 50% 100%; animation: pop 650ms var(--ease-pop) both; }
+.b-lvl .av img { position: absolute; left: 50%; bottom: 6px; width: 128px; height: 128px; margin-left: -64px; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgba(20,17,14,0.18)); }
+.b-lvl:nth-child(1) .av .pop { animation-delay: 700ms; } .b-lvl:nth-child(2) .av .pop { animation-delay: 790ms; } .b-lvl:nth-child(3) .av .pop { animation-delay: 880ms; } .b-lvl:nth-child(4) .av .pop { animation-delay: 970ms; } .b-lvl:nth-child(5) .av .pop { animation-delay: 1060ms; }
+:root { --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(0.6); } to { opacity: 1; transform: none; } }
+.b-lvl:hover .av img { animation: hop 520ms var(--ease-out); }
+@keyframes hop { 0% { transform: none; } 35% { transform: translateY(-14px) rotate(-4deg); } 65% { transform: translateY(0) scaleY(0.94); } 100% { transform: none; } }
+.b-lvl small { display: block; font-size: 0.74rem; font-weight: 600; color: var(--lt); }
+.b-lvl b { display: block; font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.05rem; }
+.b-lvl em { display: block; font-style: normal; font-size: 0.74rem; color: var(--subtle); font-weight: 500; margin-top: 0.1rem; }
+.b-lvl .bar { display: block; height: 6px; width: 110px; border-radius: 99px; background: color-mix(in srgb, var(--lc) 18%, var(--surface-2)); margin: 0.4rem auto 0; overflow: hidden; }
+.b-lvl .bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: var(--lc); animation: fill 1100ms 1300ms var(--ease-out) forwards; }
+@keyframes fill { to { width: var(--p, 42%); } }
+.b-lvl.is-mine { background: color-mix(in srgb, var(--lc) 18%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lc) 55%, transparent); }
+.b-lvl.is-mine::before, .b-lvl.is-mine + .b-lvl::before { display: none; }
+.b-lvl.is-mine .av { box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc) 45%, transparent), 0 14px 28px -16px var(--lc); }
+
+.b-row { display: grid; grid-template-columns: 1.15fr 2fr; gap: 14px; margin: 1.75rem 0 2.5rem; }
+.b-card { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 1.25rem; }
+.b-start { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; background: linear-gradient(130deg, var(--accent-soft), transparent 70%), var(--surface); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.b-start h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.2rem; }
+.b-start p { font-size: 0.85rem; color: var(--muted); margin-top: 0.35rem; }
+.b-start .meta { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; color: var(--subtle); margin-top: 0.4rem; }
+.b-start .side { display: flex; gap: 0.6rem; font-size: 0.8rem; font-weight: 600; }
+.b-start .side > span { flex: 1; border: 1px solid var(--border); border-radius: 12px; padding: 0.55rem 0.7rem; background: var(--surface); }
+.b-start .side small { display: block; font-size: 0.7rem; color: var(--subtle); font-weight: 600; }
+.b-start .badges { display: flex; gap: 4px; margin-top: 0.25rem; }
+.b-start .badges img { width: 26px; height: 26px; transition: transform 250ms var(--ease-pop); }
+.b-start .badges img:hover { transform: translateY(-4px) scale(1.2); }
+.home-progress i { width: 0; animation: fill 1100ms 1300ms var(--ease-out) forwards; }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,0.45), transparent); transform: skewX(-18deg); animation: shine 3.6s 2.4s ease-in-out infinite; }
+@keyframes shine { 0% { left: -60%; } 30%, 100% { left: 130%; } }
+.b-explore { display: flex; flex-direction: column; gap: 0.9rem; }
+.b-explore header { display: flex; justify-content: space-between; align-items: baseline; }
+.b-explore h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; }
+.b-explore h3 span { color: var(--accent); }
+.b-explore header a { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
+.b-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.b-act { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 262px; padding: 0.85rem; border-radius: 16px; background: var(--surface-2); overflow: hidden; transition: transform 250ms var(--ease-out), box-shadow 250ms; }
+.b-act:hover { transform: translateY(-4px); box-shadow: 0 18px 30px -20px rgba(20,17,14,0.35); }
+/* Les renards en vedette : tous à la même hauteur, posés sur une même ligne au-dessus du titre. */
+.b-act img { position: absolute; left: 10px; right: 10px; top: 14px; width: calc(100% - 20px); height: 170px; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; transition: transform 300ms var(--ease-out); }
+.b-act:hover img { animation: wiggle 600ms var(--ease-out); }
+@keyframes wiggle { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg) scale(1.08); } 55% { transform: rotate(4deg) scale(1.08); } 80% { transform: rotate(-2deg) scale(1.04); } }
+.b-act b { position: relative; font-size: 0.95rem; font-weight: 600; }
+.b-act span { position: relative; display: block; font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; line-height: 1.35; }
+.b-act.is-night { background: radial-gradient(circle at 80% 20%, #312e81, #1e1b4b 65%); color: #fff; }
+.b-act.is-night span { color: #c7d2fe; }
+.b-act.is-night::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 60% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 35% 60%, #fde68a, transparent), radial-gradient(1px 1px at 75% 45%, #fff, transparent); animation: twinkle 2.4s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0.35; } to { opacity: 1; } }
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--d, 0ms); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
+/* ---------- Scène du panorama : clips générés avec ElevenLabs, enchaînés comme dans components/home/HomeStageFox.tsx ---------- */
+/* Le fond prolonge les bords des clips (crème en haut, neige en bas) : la vidéo, fondue sur les côtés, s'y raccorde sans cadre.
+   Les arrêts en px suivent la hauteur de la vidéo (560 px, posée à 120 px du haut de la scène). */
+#pano { position: absolute; inset: 0; background: linear-gradient(to bottom, #f8f7f2 0px, #f9faf5 344px, #fcfdff 568px, #f3f8fc 613px, #e2f0fb 652px, #d9ebf7 680px); }
+#pano.automne { background: #fae7bc; }
+#pano video {
+  position: absolute; right: -40px; bottom: 160px; height: 560px; aspect-ratio: 1660 / 1244; object-fit: cover; opacity: 0; cursor: pointer;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.dark #pano { filter: brightness(0.7) saturate(0.92); }
+
+/* ===== Barre de la maquette (hors site) ===== */
+.mq { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 500; display: flex; gap: 6px; align-items: center; padding: 6px; border-radius: 16px; background: #14110e; color: #f6f1ea; box-shadow: 0 20px 40px -12px rgba(0,0,0,0.45); font-size: 0.8rem; font-weight: 600; }
+.mq .grp { display: flex; gap: 2px; background: rgba(255,255,255,0.08); border-radius: 11px; padding: 3px; }
+.mq button { border: 0; background: transparent; color: #c4bdb3; padding: 0.45rem 0.75rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.mq button.on { background: #ea580c; color: #fff; }
+.mq .lbl { padding: 0 0.4rem 0 0.6rem; color: #8a8278; font-weight: 500; }
+body.shot .mq { display: none; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="site-header-inner">
+    <a class="site-brand" href="#"><span class="site-head"><img src="img/fox_head.svg" alt=""></span>
+      <span class="site-brand-name"><span style="color:var(--accent)">La tanière du Code</span> <span style="color:var(--muted)">par Clément BRAUN</span></span></a>
+    <div class="site-nav">
+      <div class="site-nav-links"><a class="site-nav-link is-active" href="#">Accueil</a><a class="site-nav-link" href="#">Applications</a><a class="site-nav-link" href="#">À propos</a></div>
+      <span class="site-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <a class="site-cta only-visitor" href="#">Connexion</a>
+      <a class="site-space only-student" href="#"><i>L</i>Léa</a>
+    </div>
+  </nav>
+</header>
+
+<section class="b-hero">
+  <div class="b-scene" id="scene">
+<div id="pano" class="noel">
+  <video muted playsinline preload="auto"></video>
+  <video muted playsinline preload="auto" aria-hidden="true"></video>
+</div>
+</div>
+  <span class="splash" id="splash">Affûtage des griffes...</span>
+  <div class="home-chip b-fox-chip only-student"><img src="img/badge-proj_foxmon_dex.png" alt=""><span>Dernier badge<small>FoxMon : le FoxDex</small></span></div>
+  <span class="b-hint" id="hint">Clique sur le renard</span>
+  <div class="wrap">
+    <div class="b-copy">
+      <div class="home-greet only-student fade-up" style="align-self:flex-start"><span class="home-avatar">L</span><span><b>Bonjour Léa.</b><small><span data-count="128">0</span> exercices réussis · 42 % de Première NSI</small></span></div>
+      <h1 class="home-title">
+        <span class="line"><span>Maîtrise le <em>code.</em></span></span>
+        <span class="line"><span>Deviens un <u>renard.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M5 16 C 80 5, 210 5, 295 12" pathLength="1" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg></u></span></span>
+      </h1>
+      <p class="home-lead only-visitor fade-up" style="animation-delay:350ms">Des cours clairs, des exercices corrigés automatiquement et un parcours de progression, de la seconde au BTS.</p>
+      <div class="fade-up" style="animation-delay:480ms">
+        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Rechercher une notion"><kbd>Ctrl K</kbd></label>
+        <div class="home-quick"><button>Boucles</button><button>Listes</button><button>Dictionnaires</button><button>HTML</button><button>SQL</button><button>Récursivité</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <nav class="b-levels" aria-label="Niveaux">
+    <a class="b-lvl" data-level="0" href="#"><span class="av"><span class="pop"><img src="img/fox_0.png" alt=""></span></span><small>Découverte</small><b>SNI</b><em><span data-count="8">0</span> ressources</em></a>
+    <a class="b-lvl" data-level="1" href="#"><span class="av"><span class="pop"><img src="img/fox_1.png" alt=""></span></span><small>Seconde</small><b>SNT</b><em><span data-count="44">0</span> ressources</em></a>
+    <a class="b-lvl" data-level="2" href="#" data-mine><span class="av"><span class="pop"><img src="img/fox_2.png" alt=""></span></span><small><span class="only-student">Mon niveau · </span>Première</small><b>Première NSI</b><em class="only-visitor"><span data-count="68">0</span> ressources</em><em class="only-student">42 % terminé</em><span class="bar only-student"><i style="--p:42%"></i></span></a>
+    <a class="b-lvl" data-level="3" href="#"><span class="av"><span class="pop"><img src="img/fox_3.png" alt=""></span></span><small>Terminale</small><b>Terminale NSI</b><em><span data-count="31">0</span> ressources</em></a>
+    <a class="b-lvl" data-level="4" href="#"><span class="av"><span class="pop"><img src="img/fox_4.png" alt=""></span></span><small>Post-bac</small><b>BTS SIO</b><em><span data-count="34">0</span> ressources</em></a>
+  </nav>
+
+  <div class="b-row">
+    <div class="b-card b-start only-visitor reveal">
+      <div><span class="home-eyebrow">Première visite ?</span><h3>Commence par le Sentier du Renard</h3><p>Fonctions, variables, conditions et boucles, en jouant : aucun compte n'est nécessaire.</p></div>
+      <a class="home-btn shine" href="#" style="align-self:flex-start">Jouer maintenant →</a>
+    </div>
+    <div class="b-card b-start only-student reveal">
+      <div><span class="home-eyebrow">Reprendre : Projets</span><h3>Dictionnaires : FoxMon</h3>
+        <span class="home-progress" style="margin-top:0.7rem"><i style="--p:26%"></i></span><span class="meta"><span>12 / 46 exercices</span><span>26 %</span></span></div>
+      <div class="side"><span><small>Devoir</small>Les listes · vendredi</span><span><small>Badges 23 / 147</small><span class="badges"><img src="img/badge-binaire-base.png" alt=""><img src="img/badge-booleens-logique.png" alt=""><img src="img/badge-boucles-for-valeurs-indices.png" alt=""></span></span></div>
+      <a class="home-btn shine" href="#" style="align-self:flex-start">Continuer →</a>
+    </div>
+    <div class="b-card b-explore reveal" style="--d:120ms">
+      <header><h3>Un peu plus de <span>renards</span></h3><a href="#">Ressources supplémentaires →</a></header>
+      <div class="b-cards">
+        <a class="b-act reveal" style="--d:200ms" href="#"><img src="img/fox_act.png" alt=""><b>Le Sentier du Renard</b><span>Python en jouant</span></a>
+        <a class="b-act reveal" style="--d:280ms" href="#"><img src="img/fox_enquetes.svg" alt=""><b>Enquêtes de la forêt</b><span>Blocs, Python ou SQL</span></a>
+        <a class="b-act reveal" style="--d:360ms" href="#"><img src="img/fox_chasse_renard.png" alt=""><b>Chasse aux Ren'Arts</b><span>Voir et envoyer un tableau</span></a>
+        <a class="b-act is-night reveal" style="--d:440ms" href="#"><img src="img/fox_astronaute.png" alt=""><b>New Year Advent of Code</b><span>Jusqu'au 31 décembre</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="foot"><div class="wrap"><span>© 2026 Clément Braun, NSI</span><nav><a class="colleagues" href="#">Sites de collègues</a><a href="#">Ressources supplémentaires</a><a href="#">Outils enseignants</a><a href="#">Mentions légales</a></nav></div></footer>
+
+<div class="mq">
+  <span class="lbl">Période</span>
+  <div class="grp" data-g="s"><button data-v="noel">Noël</button><button data-v="neutre">Reste de l'année</button></div>
+  <div class="grp" data-g="u"><button data-v="visiteur">Visiteur</button><button data-v="eleve">Élève</button></div>
+  <div class="grp" data-g="t"><button data-v="clair">Clair</button><button data-v="sombre">Sombre</button></div>
+  <div class="grp"><button id="replay">Rejouer l'ouverture</button></div>
+</div>
+
+<script>
+/* ---------- Le renard du panorama : clips générés avec ElevenLabs, enchaînés comme dans components/home/HomeStageFox.tsx ---------- */
+// Tous les clips d'une scène commencent et finissent sur la même image clé : on les enchaîne dans n'importe quel ordre.
+const V = "../../public/videos/";
+const SCENES = {
+  noel: {
+    idle: "renard-noel.mp4",
+    actions: ["renard-noel-ebroue.mp4", "renard-noel-baille.mp4", "renard-noel-flocon.mp4", "renard-noel-queue.mp4"],
+    surprises: ["renard-noel-traineau.mp4", "renard-noel-sapin.mp4", "renard-noel-boule-de-neige.mp4", "renard-noel-cadeau.mp4"],
+    poster: "renard-noel.jpg",
+    label: "Le renard de la tanière, en bonnet de Noël, sous la neige, à côté d'un sapin et d'un cadeau",
+  },
+  // Pas encore de scène pour le reste de l'année : celle d'automne en attendant.
+  neutre: {
+    idle: "renard-automne.mp4",
+    actions: ["renard-automne-ebroue.mp4", "renard-automne-dresse.mp4", "renard-automne-baille.mp4", "renard-automne-queue.mp4"],
+    surprises: [],
+    poster: "renard-automne.jpg",
+    label: "Le renard de la tanière, en écharpe, sous les feuilles d'automne",
+  },
+};
+const IDLE_AGAIN = 0.5; // part du clip calme après un clip calme
+const SURPRISE = 0.3; // part des gestes remplacés par une surprise
+const FADE = 0.2; // fondu entre deux clips, en secondes : cache le ralenti et le recalage de fin des clips Kling
+
+const $ = (id) => document.getElementById(id);
+const pano = $("pano");
+const pair = [...pano.querySelectorAll("video")];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let sc = null, active = 0, lastAction = "", surprises = [], queued = null, fading = false, timer = 0, run = 0, onScreen = true;
+
+function pick(after) {
+  if (queued) { lastAction = queued; queued = null; return lastAction; }
+  if (after !== sc.idle || Math.random() < IDLE_AGAIN) return sc.idle;
+  if (sc.surprises.length && Math.random() < SURPRISE) {
+    // Paquet mélangé : toutes les surprises passent avant qu'une revienne.
+    if (!surprises.length) surprises = [...sc.surprises].sort(() => Math.random() - 0.5);
+    return surprises.pop();
+  }
+  const choices = sc.actions.filter((clip) => clip !== lastAction);
+  return (lastAction = choices[Math.floor(Math.random() * choices.length)]);
+}
+function prepare(video, clip) {
+  if (video.dataset.clip === clip) return;
+  video.dataset.clip = clip;
+  video.src = V + clip;
+  video.load();
+}
+function playVideo(video) { if (onScreen) video.play().catch(() => {}); }
+/** Vidéo du dessus qui apparaît en fondu, ou vidéo du dessous, visible ou non (sans transition). */
+function place(video, shown, top) {
+  video.style.zIndex = top ? "2" : "1";
+  video.style.transition = shown && top ? `opacity ${FADE}s linear` : "none";
+  video.style.opacity = shown ? "1" : "0";
+}
+function crossfade() {
+  const token = run;
+  fading = true;
+  const current = pair[active], following = pair[1 - active];
+  active = 1 - active;
+  following.currentTime = 0;
+  following.addEventListener("playing", () => {
+    if (token !== run) return;
+    place(current, true, false);
+    place(following, true, true);
+    timer = setTimeout(() => {
+      current.pause();
+      place(current, false, false);
+      prepare(current, pick(following.dataset.clip));
+      fading = false;
+    }, FADE * 1000 + 50);
+  }, { once: true });
+  playVideo(following);
+}
+function tick() {
+  const current = pair[active];
+  if (sc && !reduced && !fading && current.duration && current.currentTime >= current.duration - FADE) crossfade();
+  requestAnimationFrame(tick);
+}
+// Filet de sécurité si les images d'animation ont été suspendues (onglet en arrière-plan).
+pair.forEach((video) => video.addEventListener("ended", (e) => { if (!reduced && !fading && e.currentTarget === pair[active]) crossfade(); }));
+
+/** Change de scène : le clip calme d'abord, l'image clé en attendant qu'il charge (et seule si les animations sont réduites). */
+function setSeason(id) {
+  const next = SCENES[id === "noel" ? "noel" : "neutre"];
+  pano.classList.toggle("noel", id === "noel");
+  pano.classList.toggle("automne", id !== "noel");
+  if (next === sc) return;
+  sc = next; run++; clearTimeout(timer);
+  active = 0; lastAction = ""; surprises = []; queued = null; fading = false;
+  const [first, second] = pair;
+  pair.forEach((video) => { video.pause(); delete video.dataset.clip; });
+  first.poster = V + sc.poster;
+  first.setAttribute("aria-label", sc.label);
+  place(first, true, true);
+  place(second, false, false);
+  prepare(first, sc.idle);
+  if (reduced) return;
+  const token = run;
+  first.addEventListener("playing", () => { if (token === run) prepare(second, pick(sc.idle)); }, { once: true });
+  playVideo(first);
+}
+
+// Un clic fait s'ébrouer le renard au clip suivant.
+pair.forEach((video) => video.addEventListener("click", () => {
+  $("hint").style.display = "none";
+  if (reduced || !sc) return;
+  const shake = sc.actions[0];
+  if (fading) queued = shake;
+  else { lastAction = shake; prepare(pair[1 - active], shake); }
+}));
+// Tout s'arrête hors de l'écran.
+new IntersectionObserver(([entry]) => {
+  onScreen = entry.isIntersecting;
+  if (onScreen) playVideo(pair[active]);
+  else pair.forEach((video) => video.pause());
+}).observe(pano);
+requestAnimationFrame(tick);
+
+const SPLASH = { noel: ["Les flocons tombent...", "Chocolat chaud en compilation...", "Le renard attend le traîneau..."], neutre: [] };
+const state = { s: "noel", u: "visiteur", t: "clair" };
+const scene = document.getElementById("scene");
+
+/* ---------- Petites animations ---------- */
+// Messages du bandeau : ceux de la période en plus des messages habituels.
+const BASE = ["Affûtage des griffes...", "Réveil des renards...", "Nettoyage des pattes...", "Organisation des données..."];
+let splashTimer;
+function splash() {
+  const el = document.getElementById("splash");
+  const list = [...(SPLASH[state.s] || []), ...BASE];
+  let i = 0; el.textContent = list[0];
+  clearInterval(splashTimer);
+  splashTimer = setInterval(() => { i = (i + 1) % list.length; el.textContent = list[i]; }, 4000);
+}
+// Le champ de recherche tape des exemples de notions.
+const NOTIONS = ["boucles", "dictionnaires", "récursivité", "requêtes SQL", "piles et files", "HTML"];
+let typing;
+function typewriter() {
+  const input = document.getElementById("q");
+  let n = 0, k = 0, back = false;
+  clearInterval(typing);
+  typing = setInterval(() => {
+    if (document.activeElement === input || input.value) return;
+    const word = NOTIONS[n];
+    k += back ? -1 : 1;
+    input.placeholder = "Rechercher une notion : " + word.slice(0, k) + (k % 2 ? "|" : "");
+    if (!back && k === word.length + 8) back = true;
+    if (back && k === 0) { back = false; n = (n + 1) % NOTIONS.length; }
+  }, 85);
+}
+// Compteurs qui montent jusqu'à leur valeur.
+function counters() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const end = +el.dataset.count, t0 = performance.now() + 700;
+    const step = (t) => {
+      const p = Math.min(1, Math.max(0, (t - t0) / 900));
+      el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+// Apparition des cartes au défilement.
+const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+function reveals() { document.querySelectorAll(".reveal").forEach((el) => { el.classList.remove("in"); io.observe(el); }); }
+// Le paysage défile un peu moins vite que la page.
+addEventListener("scroll", () => { scene.style.translate = `0 ${Math.min(scrollY, 720) * 0.25}px`; }, { passive: true });
+
+function replay() {
+  document.querySelectorAll(".line > span, .fade-up, .b-levels, .b-lvl .av .pop, .home-title u path, .bar i, .home-progress i, .b-hint").forEach((el) => {
+    el.style.animation = "none"; void el.offsetWidth; el.style.animation = "";
+  });
+  counters(); reveals();
+}
+
+function render(first) {
+  document.body.classList.toggle("is-student", state.u === "eleve");
+  document.documentElement.classList.toggle("dark", state.t === "sombre");
+  document.querySelectorAll("[data-mine]").forEach((el) => el.classList.toggle("is-mine", state.u === "eleve"));
+  document.querySelectorAll(".mq .grp[data-g]").forEach((g) => g.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === state[g.dataset.g])));
+  setSeason(state.s);
+  history.replaceState(null, "", "?" + new URLSearchParams(state));
+  if (first) return;
+  splash(); replay();
+}
+document.querySelectorAll(".mq .grp[data-g]").forEach((g) => g.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  state[g.dataset.g] = b.dataset.v; render(false); scrollTo({ top: 0 });
+}));
+document.getElementById("replay").onclick = () => { scrollTo({ top: 0 }); replay(); };
+const init = new URLSearchParams(location.search);
+for (const k of ["s", "u", "t"]) if (init.get(k)) state[k] = init.get(k);
+if (init.get("shot")) document.body.classList.add("shot");
+render(true); splash(); typewriter(); counters(); reveals();
+</script>
+</body>
+</html>
