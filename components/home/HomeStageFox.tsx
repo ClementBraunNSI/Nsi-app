@@ -14,7 +14,8 @@ export type Scene = { idle: string; actions: string[]; surprises?: string[]; pos
 /**
  * Scènes animées générées avec ElevenLabs (image clé Seedream 4.5, puis clips Kling dont la première et la dernière
  * image sont l'image clé : 2.5 Turbo en automne, 3 Pro à Noël) : pour ces périodes, elles remplacent le renard dessiné
- * dans la carte de l'accueil.
+ * dans la carte de l'accueil. À Noël, le clip calme et les gestes ont été refaits avec Higgsfield (image clé agrandie
+ * en 2K, clips MiniMax H3 en 1920×1440 réencodés en 1440×1080) ; les surprises sont encore celles de Kling.
  */
 export const SCENES: Partial<Record<SeasonId, Scene>> = {
   automne: {
