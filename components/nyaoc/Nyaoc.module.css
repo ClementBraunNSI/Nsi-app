@@ -182,18 +182,24 @@
 }
 
 /* Illustration du jour : collée à droite, son fond bleu nuit se fond dans celui de l'en-tête. */
+/* Scène du jour (1280 × 720, renard dans les deux tiers droits, tiers gauche bleu nuit) : le cadre garde le format
+   16:9 de l'image, calé à droite sur toute la hauteur du bandeau. Rien n'est rogné, quelle que soit la place du
+   renard dans l'image ; si le bandeau est étroit, l'image rétrécit et reste posée en bas à droite. */
 .heroArt {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(62%, 52rem);
+  top: 0;
+  right: 0;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  max-width: 62%;
   pointer-events: none;
 }
 
 .heroArt img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: right center;
+  object-fit: contain;
+  object-position: right bottom;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 32%);
   mask-image: linear-gradient(to right, transparent, #000 32%);
 }
@@ -226,11 +232,12 @@
   .heroArt.isScene {
     position: relative;
     width: 100%;
-    height: 11rem;
+    height: auto;
+    max-width: none;
     order: 2;
   }
   .heroArt.isScene img {
-    object-position: 70% center;
+    object-position: center;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
     mask-image: linear-gradient(to bottom, transparent, #000 35%);
   }
