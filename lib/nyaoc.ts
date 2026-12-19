@@ -75,6 +75,17 @@ const DAY_ART: Record<number, string> = {
   9: "Le renard, sans casque, déroule le ruban de l'imprimante d'étiquettes entre deux caisses de la soute",
   10: "Le renard, sans casque, pousse un chariot de caisses vers la soute du vaisseau",
   11: "Le renard, sans casque, resserre la sangle de son poignet devant le portant des tenues de prêt",
+  12: "Le renard, sans casque, vérifie la jauge des réservoirs de carburant, tablette en main",
+  13: "Le renard, sans casque, trace un trajet en escalier sur la carte quadrillée de la table de navigation",
+  14: "Le renard, casqué et attaché à sa longe, appuie sur le bouton du sas entre les deux écoutilles",
+  15: "Le renard, sans casque, pilote depuis le cockpit en visant les étoiles, la boule d'attitude devant lui",
+  16: "Le renard, casque audio sur les oreilles, tourne le bouton de la radio jusqu'à la bande calme",
+  17: "Le renard, sans casque, tourne la roue de chiffrement devant un écran de signes brouillés",
+  18: "Le renard, sans casque, tape la réponse chiffrée : les ondes partent de l'émetteur",
+  19: "Le renard, sans casque, montre un amas de débris sur l'écran rond du radar",
+  20: "Le renard, sans casque, lance la simulation : l'hologramme du vaisseau se sépare module par module",
+  21: "Le renard, sans casque, coche sa liste de vérification devant la capsule de retour",
+  22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
 };
 
 export function nyaocDayArt(day: number | null) {
