@@ -682,6 +682,8 @@ body::before {
    et --clip-b (écart entre le bas de la vidéo et le bas de la scène, qui déborde de 40 px vers le haut). */
 .home-pano-hero { --pano-h: 800px; --clip-h: clamp(400px, 39vw, 560px); --clip-b: 160px; --clip-bottom: calc(var(--pano-h) + 40px - var(--clip-b));
   position: relative; margin-top: calc(-1 * var(--header-h)); height: var(--pano-h); }
+.home-pano-hero { --pano-h: 800px; --clip-h: clamp(400px, 39vw, 560px); --clip-b: 160px; --clip-bottom: calc(100% - var(--clip-b));
+  position: relative; margin-top: calc(-1 * var(--header-h)); min-height: var(--pano-h); padding-bottom: calc(var(--levels-lift) + 58px + 1.75rem); }
 .home-pano-frame { position: absolute; inset: 0; overflow: hidden; }
 .home-pano { position: absolute; inset: -40px 0 0; animation: home-settle 1600ms var(--ease-out) both;
   background: linear-gradient(to bottom, #f8f7f2 0, #f9faf5 calc(var(--clip-bottom) - 0.6 * var(--clip-h)), #fcfdff calc(var(--clip-bottom) - 0.2 * var(--clip-h)),
@@ -717,6 +719,8 @@ body::before {
 
 /* Niveaux : barre en verre dépoli, renards en grand qui débordent de leur pastille. */
 .home-levels { position: relative; z-index: 5; margin-top: -196px; display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 26px; padding: 0.6rem; background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--border); box-shadow: var(--shadow); opacity: 0; transform: translateY(30px); animation: home-fade 800ms 500ms var(--ease-out) forwards; }
+.home-desktop { --levels-lift: 196px; }
+.home-levels { position: relative; z-index: 5; margin-top: calc(-1 * var(--levels-lift)); display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 26px; padding: 0.6rem; background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(18px) saturate(1.2); border: 1px solid var(--border); box-shadow: var(--shadow); opacity: 0; transform: translateY(30px); animation: home-fade 800ms 500ms var(--ease-out) forwards; }
 .home-lvl { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3.4rem 0.75rem 0.9rem; border-radius: 20px; color: var(--fg); transition: background-color 200ms; }
 .home-lvl:hover { background: color-mix(in srgb, var(--lc) 16%, transparent); }
 .home-lvl + .home-lvl::before { content: ""; position: absolute; left: -1px; top: 30%; bottom: 14%; width: 1px; background: var(--border); }
