@@ -126,9 +126,38 @@ const DAY_ART: Record<number, string> = {
   22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
 };
 
+/**
+ * Scènes des éditions passées, dans public/images/nyaoc/<année>/jour-NN.webp : même cadrage que DAY_ART (1280 × 720,
+ * tiers gauche bleu nuit), avec le renard de l'illustrateur à quatre pattes.
+ */
+const ARCHIVE_ART: Record<number, Record<number, string>> = {
+  2024: {
+    1: "Le renard assis à côté d'un chariot plein de courses pour le réveillon, le ticket de caisse déroulé par terre",
+    2: "Le renard passe devant les rayons du supermarché : boulangerie, poissonnerie, boissons",
+    3: "Le renard bondit vers un rayon de paquets de chips",
+    4: "Le renard assis à côté d'une balance, un petit et un grand paquet de chips sur les plateaux",
+    5: "Le renard renifle un ticket froissé tombé à côté d'un sac de courses",
+    6: "Le renard regarde un grand afficheur à segments orange, sous les serpentins",
+    7: "Le renard assis sur la terrasse givrée, près d'un thermomètre et de feux de Bengale",
+    8: "Le renard assis à côté d'une enceinte et d'une pile de disques, des notes de musique dans l'air",
+    9: "Le renard assis sur une petite scène, devant un micro, sous le projecteur",
+    10: "Le renard assis devant une table avec des cartes de quiz et un buzzer rouge",
+    11: "Le renard assis parmi des photos instantanées, un appareil photo sur un trépied",
+    12: "Le renard assis à côté d'une table avec une tirelire, des pièces et des enveloppes",
+    13: "Le renard devant un bocal de petits papiers pliés, des feux d'artifice à la fenêtre",
+    14: "Le renard assis près d'une roue de chiffrement et d'enveloppes cachetées, sous les feux d'artifice",
+  },
+};
+
 export function nyaocDayArt(day: number | null, archiveYear: number | null = null) {
-  // Les éditions passées n'ont pas de scènes : le renard de la Première, sans fond.
-  if (archiveYear !== null) return { src: "/images/fox_2.png", alt: "", width: 4167, height: 4167, scene: false };
+  if (archiveYear !== null) {
+    const alt = day ? ARCHIVE_ART[archiveYear]?.[day] : undefined;
+    if (day && alt) {
+      return { src: `/images/nyaoc/${archiveYear}/jour-${String(day).padStart(2, "0")}.webp`, alt, width: 1280, height: 720, scene: true };
+    }
+    // Sans scène : le renard de la Première, sans fond.
+    return { src: "/images/fox_2.png", alt: "", width: 4167, height: 4167, scene: false };
+  }
   if (day && DAY_ART[day]) {
     return { src: `/images/nyaoc/jour-${String(day).padStart(2, "0")}.webp`, alt: DAY_ART[day], width: 1280, height: 720, scene: true };
   }
