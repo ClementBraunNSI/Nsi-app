@@ -6,6 +6,7 @@ import { getAuthContext } from '@/lib/auth';
 import {
   NYAOC_LABELS,
   NYAOC_NIVEAUX,
+  nyaocArchive,
   parseDay,
   parseNiveau,
   parseNyaocImport,
@@ -25,19 +26,28 @@ const fail = (error: string) => ({ ok: false as const, error });
 
 export type { NyaocCheckResult };
 
-/** Jours ouverts d'une version : énoncés pour tous, avancement seulement si l'élève est connecté. */
-export async function getMyNyaoc(niveauValue: string): Promise<NyaocEditionView | null> {
-  return nyaocView(await getAuthContext(), await createClient(), niveauValue);
+/**
+ * Jours ouverts d'une version : énoncés pour tous, avancement seulement si l'élève est connecté. `year` : une
+ * édition passée (page /nouvel-an/<année>), réservée aux comptes autorisés ; par défaut, l'édition de l'année.
+ */
+export async function getMyNyaoc(niveauValue: string, year?: number | null): Promise<NyaocEditionView | null> {
+  return nyaocView(await getAuthContext(), await createClient(), niveauValue, year);
 }
 
 /** Code à mettre dans l'éditeur (voir nyaocCode). */
-export async function getNyaocCode(niveauValue: string, dayValue: number): Promise<{ saved: string | null; starter: string }> {
-  return nyaocCode(await getAuthContext(), niveauValue, dayValue);
+export async function getNyaocCode(niveauValue: string, dayValue: number, year?: number | null): Promise<{ saved: string | null; starter: string }> {
+  return nyaocCode(await getAuthContext(), niveauValue, dayValue, year);
 }
 
 /** « Vérifier » (voir nyaocCheck). */
-export async function checkNyaoc(niveauValue: string, dayValue: number, code: string, guestToken?: string | null): Promise<NyaocCheckResult> {
-  return nyaocCheck(await getAuthContext(), niveauValue, dayValue, code, guestToken);
+export async function checkNyaoc(
+  niveauValue: string,
+  dayValue: number,
+  code: string,
+  guestToken?: string | null,
+  year?: number | null,
+): Promise<NyaocCheckResult> {
+  return nyaocCheck(await getAuthContext(), niveauValue, dayValue, code, guestToken, year);
 }
 
 /* ---------- Enseignant ---------- */
@@ -199,15 +209,16 @@ export type NyaocProgress = {
   }[];
 };
 
-/** Avancement des élèves : jours résolus par version. */
-export async function getNyaocProgress(): Promise<NyaocProgress> {
+/** Avancement des élèves : jours résolus par version, pour l'édition de l'année ou une édition passée (`year`). */
+export async function getNyaocProgress(yearValue?: number | null): Promise<NyaocProgress> {
   const auth = await getAuthContext();
   if (!auth.isElevated) return { edition: null, students: [] };
+  const year = yearValue && nyaocArchive(yearValue) ? yearValue : currentYear();
   const supabase = await createClient();
   const { data: edition } = await supabase
     .from('nyaoc_editions')
     .select('id, year, title, updated_at')
-    .eq('year', currentYear())
+    .eq('year', year)
     .maybeSingle();
   if (!edition) return { edition: null, students: [] };
 

@@ -6,7 +6,16 @@ import type { AuthContext } from '@/lib/auth';
 import { CHECK_CODE_LIMIT, unavailableCheck, type ExerciseCheckResult } from '@/lib/exercise-catalog';
 import { everyTestPassed, unexpectedRunReport } from '@/lib/python-check';
 import { runPythonCheck } from '@/lib/run-exercise-check';
-import { dayOpensAt, parseDay, parseNiveau, personalCheckSource, type NyaocEditionView, type NyaocNiveau } from '@/lib/nyaoc';
+import {
+  dayOpensAt,
+  nyaocArchive,
+  nyaocArchiveAllowed,
+  parseDay,
+  parseNiveau,
+  personalCheckSource,
+  type NyaocEditionView,
+  type NyaocNiveau,
+} from '@/lib/nyaoc';
 import { generateNyaocInput, type NyaocEngine, type NyaocInput } from '@/lib/nyaoc-engine';
 import { readGuestRef, signGuestRef, type GuestRef } from '@/lib/nyaoc-guest';
 
@@ -36,13 +45,28 @@ type EditionRow = {
   updated_at: string;
 };
 
-export async function loadEdition(admin: Admin): Promise<EditionRow | null> {
+export async function loadEdition(admin: Admin, year = currentYear()): Promise<EditionRow | null> {
   const { data } = await admin
     .from('nyaoc_editions')
     .select('id, year, opens_hour, engine, starter, updated_at')
-    .eq('year', currentYear())
+    .eq('year', year)
     .maybeSingle();
   return (data as EditionRow | null) ?? null;
+}
+
+/**
+ * Année de l'édition demandée : celle de l'année en cours par défaut, ou une édition passée (lib/nyaoc.ts,
+ * NYAOC_ARCHIVES) que ce compte peut ouvrir, dans une version qu'elle propose. null : refusé.
+ */
+export function editionYear(auth: AuthContext, yearValue?: unknown, niveau?: NyaocNiveau | null): number | null {
+  const current = currentYear();
+  if (yearValue === undefined || yearValue === null || Number(yearValue) === current) return current;
+  const year = Number(yearValue);
+  const archive = nyaocArchive(year);
+  if (!archive) return null;
+  if (!nyaocArchiveAllowed(year, { signedIn: Boolean(auth.user), isElevated: auth.isElevated, classe: auth.classe })) return null;
+  if (niveau && !archive.niveaux.includes(niveau)) return null;
+  return year;
 }
 
 function isOpen(edition: { year: number; opens_hour: number }, day: number) {
@@ -115,10 +139,68 @@ async function dayTests(admin: Admin, editionId: string, niveau: NyaocNiveau, da
   return typeof data?.tests === 'string' ? data.tests : null;
 }
 
+/**
+ * Édition passée : tous les jours ouverts, avec l'avancement de l'élève et le nombre d'élèves de sa classe qui ont
+ * résolu chaque jour (l'équivalent de la fonction nyaoc_mine, qui ne sert que l'édition de l'année).
+ */
+async function archiveView(admin: Admin, auth: AuthContext, year: number, niveau: NyaocNiveau): Promise<NyaocEditionView | null> {
+  const { data: edition } = await admin
+    .from('nyaoc_editions')
+    .select('id, year, title, intro, opens_hour')
+    .eq('year', year)
+    .maybeSingle();
+  if (!edition) return null;
+  const { data: days } = await admin
+    .from('nyaoc_days')
+    .select('day, title, statement')
+    .eq('edition_id', edition.id)
+    .eq('niveau', niveau)
+    .order('day');
+  const open = (days ?? []).filter((day) => auth.isElevated || isOpen(edition, day.day));
+  const base = {
+    year: edition.year,
+    title: edition.title,
+    intro: (edition.intro as Record<string, string> | null)?.[niveau] ?? null,
+    opensHour: edition.opens_hour,
+  };
+  if (auth.isElevated || !auth.user) return { ...base, classe: null, days: open.map((day) => ({ ...day, mine: null, classSolved: 0 })) };
+
+  const { data: inputs } = await admin
+    .from('nyaoc_inputs')
+    .select('user_id, day, attempts, solved_at, last_wrong_at')
+    .eq('edition_id', edition.id)
+    .eq('niveau', niveau);
+  const rows = (inputs ?? []) as { user_id: string; day: number; attempts: number; solved_at: string | null; last_wrong_at: string | null }[];
+  let classmates = new Set<string>();
+  if (auth.classe) {
+    const { data: mates } = await admin.from('profiles').select('id').eq('classe', auth.classe);
+    classmates = new Set((mates ?? []).map((mate) => mate.id as string));
+  }
+  const userId = auth.user.id;
+  return {
+    ...base,
+    classe: auth.classe,
+    days: open.map((day) => {
+      const mine = rows.find((row) => row.user_id === userId && row.day === day.day);
+      return {
+        ...day,
+        mine: mine ? { attempts: mine.attempts, solvedAt: mine.solved_at, lastWrongAt: mine.last_wrong_at } : null,
+        classSolved: rows.filter((row) => row.day === day.day && row.solved_at && classmates.has(row.user_id)).length,
+      };
+    }),
+  };
+}
+
 /** Jours ouverts d'une version : énoncés pour tous, avancement seulement si l'élève est connecté. */
-export async function nyaocView(auth: AuthContext, supabase: SupabaseClient, niveauValue: string): Promise<NyaocEditionView | null> {
+export async function nyaocView(auth: AuthContext, supabase: SupabaseClient, niveauValue: string, yearValue?: unknown): Promise<NyaocEditionView | null> {
   const niveau = parseNiveau(niveauValue);
   if (!niveau) return null;
+  const year = editionYear(auth, yearValue, niveau);
+  if (year === null) return null;
+  if (year !== currentYear()) {
+    const admin = createAdminClient();
+    return admin ? archiveView(admin, auth, year, niveau) : null;
+  }
   if (!auth.user) {
     const admin = createAdminClient();
     return admin ? publicNyaoc(admin, niveau) : null;
@@ -156,14 +238,21 @@ export async function nyaocView(auth: AuthContext, supabase: SupabaseClient, niv
  * Code à mettre dans l'éditeur : `saved`, le code vérifié de ce jour (il passe avant le brouillon du navigateur) ;
  * `starter`, le dernier code vérifié d'un jour précédent, sinon le code de départ de la version.
  */
-export async function nyaocCode(auth: AuthContext, niveauValue: string, dayValue: number): Promise<{ saved: string | null; starter: string }> {
+export async function nyaocCode(
+  auth: AuthContext,
+  niveauValue: string,
+  dayValue: number,
+  yearValue?: unknown,
+): Promise<{ saved: string | null; starter: string }> {
   const niveau = parseNiveau(niveauValue);
   const day = parseDay(dayValue);
   const empty = { saved: null, starter: '' };
   if (!niveau || !day) return empty;
+  const year = editionYear(auth, yearValue, niveau);
+  if (year === null) return empty;
   const admin = createAdminClient();
   if (!admin) return empty;
-  const edition = await loadEdition(admin);
+  const edition = await loadEdition(admin, year);
   if (!edition) return empty;
   const base = edition.starter?.[niveau] ?? '';
   // Visiteur : code de départ seulement, son code reste dans le brouillon de son navigateur.
@@ -239,14 +328,24 @@ export type NyaocCheckResult = ExerciseCheckResult & { guestToken?: string };
  * « Vérifier » : exemples de l'énoncé, puis fonctions sur des données personnelles. Élève connecté : ses données,
  * tirées avec sa graine et enregistrées. Visiteur : les données d'un élève connecté tirées au hasard, rien en base.
  */
-export async function nyaocCheck(auth: AuthContext, niveauValue: string, dayValue: number, code: string, guestToken?: string | null): Promise<NyaocCheckResult> {
+export async function nyaocCheck(
+  auth: AuthContext,
+  niveauValue: string,
+  dayValue: number,
+  code: string,
+  guestToken?: string | null,
+  yearValue?: unknown,
+): Promise<NyaocCheckResult> {
   const niveau = parseNiveau(niveauValue);
   const day = parseDay(dayValue);
   const source = String(code ?? '');
   if (!niveau || !day || source.length > CHECK_CODE_LIMIT) return unavailableCheck();
+  // Édition passée : réservée aux comptes autorisés (editionYear refuse les visiteurs).
+  const year = editionYear(auth, yearValue, niveau);
+  if (year === null) return unavailableCheck();
   const admin = createAdminClient();
   if (!admin) return unavailableCheck();
-  const edition = await loadEdition(admin);
+  const edition = await loadEdition(admin, year);
   if (!edition) return unavailableCheck();
   if (!auth.isElevated && !isOpen(edition, day)) {
     return { report: unexpectedRunReport("Ce jour n'est pas encore ouvert."), newBadge: false, newAchievements: [], recorded: false };
@@ -293,7 +392,7 @@ export async function nyaocCheck(auth: AuthContext, niveauValue: string, dayValu
     .eq('user_id', auth.user.id)
     .eq('niveau', niveau)
     .eq('day', day);
-  if (passed && !row.solved_at) revalidatePath('/nouvel-an');
+  if (passed && !row.solved_at) revalidatePath(edition.year === currentYear() ? '/nouvel-an' : `/nouvel-an/${edition.year}`);
   return { report, newBadge: false, newAchievements: [], recorded: true };
 }
 

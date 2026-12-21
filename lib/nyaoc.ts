@@ -9,6 +9,44 @@ export const NYAOC_NIVEAUX: NyaocNiveau[] = ["premiere", "terminale"];
 export const NYAOC_LABELS: Record<NyaocNiveau, string> = { premiere: "Première", terminale: "Terminale" };
 export const NYAOC_DAYS = 31;
 
+/**
+ * Éditions passées encore jouables, à côté de l'édition de l'année : tous leurs jours sont ouverts (leur décembre
+ * est passé), mais elles sont réservées aux comptes connectés des classes indiquées (début de profiles.classe,
+ * par exemple « 1NSI » pour 1NSI1 et 1NSI2) et à l'enseignant. Chacune a sa page /nouvel-an/<année>.
+ */
+export type NyaocArchive = { title: string; label: string; niveaux: NyaocNiveau[]; classes: string[]; pitch: string };
+export const NYAOC_ARCHIVES: Record<number, NyaocArchive> = {
+  2024: {
+    title: "New Year Advent of Code 2024 : le réveillon de Jean",
+    label: "Édition 2024 : le réveillon de Jean",
+    niveaux: ["premiere"],
+    classes: ["1NSI"],
+    pitch:
+      "Jean prépare le réveillon du Nouvel An pour ses amis : courses, chips, playlist, quiz, comptes… L'édition de décembre 2024, réservée aux élèves de Première. Les 14 jours sont ouverts, à faire à son rythme.",
+  },
+};
+
+export function nyaocArchive(year: unknown): NyaocArchive | null {
+  return typeof year === "number" && Object.prototype.hasOwnProperty.call(NYAOC_ARCHIVES, year) ? NYAOC_ARCHIVES[year] : null;
+}
+
+/** Accès à une édition passée : l'enseignant, ou un élève connecté d'une des classes de l'édition. */
+export function nyaocArchiveAllowed(year: number, who: { signedIn: boolean; isElevated: boolean; classe: string | null }) {
+  const archive = nyaocArchive(year);
+  if (!archive || !who.signedIn) return false;
+  if (who.isElevated) return true;
+  const classe = (who.classe ?? "").trim().toUpperCase();
+  return archive.classes.some((prefix) => classe.startsWith(prefix.toUpperCase()));
+}
+
+/** Éditions passées qu'un compte peut ouvrir, de la plus récente à la plus ancienne. */
+export function nyaocArchivesFor(who: { signedIn: boolean; isElevated: boolean; classe: string | null }) {
+  return Object.keys(NYAOC_ARCHIVES)
+    .map(Number)
+    .filter((year) => nyaocArchiveAllowed(year, who))
+    .sort((a, b) => b - a);
+}
+
 export type NyaocDay = {
   day: number;
   title: string;
@@ -88,7 +126,9 @@ const DAY_ART: Record<number, string> = {
   22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
 };
 
-export function nyaocDayArt(day: number | null) {
+export function nyaocDayArt(day: number | null, archiveYear: number | null = null) {
+  // Les éditions passées n'ont pas de scènes : le renard de la Première, sans fond.
+  if (archiveYear !== null) return { src: "/images/fox_2.png", alt: "", width: 4167, height: 4167, scene: false };
   if (day && DAY_ART[day]) {
     return { src: `/images/nyaoc/jour-${String(day).padStart(2, "0")}.webp`, alt: DAY_ART[day], width: 1280, height: 720, scene: true };
   }

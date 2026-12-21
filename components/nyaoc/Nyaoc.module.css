@@ -274,6 +274,20 @@
   color: #fff;
 }
 
+/* Lien vers une autre édition (édition passée, ou retour à celle de l'année). */
+.otherEdition {
+  width: fit-content;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #fdba74;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.otherEdition:hover {
+  color: #fed7aa;
+}
+
 /* Page sur toute la largeur : calendrier à gauche, énoncé au milieu, éditeur à droite. */
 .page {
   padding: 1.5rem 1rem 3rem;
