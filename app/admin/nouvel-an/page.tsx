@@ -5,17 +5,28 @@ import { readAdminClass } from "@/lib/admin-class-server";
 import { getNyaocEditorDays, getNyaocProgress } from "@/app/actions/nyaoc";
 import NyaocDayEditor from "@/components/nyaoc/NyaocDayEditor";
 import NyaocImport from "@/components/nyaoc/NyaocImport";
-import { NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX } from "@/lib/nyaoc";
+import { NYAOC_ARCHIVES, NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, nyaocArchive } from "@/lib/nyaoc";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 export const metadata = { title: "New Year Advent of Code" };
 
-export default async function AdminNyaocPage() {
-  const [{ edition, students: everyone }, editorDays, { selection }] = await Promise.all([getNyaocProgress(), getNyaocEditorDays(), readAdminClass()]);
+export default async function AdminNyaocPage({ searchParams }: { searchParams: Promise<{ annee?: string }> }) {
+  const params = await searchParams;
+  // ?annee=2024 : une édition passée (lib/nyaoc.ts, NYAOC_ARCHIVES), sinon l'édition de l'année.
+  const archiveYear = nyaocArchive(Number(params.annee)) ? Number(params.annee) : null;
+  const archive = archiveYear !== null ? NYAOC_ARCHIVES[archiveYear] : null;
+  const [{ edition, students: everyone }, editorDays, { selection }] = await Promise.all([
+    getNyaocProgress(archiveYear),
+    archive ? Promise.resolve([]) : getNyaocEditorDays(),
+    readAdminClass(),
+  ]);
   // Le tableau d'avancement suit la classe de la barre du haut.
   const students = everyone.filter((student) => inAdminClass(selection, student));
-  const days = Array.from({ length: NYAOC_DAYS }, (_, index) => index + 1);
+  const lastDay = archive && edition ? Math.max(edition.days.premiere, edition.days.terminale, 1) : NYAOC_DAYS;
+  const days = Array.from({ length: lastDay }, (_, index) => index + 1);
+  const niveaux = archive ? archive.niveaux : NYAOC_NIVEAUX;
+  const studentPage = archiveYear !== null ? `/nouvel-an/${archiveYear}` : "/nouvel-an";
 
   return (
     <div className="admin-page">
@@ -24,19 +35,44 @@ export default async function AdminNyaocPage() {
         description="Un problème par jour du 1er au 31 décembre, ouvert à 7 h, en version Première ou Terminale au choix de l'élève. Énoncés, tests, générateur et corrections restent en base ; à chaque vérification, les fonctions de l'élève sont testées sur les exemples puis sur ses données personnelles."
       />
 
+      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Éditions">
+        <Link
+          href="/admin/nouvel-an"
+          className={`rounded-full px-4 py-1.5 text-sm font-semibold ${archive ? "border border-[var(--border)] text-[var(--muted)]" : "bg-[var(--accent)] text-white"}`}
+          aria-current={archive ? undefined : "page"}
+        >
+          Édition de l&apos;année
+        </Link>
+        {Object.entries(NYAOC_ARCHIVES).map(([year, item]) => (
+          <Link
+            key={year}
+            href={`/admin/nouvel-an?annee=${year}`}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${Number(year) === archiveYear ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] text-[var(--muted)]"}`}
+            aria-current={Number(year) === archiveYear ? "page" : undefined}
+          >
+            {item.label} ({item.niveaux.map((niveau) => NYAOC_LABELS[niveau]).join(", ")} seulement)
+          </Link>
+        ))}
+      </nav>
+
       <section className="mt-6 grid gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
         <h2 className="text-lg font-semibold text-[var(--fg)]">Édition</h2>
         {edition ? (
           <p className="text-sm text-[var(--muted)]">
             {edition.title} ({edition.year}) : {edition.days.premiere} énoncés en Première, {edition.days.terminale} en Terminale. Mise à jour
             le {new Date(edition.updatedAt).toLocaleString("fr-FR", { timeZone: "Europe/Paris" })}.{" "}
-            <Link href="/nouvel-an" className="font-semibold text-[var(--accent)]">
+            <Link href={studentPage} className="font-semibold text-[var(--accent)]">
               Voir la page élève
             </Link>{" "}
             (tous les jours visibles, données de la graine 2027, rien n&apos;est enregistré).
+            {archive ? " Tous les jours sont ouverts ; la page n'est visible que des élèves des classes prévues." : null}
           </p>
         ) : (
-          <p className="text-sm text-[var(--muted)]">Aucune édition pour cette année.</p>
+          <p className="text-sm text-[var(--muted)]">
+            {archive
+              ? `Édition ${archiveYear} pas encore importée : importer son fichier (edition_${archiveYear}.json) ci-dessous.`
+              : "Aucune édition pour cette année."}
+          </p>
         )}
         <NyaocImport />
         <p className="text-xs text-[var(--subtle)]">
@@ -46,7 +82,7 @@ export default async function AdminNyaocPage() {
         </p>
       </section>
 
-      {edition ? (
+      {edition && !archive ? (
         <section className="mt-6 grid gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
           <h2 className="text-lg font-semibold text-[var(--fg)]">Ajouter un jour</h2>
           <NyaocDayEditor days={editorDays} />
@@ -77,7 +113,7 @@ export default async function AdminNyaocPage() {
               </thead>
               <tbody>
                 {students.flatMap((student) =>
-                  NYAOC_NIVEAUX.filter((niveau) => student.solved[niveau].length > 0 || niveau === "premiere").map((niveau) => (
+                  niveaux.filter((niveau) => student.solved[niveau].length > 0 || niveau === niveaux[0]).map((niveau) => (
                     <tr key={`${student.id}-${niveau}`} className="border-t border-[var(--border)]">
                       <td className="py-1.5 pr-3 font-medium text-[var(--fg)]">{student.name}</td>
                       <td className="py-1.5 pr-3 text-[var(--muted)]">{student.classe ?? "-"}</td>

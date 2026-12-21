@@ -21,6 +21,8 @@ type Props = {
   teacher: boolean;
   /** Visiteur sans compte : jeu de données et réussite gardés dans ce navigateur, rien en base. */
   guest?: boolean;
+  /** Édition passée (page /nouvel-an/<année>) : la vérification passe l'année au serveur. */
+  archive?: boolean;
 };
 
 function readLocal(key: string) {
@@ -40,7 +42,7 @@ function writeLocal(key: string, value: string) {
 }
 
 /** Éditeur du jour : « Exécuter » dans le navigateur, « Vérifier » sur le serveur avec des données personnelles. */
-export default function NyaocDayWork({ year, niveau, day, title, solved: solvedAtStart, savedCode, starterCode, teacher, guest = false }: Props) {
+export default function NyaocDayWork({ year, niveau, day, title, solved: solvedAtStart, savedCode, starterCode, teacher, guest = false, archive = false }: Props) {
   const router = useRouter();
   const [solved, setSolved] = useState(solvedAtStart);
   const labId = nyaocLabId(year, niveau, day);
@@ -57,7 +59,7 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
       id: labId,
       label: `Jour ${day} : ${title}`,
       courseId: "nouvel-an",
-      courseTitle: `New Year Advent of Code (${NYAOC_LABELS[niveau]})`,
+      courseTitle: `New Year Advent of Code${archive ? ` ${year}` : ""} (${NYAOC_LABELS[niveau]})`,
       content: "",
       starterCode,
       chapter: "",
@@ -66,11 +68,12 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
       type: "python",
       hasVerification: true,
     }),
-    [labId, niveau, day, title, starterCode],
+    [labId, niveau, day, title, starterCode, archive, year],
   );
 
   const check = async (code: string) => {
-    if (!guest) return checkNyaoc(niveau, day, code);
+    // Édition passée : l'année est passée au serveur, qui vérifie que ce compte y a accès.
+    if (!guest) return checkNyaoc(niveau, day, code, null, archive ? year : null);
     const result = await checkNyaoc(niveau, day, code, readLocal(dataKey));
     if (result.guestToken) writeLocal(dataKey, result.guestToken);
     return result;
@@ -85,7 +88,11 @@ export default function NyaocDayWork({ year, niveau, day, title, solved: solvedA
       ) : solved ? (
         <p className={styles.solved}>
           Jour résolu.{" "}
-          {guest ? "La réussite est gardée dans ce navigateur." : "Le code reste modifiable ; le jour suivant s'ouvre demain à 7 h."}
+          {guest
+            ? "La réussite est gardée dans ce navigateur."
+            : archive
+              ? "Le code reste modifiable ; tous les jours de cette édition sont ouverts."
+              : "Le code reste modifiable ; le jour suivant s'ouvre demain à 7 h."}
         </p>
       ) : null}
       <ExerciseWorkspace
