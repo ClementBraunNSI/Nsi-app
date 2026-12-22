@@ -28,7 +28,7 @@ const SYSTEMS: { system: DesktopSystem; label: string; hint: string }[] = [
   },
 ];
 
-function detectSystem(): DesktopSystem | null {
+export function detectSystem(): DesktopSystem | null {
   const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
   const text = `${nav.userAgentData?.platform ?? ""} ${navigator.platform ?? ""} ${navigator.userAgent}`.toLowerCase();
   if (/android|iphone|ipad|cros/.test(text)) return null;

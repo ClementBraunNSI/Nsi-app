@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Check } from 'lucide-react';
-import { DesktopDownloads } from '@/components/apps/DesktopDownloads';
-import type { DesktopRelease } from '@/lib/desktop-release';
+import { detectSystem } from '@/components/apps/DesktopDownloads';
+import type { DesktopRelease, DesktopSystem } from '@/lib/desktop-release';
 import { AppIcon } from './AppIcon';
+import { DownloadButtons, InstallGuide } from './Downloads';
+import { insecable } from './insecable';
 import styles from './applications.module.css';
 
 /*
- * Dock des applications : une rangée d'icônes, et sous elle la fiche de l'application choisie. La page garde la même
- * hauteur quel que soit le nombre d'applications. Toutes les fiches sont dans le HTML (les autres en `hidden`) ;
- * /applications#terrier ouvre directement la fiche de Terrier.
+ * Barre des applications, la même que celle des niveaux de l'accueil (.home-levels, dans globals.css), et sous elle la
+ * fiche de l'application choisie. La page garde la même hauteur quel que soit le nombre d'applications. Toutes les
+ * fiches sont dans le HTML (les autres en `hidden`) ; /applications#terrier ouvre directement la fiche de Terrier.
  */
 
 export type DockApplication = {
@@ -28,11 +30,21 @@ export type DockApplication = {
   date: string | null;
 };
 
+function versionLabel({ release, date }: DockApplication): string {
+  const name = release.versionName && !release.versionName.correctif ? ` « ${release.versionName.nom} »` : '';
+  return insecable(`Version ${release.version}${name}${date ? `, publiée le ${date}` : ''}`);
+}
+
 export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
   const [selected, setSelected] = useState(apps[0].id);
+  const [system, setSystem] = useState<DesktopSystem | null>(null);
   const dock = useRef<HTMLDivElement>(null);
 
-  // Ancre de l'adresse : choisit l'application et amène le dock à l'écran.
+  useEffect(() => {
+    setSystem(detectSystem());
+  }, []);
+
+  // Ancre de l'adresse : choisit l'application et amène la barre à l'écran.
   useEffect(() => {
     const fromHash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));
@@ -62,7 +74,7 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
 
   return (
     <>
-      <div ref={dock} className={styles.dock} role="tablist" aria-label="Applications">
+      <div ref={dock} className={`home-levels ${styles.dock}`} role="tablist" aria-label="Applications">
         {apps.map((app, index) => {
           const on = app.id === selected;
           return (
@@ -74,12 +86,13 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
               aria-selected={on}
               aria-controls={app.id}
               tabIndex={on ? 0 : -1}
-              className={`${styles.dockItem}${on ? ` ${styles.dockOn}` : ''}`}
+              className={`home-lvl ${styles.tab}${on ? ' is-mine' : ''}`}
               onClick={() => choose(app.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
-              <AppIcon icon={app.icon} size="dock" className={styles.dockIcon} />
-              <span>{app.name}</span>
+              <AppIcon icon={app.icon} />
+              <small>{app.kind}</small>
+              <b>{app.name}</b>
             </button>
           );
         })}
@@ -94,39 +107,38 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
           hidden={app.id !== selected}
           className={styles.app}
         >
-          <div className="min-w-0">
-            <div className={styles.head}>
-              <AppIcon icon={app.icon} size="fiche" className={styles.icon} lazy />
-              <div className="min-w-0">
-                <p className={styles.kind}>{app.kind}</p>
-                <h2 className={styles.name}>{app.name}</h2>
-                <p className={styles.meta}>
-                  <span className={styles.version}>Version {app.release.version}{app.release.versionName && !app.release.versionName.correctif ? ` « ${app.release.versionName.nom} »` : ''}</span>
-                  {app.date ? <span>publiée le {app.date}</span> : null}
-                  <span className={styles.access}>{app.access}</span>
-                </p>
-              </div>
+          <div className={styles.columns}>
+            <div className="min-w-0">
+              <p className={styles.kind}>{app.kind}</p>
+              <h2 className={styles.name}>{app.name}</h2>
+              <p className={styles.meta}>
+                <span>{versionLabel(app)}</span>
+                <span>{app.access}</span>
+              </p>
+              <p className={styles.text}>{insecable(app.description)}</p>
             </div>
-            <p className={styles.text}>{app.description}</p>
-            <ul className={styles.points}>
-              {app.points.map((point) => (
-                <li key={point}>
-                  <Check size={16} aria-hidden />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-            {app.note ? <p className={styles.note}>{app.note}</p> : null}
-          </div>
 
-          <aside className={styles.downloads} aria-label={`Télécharger ${app.name}`}>
-            <p className={styles.kind}>Télécharger</p>
-            <DesktopDownloads release={app.release} name={app.name}>
-              <a href={app.release.pageUrl} target="_blank" rel="noreferrer">
+            <aside className={styles.downloads} aria-label={`Télécharger ${app.name}`}>
+              <DownloadButtons release={app.release} system={system} name={app.name} />
+              <a className={styles.details} href={app.release.pageUrl} target="_blank" rel="noreferrer">
                 Détails de la version {app.release.version}
               </a>
-            </DesktopDownloads>
-          </aside>
+            </aside>
+
+            <div className="min-w-0">
+              <ul className={styles.points}>
+                {app.points.map((point) => (
+                  <li key={point}>
+                    <Check size={16} aria-hidden />
+                    <span>{insecable(point)}</span>
+                  </li>
+                ))}
+              </ul>
+              {app.note ? <p className={styles.note}>{app.note}</p> : null}
+            </div>
+          </div>
+
+          <InstallGuide release={app.release} system={system} />
         </article>
       ))}
     </>

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { AppWindow } from 'lucide-react';
 import { expectedDesktopRelease, latestDesktopRelease, latestPublishedVersion, type DesktopAppId } from '@/lib/desktop-release';
 import taniereConfig from '@/desktop-rust/src-tauri/tauri.conf.json';
 import plumeConfig from '@/desktop-rust/plume/src-tauri/tauri.conf.json';
@@ -7,6 +6,7 @@ import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
 import terrierConfig from '@/desktop-rust/terrier/src-tauri/tauri.conf.json';
 import goupilConfig from '@/desktop-rust/goupil/src-tauri/tauri.conf.json';
 import { ApplicationsDock } from './ApplicationsDock';
+import { Banner } from './Banner';
 import styles from './applications.module.css';
 
 export const metadata: Metadata = {
@@ -154,20 +154,20 @@ export default async function ApplicationsPage() {
     <div className={`${styles.page} font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <div className={styles.wrap}>
-        {/* Pas de <header> : en thème sombre, globals.css donne un fond à tous les header. */}
-        <div className={styles.hero}>
-          <span className={styles.chip}>
-            <AppWindow size={14} aria-hidden /> Applications
-          </span>
-          <h1 className={styles.title}>
-            Les applications de la <em>tanière</em>
+      {/* Pas de <header> : en thème sombre, globals.css donne un fond à tous les header. */}
+      <div className={styles.hero}>
+        <Banner />
+        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-8">
+          <h1 className={`home-title ${styles.title}`}>
+            Les applications <span className="inline-block">de la <span className="text-[var(--accent)]">tanière</span></span>
           </h1>
-          <p className={styles.lead}>
+          <p className={`home-lead ${styles.lead}`}>
             Des logiciels gratuits à installer sur Windows, macOS ou Linux, faits pour la classe et construits avec le site.
           </p>
         </div>
+      </div>
 
+      <div className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-8">
         <ApplicationsDock
           apps={APPLICATIONS.map((app, index) => ({
             ...app,
