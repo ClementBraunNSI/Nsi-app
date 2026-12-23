@@ -124,6 +124,15 @@ const DAY_ART: Record<number, string> = {
   20: "Le renard, sans casque, lance la simulation : l'hologramme du vaisseau se sépare module par module",
   21: "Le renard, sans casque, coche sa liste de vérification devant la capsule de retour",
   22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
+  23: "Le renard, sans casque, hésite entre une caisse de vivres et des barils de carburant devant la capsule ouverte",
+  24: "La capsule entre dans l'atmosphère, entourée de flammes, le renard casqué derrière la vitre",
+  25: "Le renard, casqué et sanglé dans son siège, tient la poignée du parachute, les yeux sur l'altimètre",
+  26: "Le renard, sans casque, lance la simulation du retour : la trajectoire de la capsule s'affiche sur le grand écran",
+  27: "Le renard, sans casque, plante un drapeau au centre de la zone d'atterrissage sur une carte, près d'un anémomètre",
+  28: "La capsule descend sous son parachute ; à la trappe ouverte, le renard casqué lit un chronomètre",
+  29: "Le renard, sans casque, grimace en soulevant un haltère dans une salle de sport",
+  30: "Le renard, sans casque, se gratte la tête entre deux horloges : minuit sur Terre, minuit moins cinq à la station",
+  31: "Le renard, sans casque, danse au micro sur une petite scène, sous les feux d'artifice",
 };
 
 /**
