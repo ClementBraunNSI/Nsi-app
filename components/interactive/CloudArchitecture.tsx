@@ -126,7 +126,7 @@ export default function CloudArchitecture() {
         <strong>Pourquoi utiliser le Cloud ?</strong>
         <ul className="list-disc pl-4 mt-2 space-y-1">
           <li><Earth size={16} className="mr-1.5 inline align-[-3px] text-orange-500" aria-hidden /><strong>Accessibilité :</strong> Vos données sont accessibles partout, depuis n'importe quel appareil.</li>
-          <li><Shield size={16} className="mr-1.5 inline align-[-3px] text-orange-500" aria-hidden /><strong>Sécurité :</strong> Si vous perdez votre téléphone, vos données sont sauves dans le Data Center.</li>
+          <li><Shield size={16} className="mr-1.5 inline align-[-3px] text-orange-500" aria-hidden /><strong>Sécurité :</strong> Si le téléphone est perdu, les données restent dans le centre de données.</li>
           <li><Handshake size={16} className="mr-1.5 inline align-[-3px] text-orange-500" aria-hidden /><strong>Partage :</strong> Facile de donner accès à un fichier via un simple lien.</li>
         </ul>
       </div>

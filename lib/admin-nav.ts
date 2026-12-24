@@ -39,6 +39,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { path: "/activite", label: "Activité" },
       { path: "/code", label: "Codes réussis" },
       { path: "/parents", label: "Réunion parents" },
+      // Toujours les élèves fictifs, quelle que soit la classe choisie.
+      { path: "/vue-eleve", label: "Vue élève", searchLabel: "Vue élève : le site avec un compte fictif", noClassFilter: true },
     ],
   },
   {
@@ -55,6 +57,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { path: "/a-corriger", label: "Copies d'évaluation", count: "grades" },
       { path: "/corrections", label: "Réponses écrites", count: "corrections" },
+      { path: "/notes", label: "Notes et copies papier", searchLabel: "Notes et copies papier : interros et DS" },
     ],
   },
   {

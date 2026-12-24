@@ -80,6 +80,7 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
             exercises={payload.exercises ?? []}
             answers={payload.answers ?? []}
             suggestions={closed.suggestions}
+            corrections={closed.corrections}
           />
         </div>
       );

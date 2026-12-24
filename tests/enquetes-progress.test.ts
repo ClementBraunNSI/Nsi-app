@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { caseStatus, clearCase, markSolved, readOutcome, readProgress, readSolved, saveOutcome, saveProgress } from '../lib/enquetes/progress';
+import { caseStatus, clearCase, clearOutcome, markSolved, readOutcome, readProgress, readSolved, saveOutcome, saveProgress } from '../lib/enquetes/progress';
 
 /** Petit stockage local en mémoire, comme celui du navigateur. */
 class MemoryStorage {
@@ -29,6 +29,14 @@ beforeEach(() => {
 });
 
 describe('avancée des enquêtes', () => {
+  it('oublie un résultat fermé, sans toucher à ceux des autres façons d’enquêter', () => {
+    saveOutcome('miel-envole', 'sql', { results: [{ columns: ['nom'], rows: [['Bourru']] }] });
+    saveOutcome('miel-envole', 'blockly', { results: [] });
+    clearOutcome('miel-envole', 'sql');
+    expect(readOutcome('miel-envole', 'sql')).toBeNull();
+    expect(readOutcome('miel-envole', 'blockly')).toEqual({ results: [] });
+  });
+
   it('passe de « nouvelle » à « en cours » puis « résolue »', () => {
     expect(caseStatus('miel-envole')).toBe('new');
     saveProgress('miel-envole', { hints: 2 });

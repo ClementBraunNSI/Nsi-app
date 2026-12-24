@@ -49,7 +49,7 @@ export function defineEnqueteBlocks() {
       this.appendDummyInput().appendField("Chercher dans la table").appendField(new Blockly.FieldDropdown(tableOptions), "TABLE");
       this.appendStatementInput("CLAUSES").setCheck("clause").appendField("puis");
       this.setColour(HUE.query);
-      this.setTooltip("Le point de départ : la table où chercher. Accroche dessous les filtres et les options.");
+      this.setTooltip("Le point de départ : la table où chercher. Accrocher dessous les filtres et les options.");
       this.setDeletable(true);
     },
   };

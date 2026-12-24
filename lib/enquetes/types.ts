@@ -37,6 +37,8 @@ export type Enquete = {
   difficulty: "Facile" | "Moyen" | "Difficile";
   /** Notions SQL ou Python que l'enquête fait travailler. */
   skills: string[];
+  /** Une phrase, pour la carte de la page de choix. */
+  teaser: string;
   pitch: string;
   story: string[];
   objective: string;
@@ -58,7 +60,7 @@ export type Enquete = {
 export type EtapeAcquise = { title: string; culprit: string; explanation: string; twist: string };
 
 /** Ce que le navigateur reçoit : l'étape en cours, sans sa solution ni les étapes à venir. */
-export type PublicEnquete = Omit<Enquete, "culprit" | "explanation" | "solutionSql" | "stageTitle" | "twist" | "next"> & {
+export type PublicEnquete = Omit<Enquete, "teaser" | "culprit" | "explanation" | "solutionSql" | "stageTitle" | "twist" | "next"> & {
   stage?: { index: number; total: number; title: string };
   /** Étapes précédentes, avec leur coupable : envoyées seulement après vérification des réponses. */
   solvedStages?: EtapeAcquise[];

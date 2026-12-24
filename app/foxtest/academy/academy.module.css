@@ -222,55 +222,42 @@
   display: flex;
   flex: 1;
   min-height: 22rem;
+  /* Garde sa taille quand un message allonge la colonne du programme. */
+  max-height: calc(100dvh - var(--header-h) - 9.25rem);
   overflow: hidden;
   border-radius: 1.5rem;
   box-shadow: var(--shadow);
 }
 
-/* Thèmes de chapitre : ciel, herbe, collines, arbres, fleurs */
+/* Une saison par chapitre. Le ciel et la prairie s'affichent en attendant le paysage ; la vue 3D garde le ciel. */
 .themeSpring {
-  --sky-top: #bfe3ff; --sky-bottom: #fff4dc;
-  --grass-1: #a8da7e; --grass-2: #97cd6b; --grass-edge: #6a9e47; --earth: #8a5a34; --earth-dark: #6b4325;
-  --hill-1: #8cc56a; --hill-2: #b7dc98;
-  --tree-1: #74b84f; --tree-2: #4f9a3a; --trunk: #8a5a34;
-  --flower: #f9a8c9; --flower-heart: #fde047; --stem: #4f9a3a; --tuft: #5f9f3d;
-  --sun: #fff1b8; --cloud: rgba(255, 255, 255, 0.85);
+  --sky-top: #bfe3ff; --sky-bottom: #fff4dc; --meadow: #9cd073; --rim: #6a9e47; --paw: #4a3018;
+  --landscape: url("/images/foxtest/academy/2d/printemps/fond.webp"); --earth: url("/images/foxtest/academy/2d/printemps/bord.webp");
+  --ground-1: url("/images/foxtest/academy/2d/printemps/case-claire.webp"); --ground-2: url("/images/foxtest/academy/2d/printemps/case-sombre.webp");
 }
 
 .themeSummer {
-  --sky-top: #a9dcff; --sky-bottom: #fff7e3;
-  --grass-1: #b6dc72; --grass-2: #a4cf60; --grass-edge: #789f3e; --earth: #946035; --earth-dark: #714624;
-  --hill-1: #9ccb5f; --hill-2: #c3e18e;
-  --tree-1: #6fae3d; --tree-2: #4a8a2c; --trunk: #8a5a34;
-  --flower: #facc15; --flower-heart: #92400e; --stem: #4a8a2c; --tuft: #6d9c34;
-  --sun: #ffe680; --cloud: rgba(255, 255, 255, 0.9);
+  --sky-top: #a9dcff; --sky-bottom: #fff7e3; --meadow: #a3d25f; --rim: #789f3e; --paw: #4f3418;
+  --landscape: url("/images/foxtest/academy/2d/ete/fond.webp"); --earth: url("/images/foxtest/academy/2d/ete/bord.webp");
+  --ground-1: url("/images/foxtest/academy/2d/ete/case-claire.webp"); --ground-2: url("/images/foxtest/academy/2d/ete/case-sombre.webp");
 }
 
 .themeAutumn {
-  --sky-top: #ffd9b3; --sky-bottom: #fff1e1;
-  --grass-1: #c8cf7c; --grass-2: #b7bf68; --grass-edge: #8d8f45; --earth: #8a5532; --earth-dark: #693c20;
-  --hill-1: #c2a85e; --hill-2: #dcc58b;
-  --tree-1: #f08a3c; --tree-2: #c8562a; --trunk: #6f4528;
-  --flower: #ef6c3a; --flower-heart: #fde68a; --stem: #8a7a3a; --tuft: #9a8d43;
-  --sun: #ffd38a; --cloud: rgba(255, 246, 236, 0.85);
+  --sky-top: #ffd9b3; --sky-bottom: #fff1e1; --meadow: #bdb95f; --rim: #8d8f45; --paw: #4f2f18;
+  --landscape: url("/images/foxtest/academy/2d/automne/fond.webp"); --earth: url("/images/foxtest/academy/2d/automne/bord.webp");
+  --ground-1: url("/images/foxtest/academy/2d/automne/case-claire.webp"); --ground-2: url("/images/foxtest/academy/2d/automne/case-sombre.webp");
 }
 
 .themeSunset {
-  --sky-top: #ffb08a; --sky-bottom: #ffe4c4;
-  --grass-1: #9fcf86; --grass-2: #8ec276; --grass-edge: #5f9152; --earth: #80523a; --earth-dark: #613a26;
-  --hill-1: #7fae78; --hill-2: #c99d8f;
-  --tree-1: #5f9f6a; --tree-2: #3f7c55; --trunk: #6f4528;
-  --flower: #c084fc; --flower-heart: #fde047; --stem: #3f7c55; --tuft: #4f8a4f;
-  --sun: #ffcf8a; --cloud: rgba(255, 228, 214, 0.8);
+  --sky-top: #ffb08a; --sky-bottom: #ffe4c4; --meadow: #81ab72; --rim: #5b8f52; --paw: #452b20;
+  --landscape: url("/images/foxtest/academy/2d/couchant/fond.webp"); --earth: url("/images/foxtest/academy/2d/couchant/bord.webp");
+  --ground-1: url("/images/foxtest/academy/2d/couchant/case-claire.webp"); --ground-2: url("/images/foxtest/academy/2d/couchant/case-sombre.webp");
 }
 
 .themeNight {
-  --sky-top: #1d2747; --sky-bottom: #45507a;
-  --grass-1: #5d8f63; --grass-2: #527f57; --grass-edge: #36583c; --earth: #4b3424; --earth-dark: #33231a;
-  --hill-1: #2f4c3a; --hill-2: #3c5a6b;
-  --tree-1: #3f6e4c; --tree-2: #2c5139; --trunk: #4b3424;
-  --flower: #c7d2fe; --flower-heart: #fef3c7; --stem: #2c5139; --tuft: #3f6e4c;
-  --sun: #f5f0d0; --cloud: rgba(200, 210, 240, 0.25);
+  --sky-top: #1d2747; --sky-bottom: #45507a; --meadow: #2f5343; --rim: #365c42; --paw: #dfe6c8;
+  --landscape: url("/images/foxtest/academy/2d/nuit/fond.webp"); --earth: url("/images/foxtest/academy/2d/nuit/bord.webp");
+  --ground-1: url("/images/foxtest/academy/2d/nuit/case-claire.webp"); --ground-2: url("/images/foxtest/academy/2d/nuit/case-sombre.webp");
 }
 
 .meadow {
@@ -280,9 +267,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: clamp(1rem, 4vw, 2.5rem);
   container-type: size;
-  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 58%, var(--hill-2) 58.1%, var(--hill-1) 100%);
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom) 57%, var(--meadow) 57.1%);
 }
 
 .meadowBump {
@@ -306,51 +292,20 @@
   height: 100%;
 }
 
-.sky {
+.landscape {
   position: absolute;
   inset: 0;
+  background: var(--landscape) 50% 60% / cover no-repeat;
   pointer-events: none;
-}
-
-.sun {
-  position: absolute;
-  top: 8%;
-  right: 9%;
-  width: 4.5rem;
-  height: 4.5rem;
-  border-radius: 999px;
-  background: var(--sun);
-  box-shadow: 0 0 60px 20px color-mix(in srgb, var(--sun) 55%, transparent);
-}
-
-.themeNight .sun {
-  width: 3.2rem;
-  height: 3.2rem;
-  box-shadow: 0 0 40px 10px rgba(245, 240, 208, 0.25), inset -10px -4px 0 rgba(29, 39, 71, 0.35);
 }
 
 .cloud {
   position: absolute;
-  height: 1.6rem;
-  border-radius: 999px;
-  background: var(--cloud);
-  filter: blur(0.5px);
+  height: auto;
 }
 
-.cloud::before,
-.cloud::after {
-  position: absolute;
-  bottom: 40%;
-  border-radius: 999px;
-  content: "";
-  background: inherit;
-}
-
-.cloud::before { left: 18%; width: 45%; height: 150%; }
-.cloud::after { right: 16%; width: 35%; height: 115%; }
-
-.cloudOne { top: 12%; left: 8%; width: 7rem; }
-.cloudTwo { top: 24%; left: 46%; width: 5rem; opacity: 0.8; }
+.cloudOne { top: 9%; left: 7%; width: clamp(4.5rem, 16cqw, 9rem); }
+.cloudTwo { top: 21%; left: 47%; width: clamp(3rem, 10cqw, 6rem); opacity: 0.85; }
 
 .firefly {
   position: absolute;
@@ -358,211 +313,196 @@
   height: 5px;
   border-radius: 999px;
   background: #fef08a;
-  box-shadow: 0 0 10px 3px rgba(254, 240, 138, 0.7);
+  box-shadow: 0 0 8px 2px rgba(254, 240, 138, 0.55);
 }
 
-.hills {
-  position: absolute;
-  right: 0;
-  bottom: 30%;
-  left: 0;
-  width: 100%;
-  height: 22%;
-  pointer-events: none;
-}
-
-.boardWrap {
+/* L'île : --cell est la largeur d'une case, aussi grande que possible avec les arbres au-dessus et la terre
+   en dessous. Les bandes d'herbe (0.38, 0.32 et 0.18 case) sont reprises dans Scenery.tsx. */
+.island {
+  --cell: min(9.5rem, calc(95cqw / (var(--cols) + 0.76)), calc(95cqh / (var(--rows) + 1.74)));
   position: relative;
   z-index: 2;
   flex-shrink: 0;
+  width: calc(var(--cell) * (var(--cols) + 0.76));
+  height: calc(var(--cell) * (var(--rows) + 0.5));
+  margin: calc(var(--cell) * 0.74) 0 calc(var(--cell) * 0.5);
 }
 
-/* Le plateau a l'épaisseur d'une motte de terre. */
-.board {
+.islandTop {
   position: absolute;
   inset: 0;
-  border-radius: 1rem;
-  background: var(--grass-edge);
-  box-shadow:
-    0 10px 0 var(--earth),
-    0 16px 0 var(--earth-dark),
-    0 30px 30px -12px rgba(20, 30, 15, 0.45);
+  width: 100%;
+  height: 100%;
 }
 
-.decor,
-.decorFront,
-.decorBack {
+.earth {
   position: absolute;
-  height: auto;
+  top: calc(100% - 1px);
+  right: 0;
+  left: 0;
+  height: calc(var(--cell) * 0.5);
+  background: var(--earth) 0 0 / auto 100% repeat-x;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--cell) * 0.05) 36%,
+    calc(100% - var(--cell) * 0.32) 72%,
+    calc(100% - var(--cell) * 0.7) 100%,
+    calc(var(--cell) * 0.6) 100%,
+    calc(var(--cell) * 0.26) 70%,
+    calc(var(--cell) * 0.04) 34%
+  );
+}
+
+.tree,
+.rimPlant,
+.frontPlant {
+  position: absolute;
+  max-width: none;
   pointer-events: none;
 }
 
-.decor { z-index: 1; }
-.decorBack { z-index: 0; }
-.decorFront { z-index: 14; }
+.frontPlant { z-index: 14; }
+
+.board {
+  position: absolute;
+  top: calc(var(--cell) * 0.32);
+  left: calc(var(--cell) * 0.38);
+}
 
 .tile {
   position: absolute;
-  padding: 2.5%;
+  width: var(--cell);
+  height: var(--cell);
 }
 
-.tileInner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 16%;
-  background:
-    radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.35) 0 1.5px, transparent 2px) 0 0 / 22% 22%,
-    linear-gradient(150deg, var(--grass-1), var(--grass-2));
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.08);
+.ground {
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 9%;
+  background: var(--ground-1) center / cover;
 }
 
-.tileAlt .tileInner {
-  background:
-    radial-gradient(circle at 70% 70%, rgba(255, 255, 255, 0.28) 0 1.5px, transparent 2px) 0 0 / 22% 22%,
-    linear-gradient(150deg, var(--grass-2), color-mix(in srgb, var(--grass-2) 88%, #000));
-}
-
-.tileRock .tileInner {
-  background: linear-gradient(150deg, color-mix(in srgb, var(--grass-2) 85%, #000), color-mix(in srgb, var(--grass-2) 75%, #000));
-}
+.tileAlt .ground { background-image: var(--ground-2); }
 
 .tileDecor,
-.tileDecorSmall {
+.tileFlower {
   position: absolute;
   height: auto;
   pointer-events: none;
 }
 
-.tileDecor { width: 26%; }
-.tileDecorSmall { width: 18%; opacity: 0.8; }
+.tileDecor { width: 24%; }
+.tileFlower { width: 17%; }
 
-.paw {
+/* Deux empreintes par case, décalées comme un vrai pas. */
+.paws {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(0.7rem, 2.2vw, 1.4rem);
-  opacity: 0.4;
-  filter: sepia(1) saturate(1.6) brightness(0.7);
+  opacity: 0.36;
 }
+
+.paws i {
+  position: absolute;
+  width: 21%;
+  height: 21%;
+  background: var(--paw);
+  mask: url("/images/foxtest/academy/2d/empreinte.webp") center / contain no-repeat;
+}
+
+.paws i:first-child { top: 58%; left: 27%; }
+.paws i:last-child { top: 20%; left: 52%; }
+
+.shade,
+.characterShadow {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(22, 48, 26, 0.2);
+}
+
+.shade { right: 7%; bottom: 9%; left: 7%; height: 20%; }
 
 .rock {
   position: absolute;
-  inset: 14% 12% 18%;
-  border-radius: 47% 53% 45% 55% / 58% 49% 51% 42%;
-  background:
-    linear-gradient(143deg, transparent 48%, rgba(53, 57, 51, 0.18) 49%),
-    linear-gradient(35deg, #7f8b7a 0 45%, #a3ab97 46% 70%, #747c71 71%);
-  box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.25),
-    0 0.4rem 0 rgba(50, 60, 48, 0.35);
-}
-
-.moss {
-  position: absolute;
-  top: 6%;
-  left: 18%;
-  width: 46%;
-  height: 26%;
-  border-radius: 999px 999px 40% 40%;
-  background: color-mix(in srgb, var(--tree-1) 80%, #000);
-  opacity: 0.75;
+  bottom: 14%;
+  left: 8%;
+  width: 84%;
+  height: auto;
 }
 
 .sign {
   position: absolute;
-  inset: 12% 10% 30%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #76502e;
-  border-radius: 0.45rem;
-  background: #f7d997;
-  box-shadow: 0 0.25rem 0 #76502e;
-  color: #6c3d20;
-  font-size: clamp(0.55rem, 1.3vw, 0.85rem);
-  font-weight: 900;
+  inset: 0 2% 3%;
+  background: url("/images/foxtest/academy/2d/panneau.webp") center bottom / contain no-repeat;
+  color: #4a2a12;
+  font-size: calc(var(--cell) * 0.2);
+  font-weight: 700;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
+  line-height: 1;
 }
 
-.sign::after {
+.signNumber { font-size: calc(var(--cell) * 0.36); }
+
+/* Le texte se place sur la planche, sans le poteau. */
+.sign span {
   position: absolute;
-  bottom: -45%;
-  left: 50%;
-  width: 8%;
-  height: 45%;
-  content: "";
-  background: #76502e;
-  transform: translateX(-50%);
+  inset: 11% 0 33%;
+  display: grid;
+  place-items: center;
 }
 
 .goalGlow {
   position: absolute;
-  inset: 8%;
-  border-radius: 999px;
-  background: rgba(255, 214, 102, 0.55);
-  filter: blur(8px);
-  animation: goal-pulse 1.8s ease-in-out infinite;
+  inset: 2.5%;
+  border-radius: 9%;
+  background: #fff3b0;
+  animation: goal-pulse 2.4s ease-in-out infinite;
 }
 
+/* La poule est dans son nid : le rebord avant passe devant ses pattes. */
 .nest {
   position: absolute;
-  right: 4%;
-  bottom: 2%;
-  left: 4%;
+  bottom: 5%;
+  left: 9%;
+  width: 82%;
   height: auto;
+}
+
+.henSheet {
+  position: absolute;
+  top: -10%;
+  left: 2%;
+  width: 90%;
+  height: 90%;
+  background: url("/images/foxtest/academy/2d/poule.webp") 0 0 / 400% 100% no-repeat;
+  animation: hen-idle-sheet 4.8s step-end infinite;
+}
+
+.henCaught {
+  background-position-x: 66.667%;
+  animation: hen-caught 420ms var(--ease-out) both;
 }
 
 .character {
   position: absolute;
   z-index: 12;
+  width: calc(var(--cell) * 1.4);
+  height: calc(var(--cell) * 1.4);
   pointer-events: none;
-  transition:
-    left 300ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
-    top 300ms cubic-bezier(0.2, 0.9, 0.25, 1.15);
-  will-change: left, top, transform;
+  transition: left var(--step) linear, top var(--step) linear;
+  will-change: left, top;
 }
 
-.characterShadow {
-  position: absolute;
-  bottom: 7%;
-  height: 11%;
-  border-radius: 999px;
-  opacity: 0.3;
-  background: #25482f;
-  filter: blur(3px);
-}
+.characterShadow { bottom: 6.5%; height: 8%; }
+.shadowNarrow { right: 35%; left: 35%; }
+.shadowWide { right: 14%; left: 24%; }
 
-.shadowNarrow { right: 33%; left: 33%; }
-.shadowWide { right: 7%; left: 7%; }
-
-.dust {
-  position: absolute;
-  right: 38%;
-  bottom: 16%;
-  width: 18%;
-  height: 12%;
-  border-radius: 999px;
-  opacity: 0;
-  background: rgba(230, 204, 147, 0.8);
-  filter: blur(1px);
-}
-
-.dustActive {
-  animation: dust-puff 330ms ease-out infinite;
-}
-
+/* Planche du renard : quatre lignes (bas, droite, gauche, haut) et huit colonnes
+   (repos, yeux fermés, queue qui remue ×2, puis les quatre pas de la marche). */
 .foxSheet {
   position: absolute;
   inset: 0;
-  background-image: url("/images/foxtest/academy/academy-fox-spritesheet.png?v=4");
-  background-repeat: no-repeat;
-  background-size: 400% 400%;
-  filter: drop-shadow(0 7px 6px rgba(21, 50, 37, 0.22));
+  background: url("/images/foxtest/academy/2d/renard.webp") 0 0 / 800% 400% no-repeat;
 }
 
 .foxSouth { background-position-y: 0%; }
@@ -570,40 +510,23 @@
 .foxWest { background-position-y: 66.667%; }
 .foxNorth { background-position-y: 100%; }
 
-.foxIdle {
-  background-position-x: 0%;
-  animation: fox-idle-bob 2.8s ease-in-out infinite, fox-idle-blink 2.8s step-end infinite;
-}
+.foxIdle { animation: fox-idle 5.2s step-end infinite; }
+.foxWalk { animation: fox-walk calc(var(--step) * 1.1) step-end infinite; }
+.foxTurn { animation: fox-turn 240ms var(--ease-out); }
+.foxRead { transform-origin: 40% 90%; animation: fox-read 480ms ease-in-out; }
+.foxBump { animation: fox-bump 360ms ease-in-out; }
 
-.foxWalk {
-  animation: fox-walk-sheet 380ms steps(1, end) infinite, fox-hop 190ms ease-in-out infinite alternate;
-}
-
-.foxTurn {
-  background-position-x: 66.667%;
-  animation: fox-turn 260ms var(--ease-out);
-}
-
-.foxRead {
-  background-position-x: 0%;
-  animation: fox-read 480ms ease-in-out;
-}
-
-.foxBump {
-  background-position-x: 100%;
-  animation: fox-bump 360ms ease-in-out;
-}
-
-.henSheet {
+.bumpStars {
   position: absolute;
-  inset: -6%;
-  background-image: url("/images/foxtest/academy/academy-hen-spritesheet.png?v=2");
-  background-repeat: no-repeat;
-  background-position-y: center;
-  background-size: 400% 100%;
-  filter: drop-shadow(0 6px 5px rgba(21, 50, 37, 0.2));
-  animation: hen-idle-sheet 2.4s steps(1, end) infinite;
+  top: 6%;
+  left: 28%;
+  width: 44%;
+  fill: #fcd34d;
+  animation: bump-stars 700ms var(--ease-out) both;
 }
+
+.bumpStars.foxEast { top: 18%; left: 58%; }
+.bumpStars.foxWest { top: 18%; left: -2%; }
 
 /* Victoire */
 .victory {
@@ -640,10 +563,10 @@
 }
 
 .victoryFox {
-  width: 7rem;
-  height: 7rem;
-  margin: -0.4rem auto -0.25rem;
-  background-image: url("/images/foxtest/academy/academy-fox-emotes.png?v=4");
+  width: 8.5rem;
+  height: 8.5rem;
+  margin: -1.1rem auto -1rem;
+  background-image: url("/images/foxtest/academy/2d/renard-humeurs.webp");
   background-repeat: no-repeat;
   background-position: 66.667% center;
   background-size: 400% 100%;
@@ -1144,6 +1067,7 @@
 
   .stageFrame {
     min-height: 0;
+    max-height: none;
     flex: none;
     height: min(46dvh, 28rem);
     scroll-margin-top: calc(var(--sticky-top) + 1rem);
@@ -1192,56 +1116,46 @@
 
 /* ---------- Animations ---------- */
 @keyframes goal-pulse {
-  0%, 100% { opacity: 0.35; transform: scale(0.85); }
-  50% { opacity: 0.8; transform: scale(1.15); }
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.7; }
 }
 
-@keyframes fox-idle-bob {
-  0%, 62%, 100% { transform: translateY(0) rotate(0) scale(1); }
-  70% { transform: translateY(-2.5%) rotate(-0.5deg) scale(1.012); }
-  80% { transform: translateY(-1%) rotate(0.5deg) scale(1.006); }
-  88% { transform: translateY(0) rotate(0) scale(1); }
+@keyframes fox-idle {
+  0% { background-position-x: 0%; }
+  44% { background-position-x: 14.286%; }
+  47% { background-position-x: 0%; }
+  70% { background-position-x: 28.571%; }
+  72% { background-position-x: 42.857%; }
+  75% { background-position-x: 28.571%; }
+  77% { background-position-x: 0%; }
+  79% { background-position-x: 28.571%; }
+  81% { background-position-x: 42.857%; }
+  84% { background-position-x: 28.571%; }
+  86%, 100% { background-position-x: 0%; }
 }
 
-@keyframes fox-idle-blink {
-  0%, 62% { background-position-x: 0%; }
-  70%, 80% { background-position-x: 33.333%; }
-  88%, 100% { background-position-x: 0%; }
-}
-
-@keyframes fox-walk-sheet {
-  0%, 24% { background-position-x: 0%; }
-  25%, 49% { background-position-x: 33.333%; }
-  50%, 74% { background-position-x: 66.667%; }
+@keyframes fox-walk {
+  0% { background-position-x: 57.143%; }
+  25% { background-position-x: 71.429%; }
+  50% { background-position-x: 85.714%; }
   75%, 100% { background-position-x: 100%; }
 }
 
-@keyframes fox-hop {
-  from { transform: translateY(0); }
-  to { transform: translateY(-4%); }
-}
-
 @keyframes fox-turn {
-  0% { transform: scaleX(1); }
-  50% { transform: scaleX(0.72) translateY(-3%); }
-  100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.8); }
 }
 
 @keyframes fox-read {
-  0%, 100% { transform: rotate(0); }
-  45% { transform: rotate(-5deg) translateY(-4%); }
+  45% { transform: rotate(-4deg); }
 }
 
 @keyframes fox-bump {
-  0%, 100% { transform: translateX(0) rotate(0); }
-  30% { transform: translateX(8%) rotate(5deg); }
-  58% { transform: translateX(-6%) rotate(-4deg); }
+  30% { transform: translateX(7%) rotate(4deg); }
+  58% { transform: translateX(-5%) rotate(-3deg); }
 }
 
-@keyframes dust-puff {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
-  28% { opacity: 0.72; }
-  100% { opacity: 0; transform: translate(-45%, -35%) scale(1.45); }
+@keyframes bump-stars {
+  from { opacity: 0; transform: translateY(30%) scale(0.5) rotate(-20deg); }
 }
 
 @keyframes stage-shake {
@@ -1253,10 +1167,17 @@
 }
 
 @keyframes hen-idle-sheet {
-  0%, 38% { background-position-x: 0%; }
-  39%, 56% { background-position-x: 33.333%; }
-  57%, 78% { background-position-x: 66.667%; }
-  79%, 100% { background-position-x: 100%; }
+  0% { background-position-x: 0%; }
+  40% { background-position-x: 33.333%; }
+  47% { background-position-x: 0%; }
+  52% { background-position-x: 33.333%; }
+  59% { background-position-x: 0%; }
+  84% { background-position-x: 100%; }
+  94%, 100% { background-position-x: 0%; }
+}
+
+@keyframes hen-caught {
+  to { transform: translateY(-34%); }
 }
 
 @keyframes fade-in {
@@ -1277,8 +1198,8 @@
 .cloudOne { animation: cloud-drift 38s ease-in-out infinite alternate; }
 .cloudTwo { animation: cloud-drift 52s ease-in-out infinite alternate-reverse; }
 .firefly { animation: firefly-glow 3.2s ease-in-out infinite; }
-.decor, .decorBack { transform-origin: 50% 100%; animation: tree-sway 7s ease-in-out infinite; }
-.decorBack { animation-delay: -3s; }
+.tree { transform-origin: 50% 100%; animation: tree-sway 7s ease-in-out infinite; }
+.tree:nth-of-type(even) { animation-delay: -3s; }
 
 @keyframes cloud-drift {
   from { transform: translateX(-12px); }
@@ -1296,17 +1217,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cloudOne,
-  .cloudTwo,
+  .meadowBump,
+  .cloud,
   .firefly,
-  .decor,
-  .decorBack,
-  .foxIdle,
-  .foxWalk,
+  .tree,
+  .foxSheet,
+  .bumpStars,
   .henSheet,
   .goalGlow,
-  .victoryFox,
-  .dustActive {
+  .victoryFox {
     animation: none;
   }
 

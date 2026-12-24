@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, type ReactNode } from "react";
+import React, { useContext, useState, type ReactNode } from "react";
 import { Lightbulb, RotateCcw } from "lucide-react";
+import { SheetAidsContext, SheetHints } from "@/components/sheet/Aids";
 import styles from "./Indices.module.css";
 
 /**
@@ -20,7 +21,9 @@ export function Indices({ children }: { children?: ReactNode }) {
   const items = React.Children.toArray(children)
     .filter(React.isValidElement)
     .map((child) => (child as React.ReactElement<{ children?: ReactNode }>).props.children);
-  return <HintSteps items={items} />;
+  // Dans une fiche, les boutons d'aide partagent une même rangée sous l'énoncé.
+  const inSheet = useContext(SheetAidsContext) !== null;
+  return inSheet ? <SheetHints items={items} name={hintName} /> : <HintSteps items={items} />;
 }
 
 function hintName(index: number, count: number) {

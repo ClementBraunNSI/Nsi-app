@@ -41,6 +41,15 @@ Longitude :      7; 45; 3.2
 5. Le fichier a été « créé » après avoir été « modifié ». Proposer une explication.
 6. Quel risque présente la publication de cette photo telle quelle sur un site public ?
 
+<PostIt>
+
+- extension : la fin du nom, après le dernier point
+- 1 ko = 1 000 octets, 1 Mo = 1 000 ko
+- métadonnée : une donnée qui en décrit une autre (date, taille, auteur, lieu…)
+- EXIF : les métadonnées qu'un appareil photo écrit dans l'image
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -85,6 +94,14 @@ Quand un fichier est copié sur une clé, Windows date la création de la copie 
 2. Le fichier `devoir.odt` est renommé `devoir.mp3`, puis ouvert par un double-clic. Que se passe-t-il ? Pourquoi ?
 3. Citer deux applications différentes capables d'ouvrir `releves.csv`, et dire ce que chacune affiche.
 
+<PostIt>
+
+- l'extension indique le format au système, qui choisit l'application à lancer
+- changer l'extension ne convertit pas le contenu du fichier
+- fichier texte : lisible tel quel dans un éditeur de texte
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -118,6 +135,15 @@ On utilise les multiples en puissances de 10 : 1 ko = 1 000 octets, 1 Mo = 1 000
 2. Exprimer la taille de la photo en kilooctets, puis celle du film en mégaoctets.
 3. Combien de photos de 3 Mo peut-on ranger, au maximum, sur une clé USB de 32 Go ? Donner un ordre de grandeur.
 4. Le fichier `classe.csv` du chapitre pèse 695 octets. Combien de fichiers comme celui-ci tiendraient dans la place d'une seule photo de 3 Mo ?
+
+<PostIt>
+
+- 1 Mo = 1 000 ko = 1 000 000 octets
+- 1 Go = 1 000 Mo
+- comparer deux tailles : les écrire d'abord dans la même unité
+- combien de fichiers : diviser la place disponible par la taille d'un fichier
+
+</PostIt>
 
 <Indices>
 <Indice>
@@ -163,6 +189,15 @@ Bella;Biche;Clairière;45;95
 4. Pourquoi le séparateur est-il un point-virgule et non une virgule ?
 5. Écrire la ligne à ajouter pour un écureuil nommé Noisette, de l'espèce « Écureuil roux », vivant en « Forêt de conifères », pesant 0,3 kg et mesurant 20 cm.
 
+<PostIt>
+
+- descripteur : le nom d'une colonne
+- enregistrement : une ligne de valeurs, qui décrit un seul élément
+- séparateur : le caractère placé entre deux valeurs
+- dans un CSV, la première ligne donne souvent les descripteurs
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -196,6 +231,14 @@ Les nombres décimaux de la table s'écrivent avec une virgule.
 2. Un devoir est rendu au format `.pages`. Il ne s'ouvre pas sur les ordinateurs du lycée. Expliquer pourquoi et proposer une solution.
 3. Une mairie publie la liste de ses équipements sportifs pour que chacun puisse la réutiliser. Quel format choisir, et pourquoi ?
 4. Donner deux raisons de préférer un format ouvert pour archiver un document pendant trente ans.
+
+<PostIt>
+
+- format ouvert : sa description est publique, tout logiciel peut l'utiliser
+- format propriétaire : une entreprise le contrôle
+- exporter : enregistrer une copie dans un autre format
+
+</PostIt>
 
 <Indices>
 <Indice>
@@ -233,6 +276,14 @@ Pour chaque situation, choisir un format parmi `.odt`, `.pdf`, `.png`, `.xcf` (f
 4. Publier l'affiche terminée sur le site du lycée.
 5. Transmettre les réponses du questionnaire de la classe à une autre classe qui veut les analyser.
 
+<PostIt>
+
+- format modifiable : garde la structure du contenu, pour continuer le travail
+- format figé : garde l'apparence finale, identique partout
+- calques : les couches superposées d'une image en cours de création
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -259,6 +310,14 @@ Un format modifiable garde la structure du contenu (paragraphes, calques, valeur
 
 1. Pour chacun de ces logiciels, dire s'il s'agit d'une plateforme ou seulement d'une application, et justifier : un tableur installé sur l'ordinateur ; un site de vente d'objets d'occasion entre particuliers ; un service de covoiturage ; un lecteur vidéo installé ; un service de partage de vidéos ; la calculatrice du téléphone.
 2. Une vidéo est déposée sur un service de partage de vidéos. Sur quel support se trouve-t-elle ensuite ? Qui contrôle ce support ?
+
+<PostIt>
+
+- application : un logiciel qui rend un service à son utilisateur
+- plateforme : un service en ligne qui met des utilisateurs en relation
+- serveur : un ordinateur qui stocke des données et les envoie à la demande
+
+</PostIt>
 
 <Indices>
 <Indice>

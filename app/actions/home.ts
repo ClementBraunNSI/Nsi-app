@@ -47,7 +47,7 @@ export async function getHomeDashboard(): Promise<HomeDashboard | null> {
     .maybeSingle();
 
   const [progressRes, badgesRes, ownHomeworkRes, classHomeworkRes, completionRes, exercises] = await Promise.all([
-    supabase.from('user_progress').select('exercise_id').eq('user_id', userId),
+    supabase.from('user_progress').select('exercise_id, completed_at').eq('user_id', userId).order('completed_at', { ascending: false, nullsFirst: false }),
     supabase
       .from('badges')
       .select('course_id, badge_name, unlocked_at')
@@ -91,11 +91,14 @@ export async function getHomeDashboard(): Promise<HomeDashboard | null> {
   const levelTotal = levelPages.reduce((sum, page) => sum + page.total, 0);
   const levelDone = levelPages.reduce((sum, page) => sum + page.done, 0);
 
-  // À reprendre : la fiche commencée la plus avancée, sinon la première pas encore commencée.
+  // À reprendre, comme dans l'espace élève : la dernière fiche travaillée si elle n'est pas finie, sinon la fiche
+  // commencée la plus avancée, sinon la première pas encore commencée.
+  const lastId = progressRes.data?.[0]?.exercise_id;
+  const last = pages.get(exercises.find((exercise) => exercise.id === lastId)?.pagePath || '');
   const started = levelPages
     .filter((page) => page.done > 0 && page.done < page.total)
     .sort((a, b) => b.done / b.total - a.done / a.total);
-  const next = started[0] || levelPages.find((page) => page.done === 0) || null;
+  const next = (last && last.done < last.total ? last : started[0]) || levelPages.find((page) => page.done === 0) || null;
 
   const folder = profileCodeToLevelId(levelCode);
   const levelMeta = folder ? getNsiLevel(folder) : null;

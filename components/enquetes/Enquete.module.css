@@ -1,0 +1,173 @@
+/*
+ * Une enquête (InvestigationView) : ce qui s'ajoute aux styles des fiches (app/cours/fiche-large.css).
+ * Une seule carte : le dossier à gauche, l'atelier à droite ; le résultat n'apparaît qu'après une recherche.
+ */
+
+/* ---------- Haut de la page : blocs, Python ou SQL ---------- */
+.modes { display: inline-flex; padding: 0.2rem; border: 1px solid var(--border); border-radius: 0.8rem; background: var(--surface); }
+.modes button { display: inline-flex; min-height: 2rem; align-items: center; justify-content: center; padding: 0 0.85rem; border-radius: 0.6rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.modes button:hover { color: var(--accent); }
+.modes button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); }
+.enquete :global(.fiche-barre) { max-width: 38rem; }
+
+/* ---------- Dossier ---------- */
+.enquete :global(.fiche-carte) { grid-template-columns: minmax(19rem, 31fr) minmax(0, 69fr); }
+:global(.fiche .fiche-corps) .objectif { font-weight: 650; }
+.registres { margin-top: 1.75rem; }
+.registres h2 { margin-bottom: 0.3rem; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.registres ul { margin: 0 -0.5rem; padding: 0; list-style: none; }
+.registres li + li { border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+.registres button { display: flex; width: 100%; min-height: 2.6rem; align-items: center; gap: 0.5rem; padding: 0 0.5rem; border-radius: 0.55rem; text-align: left; }
+.registres button:hover { background: var(--surface-2); }
+.registres button svg { flex-shrink: 0; color: var(--subtle); }
+.registres button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.registres code { font-family: var(--code-police); font-size: 0.9rem; font-weight: 600; color: var(--accent-t); }
+.registres small { margin-left: auto; font-size: 0.825rem; color: var(--subtle); }
+.colonnes { padding: 0.15rem 0.5rem 1rem 1.95rem; font-size: 0.875rem; line-height: 1.5; }
+.colonnes p, .colonnes dd { color: var(--muted); }
+.colonnes dl { display: grid; gap: 0.35rem; margin-top: 0.6rem; }
+.colonnes dl > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 0.75rem; }
+.colonnes dt { font-family: var(--code-police); font-size: 0.825rem; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+
+/* Indices et carnet ouverts ; leurs boutons restent sous la partie qui défile. */
+.aides:not(:empty) { margin-top: 1.4rem; }
+.aides > button { margin-top: 0.7rem !important; }
+.outils { display: flex; flex: none; flex-wrap: wrap; gap: 0.5rem; padding: 0.35rem 1.6rem 0.7rem; }
+.carnet textarea { display: block; width: 100%; min-height: 7rem; border: 0; outline: none; background: none; font: inherit; color: inherit; resize: vertical; }
+.carnet textarea::placeholder { color: color-mix(in srgb, var(--j-texte) 60%, transparent); }
+.fin { display: grid; gap: 0.5rem; margin-top: 1.75rem; font-size: 0.85rem; line-height: 1.55; color: var(--subtle); }
+.fin button { font-weight: 600; color: var(--muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.fin button:hover { color: var(--non); }
+.recit h3 { margin-top: 1.5rem; }
+
+/* ---------- Accusation, sous le dossier ---------- */
+.accusation { flex: none; margin: 0 1.1rem 1.1rem; padding: 0.8rem 1rem 1rem; border-radius: 0.9rem; background: var(--surface-2); }
+.accusation label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; font-weight: 600; }
+.accusation > div { display: flex; gap: 0.5rem; }
+.accusation input { flex: 1; min-width: 0; min-height: 2.6rem; padding: 0 0.85rem; border: 1px solid var(--border); border-radius: 0.65rem; background: var(--surface); font-size: 1rem; color: var(--fg); }
+.accusation input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.accusation input[aria-invalid="true"] { border-color: color-mix(in srgb, #ef4444 55%, var(--border)); }
+.accusation > div button { min-height: 2.6rem; padding: 0 1.05rem; border: 1px solid var(--border); border-radius: 0.65rem; background: var(--surface); font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.accusation > div .pret { border-color: transparent; background: var(--accent); color: var(--accent-fg); }
+.accusation > div .pret:hover { filter: brightness(1.06); }
+.accusation > p { margin-top: 0.6rem; font-size: 0.875rem; line-height: 1.5; color: var(--non); }
+
+.verdict { display: flex; container-type: inline-size; flex: none; max-height: 70%; flex-direction: column; margin: 0.5rem 1.1rem 1.1rem; overflow: hidden; border: 1px solid color-mix(in srgb, #16a34a 32%, var(--border)); border-radius: 0.9rem; background: color-mix(in srgb, #16a34a 8%, var(--surface)); font-size: 0.925rem; line-height: 1.6; }
+.verdict > div { min-height: 0; padding: 1.1rem 1.25rem 1.4rem; overflow-y: auto; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 1.4rem), transparent); }
+.verdict.rebond { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.verdict h2 { margin-bottom: 0.5rem; font-size: 1.2rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; color: var(--oui); }
+.verdict.rebond h2 { color: var(--accent-t); }
+.verdict p + p { margin-top: 0.6rem; }
+.verdict > :global(.fiche-bouton) { flex: none; align-self: flex-start; margin: 0 1.25rem 1.2rem; }
+.renard { float: right; width: 8.5rem; margin: -0.4rem -0.4rem 0.25rem 0.75rem; }
+/* Colonne étroite : le renard passe au-dessus du texte. */
+@container (max-width: 17.5rem) {
+  .renard { float: none; width: 7.5rem; margin: -0.5rem auto 0.4rem; }
+}
+
+/* ---------- Atelier ---------- */
+.travail { display: flex; grid-area: 1 / 2; min-width: 0; min-height: 0; flex-direction: column; gap: 0.6rem; padding: 0.9rem 0.9rem 0.9rem 0; overflow: hidden auto; scrollbar-width: thin; }
+/* Le résultat laisse à l'atelier de quoi travailler ; la colonne ne défile que sur un écran très bas. */
+.travail > .atelier { flex: 1 1 0; min-height: 17rem; margin: 0; }
+.travail > .code { min-height: 12rem; }
+.travail > .blocs { border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+.barre { display: flex; min-height: 3.2rem; flex: none; align-items: center; gap: 0.35rem; padding: 0.4rem 0.6rem 0.4rem 1.1rem; }
+.blocs .barre { padding-left: 0.6rem; border-bottom: 1px solid var(--border); }
+.blocs :global(.fiche-depart) { color: var(--subtle); }
+.blocs :global(.fiche-depart):not(:disabled):hover { background: var(--surface-2); color: var(--fg); }
+.voirSql { display: inline-flex; min-height: 2.1rem; align-items: center; gap: 0.4rem; padding: 0 0.7rem; border-radius: 0.55rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.voirSql:hover { background: var(--surface-2); color: var(--fg); }
+.voirSql[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); }
+.voirSql svg { color: var(--accent); }
+.lancer { display: inline-flex; min-height: 2.35rem; align-items: center; gap: 0.45rem; margin-left: auto; padding: 0 1.05rem; border-radius: 0.6rem; background: var(--accent); font-size: 0.9rem; font-weight: 600; color: var(--accent-fg); }
+.lancer:not([aria-disabled="true"]):hover { filter: brightness(1.06); }
+.lancer[aria-disabled="true"] { cursor: progress; opacity: 0.6; }
+.espace { position: relative; display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.espace > :global(.code-area) { flex: 1; min-height: 0; }
+/* La même recherche en SQL : à droite des blocs, ou dessous quand l'atelier est plus haut que large. */
+.blocs .espace { flex-direction: row; }
+.sql { flex: 0 0 17.5rem; margin: 0.6rem 0.6rem 0.6rem 0; padding: 0.8rem 1rem; overflow: auto; border-radius: 0.7rem; background: var(--code-fond); font-family: var(--code-police); font-size: 0.875rem; line-height: 1.6; white-space: pre-wrap; color: #fdba74; }
+
+/* Blockly : la liste des blocs prend la police et les couleurs du site */
+.canevas { position: relative; min-width: 0; min-height: 0; flex: 1; }
+.canevas :global(.blocklySvg) { background: none !important; }
+.canevas :global(.blocklyMainBackground) { stroke: none; }
+.canevas :global(.blocklyZoom), .canevas :global(.blocklyTrash) { opacity: 0.6; }
+/* À la souris, le zoom et la corbeille n'apparaissent qu'au-dessus des blocs. */
+@media (hover: hover) {
+  .canevas:not(:hover) :global(.blocklyZoom), .canevas:not(:hover) :global(.blocklyTrash) { opacity: 0 !important; }
+}
+.canevas:has(:global(.blocklyDragging)) :global(.blocklyTrash) { opacity: 1; }
+.canevas :global(.blocklyToolbox) { padding: 0.5rem 0.5rem 0.75rem 0.7rem; }
+.canevas :global(.blocklyToolboxCategory) { display: flex; height: 2.15rem; align-items: center; margin-block: 0.2rem; padding: 0 0.9rem 0 0.6rem !important; border-left-width: 5px !important; border-radius: 0.3rem; }
+.canevas :global(.blocklyToolboxCategory):hover { background: var(--surface-2); }
+.canevas :global(.blocklyToolboxCategoryIcon) { display: none !important; }
+.canevas :global(.blocklyToolboxCategoryLabel) { font: inherit; font-size: 0.9rem; font-weight: 600; }
+
+/* ---------- Résultat ---------- */
+.resultat { position: relative; flex: 0 1 auto; min-height: 9rem; padding: 0 0.35rem 0.35rem 0.5rem; overflow: auto; font-size: 0.925rem; line-height: 1.55; scrollbar-width: thin; }
+.resultat.attente { opacity: 0.55; }
+.resultatHaut { position: sticky; z-index: 2; top: 0; left: 0; display: flex; min-height: 2.6rem; align-items: center; justify-content: space-between; gap: 1rem; background: var(--surface); }
+.resultatHaut p, .compte { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.resultatHaut button { display: grid; width: 2.1rem; height: 2.1rem; place-items: center; border-radius: 0.55rem; color: var(--subtle); }
+.resultatHaut button:hover { background: var(--surface-2); color: var(--fg); }
+.compte { margin-top: 1rem; }
+.resultat pre { font-family: var(--code-police); font-size: 0.875rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.erreur { padding: 0.75rem 1rem; border-radius: 0.7rem; background: color-mix(in srgb, #ef4444 9%, var(--surface)); color: var(--non); }
+pre + .erreur { margin-top: 0.75rem; }
+.rien { color: var(--muted); }
+.table { width: 100%; border-spacing: 0; font-size: 0.9rem; }
+.table th { position: sticky; z-index: 1; top: 2.6rem; padding: 0.35rem 1.25rem 0.5rem 0; border-bottom: 1px solid var(--border); background: var(--surface); text-align: left; font-family: var(--code-police); font-size: 0.8rem; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.table td { padding: 0.55rem 1.25rem 0.55rem 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent); vertical-align: top; font-variant-numeric: tabular-nums; }
+.table tr:last-child td { border-bottom: 0; }
+.table :is(th, td):last-child { padding-right: 0; }
+.table .court { white-space: nowrap; }
+.table em { font-style: normal; color: var(--subtle); }
+
+/* Écran large : le résultat se place à côté de l'atelier. */
+@media (min-width: 1500px) {
+  .enquete :global(.fiche-carte) { grid-template-columns: minmax(23rem, 27rem) minmax(0, 1fr); }
+  .travail { flex-direction: row; gap: 1.25rem; overflow: hidden; }
+  .travail > .atelier { min-width: 0; min-height: 0; }
+  .resultat { flex: 0 0 44%; min-height: 0; }
+  .blocs .espace { flex-direction: column; }
+  .sql { flex: none; max-height: 10rem; margin: 0 0.6rem 0.6rem; }
+}
+
+@media (max-width: 1179px) {
+  .enquete :global(.fiche-titre) { padding-right: 16rem; }
+}
+@media (max-width: 767px) {
+  .enquete :global(.fiche-titre) { padding-right: 0; }
+  .enquete :global(.fiche-outils) { position: static; width: 100%; flex-wrap: wrap; margin: 0; }
+  .modes { flex: 1; }
+  .modes button { min-height: 2.5rem; flex: 1; }
+  .enquete :global(.fiche-sujet) { padding-bottom: 1.5rem; }
+  .registres button { min-height: 2.9rem; }
+  .travail { order: 2; padding: 0 0.6rem 0.6rem; overflow: visible; }
+  .travail > .atelier { order: 0; flex: none; min-height: 0; }
+  .blocs .espace { flex-direction: column; }
+  .canevas { flex: none; height: 24rem; }
+  .canevas :global(.blocklyToolbox) { padding-inline: 0.45rem 0.25rem; }
+  .canevas :global(.blocklyToolboxCategory) { padding: 0 0.35rem 0 0.4rem !important; }
+  .canevas :global(.blocklyToolboxCategoryLabel) { font-size: 0.8rem; }
+  .sql { flex: none; max-height: 11rem; margin: 0 0.5rem 0.5rem; }
+  .barre { padding-left: 1rem; }
+  .lancer { min-height: 2.75rem; }
+  .table :is(th, td) { padding-right: 0.8rem; }
+  .resultat { flex: none; max-height: 70dvh; padding-inline: 0.5rem; scroll-margin-block: calc(var(--sticky-top) + 0.5rem) calc(var(--dock-space, 0px) + 1rem); }
+  .outils { order: 1; padding: 0 1.1rem 1.1rem; }
+  .verdict > div { mask-image: none; padding-bottom: 1rem; }
+  .accusation, .verdict { order: 3; max-height: none; margin: 0.2rem 0.6rem 0.6rem; }
+  .accusation input, .accusation > div button { min-height: 2.9rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .registres button svg { transition: transform 200ms var(--ease-out); }
+  .canevas :global(.blocklyZoom), .canevas :global(.blocklyTrash) { transition: opacity 180ms; }
+  .resultat > :not(.resultatHaut) { animation: arrivee 300ms var(--ressort) backwards; }
+  .verdict { animation: arrivee 380ms var(--ressort) backwards; }
+  .renard { animation: saut 520ms 260ms var(--ease-out) 2; }
+}
+@keyframes arrivee { from { opacity: 0; transform: translateY(10px); } }
+@keyframes saut { 45% { transform: translateY(-9px); } }

@@ -18,6 +18,8 @@ type Props = {
   errorLine?: number;
   ariaLabel?: string;
   placeholder?: string;
+  /** Numéro de la première ligne, quand le début du programme est replié au-dessus. */
+  firstLine?: number;
 };
 
 const INDENT = "    ";
@@ -29,7 +31,7 @@ const PAD_TOP = 14;
  * comme en Python. Sert sur les écrans tactiles (Monaco n'y accepte pas la saisie) et dans le jeu du renard.
  */
 export const CodeArea = forwardRef<CodeAreaHandle, Props>(function CodeArea(
-  { value, onChange, language, activeLine, errorLine, ariaLabel, placeholder },
+  { value, onChange, language, activeLine, errorLine, ariaLabel, placeholder, firstLine = 1 },
   handle,
 ) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -79,16 +81,16 @@ export const CodeArea = forwardRef<CodeAreaHandle, Props>(function CodeArea(
   };
 
   const bar = (line: number | undefined, className: string) =>
-    line && line > 0 ? (
-      <span className={className} style={{ top: PAD_TOP + (line - 1) * LINE_HEIGHT - scrollTop, height: LINE_HEIGHT }} aria-hidden />
+    line && line >= firstLine ? (
+      <span className={className} style={{ top: PAD_TOP + (line - firstLine) * LINE_HEIGHT - scrollTop, height: LINE_HEIGHT }} aria-hidden />
     ) : null;
 
   return (
     <div className="code-area">
       <div className="code-area-gutter" aria-hidden style={{ transform: `translateY(${-scrollTop}px)` }}>
-        {Array.from({ length: lines }, (_, index) => (
-          <span key={index} className={index + 1 === activeLine ? "is-active" : index + 1 === errorLine ? "is-error" : undefined}>
-            {index + 1}
+        {Array.from({ length: lines }, (_, index) => index + firstLine).map((line) => (
+          <span key={line} className={line === activeLine ? "is-active" : line === errorLine ? "is-error" : undefined}>
+            {line}
           </span>
         ))}
       </div>

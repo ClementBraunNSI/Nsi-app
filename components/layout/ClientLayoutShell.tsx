@@ -8,11 +8,17 @@ import FluidNavigation from "./FluidNavigation";
 import { FoxEasterEggProvider } from "./FoxEasterEggProvider";
 import { NoQuickFind } from "./NoQuickFind";
 import { useAuthSession } from "./useAuthSession";
+import { useArretLecture } from "./EcouterPage";
+import BarreVueEleve from "./BarreVueEleve";
+import { reprendreConfort } from "@/lib/racine";
 
 const CommandPalette = dynamic(() => import("@/components/experimental/CommandPalette"), {
   ssr: false,
   loading: () => null,
 });
+
+// PROVISOIRE : aperçu des périodes de l'année, en développement seulement.
+const BarreSaisons = process.env.NODE_ENV === "development" ? dynamic(() => import("@/components/dev/BarreSaisons"), { ssr: false }) : null;
 
 export default function ClientLayoutShell({ children }: { children: React.ReactNode }) {
   const [dyslexicMode, setDyslexicMode] = useState(false);
@@ -31,7 +37,9 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
     if (savedDyslexic) document.documentElement.classList.add("dyslexic");
     if (savedHighContrast) document.documentElement.classList.add("high-contrast");
     if (savedDarkMode) document.documentElement.classList.add("dark");
+    reprendreConfort();
   }, []);
+  useArretLecture();
 
   const toggleClass = (className: string, key: string, value: boolean, setter: (v: boolean) => void) => {
     setter(value);
@@ -60,6 +68,8 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
       />
       <CommandPalette />
       <NoQuickFind />
+      <BarreVueEleve compte={user?.id ?? null} />
+      {BarreSaisons ? <BarreSaisons /> : null}
       <main id="contenu" className="page-main">{children}</main>
     </FoxEasterEggProvider>
   );

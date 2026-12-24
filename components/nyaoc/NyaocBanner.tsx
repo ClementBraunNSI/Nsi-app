@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { currentYear, nyaocHref } from "@/lib/nyaoc";
 import styles from "./Nyaoc.module.css";
 
 /**
@@ -23,10 +24,10 @@ export default function NyaocBanner({ className = "" }: { className?: string }) 
         </span>
       </span>
       <span className={styles.bannerButtons}>
-        <Link href="/nouvel-an?niveau=premiere" className={styles.bannerButton}>
+        <Link href={nyaocHref(currentYear(), "premiere")} className={styles.bannerButton}>
           Première <ArrowRight size={14} aria-hidden />
         </Link>
-        <Link href="/nouvel-an?niveau=terminale" className={`${styles.bannerButton} ${styles.isAlt}`}>
+        <Link href={nyaocHref(currentYear(), "terminale")} className={`${styles.bannerButton} ${styles.isAlt}`}>
           Terminale <ArrowRight size={14} aria-hidden />
         </Link>
       </span>

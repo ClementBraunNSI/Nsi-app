@@ -75,7 +75,7 @@ export default function MonstersGallery() {
         </div>
         <h2 className="text-2xl font-bold">Année {year.label}</h2>
         <p className="mt-2 text-orange-100">
-          {openYear === year.id ? 'Masquer les classes' : 'Cliquez pour découvrir les créations des élèves'}
+          {openYear === year.id ? 'Masquer les classes' : 'Cliquer pour découvrir les créations des élèves'}
         </p>
       </button>
 

@@ -204,7 +204,7 @@ function clip(text: string) {
 export function friendlySqlError(message: string, rest = "") {
   const near = message.match(/^near "([\s\S]*)": syntax error$/);
   if (near) {
-    return `Erreur de syntaxe SQL près de « ${clip(near[1])} ». Vérifie ce mot et ce qui le précède : mot-clé mal écrit, virgule ou parenthèse en trop ou oubliée.`;
+    return `Erreur de syntaxe SQL près de « ${clip(near[1])} ». Vérifier ce mot et ce qui le précède : mot-clé mal écrit, virgule ou parenthèse en trop ou oubliée.`;
   }
   if (message === "incomplete input") {
     const kind = scanSql(rest);
@@ -220,16 +220,16 @@ export function friendlySqlError(message: string, rest = "") {
     return `Le symbole « ${clip(text)} » n'existe pas en SQL.`;
   }
   const noTable = message.match(/^no such table: (.+)$/);
-  if (noTable) return `La table « ${noTable[1]} » n'existe pas. Vérifie son nom dans le dossier.`;
+  if (noTable) return `La table « ${noTable[1]} » n'existe pas. Vérifier son nom dans le dossier.`;
   const noColumn = message.match(/^no such column: (.+)$/);
-  if (noColumn) return `La colonne « ${noColumn[1]} » n'existe pas. Vérifie son nom (et sa table).`;
+  if (noColumn) return `La colonne « ${noColumn[1]} » n'existe pas. Vérifier son nom (et sa table).`;
   const ambiguous = message.match(/^ambiguous column name: (.+)$/);
   if (ambiguous) {
     const table = rest.match(/\bFROM\s+([\p{L}_][\p{L}\p{N}_]*)/iu)?.[1] ?? "table";
-    return `La colonne « ${ambiguous[1]} » existe dans plusieurs tables : précise laquelle, par exemple ${table}.${ambiguous[1]}.`;
+    return `La colonne « ${ambiguous[1]} » existe dans plusieurs tables : préciser laquelle, par exemple ${table}.${ambiguous[1]}.`;
   }
   const noFunction = message.match(/^no such function: (.+)$/);
-  if (noFunction) return `La fonction « ${noFunction[1]} » n'existe pas en SQL. Vérifie son nom.`;
+  if (noFunction) return `La fonction « ${noFunction[1]} » n'existe pas en SQL. Vérifier son nom.`;
   return message ? `Erreur SQL : ${message}` : "Erreur SQL inconnue.";
 }
 
@@ -256,7 +256,7 @@ export function loadPython(): Promise<any> {
     script.src = PYODIDE_SCRIPT_URL;
     script.async = true;
     script.onload = boot;
-    script.onerror = () => reject(new Error("Impossible de charger Python. Vérifie ta connexion."));
+    script.onerror = () => reject(new Error("Impossible de charger Python. Vérifier la connexion."));
     document.body.appendChild(script);
   }).catch((error) => {
     pyodidePromise = null;
@@ -296,7 +296,7 @@ function friendlyPythonError(line: string) {
   const file = line.match(/FileNotFoundError: .*'(.+?)'/);
   if (file) return `Fichier introuvable : « ${file[1]} ». Les fichiers s'appellent comme les tables, avec .csv (par exemple animaux.csv).`;
   const key = line.match(/KeyError: '(.+?)'/);
-  if (key) return `La colonne « ${key[1]} » n'existe pas dans ce fichier. Vérifie son nom dans le dossier.`;
-  if (line.startsWith("SyntaxError") || line.startsWith("IndentationError")) return `${line}. Vérifie les deux-points, les parenthèses et l'indentation.`;
+  if (key) return `La colonne « ${key[1]} » n'existe pas dans ce fichier. Vérifier son nom dans le dossier.`;
+  if (line.startsWith("SyntaxError") || line.startsWith("IndentationError")) return `${line}. Vérifier les deux-points, les parenthèses et l'indentation.`;
   return line;
 }

@@ -6,6 +6,7 @@ const LOADERS: Record<SeasonId, () => Promise<{ default: SeasonArt }>> = {
   rentree: () => import("./rentree"),
   automne: () => import("./automne"),
   halloween: () => import("./halloween"),
+  anniversaire: () => import("./automne"),
   noel: () => import("./noel"),
   "nouvel-an": () => import("./nouvel-an"),
   hiver: () => import("./hiver"),

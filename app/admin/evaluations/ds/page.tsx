@@ -2,6 +2,7 @@ import { listClasses } from "@/app/actions/evaluations";
 import { getDsCorrection, listDsCorrections } from "@/app/actions/dsCorrections";
 import { listAssessments } from "@/app/actions/classInfo";
 import { listExerciseSheets } from "@/app/actions/getExercises";
+import { listMockSubjects } from "@/app/actions/mockSubjects";
 import DsCorrectionsAdmin from "@/components/admin/evaluations/DsCorrectionsAdmin";
 import { AssessmentsPanel } from "@/components/admin/AssessmentsPanel";
 import { AdminHiddenNote, AdminPageHead } from "@/components/admin/AdminPageHead";
@@ -17,13 +18,14 @@ export const metadata = { title: "Interros et DS", robots: { index: false } };
  */
 export default async function AdminDsCorrectionsPage({ searchParams }: { searchParams: Promise<{ nouveau?: string; modifier?: string }> }) {
   const { nouveau, modifier } = await searchParams;
-  const [items, classes, { selection }, editing, assessments, sheets] = await Promise.all([
+  const [items, classes, { selection }, editing, assessments, sheets, mock] = await Promise.all([
     listDsCorrections(),
     listClasses(),
     readAdminClass(),
     modifier ? getDsCorrection(modifier) : Promise.resolve(null),
     listAssessments(),
     listExerciseSheets(),
+    listMockSubjects(),
   ]);
   const shown = items.filter((item) => touchesAdminClass(selection, item.classes));
   const dates = assessments.filter((item) => touchesAdminClass(selection, item.classes ?? []));
@@ -38,9 +40,10 @@ export default async function AdminDsCorrectionsPage({ searchParams }: { searchP
         <h2>Dates annoncées</h2>
         <p>
           Les élèves des classes choisies voient la date sur la page Ma classe et dans l&apos;extension. Dans les 14 jours qui précèdent, leur espace
-          propose des exercices à refaire, pris dans les fiches des chapitres annoncés.
+          propose des exercices à refaire, pris dans les fiches des chapitres annoncés. Les sujets blancs associés à une date sont lisibles tout de suite ;
+          leur correction s&apos;ouvre séparément.
         </p>
-        <AssessmentsPanel assessments={dates} classes={classes} sheets={sheets} defaultClass={defaultClass} />
+        <AssessmentsPanel assessments={dates} classes={classes} sheets={sheets} defaultClass={defaultClass} mock={mock} allAssessments={assessments} />
         <AdminHiddenNote count={assessments.length - dates.length} what="autre date" />
       </section>
       <section id="corrections" className="admin-section admin-anchor">

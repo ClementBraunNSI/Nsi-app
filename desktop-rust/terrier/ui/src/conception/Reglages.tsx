@@ -597,12 +597,12 @@ export function DialogueDhcp({ noeud, carteIndex, modifier, onFermer }: { noeud:
             onChange={(v) => manuel((c) => (c.passerelle = v.trim()), 'gw')}
             aide={
               !passerelle
-                ? "Aucune passerelle : les clients ne pourront joindre que leur propre réseau. Tapez ici l'adresse du routeur de ce réseau."
+                ? "Aucune passerelle : les clients ne pourront joindre que leur propre réseau. Taper ici l'adresse du routeur de ce réseau."
                 : config.manuel
                   ? undefined
                   : estRouteur(noeud.type)
                     ? 'Le routeur se donne lui-même comme passerelle.'
-                    : 'Celle de cette machine. Tapez une autre adresse pour la changer.'
+                    : 'Celle de cette machine. Taper une autre adresse pour la changer.'
             }
           />
           <Champ label="Serveur DNS donné aux clients" valeur={config.manuel ? config.dns : noeud.dns} verification="ip-vide" onChange={(v) => manuel((c) => (c.dns = v.trim()), 'dns')} />

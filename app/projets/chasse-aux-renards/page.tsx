@@ -76,7 +76,7 @@ export default function ChasseAuxRenards() {
 
   const enterMuseum = () => {
     const museum = document.getElementById('musee');
-    museum?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    museum?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     museum?.querySelector<HTMLElement>('[role="application"]')?.focus({ preventScroll: true });
   };
 
@@ -166,7 +166,7 @@ export default function ChasseAuxRenards() {
       <section className={styles.wall} aria-label={roomLabel(room)}>
         {room.pieces.length === 0 ? (
           <div className={styles.empty}>
-            <Image src="/images/fox_chasse_renard.png" alt="" width={256} height={256} />
+            <Image src="/images/accueil/lieux/icone-renarts.webp" alt="" width={256} height={256} />
             <b>Cette salle ouvre bientôt</b>
             <p>Les tableaux seront accrochés dès qu&apos;ils seront prêts.</p>
           </div>

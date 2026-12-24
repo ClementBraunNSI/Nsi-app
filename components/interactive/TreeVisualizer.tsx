@@ -219,10 +219,10 @@ export default function TreeVisualizer() {
         {/* Explications et Contrôles */}
         <div className="flex flex-col justify-center space-y-6">
           <div className="p-4 bg-orange-50 text-orange-800 rounded-xl border border-orange-100 text-sm">
-            <strong>Interactif !</strong> Survolez un nœud pour faire apparaître les contrôles :
+            Survoler un nœud pour faire apparaître les contrôles :
             <ul className="mt-2 space-y-1 ml-4 list-disc">
-              <li>Cliquez sur les <span className="text-emerald-600 font-bold">(+)</span> pour ajouter un enfant gauche ou droit.</li>
-              <li>Cliquez sur le <span className="text-red-500 font-bold">(-)</span> pour supprimer un nœud et toute sa descendance.</li>
+              <li>Cliquer sur un <span className="text-emerald-600 font-bold">(+)</span> pour ajouter un enfant gauche ou droit.</li>
+              <li>Cliquer sur le <span className="text-red-500 font-bold">(-)</span> pour supprimer un nœud et toute sa descendance.</li>
             </ul>
           </div>
           

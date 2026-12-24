@@ -934,6 +934,9 @@
 
 /* ---------- Musée 3D (Musee3D.tsx) ---------- */
 .musee {
+  /* Presque toute la largeur de la page, quelle que soit la colonne du texte. */
+  --bord: clamp(0.5rem, 1.6vw, 2rem);
+  margin-inline: calc(50% - 50vw + var(--bord) + 0.5rem);
   margin-bottom: 3.5rem;
   scroll-margin-top: calc(var(--sticky-top, 0px) + 1rem);
 }
@@ -941,8 +944,9 @@
 .museeLoading {
   display: grid;
   place-items: center;
-  height: min(78vh, 50rem);
+  height: calc(100svh - var(--header-h, 5rem) - 2rem);
   min-height: 26rem;
+  max-height: 72rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-2);

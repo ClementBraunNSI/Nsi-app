@@ -5,6 +5,10 @@
  * de la page l'affiche déjà. La dernière partie se termine par <FinCours />, la navigation entre chapitres.
  *
  * Les encadrés écrits en citation (`> **Définition : …**`, `> **Méthode**`…) deviennent des <Encadre>.
+ *
+ * `lecture` : présentation des cours dans la grille de lecture (tous les niveaux sauf le parcours caché IAI, qui garde la
+ * sienne). Le rang (« Partie 2 sur 8 ») se place juste au-dessus du titre, après l'introduction, le titre perd son
+ * numéro, déjà donné par le rang, et d'autres étiquettes de citation sont reconnues.
  */
 
 import { stepTitle, topLevelHeadings } from "./course-steps";
@@ -36,7 +40,9 @@ export function wantsParts(data: { parties?: unknown }, markdown: string) {
   return topTitles(lines) <= 1 && topLevelHeadings(lines).length >= 2;
 }
 
-export function splitIntoParts(markdown: string): { markdown: string; parts: string[] } {
+type ReadingOptions = { lecture?: boolean };
+
+export function splitIntoParts(markdown: string, { lecture = false }: ReadingOptions = {}): { markdown: string; parts: string[] } {
   const lines = markdown.split("\n");
   const firstText = lines.findIndex((line) => line.trim() !== "");
   if (firstText !== -1 && /^#\s+\S/.test(lines[firstText])) lines.splice(firstText, 1);
@@ -51,13 +57,19 @@ export function splitIntoParts(markdown: string): { markdown: string; parts: str
     const from = k === 0 ? 0 : start;
     const end = k + 1 < starts.length ? starts[k + 1] : lines.length;
     const last = k + 1 === starts.length;
-    out.push(`<Partie numero="${k}">`, "", ...lines.slice(from, end), "", ...(last ? ["<FinCours />", ""] : []), "</Partie>", "");
+    const body = lecture
+      ? [...lines.slice(from, start), `<RangPartie numero="${k}" />`, "", lines[start].replace(/^##\s+\d+\s*[.)]\s+/, "## "), ...lines.slice(start + 1, end)]
+      : lines.slice(from, end);
+    out.push(`<Partie numero="${k}">`, "", ...body, "", ...(last ? ["<FinCours />", ""] : []), "</Partie>", "");
   });
   out.push("</CoursParties>", "");
   return { markdown: out.join("\n"), parts };
 }
 
-export type EncadreType = "definition" | "methode" | "remarque" | "attention" | "retenir" | "histoire" | "regle";
+export type EncadreType =
+  | "definition" | "methode" | "remarque" | "attention" | "retenir" | "histoire" | "regle"
+  // Grille de lecture seulement :
+  | "objectif" | "exemple" | "exercice" | "note";
 
 const plain = (text: string) =>
   text
@@ -79,10 +91,26 @@ export function encadreType(label: string): EncadreType | null {
   return null;
 }
 
+/** Étiquettes de plus dans la grille de lecture (« Objectif de l'activité », « Prérequis », « Exercice », « Conseil Pro »…). */
+export function readingEncadreType(label: string): EncadreType | null {
+  const known = encadreType(label);
+  if (known) return known;
+  const name = plain(label);
+  if (/^(objectif|prerequis|preparation|mission|resultat attendu)/.test(name)) return "objectif";
+  if (/^(exercice|a faire|a realiser|a rendre)\b/.test(name)) return "exercice";
+  if (/^exemples?\b/.test(name)) return "exemple";
+  if (/^(rappels?|conseils?|astuce|pour aller plus loin)\b/.test(name)) return "remarque";
+  if (/^(bilan|en resume)\b/.test(name)) return "retenir";
+  return null;
+}
+
+/** « > **Adresse MAC** » seul sur sa ligne, puis « > L'adresse **MAC** est… » : la phrase définit le terme. */
+const definesTerm = (body: string[]) => /^[^*]{0,30}\*\*[^*]+\*\*[^.]{0,80}\s(est|sont|désigne|consiste)\s/.test(body.find((line) => line.trim()) ?? "");
+
 const attribute = (text: string) => text.replace(/[`*_]/g, "").replace(/"/g, "'").replace(/[{}<>]/g, "").trim();
 const listItem = (line: string) => /^\s*([-*+]|\d+[.)])\s/.test(line);
 
-export function transformEncadres(markdown: string): string {
+export function transformEncadres(markdown: string, { lecture = false }: ReadingOptions = {}): string {
   const lines = markdown.split("\n");
   const out: string[] = [];
   let fence: string | null = null;
@@ -96,8 +124,10 @@ export function transformEncadres(markdown: string): string {
     const head = fence === null && (i === 0 || lines[i - 1].trim() === "") ? line.match(/^>\s*\*\*(.+?)\*\*\s*(.*)$/) : null;
     const split = head ? head[1].match(/^(.*?)\s*:\s*(.+)$/) : null;
     const label = (split ? split[1] : head?.[1] ?? "").replace(/\s*:$/, "");
-    const type = head ? encadreType(label) : null;
-    if (!head || !type) {
+    let type = head ? (lecture ? readingEncadreType(label) : encadreType(label)) : null;
+    // Grille de lecture : une citation titrée par un terme (« > **RGPD** », puis son texte) devient aussi un encadré.
+    const titled = lecture && head && !type && !head[2].trim() && !/[:.?!]$/.test(head[1]) && /^>/.test(lines[i + 1] ?? "");
+    if (!head || (!type && !titled)) {
       out.push(line);
       continue;
     }
@@ -113,6 +143,11 @@ export function transformEncadres(markdown: string): string {
       if (k > 0 && text.trim() && body[k - 1].trim() && !listItem(text) && !listItem(body[k - 1])) paragraphs.push("");
       paragraphs.push(text);
     });
+    if (titled) {
+      type = definesTerm(body) ? "definition" : "note";
+      out.push(`<Encadre type="${type}"${type === "definition" ? ' etiquette="Définition"' : ""} titre="${attribute(head[1])}">`, "", ...paragraphs, "", "</Encadre>");
+      continue;
+    }
     const title = split ? ` titre="${attribute(split[2])}"` : "";
     out.push(`<Encadre type="${type}" etiquette="${attribute(label)}"${title}>`, "", ...paragraphs, "", "</Encadre>");
   }

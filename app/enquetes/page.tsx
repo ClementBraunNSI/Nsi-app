@@ -6,8 +6,8 @@ export default function EnquetesPage() {
   return (
     <HubView
       enquetes={ENQUETES.map((enquete) => {
-        const { slug, numero, title, difficulty, pitch, skills } = enquete;
-        return { slug, numero, title, difficulty, pitch, skills, stages: stagesOf(enquete).length };
+        const { slug, numero, title, difficulty, teaser } = enquete;
+        return { slug, numero, title, difficulty, teaser, stages: stagesOf(enquete).length };
       })}
     />
   );

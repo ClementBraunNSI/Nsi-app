@@ -1,149 +1,58 @@
-/* Page « Applications » : la mise en page de l'accueil (paysage pleine largeur, puis barre en verre dépoli), avec sa
-   propre bannière. Le titre, le texte d'accroche, la barre et le bouton principal viennent des classes .home-* de
-   globals.css ; ce fichier ne contient que la bannière et la fiche de l'application choisie. */
+/* Page « Applications ». En haut, le paysage de l'accueil (accueil.module.css) avec l'entrée de la tanière derrière le
+   renard. En dessous, la tanière vue en coupe : une pièce par application, puis la fiche de l'application choisie.
+   Les couleurs --vert, --sol… sont celles de l'accueil et suivent la période ; la terre, elle, ne change pas. */
 
-.page {
-  position: relative;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--fg);
-  overflow-x: clip;
-}
+.page.page { --terre: #30221a; --terre-2: #4a3423; --encre-terre: #fbf3e4; --encre-terre-2: #e2d0b6;
+  --h: max(27rem, min(1.02 * var(--s), 100vh - 17rem, 44rem)); --r: min(0.68 * var(--h), 26vw); --n: 2rem; --tertre: calc(2.05 * var(--r)); background: var(--terre); }
+:global(.dark) .page.page { --terre: #1c130e; --terre-2: #33231a; }
+:global(.high-contrast) .page.page { --terre: #000000; --terre-2: #ffffff; --encre-terre: #ffffff; --encre-terre-2: #ffffff; }
 
-/* ---------- Bannière ---------- */
-/* Tout se cale sur --scene-h, la hauteur du dessin (3061 × 1312). Repères dans le dessin : haut de la tanière à 16 %,
-   horizon à 75 %, bas des objets à 94 %. Le dessin est posé depuis le bas, pour que les objets restent juste au-dessus
-   de la barre et de ses icônes, qui dépassent de --pop. */
-.hero {
-  --scene-h: clamp(350px, min(36vw, 56vh), 760px);
-  --pop: 2.4rem;
-  --under: 9rem; /* part de la scène qui passe sous la barre */
-  --drop: calc(var(--under) + var(--pop) + 0.4rem - 0.06 * var(--scene-h)); /* du bas de la scène au bas du dessin */
-  --sky: #f7f4ee;
-  --ground: #ccd3ae;
-  position: relative;
-  min-height: calc(0.78 * var(--scene-h) + var(--pop) + 0.8rem);
-  padding: clamp(2rem, 5vh, 3.5rem) 0 calc(var(--pop) + 1.5rem);
-}
+/* ---------- L'entrée de la tanière ---------- */
+/* Le renard s'assoit devant l'ouverture, au milieu du tertre. */
+.page.page section > div:first-child { --bord: calc(max(1.2rem, (100vw - 80rem) / 2 - 1rem) + 0.54 * var(--r)); }
+.entree { right: calc(var(--bord) + 0.26 * var(--r) - 0.495 * var(--tertre)); bottom: calc(0.13 * var(--s) - var(--b) + 0.03 * var(--r)); width: var(--tertre); max-width: none; height: auto; }
 
-:global(.dark) .hero {
-  --sky: #0d1218;
-  --ground: #172420;
-}
+/* ---------- Sous terre ---------- */
+.dessous { position: relative; z-index: 3; padding-bottom: 4rem; background: var(--terre); color: var(--encre-terre); }
+.herbe { position: absolute; z-index: 2; left: 0; top: -1px; width: 100%; height: clamp(2.2rem, 3.6vw, 4rem); pointer-events: none; }
+.herbe path:first-child { fill: var(--sol); }
+.herbe path:last-child { fill: var(--sol-2); }
 
-.scene {
-  position: absolute;
-  inset: calc(-1 * var(--header-h)) 0 calc(-1 * var(--under));
-  overflow: hidden;
-  background: linear-gradient(to top, var(--ground) calc(var(--drop) + 0.2508 * var(--scene-h)), var(--sky) 0);
-}
+.pieces { --haut: clamp(16rem, 25.5vw, 34rem); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); scroll-margin-top: var(--header-h); }
+.piece { position: relative; display: block; min-width: 0; padding: 0 0 1.6rem; text-align: center; color: var(--encre-terre-2); cursor: pointer; }
+.vue { position: relative; display: block; height: var(--haut); overflow: hidden; container-type: inline-size; mask-image: linear-gradient(#000 84%, transparent); }
+.mur { position: absolute; inset: 0; background: 50% 100% / cover no-repeat; filter: brightness(0.5) saturate(0.8); transition: filter 420ms; }
+.piece:hover .mur { filter: brightness(0.82) saturate(0.95); }
+.piece[aria-selected='true'] .mur { filter: none; }
+/* La lampe de chaque pièce : sa place dans le dessin, en part de la largeur de la pièce */
+.lueur { --x: 50cqw; --y: 106cqw; position: absolute; left: calc(var(--x) - 45cqw); bottom: calc(var(--y) - 45cqw); width: 90cqw; height: 90cqw; background: radial-gradient(closest-side, rgb(255 214 128 / 0.5), rgb(255 190 92 / 0.16) 46%, transparent); opacity: 0.25; transition: opacity 420ms; }
+.piece[data-piece='taniere'] .lueur { --x: 55cqw; }
+.piece[data-piece='plume'] .lueur { --x: 48.5cqw; --y: 76cqw; }
+.piece[data-piece='terrier'] .lueur { --x: 47cqw; }
+.piece[data-piece='goupil'] .lueur { --x: 46cqw; }
+.piece[aria-selected='true'] .lueur { opacity: 1; animation: vaciller 2.9s ease-in-out infinite alternate; }
+@keyframes vaciller { 0% { opacity: 0.74; } 35% { opacity: 1; } 55% { opacity: 0.86; } 100% { opacity: 0.97; } }
 
-/* Le bas se fond dans la page, comme le paysage de l'accueil. */
-.scene::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(var(--under) + 1rem);
-  background: linear-gradient(to top, var(--bg), transparent);
-}
-
-.drawing {
-  position: absolute;
-  right: 0;
-  bottom: var(--drop);
-  width: auto;
-  max-width: none;
-  height: var(--scene-h);
-  mask-image: linear-gradient(90deg, transparent, #000 14%);
-}
-
-.night,
-:global(.dark) .day {
-  display: none;
-}
-
-:global(.dark) .night {
-  display: block;
-}
-
-.title {
-  max-width: 11em;
-  color: var(--fg);
-}
-
-.lead {
-  max-width: 28rem;
-  margin: 1.4rem 0 0;
-}
-
-/* Même palier qu'app/ecrans-larges.css : le texte d'accroche grandit, sa colonne aussi. */
-@media (min-width: 120rem) {
-  .lead {
-    max-width: 32rem;
-  }
-}
-
-/* ---------- Barre des applications ---------- */
-.page .dock {
-  margin-top: 0;
-  opacity: 1;
-  transform: none;
-  animation: none;
-  scroll-margin-top: calc(var(--header-h) + 3rem);
-}
-
-.page .tab {
-  --lc: var(--accent);
-  --lt: var(--muted);
-  padding: 4.1rem 0.5rem 0.9rem;
-}
-
-/* Le <picture> d'AppIcon s'efface : l'image se place comme si elle était seule. */
-.picture {
-  display: contents;
-}
-
-.picture source {
-  display: none;
-}
-
-/* L'arrondi est dans les fichiers, le même pour toutes les icônes ; l'ombre les détache du paysage. */
-.icon {
-  position: absolute;
-  top: -2.4rem;
-  left: 50%;
-  width: 6rem;
-  height: 6rem;
-  margin-left: -3rem;
-  filter: drop-shadow(0 10px 12px rgb(20 17 14 / 0.2));
-  transition: transform 250ms var(--ease-out);
-}
-
-.tab:hover .icon {
-  transform: translateY(-4px);
-}
+/* L'icône est posée au bas de la pièce. Le <picture> d'AppIcon s'efface : l'image se place comme si elle était seule. */
+.picture { display: contents; }
+.picture source { display: none; }
+.icon { position: relative; z-index: 1; width: 6rem; height: 6rem; margin: -3.9rem auto 0; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.5)); transition: transform 260ms var(--ease-out); }
+.piece:hover .icon { transform: translateY(-5px); }
+.enseigne { display: block; margin-top: 0.7rem; padding: 0 0.4rem; line-height: 1.4; }
+.enseigne small { display: block; font-size: 0.98rem; }
+.enseigne b { display: block; font-size: 1.35rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.015em; color: var(--encre-terre); }
+.enseigne b { transition: transform 260ms var(--ease-out); }
+.piece:hover b, .piece:focus-visible b { transform: scale(1.09); }
+.piece[aria-selected='true'] small { font-weight: 650; color: var(--vif); }
+.piece:focus-visible { outline: none; }
+.piece:focus-visible .enseigne { outline: 3px solid var(--vif); outline-offset: 3px; border-radius: 0.4rem; }
+/* La flèche qui relie la pièce choisie à sa fiche */
+.piece[aria-selected='true']::after { content: ''; position: absolute; left: 50%; bottom: -1px; width: 2.4rem; height: 1rem; margin-left: -1.2rem; background: var(--surface); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 /* ---------- Fiche de l'application choisie ---------- */
-.app {
-  margin-top: 1rem;
-  padding: 2rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  animation: appear 250ms var(--ease-out);
-}
-
-.app[hidden] {
-  display: none;
-}
-
-@keyframes appear {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
+.app { width: min(100% - 3rem, 80rem); margin: 0 auto; padding: 2.2rem; border-radius: 1.15rem; background: var(--surface); color: var(--fg); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.7); animation: appear 250ms var(--ease-out); }
+.app[hidden] { display: none; }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } }
 
 /* Le texte, les téléchargements à droite, puis les points forts : sur petit écran, le téléchargement vient ainsi juste
    après la description. */
@@ -161,7 +70,7 @@
 .kind {
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--vert);
 }
 
 .name {
@@ -207,7 +116,7 @@
 .points svg {
   flex-shrink: 0;
   margin-top: 0.2rem;
-  color: var(--accent);
+  color: var(--vert);
 }
 
 .note {
@@ -247,17 +156,17 @@
 }
 
 a.button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  border-color: var(--vert);
+  color: var(--vert);
 }
 
 .buttons .main {
   grid-column: 1 / -1;
   min-height: 3.1rem;
   border-color: transparent;
-  background: var(--accent);
+  background: var(--vert);
   font-size: 0.95rem;
-  color: var(--accent-fg);
+  color: var(--sur-vert);
   transition: transform 150ms var(--ease-out), filter 150ms;
 }
 
@@ -272,7 +181,7 @@ a.button:hover {
   margin-top: 0.9rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--vert);
 }
 
 .details:hover,
@@ -309,8 +218,8 @@ a.button:hover {
 }
 
 .install .mine {
-  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--vert) 45%, transparent);
+  background: color-mix(in srgb, var(--vert) 12%, var(--surface));
 }
 
 .install h4 {
@@ -325,7 +234,7 @@ a.button:hover {
 
 .install h4 small {
   font-size: 0.75rem;
-  color: var(--accent);
+  color: var(--vert);
 }
 
 .install p {
@@ -337,98 +246,41 @@ a.button:hover {
 
 .install a {
   font-weight: 600;
-  color: var(--accent);
+  color: var(--vert);
 }
 
-/* ---------- Tablette et téléphone : le titre au-dessus du dessin ---------- */
+/* ---------- Écrans ---------- */
+@media (min-width: 90rem) {
+  .page.page section > div:first-child { --bord: calc(max(1.2rem, (100vw - var(--container-7xl)) / 2 - 1rem) + 0.54 * var(--r)); }
+  .app { width: min(100% - 3rem, var(--container-7xl) - 4rem); }
+}
+
 @media (max-width: 1023px) {
-  .hero {
-    --scene-h: min(77vw, 380px);
-    padding: 2.25rem 0 calc(0.84 * var(--scene-h) + var(--pop));
-  }
-
-  .lead {
-    max-width: 34rem;
-    margin-top: 1rem;
-  }
-
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .downloads {
-    grid-column: 1;
-    grid-row: auto;
-    margin-top: 1.25rem;
-  }
-
-  .install > div {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .columns { grid-template-columns: minmax(0, 1fr); }
+  .downloads { grid-column: 1; grid-row: auto; margin-top: 1.25rem; }
+  .install > div { grid-template-columns: minmax(0, 1fr); }
+  .enseigne small { font-size: 0.85rem; }
+  .enseigne b { font-size: 1.1rem; }
 }
 
-/* Téléphone : les cinq icônes tiennent dans la largeur, avec le nom seul. */
+@media (max-width: 767px) {
+  .page.page { --s: max(19rem, 62vw); --h: 0px; --r: calc(0.72 * var(--s)); --b: 0px; }
+  .page.page section > div:first-child { --bord: calc(50vw - 0.26 * var(--r)); }
+}
+
+/* Téléphone : les cinq pièces tiennent dans la largeur, avec l'icône et le nom. */
 @media (max-width: 639px) {
-  .hero {
-    --pop: 0rem;
-    --under: 6rem;
-    padding-top: 1.5rem;
-  }
-
-  .page .dock {
-    padding: 0.4rem;
-    border-radius: var(--radius);
-  }
-
-  .page .tab {
-    justify-content: flex-start;
-    padding: 0.6rem 0.1rem;
-    border-radius: 0.85rem;
-  }
-
-  .page .tab small {
-    display: none;
-  }
-
-  .page .tab b {
-    margin-top: 0.4rem;
-    font-size: 0.75rem;
-    line-height: 1.25;
-    letter-spacing: 0;
-  }
-
-  .icon {
-    position: static;
-    width: 3.25rem;
-    height: 3.25rem;
-    margin: 0;
-    filter: drop-shadow(0 1px 2px rgb(41 37 36 / 0.18));
-  }
-
-  .tab:hover .icon {
-    transform: none;
-  }
-
-  .app {
-    margin-top: 0.9rem;
-    padding: 1.25rem;
-  }
-
-  .points {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .pieces { --haut: 10.5rem; }
+  .piece { padding-bottom: 1.2rem; }
+  .icon { width: 3.25rem; height: 3.25rem; margin-top: -2.1rem; }
+  .enseigne { margin-top: 0.45rem; padding: 0 0.1rem; }
+  .enseigne small { display: none; }
+  .enseigne b { font-size: 0.78rem; line-height: 1.25; letter-spacing: 0; }
+  .app { width: calc(100% - 1.5rem); padding: 1.25rem; }
+  .points { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app {
-    animation: none;
-  }
-
-  .icon {
-    transition: none;
-  }
-
-  .tab:hover .icon {
-    transform: none;
-  }
+  .app, .lueur { animation: none !important; }
+  .icon, .mur, .lueur, .enseigne b { transition: none; }
 }

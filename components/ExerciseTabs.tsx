@@ -1,192 +1,127 @@
-"use client";
-import React, { useEffect, useMemo, useState } from 'react';
+'use client';
+
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowLeft, ArrowRight, Check, Code2, Lock, Maximize2, Minimize2, PanelLeft, ChevronDown, ChevronUp } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
-import { acceptsWrittenAnswer, canOpenExerciseIde, isEditorExercise, showsRealizeButton } from '@/lib/exercise-type';
-import { contentFolderFromParam } from '@/lib/nsi-levels';
-import { getExerciseById, type LabExercise } from '@/app/actions/getExercises';
-import { ExerciseWorkspace } from '@/components/lab/ExerciseWorkspace';
-import WrittenAnswer from './WrittenAnswer';
+import { ArrowLeft, Check, Code2, Presentation } from 'lucide-react';
+import { getExerciseById } from '@/app/actions/getExercises';
 import { PostItLayout } from '@/components/mdx/PostIt';
-import { levelGate } from '@/lib/exercise-gate';
-import { DIFFICULTY_LEVELS, getExerciseGroup, type ExerciseDifficulty } from '@/lib/exercise-groups';
+import { SheetAidsContext } from '@/components/sheet/Aids';
+import { LevelBar, type Progress } from '@/components/sheet/LevelBar';
+import { CodePlaceholder, SheetIde } from '@/components/sheet/SheetIde';
+import { SheetArrows, useSheetMove } from '@/components/sheet/SheetMove';
+import { SheetPanel } from '@/components/sheet/SheetPanel';
+import type { Success } from '@/components/sheet/SheetResult';
 import { isElevatedUser } from '@/lib/course-access';
+import { levelGate } from '@/lib/exercise-gate';
+import { firstPractice, groupEntries, isDifficulty, levelTint, readEntries, type SheetEntry } from '@/lib/exercise-sheet';
+import { acceptsWrittenAnswer, canOpenExerciseIde, isEditorExercise } from '@/lib/exercise-type';
+import { contentFolderFromParam, NSI_LEVELS } from '@/lib/nsi-levels';
+import { supabase } from '@/lib/supabase';
+import WrittenAnswer from './WrittenAnswer';
 
-interface TabProps {
+type SectionProps = {
   id: string;
   label: string;
   type?: string;
-  children: React.ReactNode;
-}
-
-const DIFFICULTY_COLORS: Record<ExerciseDifficulty, string> = {
-  'Pas à pas': '#475569',
-  'Premiers pas': '#64748b',
-  Introduction: '#0ea5e9',
-  Facile: '#16a34a',
-  Moyen: '#f59e0b',
-  Avancé: '#ea580c',
-  Difficile: '#e11d48',
-  Expert: '#7c3aed',
-  'Mini-projet': '#0f766e',
+  children?: ReactNode;
 };
 
-/** Couleurs des groupes de thème (fiches de révision : « 1.2 [Variables] - … »). */
-const THEME_COLORS = ['#0ea5e9', '#16a34a', '#f59e0b', '#7c3aed', '#e11d48', '#0f766e'];
-
-function cleanExerciseLabel(label: string): string {
-  return label
-    .replace(/^(\s*\d+(?:\.\d+)*\s*)\[[^\]]+\]/, '$1')
-    .replace(/\[(Pas à pas|Premiers pas|Introduction|Facile|Moyen|Avancé|Difficile|Expert|Mini-projet)\]/gi, '')
-    .replace(/\((Introduction|Facile|Moyen|Avancé|Difficile|Expert|Intermédiaire|Intermediaire)\)/gi, '')
-    .replace(/^(Mini-projet|Introduction|Facile|Moyen|Avancé|Difficile|Expert|Easy|Medium|Med|Hard)\s*[-–]?\s*/i, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-/** « 1.2 - Nombre positif » devient { number: "1.2", title: "Nombre positif" }. */
-function splitExerciseLabel(label: string): { number: string; title: string } {
-  const clean = cleanExerciseLabel(label);
-  const match = clean.match(/^(\d+(?:\.\d+)*)\s*[-–:.]?\s+(.+)$/);
-  return match ? { number: match[1], title: match[2] } : { number: '', title: clean };
-}
-
-const LEVEL_FOLDERS = new Set(['0', '1', '2', '3', '4', 'ressources', 'particuliers']);
-
-/** Niveau de la fiche, lu dans l'adresse (/cours/<niveau>/...), pour le renard du bon niveau. */
-function levelFromPath(pathname: string | null): string {
-  const segment = pathname?.split('/')[2] ?? '';
-  const folder = contentFolderFromParam(segment);
-  return folder && LEVEL_FOLDERS.has(folder) ? folder : '2';
-}
-
-type SheetItem = {
-  id: string;
-  label: string;
-  type?: string;
-  number: string;
+/** En-tête de la fiche quand elle occupe toute la page : la page du cours n'affiche alors rien d'autre au-dessus. */
+export type SheetPageHead = {
   title: string;
-  /** Niveau de difficulté, ou thème d'une fiche de révision. */
-  difficulty: string;
-  content: React.ReactNode;
+  back: { href: string; label: string } | null;
+  /** Rappels ou mode d'emploi, ouverts dans un panneau. */
+  intro: ReactNode;
+  introLabel: string;
+  /** Enseignant : la même fiche en mode projection. */
+  projectHref?: string;
 };
 
-/** Premier exercice à faire sur le site : un onglet de consignes ne doit pas cacher les exercices. */
-function firstPractice(items: SheetItem[], done: Set<string>, locked: (item: SheetItem) => boolean = () => false) {
-  const practice = items.filter((item) => !locked(item) && (isEditorExercise(item.type) || acceptsWrittenAnswer(item.type, item.label)));
-  return (practice.find((item) => !done.has(item.id)) ?? practice[0] ?? items[0])?.id ?? null;
-}
-
-const PracticeContext = React.createContext<{ role: string | null; courseId: string }>({ role: null, courseId: '' });
-
-/** Éditeur d'un exercice de la fiche : l'exercice est chargé côté serveur, l'éditeur reste monté d'un exercice à l'autre. */
-function SheetIde({ exerciseId, onCompleted }: { exerciseId: string; onCompleted: (id: string) => void }) {
-  const [cache, setCache] = useState<Record<string, LabExercise | null>>({});
-  const exercise = cache[exerciseId];
-
-  useEffect(() => {
-    if (exerciseId in cache) return;
-    let cancelled = false;
-    getExerciseById(exerciseId)
-      .then((loaded) => { if (!cancelled) setCache((prev) => ({ ...prev, [exerciseId]: loaded })); })
-      .catch(() => { if (!cancelled) setCache((prev) => ({ ...prev, [exerciseId]: null })); });
-    return () => { cancelled = true; };
-  }, [exerciseId, cache]);
-
-  if (exercise === undefined) {
-    return <div className="sheet-ide sheet-ide-loading">Chargement de l'éditeur</div>;
-  }
-  if (exercise === null) {
-    return (
-      <div className="sheet-ide sheet-ide-loading">
-        Éditeur indisponible pour cet exercice.{' '}
-        <Link href={`/exercice/${encodeURIComponent(exerciseId)}`}>Ouvrir sur une page à part</Link>
-      </div>
-    );
-  }
-  return <ExerciseWorkspace exercise={exercise} nav={null} embedded onCompleted={onCompleted} />;
-}
-
-export function ExerciseTabs({
-  children,
-  courseId,
-  courseTitle,
-  unlockAfter,
-}: {
-  children: React.ReactNode,
-  courseId: string,
-  courseTitle: string,
+type ExerciseTabsProps = {
+  children: ReactNode;
+  courseId: string;
+  courseTitle: string;
   /**
    * Niveau à réussir d'abord, par exemple « Pas à pas » : pour un élève, les autres niveaux restent verrouillés
    * tant que tous les exercices de ce niveau ne sont pas validés. Enseignants et visiteurs voient toute la fiche.
    */
-  unlockAfter?: string,
-}) {
+  unlockAfter?: string;
+  /** Compte connecté, d'après le serveur. */
+  signedIn?: boolean;
+  page?: SheetPageHead;
+};
+
+type SheetItem = SheetEntry & { content: ReactNode };
+
+/** Fiche en cours d'affichage, pour <Enonce> ; `null` hors d'une fiche. */
+const SheetContext = createContext<{ noteOpen: boolean } | null>(null);
+
+/** Dossier du niveau, lu dans l'adresse (/cours/<niveau>/...), pour le renard du bon niveau. */
+function folderFromPath(pathname: string | null): string {
+  const folder = contentFolderFromParam(pathname?.split('/')[2] ?? '');
+  return folder && folder in NSI_LEVELS ? folder : '2';
+}
+
+const CHOOSE_FOXES = new Set(['0', '1', '2', '3', '4', 'ressources', 'particuliers']);
+
+/**
+ * Fiche d'exercices : les niveaux en barre, puis une seule carte avec l'énoncé à gauche et le code à droite.
+ * Le résultat apparaît sous l'énoncé quand il existe. Styles et animations dans app/cours/fiche-large.css.
+ */
+export function ExerciseTabs({ children, courseId, unlockAfter, signedIn = false, page }: ExerciseTabsProps) {
   const pathname = usePathname();
-  const level = levelFromPath(pathname);
-  // Filter only valid React elements to avoid text nodes (whitespace) causing issues
-  const childrenArray = React.Children.toArray(children).filter(React.isValidElement) as React.ReactElement<TabProps>[];
+  const folder = folderFromPath(pathname);
+  const image = NSI_LEVELS[folder as keyof typeof NSI_LEVELS].image;
+  const fox = image.endsWith('.png') ? image : NSI_LEVELS['2'].image;
 
-  const items = useMemo<SheetItem[]>(() => childrenArray.map((child) => {
-    const label = (child.props.label || '').toString();
-    return {
-      id: child.props.id,
-      label,
-      type: child.props.type,
-      ...splitExerciseLabel(label),
-      difficulty: getExerciseGroup(label, child.props.id),
-      content: child.props.children,
-    };
-  }), [childrenArray]);
+  const items = useMemo<SheetItem[]>(() => {
+    // Les textes entre deux exercices (retours à la ligne) ne sont pas des éléments.
+    const sections = Children.toArray(children).filter(isValidElement) as ReactElement<SectionProps>[];
+    return readEntries(sections.map(({ props }) => ({ id: props.id, label: String(props.label ?? ''), type: props.type })))
+      .map((entry, index) => ({ ...entry, content: sections[index].props.children }));
+  }, [children]);
+  const groups = useMemo(() => groupEntries(items), [items]);
 
-  // Les niveaux dans leur ordre, puis les thèmes dans l'ordre de la fiche.
-  const groups = useMemo(() => {
-    const levels: string[] = [...DIFFICULTY_LEVELS];
-    const themes = [...new Set(items.map((item) => item.difficulty).filter((group) => !levels.includes(group)))];
-    return [...levels, ...themes]
-      .map((difficulty) => ({ difficulty, items: items.filter((item) => item.difficulty === difficulty) }))
-      .filter((group) => group.items.length > 0);
-  }, [items]);
-  const colorOf = (group: string) => DIFFICULTY_COLORS[group as ExerciseDifficulty]
-    ?? THEME_COLORS[Math.max(0, groups.findIndex((candidate) => candidate.difficulty === group)) % THEME_COLORS.length];
-
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+  const [done, setDone] = useState<Set<string>>(() => new Set());
   const [role, setRole] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
   // Aucun exercice choisi : le visiteur voit le renard qui l'invite à en choisir un.
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [folded, setFolded] = useState(false);
-  const [listOpen, setListOpen] = useState(true);
-  const [fullScreen, setFullScreen] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [resultSlot, setResultSlot] = useState<HTMLElement | null>(null);
+
+  const { card, statement, ghost, arrow, move, start } = useSheetMove();
 
   const hasIde = canOpenExerciseIde(role);
-  const done = useMemo(() => new Set(completedIds), [completedIds]);
+  const elevated = isElevatedUser(role);
 
   // Verrouillage (unlockAfter) : pour tout compte qui valide des exercices. L'enseignant peut tout ouvrir pour un aperçu.
   const [previewOpen, setPreviewOpen] = useState(false);
-  const elevated = isElevatedUser(role);
   const gate = useMemo(() => levelGate(items, done, role, unlockAfter, previewOpen), [items, done, role, unlockAfter, previewOpen]);
-  const gateActive = gate.active;
-  const gateDone = gate.gateDone;
-  const gateItems = gate.gateIds;
-  const isLocked = (item: SheetItem | null | undefined) => gate.isLocked(item?.id);
 
   useEffect(() => {
     const fetchProgress = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) {
-        const { data: profile } = await supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+        const [{ data: profile }, { data: rows }] = await Promise.all([
+          supabase.from('profiles').select('role').eq('id', session.user.id).maybeSingle(),
+          supabase.from('user_progress').select('exercise_id').eq('user_id', session.user.id).eq('course_id', courseId),
+        ]);
         setRole(typeof profile?.role === 'string' ? profile.role : null);
-
-        const { data: progressData } = await supabase
-          .from('user_progress')
-          .select('exercise_id')
-          .eq('user_id', session.user.id)
-          .eq('course_id', courseId);
-
-        if (progressData) setCompletedIds(progressData.map((row) => row.exercise_id));
+        if (rows) setDone(new Set(rows.map((row) => row.exercise_id as string)));
       }
       setAuthReady(true);
     };
@@ -200,199 +135,194 @@ export function ExerciseTabs({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // L'élève arrive directement sur le premier exercice qui lui reste à faire.
+  // L'élève arrive sur le premier exercice qui lui reste à faire, aussi quand un lien mène à un exercice verrouillé.
   useEffect(() => {
-    if (authReady && hasIde && selectedId === null) setSelectedId(firstPractice(items, done, isLocked));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authReady, hasIde, selectedId, items, done, gateActive]);
-
-  // Exercice verrouillé ouvert par un lien (?exercice=…) : retour au premier exercice disponible.
-  useEffect(() => {
-    if (!authReady || !gateActive || selectedId === null) return;
-    if (isLocked(items.find((item) => item.id === selectedId))) setSelectedId(firstPractice(items, done, isLocked));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authReady, gateActive, selectedId, items, done]);
-
-  useEffect(() => {
-    if (!fullScreen) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setFullScreen(false); };
-    document.documentElement.classList.add('sheet-full-open');
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.documentElement.classList.remove('sheet-full-open');
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [fullScreen]);
+    if (!authReady || !hasIde) return;
+    if (selectedId === null || gate.isLocked(selectedId)) setSelectedId(firstPractice(items, done, gate.isLocked));
+  }, [authReady, hasIde, selectedId, items, done, gate]);
 
   const index = items.findIndex((item) => item.id === selectedId);
   const current = index >= 0 ? items[index] : null;
   const previous = index > 0 ? items[index - 1] : null;
-  const next = index >= 0 && index < items.length - 1 ? items[index + 1] : null;
-  const markCompleted = (id: string) => setCompletedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-  const editorCount = items.filter((item) => isEditorExercise(item.type)).length;
-  const doneCount = items.filter((item) => done.has(item.id)).length;
-  const editable = Boolean(current && hasIde && isEditorExercise(current.type));
-  const writable = Boolean(current && (role === 'student' || role === 'invite') && acceptsWrittenAnswer(current.type, current.label));
+  const next = index >= 0 ? items[index + 1] ?? null : null;
+  const level = Math.max(0, groups.findIndex((group) => group.items.some((item) => item.id === selectedId)));
+  const group = groups[level];
 
   const choose = (id: string) => {
-    if (isLocked(items.find((item) => item.id === id))) return;
+    if (id === selectedId || gate.isLocked(id)) return;
+    start(items.findIndex((item) => item.id === id) < index ? -1 : 1);
+    setProgress(null);
     setSelectedId(id);
-    setFolded(false);
   };
 
-  const lockReason = (item: SheetItem) => (gateItems.includes(item.id)
-    ? "S'ouvre quand l'exercice précédent est validé"
-    : `S'ouvre quand le niveau « ${unlockAfter} » est validé`);
+  // Une vérification peut finir après plusieurs affichages : elle s'appuie sur l'avancement du moment.
+  const latest = useRef({ done, gate });
+  latest.current = { done, gate };
+  const markCompleted = (id: string) => {
+    const before = latest.current;
+    if (before.done.has(id)) return;
+    const after = new Set(before.done).add(id);
+    const open = levelGate(items, after, role, unlockAfter, previewOpen);
+    const home = groups.find((candidate) => candidate.items.some((item) => item.id === id));
+    setDone(after);
+    setProgress({
+      id,
+      levelDone: Boolean(home?.items.every((item) => item.reading || after.has(item.id))),
+      opened: groups
+        .filter(({ items: list }) => list.every((item) => before.gate.isLocked(item.id)) && !list.every((item) => open.isLocked(item.id)))
+        .map(({ name }) => name),
+    });
+  };
 
-  const gateNote = gateActive ? (
-    <div className="sheet-gate">
-      <Lock size={13} aria-hidden />
-      <span>
-        Les exercices « {unlockAfter} » s'ouvrent un par un. Les autres niveaux s'ouvrent quand les {gateItems.length} sont validés ({gateDone}/{gateItems.length}).
-        {elevated ? (
-          <button type="button" className="sheet-gate-open" onClick={() => setPreviewOpen(true)}>Tout ouvrir (aperçu enseignant)</button>
-        ) : null}
-      </span>
-    </div>
+  const named = (item: SheetItem) => (item.number ? `${item.number} ${item.title}` : item.title);
+  const nextOpen = next && !gate.isLocked(next.id) ? next : null;
+  const finished = progress !== null && progress.id === selectedId && progress.levelDone;
+  const success: Success = {
+    title: !finished
+      ? 'Exercice validé'
+      : items.every((item) => item.reading || done.has(item.id))
+        ? 'Fiche terminée'
+        : isDifficulty(group.name) ? `Niveau « ${group.name} » terminé` : `« ${group.name} » terminé`,
+    note: progress?.id === selectedId && progress.opened.length > 0 ? 'Tous les niveaux sont ouverts.' : undefined,
+    onNext: nextOpen ? () => choose(nextOpen.id) : undefined,
+    nextTitle: nextOpen ? named(nextOpen) : undefined,
+  };
+
+  const inEditor = current !== null && isEditorExercise(current.type);
+  const editable = inEditor && hasIde;
+  // La place du code est réservée pendant que le compte de l'élève se charge.
+  const twoColumns = editable || (!authReady && (inEditor || (signedIn && current === null)));
+  const writable = current !== null && (role === 'student' || role === 'invite') && acceptsWrittenAnswer(current.type, current.label);
+  const isDone = current !== null && done.has(current.id);
+  const sheet = useMemo(() => ({ noteOpen: !(isDifficulty(group.name) && !/^(Pas à pas|Premiers pas)$/.test(group.name)) }), [group.name]);
+  const Title = page ? 'h2' : 'h3';
+
+  const step = (target: SheetItem | null) => (target && !gate.isLocked(target.id) ? { name: named(target), go: () => choose(target.id) } : null);
+
+  const bar = items.length > 1 ? (
+    <LevelBar
+      groups={groups}
+      currentId={selectedId}
+      done={done}
+      ready={authReady}
+      isLocked={gate.isLocked}
+      gate={gate.active && unlockAfter ? { name: unlockAfter, total: gate.gateIds.length } : null}
+      progress={progress}
+      onChoose={choose}
+      onOpenAll={elevated && gate.active ? () => setPreviewOpen(true) : undefined}
+    />
   ) : null;
-
-  // Le titre de la fiche est déjà en haut de la page : seule la progression de l'élève est rappelée.
-  const meter = hasIde && editorCount > 0 ? (
-    <div className="sheet-meter" aria-label={`${doneCount} exercices validés sur ${items.length}`}>
-      <span>{doneCount} / {items.length} validés</span>
-      <i><b style={{ width: `${Math.round((doneCount / Math.max(items.length, 1)) * 100)}%` }} /></i>
-    </div>
-  ) : null;
-
-  const status = (item: SheetItem) => (done.has(item.id)
-    ? <span className="sheet-status is-done" aria-label="Validé"><Check size={11} strokeWidth={3} /></span>
-    : <span className="sheet-status" aria-hidden />);
 
   return (
-    <PracticeContext.Provider value={{ role, courseId }}>
-      <section className="sheet not-prose" data-ide={hasIde ? 'true' : 'false'}>
-        <div className="sheet-pick">
-          {meter}
-          <select
-            value={selectedId ?? ''}
-            onChange={(event) => choose(event.target.value)}
-            aria-label="Choisir un exercice"
-          >
-            {selectedId ? null : <option value="" disabled>Choisir un exercice…</option>}
-            {groups.map((group) => (
-              <optgroup key={group.difficulty} label={group.difficulty}>
-                {group.items.map((item) => (
-                  <option key={item.id} value={item.id} disabled={isLocked(item)}>
-                    {isLocked(item) ? '\u{1F512} ' : hasIde ? (done.has(item.id) ? '✓ ' : '○ ') : ''}{item.number ? `${item.number} · ` : ''}{item.title}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          {gateNote}
-        </div>
-
-        <div className={`sheet-layout ${listOpen ? '' : 'is-list-closed'}`}>
-          <nav className="sheet-list" aria-label="Exercices de la fiche">
-            {meter}
-            {gateNote}
-            {groups.map((group) => {
-              const groupDone = group.items.filter((item) => done.has(item.id)).length;
-              const groupLocked = group.items.every((item) => isLocked(item));
-              return (
-                <div key={group.difficulty} className={`sheet-group ${groupLocked ? 'is-locked' : ''}`}>
-                  <p style={{ '--c': colorOf(group.difficulty) } as React.CSSProperties}>
-                    <span>{groupLocked ? <Lock size={11} aria-hidden className="sheet-lock" /> : null}{group.difficulty}</span>
-                    <span>{hasIde ? `${groupDone}/${group.items.length}` : group.items.length}</span>
-                  </p>
-                  {group.items.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`sheet-item ${item.id === selectedId ? 'is-current' : ''}`}
-                      aria-current={item.id === selectedId ? 'true' : undefined}
-                      disabled={isLocked(item)}
-                      title={isLocked(item) ? lockReason(item) : undefined}
-                      onClick={() => choose(item.id)}
-                    >
-                      {hasIde ? status(item) : null}
-                      {item.number ? <span className="sheet-num">{item.number}</span> : null}
-                      <span className="sheet-title">{item.title}</span>
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </nav>
-
-          <div className="sheet-main">
-            {current ? (
-              <div className={`sheet-work ${fullScreen ? 'is-full' : ''} ${folded ? 'is-folded' : ''}`}>
-                <div className="sheet-brief">
-                  <div className="sheet-brief-top">
-                    <span className="sheet-tag" style={{ '--c': colorOf(current.difficulty) } as React.CSSProperties}>{current.difficulty}</span>
-                    {current.number ? <span className="sheet-tag">Exercice {current.number}</span> : null}
-                    {hasIde && done.has(current.id) ? <span className="sheet-tag is-done">Validé</span> : null}
-                    {folded ? <b className="sheet-brief-title">{current.title}</b> : null}
-                    {editable ? (
-                      <span className="sheet-tools">
-                        <button type="button" onClick={() => setFolded((value) => !value)} aria-expanded={!folded}>
-                          {folded ? <ChevronDown size={15} aria-hidden /> : <ChevronUp size={15} aria-hidden />}
-                          {folded ? "Afficher l'énoncé" : 'Replier'}
-                        </button>
-                        <button type="button" className="sheet-hide-sm" onClick={() => setListOpen((value) => !value)} aria-pressed={!listOpen} title={listOpen ? 'Masquer la liste des exercices' : 'Afficher la liste des exercices'}>
-                          <PanelLeft size={15} aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => setFullScreen((value) => !value)} aria-pressed={fullScreen} title={fullScreen ? 'Quitter le plein écran (Échap)' : 'Éditeur en plein écran'}>
-                          {fullScreen ? <Minimize2 size={15} aria-hidden /> : <Maximize2 size={15} aria-hidden />}
-                        </button>
-                      </span>
-                    ) : null}
-                  </div>
-                  {/* La clé remet les indices à zéro d'un exercice à l'autre. */}
-                  <div key={current.id} className="sheet-brief-body prose prose-slate max-w-none">{current.content}</div>
-                </div>
-
-                {editable ? <SheetIde exerciseId={current.id} onCompleted={markCompleted} /> : null}
-                {writable ? <div className="sheet-written"><WrittenAnswer exerciseId={current.id} /></div> : null}
-                {!hasIde && authReady && isEditorExercise(current.type) ? (
-                  <div className="sheet-signin">
-                    <span className="sheet-signin-fox" aria-hidden />
-                    <span>Les élèves connectés écrivent et vérifient leur code ici, avec les tests.</span>
-                    <Link href={`/connexion?next=${encodeURIComponent(pathname || '/')}`}>Se connecter</Link>
-                  </div>
-                ) : null}
-
-                {fullScreen ? null : (
-                  <footer className="sheet-foot">
-                    <button type="button" disabled={!previous} onClick={() => previous && choose(previous.id)}>
-                      <ArrowLeft size={15} aria-hidden />
-                      {previous ? (previous.number || 'Précédent') : ''}
-                    </button>
-                    <span>{editable ? 'Validé dès que tous les tests passent' : `Exercice ${index + 1} sur ${items.length}`}</span>
-                    <button type="button" disabled={!next || isLocked(next)} onClick={() => next && choose(next.id)}>
-                      {next ? `${next.number ? `${next.number} · ` : ''}${next.title}` : ''}
-                      <ArrowRight size={15} aria-hidden />
-                    </button>
-                  </footer>
-                )}
-              </div>
-            ) : (
-              <div className="sheet-empty">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/images/exercices/choisir-${level}.png`} alt="" width={640} height={480} />
-                <h3>Choisir un exercice</h3>
-                <p>Cliquer sur un exercice de la liste pour afficher son sujet.</p>
-              </div>
+    <section className={`fiche ${page ? 'is-page' : 'not-prose'}`} aria-label={page ? undefined : 'Fiche d\'exercices'}>
+      {page ? (
+        <div className="fiche-haut">
+          <div className="fiche-titre">
+            {page.back && (
+              <Link href={page.back.href} className="fiche-retour">
+                <ArrowLeft size={16} aria-hidden="true" />
+                <span>{page.back.label}</span>
+              </Link>
             )}
+            <h1 className={page.title.length > 26 ? 'is-long' : undefined}>{page.title}</h1>
           </div>
+          {bar}
+          {(page.intro || page.projectHref) && (
+            <div className="fiche-outils">
+              {page.intro ? <SheetPanel label={page.introLabel} title={`${page.introLabel} de la fiche`}>{page.intro}</SheetPanel> : null}
+              {page.projectHref && (
+                <Link href={page.projectHref} className="fiche-outil is-icone" title="Projeter la fiche" aria-label="Projeter la fiche">
+                  <Presentation size={16} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          )}
         </div>
-      </section>
-    </PracticeContext.Provider>
+      ) : bar ? <div className="fiche-haut">{bar}</div> : null}
+
+      <div
+        ref={card}
+        className={`fiche-carte${twoColumns ? '' : ' is-seule'}${move.count > 0 ? ' is-change' : ''}`}
+        style={{ ...levelTint(level, groups.length), '--sens': move.direction } as CSSProperties}
+      >
+        {current ? (
+          <div className="fiche-gauche">
+            {/* La clé remet les indices et le défilement à zéro d'un exercice à l'autre. */}
+            <article key={current.id} ref={statement} className="fiche-sujet" tabIndex={-1} aria-label={named(current)}>
+              <div className="fiche-tete">
+                {(current.number || isDone) && (
+                  <span className={`fiche-tuile${isDone ? ' is-fait' : ''}${progress?.id === current.id ? ' is-nouveau' : ''}`}>
+                    <span className="sr-only">Exercice </span>
+                    {isDone && <Check size={13} aria-hidden="true" />}
+                    {current.number}
+                    {isDone && <span className="sr-only">, validé</span>}
+                  </span>
+                )}
+                <Title>{current.title}</Title>
+                {items.length > 1 && <SheetArrows previous={step(previous)} next={step(next)} arrow={arrow} />}
+              </div>
+              <div className="fiche-corps course-prose">
+                <SheetContext.Provider value={sheet}>{current.content}</SheetContext.Provider>
+              </div>
+              {writable && <div className="fiche-reponse"><WrittenAnswer exerciseId={current.id} /></div>}
+              {authReady && inEditor && !hasIde && (
+                <p className="fiche-connexion">
+                  <span>Les élèves connectés écrivent et vérifient leur code ici, avec les tests.</span>
+                  <Link href={`/connexion?next=${encodeURIComponent(pathname || '/')}`}>Se connecter</Link>
+                </p>
+              )}
+            </article>
+            <div ref={setResultSlot} className="fiche-place" />
+            <div ref={ghost} className="fiche-ombre" aria-hidden="true" />
+          </div>
+        ) : authReady || signedIn === false ? (
+          <div className="fiche-choisir">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/images/chapitres/scenes/choisir-${CHOOSE_FOXES.has(folder) ? folder : '2'}.webp`} alt="" width={640} height={480} />
+            <Title>Choisir un exercice</Title>
+            <p>Ouvrir un niveau dans la barre au-dessus, puis choisir un exercice pour afficher son sujet.</p>
+          </div>
+        ) : <div className="fiche-gauche" />}
+
+        {editable ? (
+          <SheetIde
+            exerciseId={current.id}
+            nextId={nextOpen && isEditorExercise(nextOpen.type) ? nextOpen.id : null}
+            load={getExerciseById}
+            unavailable={(
+              <p>
+                Éditeur indisponible pour cet exercice.{' '}
+                <Link href={`/exercice/${encodeURIComponent(current.id)}`}>Ouvrir sur une page à part</Link>
+              </p>
+            )}
+            slot={resultSlot}
+            direction={move.direction}
+            success={success}
+            fox={fox}
+            onCompleted={markCompleted}
+          />
+        ) : twoColumns ? <CodePlaceholder /> : null}
+      </div>
+    </section>
   );
 }
 
-export function Enonce({ children }: { children: React.ReactNode }) {
+/** Énoncé d'un exercice. Dans une fiche, les boutons du pense-bête et des indices tiennent sur une rangée, à la fin. */
+export function Enonce({ children }: { children?: ReactNode }) {
+  const sheet = useContext(SheetContext);
+  const [hintSlot, setHintSlot] = useState<HTMLElement | null>(null);
+  const [noteSlot, setNoteSlot] = useState<HTMLElement | null>(null);
+  const noteOpen = sheet?.noteOpen ?? false;
+  const aids = useMemo(() => ({ hintSlot, noteSlot, noteOpen }), [hintSlot, noteSlot, noteOpen]);
+
+  if (sheet) {
+    return (
+      <SheetAidsContext.Provider value={aids}>
+        {children}
+        <div className="fiche-aides"><span ref={setHintSlot} /><span ref={setNoteSlot} /></div>
+      </SheetAidsContext.Provider>
+    );
+  }
   return (
     <div className="rounded-[1.25rem] border border-orange-100 bg-orange-50/35 p-3.5 sm:rounded-[1.6rem] sm:p-5 md:p-7">
       <div className="mb-4 flex items-center gap-2 text-xs font-semibold text-orange-600">
@@ -409,29 +339,12 @@ export function Enonce({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Exemple d'un énoncé, détaché de la consigne (ajouté par `frameExamples`, lib/exercise-sheet.ts). */
+export function Exemple({ children }: { children?: ReactNode }) {
+  return <div className="fiche-exemple">{children}</div>;
+}
 
-export function ExerciseSection({ id, label, children, type }: TabProps) {
-  const { role } = React.useContext(PracticeContext);
-  const nodes = React.Children.toArray(children);
-  if (id && showsRealizeButton(type, role)) {
-    const button = (
-      <Link
-        key="realiser"
-        href={`/exercice/${encodeURIComponent(id)}`}
-        className="exercise-start"
-      >
-        Réaliser l'exercice
-        <ArrowRight size={16} aria-hidden="true" />
-      </Link>
-    );
-    const enonceIndex = nodes.findIndex(
-      (node) => React.isValidElement(node) && node.type === Enonce
-    );
-    if (enonceIndex >= 0) nodes.splice(enonceIndex + 1, 0, button);
-    else nodes.push(button);
-  } else if (id && (role === 'student' || role === 'invite') && acceptsWrittenAnswer(type, label)) {
-    // Sans éditeur : la réponse s'écrit ici, puis l'enseignant la valide.
-    nodes.push(<WrittenAnswer key="reponse" exerciseId={id} />);
-  }
-  return <div>{nodes}</div>;
+/** Exercice d'une fiche : <ExerciseTabs> lit ses propriétés et affiche lui-même son contenu. */
+export function ExerciseSection({ children }: SectionProps) {
+  return <div>{children}</div>;
 }

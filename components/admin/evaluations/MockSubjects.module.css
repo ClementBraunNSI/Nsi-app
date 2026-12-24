@@ -1,0 +1,32 @@
+/* Sujets blancs d'une date annoncée (admin, « Interros et DS »). Boutons et champs : classes .adm-eval-*. */
+
+.box { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+.box > h3 { font-size: 0.875rem; font-weight: 650; color: var(--fg); }
+.list { margin-top: 0.3rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.4rem 1.2rem; padding: 0.5rem 0; }
+.row + .row { border-top: 1px solid var(--border); }
+.row b { font-weight: 600; color: var(--fg); overflow-wrap: anywhere; }
+.row small { display: block; font-size: 0.8rem; color: var(--muted); }
+.buttons { display: flex; flex-shrink: 0; }
+.release { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem; font-size: 0.85rem; }
+.release select, .release input, .add select { min-height: 2.3rem; padding: 0.3rem 0.6rem; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--surface); color: var(--fg); font-size: 0.85rem; }
+.release small { flex-basis: 100%; text-align: right; }
+.add { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+.add select { max-width: 22rem; }
+.editor { margin-top: 0.9rem; }
+.library > summary { width: fit-content; cursor: pointer; font-size: 0.925rem; font-weight: 650; color: var(--fg); }
+.library > summary:hover { color: var(--accent); }
+
+.dialog { width: min(56rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--fg); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.45); }
+.dialog::backdrop { background: rgba(12, 10, 8, 0.5); }
+.dialogTop { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); background: var(--surface); }
+.dialogTop h2 { font-size: 1.2rem; font-weight: 650; }
+.dialogBody { padding: 1.2rem 1.4rem 1.8rem; }
+.dialogBody h3 { margin: 1.6rem 0 0.6rem; font-size: 1.05rem; font-weight: 650; color: var(--accent); }
+.dialogBody h3:first-child { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .release { justify-content: flex-start; }
+  .release small { text-align: left; }
+}

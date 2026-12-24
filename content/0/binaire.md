@@ -2,7 +2,7 @@
 title: "Représentation des nombres en bases"
 description: "Comprendre les bases 2, 10, 16 et la conversion entre elles."
 level: SNI
-chapter: "Representation_de_base"
+chapter: "Représentation de base"
 icon: "hash"
 audience: public
 ---

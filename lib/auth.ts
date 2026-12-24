@@ -31,7 +31,7 @@ export function viewerFromAuth(auth: AuthContext): CourseViewer {
 }
 
 function safeNextPath(next?: string | null): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//")) return "/espace";
+  if (!next || !next.startsWith("/") || /^\/[\\/\s]/.test(next)) return "/espace";
   return next;
 }
 

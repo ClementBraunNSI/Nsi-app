@@ -5,7 +5,7 @@
  *  - 1920 px : le texte passe à 17 px et le conteneur à 96rem (1632 px).
  *  - 2400 px : le texte passe à 18 px et le conteneur à 100rem (1800 px).
  * Le texte de base est en pourcentage : il suit le réglage de taille de police du navigateur.
- * Les paragraphes des cours restent limités en caractères (72ch dans globals.css) : en agrandissant la police,
+ * Les paragraphes des cours restent limités en caractères (--texte dans globals.css) : en agrandissant la police,
  * ils gardent la même longueur de ligne. Ce sont les marges, les grilles, les illustrations et les blocs
  * (code, tableaux, activités) qui prennent la place gagnée.
  * Les requêtes média en rem se mesurent toujours sur 16 px : changer la taille du texte ne les décale pas.
@@ -23,22 +23,20 @@
     max-width: calc(var(--container-7xl) - 4rem);
   }
 
-  /* Cours (hors fiches d'exercices, voir app/cours/fiche-large.css) : la colonne garde ses 80rem, qui grandissent
-     avec la police aux paliers suivants. Une carte plus large n'ajouterait que du vide autour du texte. */
-  .course-shell:not(.course-sheet-page) .course-wrap {
+  /* Projets à étapes et parcours IAI : la colonne garde ses 80rem, qui grandissent avec la police aux paliers suivants.
+     Les cours et les TP (.cours-lecture dans globals.css) suivent le conteneur principal, les fiches d'exercices ont
+     app/cours/fiche-large.css. */
+  .course-shell:not(.course-sheet-page, .cours-lecture) .course-wrap {
     max-width: 80rem;
   }
   /* Le lien de retour s'aligne sur le cours au lieu de rester sur 64rem. */
-  .course-topnav-inner {
+  :where(.course-shell:not(.cours-lecture)) .course-topnav-inner {
     max-width: 80rem;
   }
   /* Blocs (code, tableaux, activités) : 1120 px exprimés en rem, pour suivre la police. Paragraphes : 72ch. */
   .course-prose-wide {
     max-width: 70rem;
   }
-
-  /* Liste d'un niveau : la colonne des chapitres en rem (280 px avant), pour que les titres longs y tiennent. */
-  .lvl-layout { grid-template-columns: 19rem minmax(0, 1fr); }
 
   /* Admin : la barre du haut s'aligne sur le contenu (110rem moins 2 × 1,5rem de marge), elle était calée sur 81rem. */
   .admin-top { padding-inline: max(1.5rem, calc((100% - 107rem) / 2)); }
@@ -50,7 +48,7 @@
 /* ---------- Palier 2 : 1920 px ---------- */
 @media (min-width: 120rem) {
   html {
-    font-size: 106.25%;
+    --corps: 106.25%;
   }
 
   :root {
@@ -65,7 +63,7 @@
 /* ---------- Palier 3 : 2400 px (écrans 27 pouces et plus) ---------- */
 @media (min-width: 150rem) {
   html {
-    font-size: 112.5%;
+    --corps: 112.5%;
   }
 
   :root {

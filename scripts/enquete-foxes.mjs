@@ -142,8 +142,9 @@ for (const [slug, outfit] of Object.entries(OUTFITS)) {
   const dark = await sharp(halo).composite([{ input: sheet }]).png().toBuffer();
 
   for (const [suffix, image] of [['', sheet], ['-sombre', dark]]) {
-    const out = path.join(OUT, `renard-${slug}${suffix}.png`);
-    await sharp(image).resize(1280, 320).png({ palette: true, quality: 90, effort: 10 }).toFile(out);
+    // À la taille des originaux (512 px par case) : la page de choix les montre en grand.
+    const out = path.join(OUT, `renard-${slug}${suffix}.webp`);
+    await sharp(image).webp({ quality: 90, alphaQuality: 95, effort: 6 }).toFile(out);
     console.log('ok', path.relative(ROOT, out));
   }
 }

@@ -10,7 +10,7 @@ export default function ImageRights() {
   const questions = [
     {
       id: 0,
-      text: "Voulez-vous publier la photo d'une personne ?",
+      text: "La photo à publier montre-t-elle une personne ?",
       options: [
         { label: "Oui", next: 1 },
         { label: "Non (Paysage, Objet)", next: 99 } // 99 = OK
@@ -26,7 +26,7 @@ export default function ImageRights() {
     },
     {
       id: 2,
-      text: "Avez-vous son autorisation écrite ?",
+      text: "Son autorisation écrite a-t-elle été obtenue ?",
       options: [
         { label: "Oui", next: 99 },
         { label: "Non", next: 3 }
@@ -74,7 +74,7 @@ export default function ImageRights() {
               <CheckCircle size={48} />
             </div>
             <h4 className="text-xl font-bold text-green-700 mb-2">Publication Autorisée !</h4>
-            <p className="text-sm text-slate-500">Vous respectez le droit à l'image.</p>
+            <p className="text-sm text-slate-500">Le droit à l'image est respecté.</p>
           </div>
         ) : step === 100 ? (
           <div className="text-center-in">
@@ -82,7 +82,7 @@ export default function ImageRights() {
               <XCircle size={48} />
             </div>
             <h4 className="text-xl font-bold text-red-700 mb-2">Publication Interdite !</h4>
-            <p className="text-sm text-slate-500">Vous risquez 1 an de prison et 45 000€ d'amende.</p>
+            <p className="text-sm text-slate-500">Le risque : 1 an de prison et 45 000 € d'amende.</p>
           </div>
         ) : (
           <div className="w-full max-w-md">

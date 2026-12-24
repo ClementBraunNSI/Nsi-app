@@ -1,14 +1,15 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, BookOpen, Check, CheckCircle, ChevronLeft, ChevronRight, CornerDownLeft, Play, Square } from 'lucide-react';
-import { checkExerciseSolution, type ExerciseCheckResult, type ExerciseSheetNav, type LabExercise } from '@/app/actions/getExercises';
+import { checkExerciseSolution, type ExerciseCheckResult, type ExerciseSheetNav, type LabExercise, type SentCheckResult } from '@/app/actions/getExercises';
 import { supabase } from '@/lib/supabase';
 import { loadPythonPackages } from '@/lib/pyodide-packages';
 import { PYODIDE_SCRIPT_URL, pyodideIndexURL } from '@/lib/vendor-assets';
 import { inDesktopApp, localPython } from '@/lib/desktop-bridge';
 import {
+  CHECK_UNAVAILABLE,
   buildPythonCheckSource,
   CHECK_TOO_LONG,
   everyTestPassed,
@@ -17,7 +18,7 @@ import {
   unexpectedRunReport,
   type RunReport,
 } from '@/lib/python-check';
-import { Achievement } from '@/lib/achievements';
+import { receiveAchievement, type Achievement } from '@/lib/achievements';
 import AchievementUnlockedModal from '@/components/AchievementUnlockedModal';
 import SuccessModal from '@/components/SuccessModal';
 import { ExerciseStatement } from '@/components/lab/ExerciseStatement';
@@ -27,6 +28,7 @@ import { IdeRotatePrompt, usePortraitPhone } from '@/components/lab/IdeRotatePro
 import { useTypingTrace } from '@/components/lab/useTypingTrace';
 
 const IDLE_CONSOLE: ConsoleState = { tone: 'idle', text: 'En attente d\'exécution' };
+const QUIET_RUN: RunReport = { status: 'success', validated: false, tests: [], prints: '', testPrints: '', stderr: '' };
 
 function cleanStatement(content: string) {
   if (!content) return '';
@@ -75,6 +77,35 @@ function writeDraft(exerciseId: string, value: string, starter: string) {
   }
 }
 
+type SqlTable = { columns: string[]; values: any[][] };
+
+/** Ce que l'espace de travail confie à une fiche d'exercices, qui dessine elle-même le code et le résultat. */
+export type SheetRun = {
+  exercise: LabExercise;
+  /** À poser autour de l'éditeur : le suivi de frappe y écoute les collages. */
+  workRef: RefObject<HTMLDivElement | null>;
+  code: string;
+  /** Exercice auquel appartient `code` : il change un instant après `exercise`. */
+  codeOf: string;
+  setCode: (value: string) => void;
+  resetCode: () => void;
+  running: 'execute' | 'test' | null;
+  statusLine: string | null;
+  /** Dernière action : une exécution libre (console) ou une vérification (tests). */
+  view: 'console' | 'tests';
+  runReport: RunReport | null;
+  report: RunReport | null;
+  sqlResults: SqlTable | null;
+  /** Question posée par input(), en attente de la réponse. */
+  pendingInput: { prompt: string } | null;
+  inputValue: string;
+  setInputValue: (value: string) => void;
+  submitInput: () => void;
+  stopInput: () => void;
+  execute: () => void;
+  test: () => void;
+};
+
 type WorkspaceProps = {
   exercise: LabExercise;
   nav: ExerciseSheetNav | null;
@@ -90,11 +121,20 @@ type WorkspaceProps = {
   checker?: (code: string, typingTrace: unknown) => Promise<ExerciseCheckResult>;
   /** Défi à niveaux : changer de niveau efface les résultats affichés, le code reste dans l'éditeur. */
   resultsKey?: string;
+  /**
+   * Fiche d'exercices : la fiche dessine le code et le résultat. L'espace de travail reste alors monté d'un exercice
+   * à l'autre, sans recharger Python ni sql.js.
+   */
+  renderSheet?: (run: SheetRun) => ReactNode;
+  /** Fiche d'exercices : l'exercice choisi se charge encore, rien ne peut être lancé. */
+  paused?: boolean;
 };
 
-export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted, initialCode, onCodeChange, lockdown = false, checker, resultsKey }: WorkspaceProps) {
+export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted, initialCode, onCodeChange, lockdown = false, checker, resultsKey, renderSheet, paused = false }: WorkspaceProps) {
+  const inSheet = renderSheet !== undefined;
   const starter = exercise.starterCode ?? '';
   const [code, setCodeState] = useState(starter);
+  const [codeOf, setCodeOf] = useState(exercise.id);
   // Le raccourci clavier peut partir avant le rendu qui suit la frappe : on lit toujours le dernier texte saisi.
   const codeRef = useRef(starter);
   const workRef = useRef<HTMLDivElement>(null);
@@ -119,8 +159,15 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [unlockedAchievement, setUnlockedAchievement] = useState<Achievement | null>(null);
   const [pendingBadge, setPendingBadge] = useState<{ courseId: string; courseTitle: string } | null>(null);
-  const [sqlResults, setSqlResults] = useState<{ columns: string[]; values: any[][] } | null>(null);
+  const [sqlResults, setSqlResults] = useState<SqlTable | null>(null);
   const [report, setReport] = useState<RunReport | null>(null);
+  const [runReport, setRunReport] = useState<RunReport | null>(null);
+  // Dans une fiche, un résultat peut arriver après un changement d'exercice : il compte, mais ne s'affiche plus.
+  const turnRef = useRef(0);
+  const nextTurn = () => {
+    const turn = (turnRef.current += 1);
+    return () => inSheet && turn !== turnRef.current;
+  };
   const [statusLine, setStatusLine] = useState<string | null>(null);
   const [consoleState, setConsoleState] = useState<ConsoleState>(IDLE_CONSOLE);
   // Le programme attend une saisie (input) : la zone de saisie s'affiche sous l'éditeur. Pour continuer, il repart du
@@ -150,6 +197,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
         });
       } catch (error) {
         console.error('Failed to load Pyodide', error);
+        if (inSheet) pyodideStartedRef.current = false;
       }
     };
     // @ts-ignore
@@ -160,12 +208,15 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
       script.src = PYODIDE_SCRIPT_URL;
       script.async = true;
       script.onload = () => { bootPyodide(); };
+      script.onerror = () => { if (inSheet) pyodideStartedRef.current = false; };
       document.body.appendChild(script);
     }
   };
 
   useEffect(() => {
-    if (!inDesktopApp() || lockdown) {
+    if (inSheet && (pyodideStartedRef.current || exercise.type === 'sql')) {
+      // Python sert déjà à l'exercice précédent de la fiche ; une requête SQL n'en a pas besoin.
+    } else if (!inDesktopApp() || lockdown) {
       startPyodide();
     } else {
       void localPython().then((local) => {
@@ -183,7 +234,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
         console.error('Erreur lors du chargement de sql.js:', error);
       }
     };
-    loadSql();
+    if (!inSheet || (exercise.type === 'sql' && !sqlJs)) loadSql();
 
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
@@ -200,7 +251,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
         .eq('exercise_id', exercise.id);
       setIsCompleted(Boolean(data && data.length > 0));
     };
-    checkAuth();
+    if (!inSheet || elevated === null) checkAuth();
   }, [exercise.id]);
 
   useEffect(() => {
@@ -208,12 +259,19 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     const draft = initialCode ?? readDraft(exercise.id) ?? starter;
     codeRef.current = draft;
     setCodeState(draft);
+    setCodeOf(exercise.id);
     typing.begin(draft);
     setSqlResults(null);
     setReport(null);
     setStatusLine(null);
     setConsoleState(IDLE_CONSOLE);
     setTab('console');
+    if (inSheet) {
+      turnRef.current += 1;
+      setRunReport(null);
+      setRunning(null);
+      setPendingInput(null);
+    }
   }, [exercise.id, starter]);
 
   useEffect(() => {
@@ -232,14 +290,16 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     }
   };
 
-  const presentCheck = (outcome: ExerciseCheckResult) => {
+  const presentCheck = (outcome: SentCheckResult, late: boolean) => {
     const next = outcome.report;
-    setConsoleState(consoleFromReport(next, emptyLine));
-    setReport(next);
+    if (!late) {
+      setConsoleState(consoleFromReport(next, emptyLine));
+      setReport(next);
+    }
     if (!outcome.recorded || !everyTestPassed(next) || next.saveWarning) return;
     setIsCompleted(true);
     onCompleted?.(exercise.id);
-    const unlocked = outcome.newAchievements ?? [];
+    const unlocked = (outcome.newAchievements ?? []).map(receiveAchievement);
     if (outcome.newBadge) {
       pendingQueueRef.current = unlocked;
       setPendingBadge({ courseId: exercise.courseId, courseTitle: exercise.courseTitle });
@@ -316,7 +376,20 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     return next;
   };
 
+  /** Python ne répond plus après une erreur interne : la prochaine exécution en charge un neuf. */
+  const dropBrokenPython = (error: any) => {
+    if (!inSheet || !(error?.pyodide_fatal_error || /fatally failed/i.test(String(error?.message)))) return;
+    pyodideRef.current = null;
+    pyodideStartedRef.current = false;
+  };
+
+  const showRun = (next: RunReport) => {
+    setRunReport(next);
+    setConsoleState(consoleFromReport(next, emptyLine));
+  };
+
   const handleExecute = async () => {
+    const late = nextTurn();
     typing.mark('e');
     setRunning('execute');
     setTab('console');
@@ -324,7 +397,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     try {
       if (exercise.type === 'sql') {
         if (!sqlJs) {
-          setConsoleState(consoleFromReport(unexpectedRunReport('Base de données non initialisée'), emptyLine));
+          showRun(unexpectedRunReport('Base de données non initialisée'));
           return;
         }
         setSqlResults(null);
@@ -334,26 +407,33 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
             const lastResult = results[results.length - 1];
             setSqlResults({ columns: lastResult.columns, values: lastResult.values });
           }
+          setRunReport(QUIET_RUN);
           setConsoleState({ tone: 'ok', text: results.length > 0 ? 'Requête exécutée.' : emptyLine });
         } catch (error: any) {
-          setConsoleState(consoleFromReport(reportFromQuery({ phase: 'student-error', message: error?.message }), emptyLine));
+          showRun(reportFromQuery({ phase: 'student-error', message: error?.message }));
         }
         return;
       }
 
-      await runInteractive([], Math.floor(Math.random() * 2 ** 31));
+      await runInteractive([], Math.floor(Math.random() * 2 ** 31), late);
     } catch (error: any) {
+      dropBrokenPython(error);
+      if (late()) return;
       setPendingInput(null);
-      setConsoleState(consoleFromReport(unexpectedRunReport(error?.message || 'Erreur inattendue.'), emptyLine));
+      showRun(unexpectedRunReport(error?.message || 'Erreur inattendue.'));
     } finally {
-      setStatusLine(null);
-      setRunning(null);
+      if (!late()) {
+        setStatusLine(null);
+        setRunning(null);
+      }
     }
   };
 
   /** Exécution libre avec les réponses déjà données à input() ; s'arrête sur la prochaine question sans réponse. */
-  const runInteractive = async (answers: string[], seed: number) => {
+  const runInteractive = async (answers: string[], seed: number, late: () => boolean) => {
     const next = await runPython({ inputs: answers, seed });
+    if (late()) return;
+    setRunReport(next);
     if (next.needsInput) {
       const shown = next.prints.replace(/\s+$/g, '');
       setConsoleState({ tone: 'ok', text: [shown, '>>> Le programme attend une saisie, dans la zone sous l’éditeur.'].filter(Boolean).join('\n') });
@@ -367,17 +447,22 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
 
   const submitInput = async () => {
     if (!pendingInput || running !== null) return;
+    const late = nextTurn();
     const answers = [...pendingInput.answers, inputValue];
     setRunning('execute');
     setStatusLine('Exécution du programme');
     try {
-      await runInteractive(answers, pendingInput.seed);
+      await runInteractive(answers, pendingInput.seed, late);
     } catch (error: any) {
+      dropBrokenPython(error);
+      if (late()) return;
       setPendingInput(null);
-      setConsoleState(consoleFromReport(unexpectedRunReport(error?.message || 'Erreur inattendue.'), emptyLine));
+      showRun(unexpectedRunReport(error?.message || 'Erreur inattendue.'));
     } finally {
-      setStatusLine(null);
-      setRunning(null);
+      if (!late()) {
+        setStatusLine(null);
+        setRunning(null);
+      }
     }
   };
 
@@ -387,6 +472,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
   };
 
   const handleTest = async () => {
+    const late = nextTurn();
     typing.mark('c');
     setRunning('test');
     setTab('tests');
@@ -405,14 +491,19 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
           setSqlResults(null);
         }
       }
-      presentCheck(await (checker ? checker(codeRef.current, typing.snapshot()) : checkExerciseSolution(exercise.id, codeRef.current, typing.snapshot())));
+      const outcome = await (checker ? checker(codeRef.current, typing.snapshot()) : checkExerciseSolution(exercise.id, codeRef.current, typing.snapshot()));
+      presentCheck(outcome, late());
     } catch (error: any) {
-      const next = unexpectedRunReport(error?.message || 'Erreur inattendue.');
+      if (late()) return;
+      // La vérification tourne sur le serveur : une panne de connexion n'est pas une erreur du programme de l'élève.
+      const next = unexpectedRunReport(inSheet ? CHECK_UNAVAILABLE : error?.message || 'Erreur inattendue.');
       setConsoleState(consoleFromReport(next, emptyLine));
       setReport(next);
     } finally {
-      setStatusLine(null);
-      setRunning(null);
+      if (!late()) {
+        setStatusLine(null);
+        setRunning(null);
+      }
     }
   };
 
@@ -431,11 +522,18 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
   }, [resultsKey]);
 
   // Ctrl+Entrée exécute, Ctrl+Maj+Entrée vérifie, depuis Monaco comme depuis l'éditeur tactile.
-  const shortcuts = useRef({ execute: handleExecute, test: handleTest, busy: running !== null });
-  shortcuts.current = { execute: handleExecute, test: handleTest, busy: running !== null };
+  const busy = running !== null || paused;
+  const shortcuts = useRef({ execute: handleExecute, test: handleTest, busy });
+  shortcuts.current = { execute: handleExecute, test: handleTest, busy };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+      if (inSheet) {
+        // Une page peut contenir plusieurs fiches, ou une fiche dans une étape masquée : seule la bonne répond.
+        const sheet = workRef.current?.closest('.fiche');
+        const target = event.target instanceof Element ? event.target.closest('.fiche') : null;
+        if (!workRef.current?.offsetParent || document.querySelector('dialog[open]') || sheet !== (target ?? document.querySelector('.fiche'))) return;
+      }
       event.preventDefault();
       event.stopPropagation();
       if (shortcuts.current.busy) return;
@@ -582,6 +680,37 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
       </div>
     </div>
   );
+
+  if (renderSheet) {
+    // L'exercice vient de changer : les résultats du précédent s'effacent avant même d'être remis à zéro.
+    const fresh = codeOf === exercise.id;
+    return (
+      <>
+        {modals}
+        {renderSheet({
+          exercise,
+          workRef,
+          code,
+          codeOf,
+          setCode,
+          resetCode: () => setCode(starter),
+          running: fresh ? running : null,
+          statusLine,
+          view: tab,
+          runReport: fresh ? runReport : null,
+          report: fresh ? report : null,
+          sqlResults: fresh ? sqlResults : null,
+          pendingInput: fresh ? pendingInput : null,
+          inputValue,
+          setInputValue,
+          submitInput: () => { void submitInput(); },
+          stopInput,
+          execute: () => { if (!busy) void handleExecute(); },
+          test: () => { if (!busy) void handleTest(); },
+        })}
+      </>
+    );
+  }
 
   if (embedded) {
     return (

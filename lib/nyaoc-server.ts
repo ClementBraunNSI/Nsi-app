@@ -7,7 +7,10 @@ import { CHECK_CODE_LIMIT, unavailableCheck, type ExerciseCheckResult } from '@/
 import { everyTestPassed, unexpectedRunReport } from '@/lib/python-check';
 import { runPythonCheck } from '@/lib/run-exercise-check';
 import {
+  currentYear,
   dayOpensAt,
+  NYAOC_DAYS,
+  NYAOC_NIVEAUX,
   nyaocArchive,
   nyaocArchiveAllowed,
   parseDay,
@@ -30,11 +33,6 @@ import { readGuestRef, signGuestRef, type GuestRef } from '@/lib/nyaoc-guest';
 
 export const TEACHER_SEED = 2027;
 
-/** Année de l'édition en cours : décembre de l'année, encore visible jusqu'à la mi-janvier. */
-export function currentYear(now = Date.now()) {
-  return new Date(now - 20 * 86_400_000).getUTCFullYear();
-}
-
 export type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 type EditionRow = {
   id: string;
@@ -56,7 +54,7 @@ export async function loadEdition(admin: Admin, year = currentYear()): Promise<E
 
 /**
  * Année de l'édition demandée : celle de l'année en cours par défaut, ou une édition passée (lib/nyaoc.ts,
- * NYAOC_ARCHIVES) que ce compte peut ouvrir, dans une version qu'elle propose. null : refusé.
+ * nyaocArchive) que ce compte peut ouvrir, dans une version qu'elle propose. null : refusé.
  */
 export function editionYear(auth: AuthContext, yearValue?: unknown, niveau?: NyaocNiveau | null): number | null {
   const current = currentYear();
@@ -234,6 +232,48 @@ export async function nyaocView(auth: AuthContext, supabase: SupabaseClient, niv
   return (data as NyaocEditionView | null) ?? null;
 }
 
+export type NyaocOverview = {
+  title: string;
+  opensHour: number;
+  versions: { niveau: NyaocNiveau; days: { day: number; open: boolean; solved: boolean }[] }[];
+};
+
+/** Page de choix : jours ouverts et jours réussis de chaque version d'une édition, sans lire les énoncés. */
+export async function nyaocOverview(auth: AuthContext, yearValue: number): Promise<NyaocOverview | null> {
+  const year = editionYear(auth, yearValue);
+  const admin = year === null ? null : createAdminClient();
+  if (year === null || !admin) return null;
+  const { data: edition } = await admin.from('nyaoc_editions').select('id, year, title, opens_hour').eq('year', year).maybeSingle();
+  if (!edition) return null;
+  const student = auth.user && !auth.isElevated ? auth.user.id : null;
+  const [{ data: days }, { data: solved }] = await Promise.all([
+    admin.from('nyaoc_days').select('niveau, day').eq('edition_id', edition.id),
+    student
+      ? admin.from('nyaoc_inputs').select('niveau, day').eq('edition_id', edition.id).eq('user_id', student).not('solved_at', 'is', null)
+      : { data: [] },
+  ]);
+  const of = (rows: { niveau: unknown; day: unknown }[] | null, niveau: NyaocNiveau) =>
+    new Set((rows ?? []).filter((row) => row.niveau === niveau).map((row) => Number(row.day)));
+  const archive = nyaocArchive(year);
+  return {
+    title: edition.title,
+    opensHour: edition.opens_hour,
+    versions: (archive?.niveaux ?? NYAOC_NIVEAUX).map((niveau) => {
+      const written = of(days, niveau);
+      const mine = of(solved, niveau);
+      const last = archive ? Math.max(0, ...written) : NYAOC_DAYS;
+      return {
+        niveau,
+        days: Array.from({ length: last }, (_, index) => index + 1).map((day) => ({
+          day,
+          open: written.has(day) && (auth.isElevated || isOpen(edition, day)),
+          solved: mine.has(day),
+        })),
+      };
+    }),
+  };
+}
+
 /**
  * Code à mettre dans l'éditeur : `saved`, le code vérifié de ce jour (il passe avant le brouillon du navigateur) ;
  * `starter`, le dernier code vérifié d'un jour précédent, sinon le code de départ de la version.
@@ -392,7 +432,10 @@ export async function nyaocCheck(
     .eq('user_id', auth.user.id)
     .eq('niveau', niveau)
     .eq('day', day);
-  if (passed && !row.solved_at) revalidatePath(edition.year === currentYear() ? '/nouvel-an' : `/nouvel-an/${edition.year}`);
+  if (passed && !row.solved_at) {
+    revalidatePath('/nouvel-an');
+    revalidatePath(`/nouvel-an/${edition.year}`);
+  }
   return { report, newBadge: false, newAchievements: [], recorded: true };
 }
 

@@ -124,11 +124,11 @@ async function upcomingAssessments(ctx: Student, days = 14): Promise<RevisionAss
 
 // ---------- Révisions avant une interro ----------
 
-/** Pour chaque interro ou DS des 14 prochains jours : les exercices à refaire, pris dans les fiches visées. */
-export async function getRevisionPlans(): Promise<RevisionPlan[]> {
+/** Pour chaque interro ou DS des `days` prochains jours (60 au plus) : les exercices à refaire, pris dans les fiches visées. */
+export async function getRevisionPlans(days = 14): Promise<RevisionPlan[]> {
   const ctx = await student();
   if (!ctx) return [];
-  const assessments = await upcomingAssessments(ctx);
+  const assessments = await upcomingAssessments(ctx, Math.min(60, Math.max(1, Math.trunc(Number(days)) || 14)));
   if (assessments.length === 0) return [];
   const [exercises, history] = await Promise.all([practicableExercises(), loadHistory(ctx)]);
   const sheets = sheetsOf(exercises);

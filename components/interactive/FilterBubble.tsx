@@ -217,7 +217,7 @@ export default function FilterBubble() {
               <div>
                 <p className="text-xs font-bold text-red-700">Bulle de filtre détectée !</p>
                 <p className="text-[10px] text-red-600 leading-tight mt-1">
-                  Vous ne voyez plus que ce que vous aimez déjà. L'algorithme vous a enfermé.
+                  Il ne reste à l'écran que ce qui plaisait déjà : l'algorithme a refermé la bulle.
                 </p>
               </div>
             </div>

@@ -3,14 +3,18 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
-import { getAuthContext } from '@/lib/auth';
-import { getExercisesForCourses, listAccessibleSheetSummaries } from '@/app/actions/getExercises';
+import { getAuthContext, type AuthContext } from '@/lib/auth';
+import { listAccessibleSheetSummaries } from '@/app/actions/getExercises';
 import { syncMyHomework } from '@/app/actions/homeworkCompletion';
 import { exerciseIdsForPage } from '@/lib/page-exercises';
 import { ACHIEVEMENTS, completedChapterNames } from '@/lib/achievements';
 import { ENQUETE_ACHIEVEMENTS } from '@/lib/enquetes/rewards';
 import { selectMessages } from '@/lib/messaging-server';
 import type { MessageKind } from '@/lib/message-attachments';
+import { notionName } from '@/lib/chapter-rows';
+import { pickResume, sheetProgress, type ChapterProgress, type SheetProgress } from '@/lib/espace';
+import { accessiblePages, levelFolderOf, levelProgress } from '@/lib/espace-progress';
+import { coursePath, getNsiLevel } from '@/lib/nsi-levels';
 
 export type EspaceHomework = {
   id: string;
@@ -43,22 +47,22 @@ export type EspaceMessage = {
   image_url: string | null;
 };
 
-export type EspaceExercise = {
-  id: string;
-  label: string;
-  hasVerification: boolean;
-  completed: boolean;
+/** Fiches données à l'élève (table assigned_work), rangées par chapitre. */
+export type EspaceGiven = { chapter: string; sheets: SheetProgress[] };
+
+/** Fiche à reprendre, avec de quoi dessiner la même barre de niveaux que sur la fiche. */
+export type EspaceResume = SheetProgress & {
+  chapter: string;
+  entries: { id: string; label: string; type?: string }[];
+  doneIds: string[];
+  unlockAfter?: string;
 };
 
-export type EspaceSheet = {
-  courseId: string;
-  courseTitle: string;
-  chapter: string;
-  level: string | null;
-  completedCount: number;
-  total: number;
-  badgeUnlocked: boolean;
-  exercises: EspaceExercise[];
+export type EspaceProgress = {
+  level: { folder: string; label: string; href: string } | null;
+  chapters: ChapterProgress[];
+  given: EspaceGiven[];
+  resume: EspaceResume | null;
 };
 
 export type EspaceAchievement = {
@@ -82,7 +86,9 @@ export type EspaceData = {
   nextLesson: EspaceLesson | null;
   pastLessons: EspaceLesson[];
   messages: EspaceMessage[];
-  work: EspaceSheet[];
+  progress: EspaceProgress;
+  /** Avancement par identifiant de fiche, pour les fiches à réviser avant une évaluation. */
+  sheetsByCourse: Record<string, SheetProgress>;
   badges: { id: string; course_id: string; badge_name: string; unlocked_at: string }[];
   achievements: EspaceAchievement[];
   exercisesCount: number;
@@ -160,7 +166,12 @@ export async function getStudentEspaceData(): Promise<EspaceData | null> {
       .select('achievement_id, title, description')
       .eq('user_id', userId)
       .order('unlocked_at', { ascending: false }),
-    supabase.from('user_progress').select('exercise_id, course_id').eq('user_id', userId),
+    supabase
+      .from('user_progress')
+      .select('exercise_id, completed_at')
+      .eq('user_id', userId)
+      .order('completed_at', { ascending: false, nullsFirst: false })
+      .limit(3000),
     findTeacher(supabase),
     listAccessibleSheetSummaries(),
   ]);
@@ -238,31 +249,14 @@ export async function getStudentEspaceData(): Promise<EspaceData | null> {
       .is('read_at', null);
   }
 
-  const assigned = assignedRes.data || [];
-  const catalog = await getExercisesForCourses(assigned.map((row) => row.course_id));
-  const completed = new Set((progressRes.data || []).map((row) => row.exercise_id));
-  const badgeIds = new Set((badgesRes.data || []).map((row) => row.course_id));
-
-  const work: EspaceSheet[] = assigned.map((row) => {
-    const exercises = catalog
-      .filter((exercise) => exercise.courseId === row.course_id)
-      .map((exercise) => ({
-        id: exercise.id,
-        label: exercise.label,
-        hasVerification: exercise.hasVerification,
-        completed: completed.has(exercise.id),
-      }));
-    const completedCount = exercises.filter((exercise) => exercise.completed).length;
-    return {
-      courseId: row.course_id,
-      courseTitle: row.course_title,
-      chapter: row.chapter || 'Travail en cours',
-      level: row.level,
-      completedCount,
-      total: exercises.length,
-      badgeUnlocked: badgeIds.has(row.course_id),
-      exercises,
-    };
+  const progress = readProgress({
+    auth,
+    level: profile.level,
+    completed: completedExerciseIds,
+    recentIds: (progressRes.data || []).map((row) => row.exercise_id),
+    assigned: assignedRes.data || [],
+    homework,
+    now,
   });
 
   const lessons = lessonsRes.data || [];
@@ -347,10 +341,67 @@ export async function getStudentEspaceData(): Promise<EspaceData | null> {
     nextLesson: upcoming[0] || null,
     pastLessons: past.slice(0, 8),
     messages,
-    work,
+    ...progress,
     badges,
     achievements,
     exercisesCount,
+  };
+}
+
+function readProgress(input: {
+  auth: AuthContext;
+  level: string | null;
+  completed: Set<string>;
+  recentIds: string[];
+  assigned: { course_id: string; course_title: string; chapter: string | null }[];
+  homework: EspaceHomework[];
+  now: string;
+}): Pick<EspaceData, 'progress' | 'sheetsByCourse'> {
+  const { auth, completed } = input;
+  const pages = accessiblePages(auth);
+  const folder = levelFolderOf(input.level, pages, completed);
+  const chapters = folder ? levelProgress(folder, auth, pages, completed) : [];
+  const named = new Map(chapters.flatMap((chapter) => chapter.sheets).map((sheet) => [sheet.href, sheet]));
+
+  const sheetsByCourse: Record<string, SheetProgress> = {};
+  for (const page of pages.values()) {
+    const sheet = named.get(page.href) ?? sheetProgress({ href: page.href, name: notionName(page.title), ids: page.entries.map((entry) => entry.id) }, completed);
+    for (const courseId of page.courseIds) sheetsByCourse[courseId] ??= sheet;
+  }
+
+  // Une fiche donnée dont les exercices ne sont pas encore en ligne garde son nom, sans exercice.
+  const given: EspaceGiven[] = [];
+  for (const row of input.assigned) {
+    const chapter = row.chapter || 'Travail en cours';
+    const group = given.find((item) => item.chapter === chapter) ?? given[given.push({ chapter, sheets: [] }) - 1];
+    const sheet = sheetsByCourse[row.course_id];
+    group.sheets.push(sheet ? { ...sheet, name: notionName(row.course_title) } : { href: '', name: notionName(row.course_title), steps: '', done: 0, total: 0 });
+  }
+
+  const pageOf = new Map([...pages.values()].flatMap((page) => page.entries.map((entry) => [entry.id, page.href] as const)));
+  const todo = input.homework.filter((item) => item.status !== 'done' && item.page_path);
+  const isLate = (item: EspaceHomework) => Boolean(item.due_at && Date.parse(item.due_at) < Date.parse(input.now));
+  const chosen = pickResume({
+    chapters,
+    given: given.flatMap((group) => group.sheets),
+    recent: input.recentIds.flatMap((id) => pageOf.get(id) ?? []).slice(0, 1),
+    // Les devoirs à venir du plus proche au plus lointain, puis les retards du plus récent au plus ancien.
+    homework: [...todo.filter((item) => !isLate(item)), ...todo.filter(isLate).reverse()].map((item) => item.page_path!),
+  });
+  const page = chosen && pages.get(chosen.href);
+  const resume = page
+    ? {
+        ...chosen,
+        chapter: chapters.find((chapter) => chapter.sheets.some((sheet) => sheet.href === chosen.href))?.name ?? page.chapter,
+        entries: page.entries,
+        doneIds: page.entries.filter((entry) => completed.has(entry.id)).map((entry) => entry.id),
+        unlockAfter: page.unlockAfter,
+      }
+    : null;
+
+  return {
+    progress: { level: folder ? { folder, label: getNsiLevel(folder).label, href: coursePath(folder) } : null, chapters, given, resume },
+    sheetsByCourse,
   };
 }
 

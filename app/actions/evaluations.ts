@@ -303,6 +303,21 @@ export async function setEvaluationStatus(id: string, status: EvaluationStatus):
   return { ok: true };
 }
 
+/** Ouvre ou referme la correction aux élèves : évaluation fermée seulement, chacun pour le sujet qu'il a eu. */
+export async function setEvaluationCorrection(id: string, open: boolean): Promise<Result> {
+  const ctx = await teacher();
+  if (!ctx) return fail(NOT_ALLOWED);
+  const { error } = await ctx.supabase
+    .from('evaluations')
+    .update({ correction_at: open ? new Date().toISOString() : null })
+    .eq('id', id)
+    .eq('status', 'fermee');
+  if (error) return fail("La correction n'a pas pu être ouverte.");
+  revalidatePath(`/admin/evaluations/${id}`);
+  revalidatePath('/espace/progression');
+  return { ok: true };
+}
+
 export async function deleteEvaluation(id: string): Promise<Result> {
   const ctx = await teacher();
   if (!ctx) return fail(NOT_ALLOWED);
@@ -462,6 +477,8 @@ export type EvaluationBoard = {
     students: number;
     /** Défi du lundi noté : le défi d'où viennent le sujet et les copies. */
     challengeId: string | null;
+    /** Correction lisible par les élèves ; null tant que la base n'a pas la colonne. */
+    correctionOpen: boolean | null;
   };
   subjects: { id: string; label: string; source: string; exercises: EvaluationExercise[]; grading: EvaluationGrading[]; attempts: number }[];
   rows: BoardRow[];
@@ -510,7 +527,10 @@ export async function getEvaluationBoard(id: string): Promise<EvaluationBoard | 
   // Fiche particulière ou de rattrapage : les élèves visés, même sans copie.
   const { data: targeted } = await supabase.from('evaluations').select('students, kind').eq('id', id).maybeSingle();
   // Défi du lundi noté : lu à part, pour que le tableau reste lisible même sans la colonne challenge_id.
-  const { data: linkedChallenge } = await supabase.from('evaluations').select('challenge_id').eq('id', id).maybeSingle();
+  const [{ data: linkedChallenge }, correctionRead] = await Promise.all([
+    supabase.from('evaluations').select('challenge_id').eq('id', id).maybeSingle(),
+    supabase.from('evaluations').select('correction_at').eq('id', id).maybeSingle(),
+  ]);
   // Un élève qui a changé de classe garde sa copie dans le tableau.
   const missing = [...new Set([...((targeted as any)?.students ?? []), ...(attempts ?? []).map((attempt: any) => attempt.user_id)])].filter(
     (userId: string) => !people.has(userId),
@@ -578,6 +598,7 @@ export async function getEvaluationBoard(id: string): Promise<EvaluationBoard | 
       kind: ((targeted as any)?.kind ?? 'evaluation') as 'evaluation' | 'rattrapage' | 'travail',
       students: ((targeted as any)?.students ?? []).length,
       challengeId: ((linkedChallenge as any)?.challenge_id as string | null) ?? null,
+      correctionOpen: correctionRead.error ? null : Boolean((correctionRead.data as any)?.correction_at),
     },
     subjects: (subjects ?? []).map((subject: any) => ({
       id: subject.id,

@@ -1,0 +1,2 @@
+.renard { display: block; aspect-ratio: 1; background: var(--planche) 0 0 / 400% 100% no-repeat; }
+:global(.dark) .renard { background-image: var(--planche-sombre); }

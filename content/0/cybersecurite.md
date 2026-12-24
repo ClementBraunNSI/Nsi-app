@@ -2,7 +2,7 @@
 title: "Cybersécurité"
 description: "Introduction aux enjeux de la sécurité informatique, chiffrement et bonnes pratiques."
 level: SNI
-chapter: "Cybersecurite"
+chapter: "Cybersécurité"
 icon: "lock"
 audience: public
 ---

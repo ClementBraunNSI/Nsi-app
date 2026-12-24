@@ -1,19 +1,19 @@
-import fs from "fs";
 import type { Metadata } from "next";
-import matter from "gray-matter";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, GraduationCap } from "lucide-react";
-import ChaptersPreviewTabs from "./ChaptersPreviewTabs";
-import { canAccessCourse, isRestrictedCourse, parseAudience } from "@/lib/course-access";
-import { listMarkdownFilesForContentLevel } from "@/lib/course-utils";
-import { levelFoxFromNiveau } from "@/lib/chapter-utils";
-import { HIDDEN_LEVELS, contentFolderFromParam, coursePath, getNsiLevel, seoLevelName } from "@/lib/nsi-levels";
+import { ArrowLeft, ChevronRight, GraduationCap } from "lucide-react";
+import LevelChapters from "./LevelChapters";
+import { buildChapters, sheetToResume } from "@/lib/chapter-rows";
+import { readLevelResources, type LevelResource } from "@/lib/level-chapters";
+import { HIDDEN_LEVELS, contentFolderFromParam, getNsiLevel, seoLevelName } from "@/lib/nsi-levels";
+import Lisiere from "@/components/cours/Lisiere";
+import SceneNiveau from "@/components/cours/SceneNiveau";
 import PreviewUnlock from "@/components/preview/PreviewUnlock";
 import { getAuthContext, viewerFromAuth } from "@/lib/auth";
-import { parseCourseGroup, type CourseGroupRef } from "@/lib/course-groups";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { createClient } from "@/utils/supabase/server";
+import { EmptyState } from "@/components/ui";
 import ResourceNotFound from "@/components/ResourceNotFound";
+import { decorDe, seasonAt, seasonOverride } from "@/lib/seasons";
+import "../paysage.css";
 
 const LEVEL_DESCRIPTIONS: Record<string, string> = {
   snt: "Cours de SNT seconde en NSI : photo, web, données, réseaux et premiers pas en Python.",
@@ -45,20 +45,9 @@ export async function generateMetadata({
   };
 }
 
-interface CoursData {
-  slug: string;
-  title: string;
-  description: string;
-  level: string;
-  chapter: string;
-  icon: string;
-  href?: string;
-  isPrivate?: boolean;
-  group?: CourseGroupRef | null;
-}
-
-export default async function PageNiveau({ params }: { params: Promise<{ niveaux: string }> }) {
+export default async function PageNiveau({ params, searchParams }: { params: Promise<{ niveaux: string }>; searchParams: Promise<{ saison?: string }> }) {
   const { niveaux } = await params;
+  const { saison } = await searchParams;
   const folder = contentFolderFromParam(niveaux);
   if (!folder) {
     return (
@@ -72,75 +61,40 @@ export default async function PageNiveau({ params }: { params: Promise<{ niveaux
   }
 
   const level = getNsiLevel(folder);
-  const levelFox = levelFoxFromNiveau(folder);
   const auth = await getAuthContext();
   const viewer = viewerFromAuth(auth);
 
   // Parcours caché : sans compte admin ou enseignant ni code d'aperçu, seul le formulaire du code s'affiche.
   if (HIDDEN_LEVELS.has(folder) && !auth.previewUnlocked) return <PreviewUnlock />;
 
-  let privateCourses: CoursData[] = [];
+  const supabase = auth.user && !auth.isElevated ? await createClient() : null;
+  const { data: progress } = supabase && auth.user
+    ? await supabase.from("user_progress").select("exercise_id").eq("user_id", auth.user.id).limit(3000)
+    : { data: [] };
+  const validated = new Set((progress ?? []).map((row) => String(row.exercise_id)));
 
   // Fiches sous content/particuliers/<élève>/ qui nomment le compte : les afficher aussi sur le niveau du profil
   // (TNSI, etc.), pas seulement sur la page du dossier particuliers. Un élève de classe peut aussi y être nommé
   // (remise à niveau, etc.).
-  if (auth.user && !auth.isElevated && folder !== "particuliers") {
-    const named = listMarkdownFilesForContentLevel("particuliers").flatMap(({ filePath, slug }) => {
-      const { data } = matter(fs.readFileSync(filePath, "utf-8"));
-      if (parseAudience(data).kind !== "accounts" || !canAccessCourse(data, viewer)) return [];
-      return [{
-        slug,
-        title: String(data.title || slug),
-        description: auth.hasPrivateLessons ? "Cours particulier réservé" : String(data.description || "Fiche réservée"),
-        level: "particuliers",
+  let privateSheets: LevelResource[] = [];
+  if (supabase && auth.user && folder !== "particuliers") {
+    const named = readLevelResources("particuliers", viewer, validated)
+      .filter((sheet) => sheet.access === "accounts")
+      .map((sheet) => ({
+        ...sheet,
+        description: auth.hasPrivateLessons ? "Cours particulier réservé" : sheet.description || "Fiche réservée",
         chapter: auth.hasPrivateLessons ? "Cours particuliers" : "Fiches particulières",
-        icon: "graduation-cap",
-        href: coursePath("particuliers", slug),
-        isPrivate: true,
-      }];
-    });
+      }));
 
     if (named.length > 0) {
-      const { createClient } = await import("@/utils/supabase/server");
-      const supabase = await createClient();
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("level")
-        .eq("id", auth.user.id)
-        .single();
-      if (profile?.level === level.profileCode) privateCourses = named;
+      const { data: profile } = await supabase.from("profiles").select("level").eq("id", auth.user.id).single();
+      if (profile?.level === level.profileCode) privateSheets = named;
     }
   }
 
-  const mdEntries = listMarkdownFilesForContentLevel(folder);
+  const chapters = buildChapters([...readLevelResources(folder, viewer, validated), ...privateSheets]);
 
-  const standardCourses = mdEntries
-    .map(({ filePath, slug }) => {
-      const fileContent = fs.readFileSync(filePath, "utf-8");
-      const { data } = matter(fileContent);
-
-      return {
-        slug,
-        title: String(data.title || slug),
-        description: String(data.description || ""),
-        level: String(data.level || folder),
-        chapter: String(data.chapter || "Général"),
-        icon: String(data.icon || "book-open"),
-        isPrivate: isRestrictedCourse(data),
-        group: parseCourseGroup(data),
-        audience: data,
-      };
-    })
-    .filter((course) => canAccessCourse(course.audience, viewer))
-    .map(({ audience: _audience, ...course }) => course);
-
-  const standardSlugs = new Set(standardCourses.map((course) => course.slug));
-  const tousLesCours = [
-    ...standardCourses,
-    ...privateCourses.filter((course) => !standardSlugs.has(course.slug)),
-  ];
-
-  if (tousLesCours.length === 0) {
+  if (chapters.length === 0) {
     return (
       <div className="mx-auto min-h-screen max-w-7xl px-6 py-10 sm:px-8">
         <EmptyState
@@ -160,63 +114,48 @@ export default async function PageNiveau({ params }: { params: Promise<{ niveaux
     );
   }
 
-  const chapitres: Record<string, CoursData[]> = {};
-  tousLesCours.forEach((cours) => {
-    const nomChapitre = cours.chapter;
-    if (!chapitres[nomChapitre]) chapitres[nomChapitre] = [];
-    chapitres[nomChapitre].push(cours);
-  });
-  const orderedChapitres = Object.entries(chapitres).sort(([a], [b]) => {
-    const aPrivate = a.toLowerCase().includes("particulier");
-    const bPrivate = b.toLowerCase().includes("particulier");
-    if (aPrivate && !bPrivate) return 1;
-    if (!aPrivate && bPrivate) return -1;
-    return a.localeCompare(b, "fr");
-  });
+  const resume = sheetToResume(chapters);
 
+  const decor = decorDe(seasonOverride(saison ? `?saison=${saison}` : "") ?? seasonAt(new Date()).id);
+
+  // Comme sur l'accueil : le nom du niveau dans le ciel, son renard sur le sentier avec l'objet du chapitre choisi, puis le sol jusqu'en bas de la page.
   return (
-    <div className="mx-auto min-h-screen max-w-7xl px-6 py-8 sm:px-8">
-      <Link
-        href="/"
-        className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
-      >
-        <ArrowLeft size={16} /> Tous les cours
-      </Link>
+    <div className="course-shell lvl-page" data-level={folder} data-decor={decor}>
+      <header className="cours-entete">
+        <div className="cours-paysage" aria-hidden="true" />
+        <svg className="lvl-sentier" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 14 160 4 380 16 610 6 850 18 1090 5 1330 15 1600 3V60H0Z" />
+          <path d="M0 40 210 32 440 44 700 33 960 45 1220 34 1430 43 1600 35V60H0Z" />
+        </svg>
+        <div className="cours-entete-dedans course-wrap mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="cours-entete-texte">
+            <nav aria-label="Fil d'Ariane">
+              <Link href="/">
+                <ArrowLeft size={15} aria-hidden /> Tous les cours
+              </Link>
+            </nav>
+            <h1>{level.label}</h1>
+            <p>{level.description}</p>
+            {resume ? (
+              <Link href={resume.item.href} className="lvl-resume">
+                <span>
+                  <b>{resume.row.name}</b>
+                  <small>
+                    À reprendre, {resume.item.done} exercice{resume.item.done > 1 ? "s" : ""} sur {resume.item.exercises}
+                  </small>
+                </span>
+                <ChevronRight size={18} aria-hidden />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+        <SceneNiveau niveau={folder} chapitres={chapters.map(({ id, name }) => ({ id, name }))} />
+      </header>
 
-      <PageHeader
-        className="mb-6"
-        eyebrow={
-          <span className="inline-flex items-center gap-2">
-            <GraduationCap size={16} /> {level.audience}
-          </span>
-        }
-        title={level.label}
-        description={level.description}
-        mediaSize="large"
-        media={
-          levelFox ? (
-            <Image src={levelFox} alt={`Renard ${level.label}`} fill className="object-contain object-bottom" sizes="(max-width: 640px) 60vw, 320px" priority />
-          ) : undefined
-        }
-      />
-
-      <ChaptersPreviewTabs
-        niveaux={level.urlSlug}
-        folder={folder}
-        chapters={orderedChapitres.map(([name, courses]) => ({
-          name,
-          isPrivate: name.toLowerCase().includes("particulier"),
-          courses: courses.map((cours) => ({
-            slug: cours.slug,
-            title: cours.title,
-            description: cours.description,
-            icon: cours.icon,
-            href: cours.href || coursePath(folder, cours.slug),
-            isPrivate: cours.isPrivate,
-            group: cours.group ?? null,
-          })),
-        }))}
-      />
+      <div className="relative mx-auto w-full max-w-7xl px-3 sm:px-8">
+        <LevelChapters chapters={chapters} folder={folder} />
+      </div>
+      <Lisiere />
     </div>
   );
 }

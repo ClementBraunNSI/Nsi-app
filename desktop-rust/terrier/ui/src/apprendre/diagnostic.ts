@@ -133,7 +133,10 @@ export function diagnostiquer(projet: Projet, depuis: Noeud, ip: string): string
   // La cible répond à l'adresse de la carte de départ.
   if (memeReseau(source, ip, cible.carte.masque) && !memeReseau(source, ip, depuis.cartes[0].masque)) return null;
   const retour = chemin(projet, cible.noeud, source);
-  return retour ? `L'aller est bon, mais pas le retour : ${retour.charAt(0).toLowerCase()}${retour.slice(1)}` : null;
+  if (!retour) return null;
+  // Minuscule après les deux-points, sauf si la phrase commence par le nom d'une machine (« R3 ne connaît… »).
+  const suite = /^(Aucune|Boucle|Deux|L'|La |Le |Trop)/.test(retour) ? `${retour.charAt(0).toLowerCase()}${retour.slice(1)}` : retour;
+  return `L'aller est bon, mais pas le retour : ${suite}`;
 }
 
 /** Routage automatique : tous les routeurs l'activent, avec le même protocole. */

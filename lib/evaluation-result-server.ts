@@ -35,6 +35,8 @@ export type MyEvaluationResult = {
   stats: ClassStats;
   /** Exercices proposés, par exercice de l'évaluation où des points sont perdus. */
   suggestions: Record<string, ResultSuggestion[]>;
+  /** Correction de chaque exercice, vide tant que l'enseignant ne l'a pas ouverte. */
+  corrections: Record<string, string>;
 };
 
 const PER_EXERCISE = 3;
@@ -127,7 +129,10 @@ async function suggestionsFor(
 /** Résultat de l'élève connecté pour une évaluation fermée, ou null (pas fermée, pas de copie, pas un élève). */
 export async function loadMyEvaluationResult(evaluationId: string, userId: string): Promise<MyEvaluationResult | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("eval_my_result", { p_evaluation: evaluationId });
+  const [{ data, error }, correction] = await Promise.all([
+    supabase.rpc("eval_my_result", { p_evaluation: evaluationId }),
+    supabase.rpc("eval_my_correction", { p_evaluation: evaluationId }),
+  ]);
   if (error || !data) return null;
   const raw = data as any;
   const result = (raw.result ?? null) as EvaluationResult | null;
@@ -137,5 +142,6 @@ export async function loadMyEvaluationResult(evaluationId: string, userId: strin
     result,
     stats: readStats(raw.stats),
     suggestions: result ? await suggestionsFor(supabase, userId, result) : {},
+    corrections: Object.fromEntries(((correction.data ?? []) as { id: string; correction: string }[]).map((item) => [item.id, item.correction])),
   };
 }

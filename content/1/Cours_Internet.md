@@ -35,7 +35,7 @@ Aujourd'hui, plus de quatre milliards de personnes utilisent ce réseau pour éc
 
 > Au départ, ARPANET ne reliait que quatre sites : l'université de Californie à Los Angeles, le Stanford Research Institute, l'université de Californie à Santa Barbara et l'université de l'Utah. Le réseau mondial d'aujourd'hui est né de ce projet très modeste.
 
-![Carte mondiale d'Internet](/content/1/geo-mercator.svg)
+![Carte mondiale d'Internet](/content/1/geo-mercator.webp)
 
 ## Les éléments d'un réseau
 

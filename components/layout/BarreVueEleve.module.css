@@ -1,0 +1,20 @@
+/* Dans le coin, au-dessus de la page ; sur téléphone, au-dessus de la barre du bas. */
+.barre { position: fixed; z-index: 190; left: 0.9rem; bottom: 0.9rem; display: grid; justify-items: start; gap: 0.4rem; font-size: 0.875rem; }
+/* En développement, l'indicateur de Next occupe ce coin. */
+.barre[data-dev] { left: 4rem; }
+.bouton, .menu { background: #1c1917; color: #fafaf9; box-shadow: 0 8px 24px rgb(0 0 0 / 0.28); }
+.bouton { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.9rem; border-radius: 0.8rem; font-weight: 600; }
+.bouton[aria-expanded="true"] svg:last-child { rotate: 180deg; }
+.menu { display: grid; min-width: 13rem; padding: 0.35rem; border-radius: 0.9rem; }
+.menu button { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.5rem; padding: 0 0.7rem; border-radius: 0.6rem; font-weight: 500; text-align: left; }
+.menu button[aria-current] { color: #fdba74; }
+.menu button:hover:not(:disabled) { background: #44403c; }
+.menu .retour { justify-content: flex-start; margin-top: 0.35rem; font-weight: 650; }
+.barre :focus-visible { outline: 2px solid #fdba74; outline-offset: 2px; }
+.barre button:disabled { cursor: default; }
+@media (max-width: 767px) {
+  .barre, .barre[data-dev] { left: 0.9rem; bottom: 6.4rem; }
+}
+@media print {
+  .barre { display: none; }
+}

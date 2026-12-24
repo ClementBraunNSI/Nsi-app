@@ -1419,6 +1419,83 @@ ol.liste-activites small {
   width: 13px;
   height: 13px;
 }
+.etat-activite.commence {
+  border-color: var(--accent);
+  background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px);
+}
+.reprise-activite {
+  width: 100%;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 14px;
+  padding: 11px 14px;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-align: left;
+  white-space: normal;
+}
+.reprise-activite small {
+  display: block;
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 600;
+}
+.reprise-activite strong {
+  font-size: 15px;
+}
+.reprise-activite.finie {
+  border: 1px solid var(--ok);
+  border-radius: 10px;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 600;
+}
+.choix-niveau {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.choix-niveau button {
+  justify-content: center;
+  border-color: transparent;
+  background: transparent;
+}
+.choix-niveau button span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.choix-niveau button.actif {
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--accent-strong);
+}
+.progression-niveau {
+  height: 4px;
+  margin: 10px 2px 0;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.progression-niveau span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--ok);
+  transition: width 0.4s ease;
+}
+.pied-activites {
+  margin: 18px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progression-niveau span {
+    transition: none;
+  }
+}
 .notion {
   border-bottom: 1px solid var(--line);
 }
@@ -1597,10 +1674,71 @@ ul.grille-fiches img,
   margin: 0 0 4px;
   font-weight: 600;
 }
+.outils-activite {
+  margin: 4px 0 6px;
+}
+.outils-activite button:not(.lien) {
+  padding: 3px 10px;
+  font-size: 13px;
+}
 .bandeau-corps .etapes {
   margin: 4px 0 8px;
   padding-left: 20px;
   line-height: 1.5;
+}
+/* Étapes à gauche, valeurs à relever à droite ; l'une sous l'autre quand la place manque. */
+.etapes-et-questions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+  gap: 4px 28px;
+  align-items: start;
+}
+.questions-activite {
+  grid-column: -2 / -1;
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.questions-activite label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 10px;
+  align-items: center;
+  line-height: 1.35;
+}
+.questions-activite label.large {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.questions-activite button[hidden] {
+  display: none;
+}
+.questions-activite b {
+  color: var(--accent-strong);
+}
+.questions-activite input,
+.questions-activite select {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--fg);
+  font: inherit;
+}
+@media (max-width: 1180px) {
+  .etapes-et-questions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .questions-activite {
+    position: static;
+  }
 }
 .bandeau-corps .indice {
   margin: 0 0 8px;
@@ -1644,9 +1782,26 @@ ul.grille-fiches img,
   background: var(--surface-2);
   color: var(--sarcelle);
 }
+/* Petite fenêtre (1000 px au moins) : la barre du haut ne garde que l'essentiel. */
+@media (max-width: 1200px) {
+  .barre {
+    gap: 8px;
+    padding: 10px;
+  }
+  .barre .libelle,
+  .barre .marque div span {
+    display: none;
+  }
+  /* Les deux autres modes se réduisent à leur icône (leur nom reste en info-bulle). */
+  .barre .modes button:not(.actif) {
+    gap: 0;
+    font-size: 0;
+  }
+}
 /* En simulation, le curseur de vitesse prend la place : « Apprendre » se réduit à son icône. */
 @media (max-width: 1500px) {
-  .barre.mode-simulation .libelle {
+  .barre.mode-simulation .libelle,
+  .barre.mode-documentation .libelle {
     display: none;
   }
 }

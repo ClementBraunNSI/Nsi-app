@@ -5,7 +5,7 @@ import { readAdminClass } from "@/lib/admin-class-server";
 import { getNyaocEditorDays, getNyaocProgress } from "@/app/actions/nyaoc";
 import NyaocDayEditor from "@/components/nyaoc/NyaocDayEditor";
 import NyaocImport from "@/components/nyaoc/NyaocImport";
-import { NYAOC_ARCHIVES, NYAOC_DAYS, NYAOC_LABELS, NYAOC_NIVEAUX, nyaocArchive } from "@/lib/nyaoc";
+import { currentYear, NYAOC_DAYS, NYAOC_EDITIONS, NYAOC_LABELS, NYAOC_NIVEAUX, nyaocArchive, nyaocArchiveYears, nyaocHref } from "@/lib/nyaoc";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,9 +13,9 @@ export const metadata = { title: "New Year Advent of Code" };
 
 export default async function AdminNyaocPage({ searchParams }: { searchParams: Promise<{ annee?: string }> }) {
   const params = await searchParams;
-  // ?annee=2024 : une édition passée (lib/nyaoc.ts, NYAOC_ARCHIVES), sinon l'édition de l'année.
-  const archiveYear = nyaocArchive(Number(params.annee)) ? Number(params.annee) : null;
-  const archive = archiveYear !== null ? NYAOC_ARCHIVES[archiveYear] : null;
+  // ?annee=2024 : une édition passée (lib/nyaoc.ts, nyaocArchive), sinon l'édition de l'année.
+  const archive = nyaocArchive(Number(params.annee));
+  const archiveYear = archive ? Number(params.annee) : null;
   const [{ edition, students: everyone }, editorDays, { selection }] = await Promise.all([
     getNyaocProgress(archiveYear),
     archive ? Promise.resolve([]) : getNyaocEditorDays(),
@@ -26,7 +26,7 @@ export default async function AdminNyaocPage({ searchParams }: { searchParams: P
   const lastDay = archive && edition ? Math.max(edition.days.premiere, edition.days.terminale, 1) : NYAOC_DAYS;
   const days = Array.from({ length: lastDay }, (_, index) => index + 1);
   const niveaux = archive ? archive.niveaux : NYAOC_NIVEAUX;
-  const studentPage = archiveYear !== null ? `/nouvel-an/${archiveYear}` : "/nouvel-an";
+  const studentPage = nyaocHref(archiveYear ?? currentYear());
 
   return (
     <div className="admin-page">
@@ -43,16 +43,20 @@ export default async function AdminNyaocPage({ searchParams }: { searchParams: P
         >
           Édition de l&apos;année
         </Link>
-        {Object.entries(NYAOC_ARCHIVES).map(([year, item]) => (
-          <Link
-            key={year}
-            href={`/admin/nouvel-an?annee=${year}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${Number(year) === archiveYear ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] text-[var(--muted)]"}`}
-            aria-current={Number(year) === archiveYear ? "page" : undefined}
-          >
-            {item.label} ({item.niveaux.map((niveau) => NYAOC_LABELS[niveau]).join(", ")} seulement)
-          </Link>
-        ))}
+        {nyaocArchiveYears().map((year) => {
+          const { label, niveaux: versions } = NYAOC_EDITIONS[year];
+          return (
+            <Link
+              key={year}
+              href={`/admin/nouvel-an?annee=${year}`}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold ${year === archiveYear ? "bg-[var(--accent)] text-white" : "border border-[var(--border)] text-[var(--muted)]"}`}
+              aria-current={year === archiveYear ? "page" : undefined}
+            >
+              {label}
+              {versions.length === 1 ? ` (${NYAOC_LABELS[versions[0]]} seulement)` : null}
+            </Link>
+          );
+        })}
       </nav>
 
       <section className="mt-6 grid gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">

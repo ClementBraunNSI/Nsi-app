@@ -74,7 +74,7 @@ export const PAGE_ACCUEIL_WEB = `<!DOCTYPE html>
 <body>
   <h1>Le serveur web fonctionne !</h1>
   <p>Cette page est le fichier <code>/webserver/index.html</code> de cette machine.</p>
-  <p>Modifiez-la avec l'éditeur de texte, ou ajoutez d'autres pages dans le dossier <code>webserver</code>.</p>
+  <p>La modifier avec l'éditeur de texte, ou ajouter d'autres pages dans le dossier <code>webserver</code>.</p>
 </body>
 </html>
 `;
@@ -339,7 +339,7 @@ export class ServeurDhcp extends Serveur {
         this.noter(`Proposition de ${ip} à ${champs.mac}.`);
         if (!passerelle && !this.sansPasserelleSignale) {
           this.sansPasserelleSignale = true;
-          this.hote.reseau.signaler(`${this.hote.nom} : le serveur DHCP n'a pas de passerelle à donner, ses clients ne joindront que leur propre réseau (réglez-la dans « Configuration du service DHCP »).`);
+          this.hote.reseau.signaler(`${this.hote.nom} : le serveur DHCP n'a pas de passerelle à donner, ses clients ne joindront que leur propre réseau (la régler dans « Configuration du service DHCP »).`);
         }
       } else if (type === 'DHCPREQUEST' && champs.serveur === carte.ip) {
         const ip = this.choisir(config, champs.mac);
@@ -476,7 +476,7 @@ export class ServeurMail extends Serveur {
           await connexion.envoyer('250 OK\r\n');
         }
       } else if (commande === 'DATA') {
-        await connexion.envoyer('354 Envoyez le message, terminé par une ligne avec un seul point\r\n');
+        await connexion.envoyer('354 Envoyer le message, terminé par une ligne avec un seul point\r\n');
         const brut = await lireJusquAuPoint(connexion);
         await connexion.envoyer('250 Message accepté\r\n');
         void this.distribuer(de, destinataires, brut);

@@ -104,26 +104,62 @@ export function Plan(props: Props) {
     [vue],
   );
 
-  /** Tout le réseau visible : utile après l'ouverture d'un projet. */
-  const recentrer = useCallback(() => {
+  /** Vue qui montre tout le réseau dans la place disponible. */
+  const cadrer = useCallback((el: HTMLDivElement): Vue => {
     const p = propsRef.current.projet;
-    const el = conteneur.current;
-    if (!el) return;
     const xs = [...p.noeuds.map((n) => n.x - 60), ...p.annotations.map((a) => a.x)];
     const ys = [...p.noeuds.map((n) => n.y - 50), ...p.annotations.map((a) => a.y)];
     const xe = [...p.noeuds.map((n) => n.x + 60), ...p.annotations.map((a) => a.x + a.l)];
     const ye = [...p.noeuds.map((n) => n.y + 70), ...p.annotations.map((a) => a.y + a.h)];
-    if (!xs.length) {
-      setVue({ x: 40, y: 20, k: 1 });
-      return;
-    }
+    if (!xs.length) return { x: 40, y: 20, k: 1 };
     const [minX, minY, maxX, maxY] = [Math.min(...xs), Math.min(...ys), Math.max(...xe), Math.max(...ye)];
     const marge = propsRef.current.margeGauche?.(el.clientWidth) ?? 0;
     const l = el.clientWidth - marge;
     const h = el.clientHeight;
     const k = Math.max(0.3, Math.min(1.25, Math.min(l / (maxX - minX + 40), h / (maxY - minY + 40))));
-    setVue({ k, x: marge + (l - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k });
+    return { k, x: marge + (l - (maxX - minX) * k) / 2 - minX * k, y: (h - (maxY - minY) * k) / 2 - minY * k };
   }, []);
+
+  /** Tout le réseau visible : utile après l'ouverture d'un projet. */
+  const recentrer = useCallback(() => {
+    recadrage.current = null;
+    if (conteneur.current) setVue(cadrer(conteneur.current));
+  }, [cadrer]);
+
+  // Consignes ou réglages ouverts : le plan rétrécit. Si des machines passent dessous, tout le réseau est recadré ; la
+  // vue d'avant revient avec la place, sauf si l'élève a bougé le plan entre-temps.
+  const vueRef = useRef(vue);
+  vueRef.current = vue;
+  const recadrage = useRef<{ avant: Vue; posee: Vue } | null>(null);
+  useEffect(() => {
+    const el = conteneur.current;
+    if (!el) return;
+    let taille = { l: el.clientWidth, h: el.clientHeight };
+    const toutVisible = (v: Vue, { l, h }: { l: number; h: number }) =>
+      propsRef.current.projet.noeuds.every((n) => {
+        const x = n.x * v.k + v.x;
+        const y = n.y * v.k + v.y;
+        return x > 30 * v.k && x < l - 30 * v.k && y > 34 * v.k && y < h - 60 * v.k;
+      });
+    const observateur = new ResizeObserver(() => {
+      const nouvelle = { l: el.clientWidth, h: el.clientHeight };
+      if (nouvelle.l === taille.l && nouvelle.h === taille.h) return;
+      const ancienne = taille;
+      taille = nouvelle;
+      if (recadrage.current && recadrage.current.posee !== vueRef.current) recadrage.current = null;
+      const base = recadrage.current?.avant ?? vueRef.current;
+      if (toutVisible(base, nouvelle)) {
+        recadrage.current = null;
+        if (base !== vueRef.current) setVue(base);
+      } else if (recadrage.current || toutVisible(base, ancienne)) {
+        const posee = cadrer(el);
+        recadrage.current = { avant: base, posee };
+        setVue(posee);
+      }
+    });
+    observateur.observe(el);
+    return () => observateur.disconnect();
+  }, [cadrer]);
 
   // Recentrage à chaque nouveau projet (identité de l'objet).
   useLayoutEffect(() => {
@@ -623,7 +659,7 @@ export function Plan(props: Props) {
             <p>
               <strong>Le terrier est vide.</strong>
               <br />
-              Glissez (ou cliquez) un ordinateur, un switch ou un routeur depuis la palette, puis reliez-les avec le câble. Les projets Filius (.fls) s'ouvrent aussi.
+              Glisser (ou cliquer) un ordinateur, un switch ou un routeur depuis la palette, puis les relier avec le câble. Les projets Filius (.fls) s'ouvrent aussi.
             </p>
           </div>
         </div>

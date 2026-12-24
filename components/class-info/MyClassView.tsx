@@ -1,41 +1,34 @@
 import Link from "next/link";
-import { ArrowLeft, BookOpenCheck, CalendarClock, ClipboardList, Megaphone, Puzzle, Users } from "lucide-react";
-import type { RevisionPlan } from "@/app/actions/revisions";
-import { RevisionBlocks } from "@/components/revisions/RevisionBlocks";
+import type { ComponentProps } from "react";
+import { ArrowLeft, CalendarClock, Megaphone, Puzzle } from "lucide-react";
+import { Lessons } from "@/components/espace/Lessons";
+import { Messages } from "@/components/espace/Messages";
+import { TaskList } from "@/components/espace/TaskList";
+import espace from "@/components/espace/Espace.module.css";
 import type { MyAnnouncements } from "@/app/actions/announcements";
-import { EmptyState, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { AnnouncementFeed } from "@/components/announcements/AnnouncementFeed";
 import { ExtensionTokenCard } from "@/components/class-info/ExtensionTokenCard";
 import { VisioBlock } from "@/components/class-info/VisioBlock";
 import { ASSESSMENT_LABELS, formatAssessmentDate, type ClassInfo } from "@/lib/class-info";
 import { formatTimeRange } from "@/lib/visio";
 
-const dueFormat = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Paris",
-});
-
 /** Page « Ma classe » : visio, devoirs, interros et DS, annonces, jeton de l'extension. */
 export function MyClassView({
   info,
   announcements,
   tokenDate,
-  revisions = [],
+  work,
   now,
 }: {
   info: ClassInfo | null;
   announcements: MyAnnouncements;
   tokenDate: string | null;
-  /** Interros et DS des 14 prochains jours, avec les exercices à refaire. */
-  revisions?: RevisionPlan[];
-  now?: string;
+  /** Devoirs, séances et messagerie ; ils existent aussi sans classe (cours particuliers). */
+  work: (Omit<ComponentProps<typeof TaskList>, "now"> & ComponentProps<typeof Lessons> & { messages: ComponentProps<typeof Messages>["initial"] } & Omit<ComponentProps<typeof Messages>, "initial">) | null;
+  now: string;
 }) {
   const classe = info?.classe ?? null;
-  const homework = info?.homework ?? [];
   // Interros, DS et séances de visio, dans l'ordre chronologique.
   const dates = [
     ...(info?.assessments ?? []).map((item) => ({
@@ -59,60 +52,32 @@ export function MyClassView({
   ].sort((a, b) => a.sort.localeCompare(b.sort));
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-8">
+    <div className={`${espace.page} mx-auto max-w-4xl space-y-8 px-4 sm:px-6`}>
       <Link href="/espace" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--muted)] hover:text-[var(--accent)]">
         <ArrowLeft size={16} aria-hidden /> Retour à l&apos;espace élève
       </Link>
       <PageHeader
         eyebrow="Espace élève"
-        title={classe ? `Ma classe : ${classe}` : "Ma classe"}
-        description="Visio, devoirs à faire, prochaines interros et DS, et annonces de l'enseignant. Pour poser une question, passer par la messagerie de l'espace élève."
+        title={classe ? `Ma classe : ${classe}` : "Travail et messages"}
+        description={classe ? "Annonces, devoirs, dates, visio et messagerie avec l'enseignant." : "Devoirs, séances et messagerie avec l'enseignant."}
       />
 
-      {!classe ? (
-        <EmptyState
-          icon={<Users size={28} />}
-          title="Pas de classe"
-          description="Cette page est réservée aux élèves inscrits dans une classe."
-        />
-      ) : (
+      {work ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="classe-block">
+            <TaskList tasks={work.tasks} finished={work.finished} now={now} />
+          </div>
+          {work.next || work.past.length > 0 ? (
+            <div className="classe-block">
+              <Lessons next={work.next} past={work.past} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {classe ? (
         <>
           <VisioBlock initial={info?.visios ?? []} />
-
-          {revisions.length > 0 && now ? (
-            <section className="space-y-3" aria-labelledby="classe-reviser">
-              <h2 id="classe-reviser" className="classe-heading">
-                <BookOpenCheck size={18} aria-hidden /> Réviser
-              </h2>
-              <RevisionBlocks plans={revisions} now={now} />
-            </section>
-          ) : null}
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <section className="classe-block" aria-labelledby="classe-devoirs">
-              <h2 id="classe-devoirs">
-                <ClipboardList size={18} aria-hidden /> Devoirs à faire
-              </h2>
-              {homework.length === 0 ? (
-                <p className="classe-empty">Aucun devoir en cours.</p>
-              ) : (
-                <ul>
-                  {homework.map((item) => (
-                    <li key={item.id} className={item.done ? "is-done" : ""}>
-                      <b>{item.title}</b>
-                      <small>
-                        {item.dueAt ? `Pour ${dueFormat.format(new Date(item.dueAt))}` : "Sans date limite"}
-                        {item.done ? " · fait" : ""}
-                      </small>
-                      {item.description ? <p>{item.description}</p> : null}
-                      {item.pagePath?.startsWith("/") ? (
-                        <Link href={item.pagePath}>{item.pageTitle || "Ouvrir la page"}</Link>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
 
             <section className="classe-block" aria-labelledby="classe-dates">
               <h2 id="classe-dates">
@@ -135,7 +100,6 @@ export function MyClassView({
                 </ul>
               )}
             </section>
-          </div>
 
           <section className="space-y-3" id="annonces" aria-labelledby="classe-annonces">
             <h2 id="classe-annonces" className="classe-heading">
@@ -151,7 +115,13 @@ export function MyClassView({
             <ExtensionTokenCard createdAt={tokenDate} />
           </section>
         </>
-      )}
+      ) : null}
+
+      {work ? (
+        <div id="messages">
+          <Messages initial={work.messages} studentId={work.studentId} teacher={work.teacher} />
+        </div>
+      ) : null}
     </div>
   );
 }

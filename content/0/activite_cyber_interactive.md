@@ -2,7 +2,7 @@
 title: "Atelier Cybersécurité : Brute Force"
 description: "Comprendre pourquoi un mot de passe complexe est essentiel."
 level: "0"
-chapter: "Cybersécurite"
+chapter: "Cybersécurité"
 icon: "lock-keyhole"
 audience: public
 ---

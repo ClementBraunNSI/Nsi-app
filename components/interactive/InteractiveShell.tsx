@@ -1,42 +1,30 @@
-import Image from "next/image";
-import { MousePointer2 } from "lucide-react";
+import { MousePointerClick } from "lucide-react";
 import type { ReactNode } from "react";
+import Apparition from "@/components/cours/Apparition";
 import styles from "./InteractiveShell.module.css";
 
 type Props = {
   title: string;
   description?: string;
+  /** L'activité n'a pas de marge intérieure à elle : le cadre lui en donne une. */
+  marge?: boolean;
   children: ReactNode;
 };
 
-export default function InteractiveShell({
-  title,
-  description = "Observe, manipule, puis explique ce que tu constates.",
-  children,
-}: Props) {
+/** Cadre commun des activités d'un cours : titre, consigne, puis la zone de travail (textes : lib/course-widgets.ts). */
+export default function InteractiveShell({ title, description, marge = false, children }: Props) {
   return (
-    <section className={`${styles.shell} not-prose`}>
+    <Apparition as="section" mouvement="montee" className={`${styles.shell} atelier not-prose`} repere={title} aria-label={`Activité : ${title}`}>
       <header className={styles.header}>
-        <div className={styles.fox}>
-          <Image
-            src="/images/interactive/fox-guide.png"
-            alt=""
-            fill
-            className="object-contain"
-            sizes="52px"
-          />
-        </div>
-        <div className={styles.copy}>
-          <p className={styles.eyebrow}>Laboratoire du renard</p>
-          <h3 className={styles.title}>{title}</h3>
-          <p className={styles.description}>{description}</p>
-        </div>
-        <span className={styles.badge}>
-          <MousePointer2 size={12} />
-          À toi de jouer
+        <span className={styles.picto}>
+          <MousePointerClick size={18} aria-hidden />
         </span>
+        <div>
+          <p className={styles.title}>{title}</p>
+          {description ? <p className={styles.description}>{description}</p> : null}
+        </div>
       </header>
-      <div className={styles.content}>{children}</div>
-    </section>
+      <div className={`${styles.content}${marge ? ` ${styles.marge}` : ""}`}>{children}</div>
+    </Apparition>
   );
 }

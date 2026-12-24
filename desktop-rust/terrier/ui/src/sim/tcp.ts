@@ -151,7 +151,9 @@ export class ConnexionTCP {
         this.finDistante = true;
       }
       this.emettre({ ack: true });
-      if (this.etat === 'fin-envoye') this.terminer();
+      // Les deux FIN se croisent souvent (page web reçue en entier) : la connexion reste ouverte jusqu'à l'ACK du sien,
+      // sinon il serait renvoyé pour rien pendant quinze secondes. `fermer` termine à l'arrivée de cet ACK.
+      if (this.etat === 'fin-envoye' && this.dernierAck >= this.seq) this.terminer();
     }
     this.reveiller();
   }

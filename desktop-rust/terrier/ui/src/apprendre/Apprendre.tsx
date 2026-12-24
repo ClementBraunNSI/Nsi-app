@@ -2,14 +2,16 @@
 // l'activité en cours, avec sa vérification.
 
 import { useState } from 'react';
-import { IconeCable, IconeCoche, IconeFermer, IconeRetour } from '../icons';
-import { ACTIVITES, NIVEAUX, type Activite } from './activites';
+import { IconeCable, IconeFermer, IconeRetour } from '../icons';
+import { ACTIVITES, type Activite } from './activites';
 import type { Verdict } from './essai';
+import { ListeActivites } from './ListeActivites';
 import { NOTIONS } from './notions';
+import type { Question, Reponses } from './outils';
 import { CATEGORIES, FICHES, type Fiche } from './tutoriel';
 
 export type OngletApprendre = 'activites' | 'notions' | 'tutoriel';
-export type ActiviteEnCours = { id: string; verdict: Verdict | null; verification: boolean; indice: boolean; replie: boolean };
+export type ActiviteEnCours = { id: string; reponses: Reponses; verdict: Verdict | null; verification: boolean; indice: boolean; replie: boolean };
 
 export function PanneauApprendre({
   onglet,
@@ -17,7 +19,9 @@ export function PanneauApprendre({
   notion,
   setNotion,
   reussies,
+  entamees,
   enCours,
+  derniere,
   commencer,
   effacer,
   ouvrirExemple,
@@ -28,7 +32,9 @@ export function PanneauApprendre({
   notion: string | null;
   setNotion: (id: string | null) => void;
   reussies: string[];
+  entamees: string[];
   enCours: string | null;
+  derniere: string | null;
   commencer: (activite: Activite) => void;
   effacer: () => void;
   /** Ouvre le réseau d'exemple d'une fiche du tutoriel (le panneau reste ouvert, pour suivre les étapes). */
@@ -57,34 +63,7 @@ export function PanneauApprendre({
         {onglet === 'tutoriel' ? (
           <Tutoriel ouvrirExemple={ouvrirExemple} />
         ) : onglet === 'activites' ? (
-          <>
-            <p className="aide-champ">
-              Chaque activité ouvre un réseau de départ et donne les étapes à suivre. « Vérifier » simule le réseau à part et explique ce qui ne va pas encore.
-            </p>
-            {NIVEAUX.map((niveau) => (
-              <section key={niveau}>
-                <h3 className="titre-niveau">{niveau}</h3>
-                <ol className="liste-activites">
-                  {ACTIVITES.filter((a) => a.niveau === niveau).map((a) => (
-                    <li key={a.id}>
-                      <button className={enCours === a.id ? 'actif' : ''} onClick={() => commencer(a)}>
-                        <span className={`etat-activite${reussies.includes(a.id) ? ' fait' : ''}`}>{reussies.includes(a.id) ? <IconeCoche /> : null}</span>
-                        <span>
-                          <strong>{a.titre}</strong>
-                          <small>{a.objectif}</small>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
-            {reussies.length > 0 && (
-              <button className="discret lien" onClick={effacer}>
-                Effacer la progression
-              </button>
-            )}
-          </>
+          <ListeActivites reussies={reussies} entamees={entamees} enCours={enCours} derniere={derniere} commencer={commencer} revenir={onFermer} effacer={effacer} />
         ) : (
           <>
             <p className="aide-champ">Les notions de réseau du programme, avec ce qu’il faut observer dans Terrier.</p>
@@ -131,6 +110,45 @@ export function PanneauApprendre({
   );
 }
 
+/** Valeurs relevées dans la simulation, à écrire ici ; Entrée lance la vérification. */
+function QuestionsActivite({ questions, reponses, changer, verifier }: { questions: Question[]; reponses: Reponses; changer: (reponses: Reponses) => void; verifier: () => void }) {
+  return (
+    <form
+      className="questions-activite"
+      aria-label="Questions"
+      onSubmit={(e) => {
+        e.preventDefault();
+        verifier();
+      }}
+    >
+      {questions.map((q, i) => {
+        const props = { value: reponses[q.id] ?? '', onChange: (e: { target: { value: string } }) => changer({ ...reponses, [q.id]: e.target.value }) };
+        return (
+          <label key={q.id} className={q.choix?.some((c) => c.length > 12) ? 'large' : undefined}>
+            <span>
+              {questions.length > 1 && <b>{i + 1}.</b>} {q.texte}
+            </span>
+            {q.type === 'choix' ? (
+              <select {...props}>
+                <option value="">Choisir</option>
+                {q.choix?.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input {...props} inputMode={q.type === 'nombre' ? 'numeric' : 'decimal'} placeholder={q.type === 'nombre' ? 'Nombre' : 'Adresse IP'} autoComplete="off" spellCheck={false} />
+            )}
+          </label>
+        );
+      })}
+      {/* Entrée valide le formulaire ; le bouton visible est celui du bandeau. */}
+      <button type="submit" hidden />
+    </form>
+  );
+}
+
 export function BandeauActivite({
   activite,
   etat,
@@ -172,21 +190,26 @@ export function BandeauActivite({
       {!etat.replie && (
         <div className="bandeau-corps">
           <p className="objectif">{activite.objectif}</p>
-          <button className="discret lien" onClick={() => setEtapesVues(!etapesVues)}>
-            {etapesVues ? 'Masquer les étapes' : 'Afficher les étapes'}
-          </button>
-          {etapesVues && (
-            <ol className="etapes">
-              {activite.etapes.map((e, i) => (
-                <li key={i}>{e}</li>
-              ))}
-            </ol>
-          )}
-          {etat.indice && <p className="indice">Indice : {activite.indice}</p>}
-          <div className="ligne-boutons">
+          <div className="ligne-boutons outils-activite">
             <button onClick={() => changer({ indice: !etat.indice })}>{etat.indice ? 'Masquer l’indice' : 'Indice'}</button>
             <button onClick={voirNotion}>Notion</button>
             <button onClick={recommencer}>Recommencer</button>
+            <button className="discret lien" onClick={() => setEtapesVues(!etapesVues)}>
+              {etapesVues ? 'Masquer les étapes' : 'Afficher les étapes'}
+            </button>
+          </div>
+          {etat.indice && <p className="indice">Indice : {activite.indice}</p>}
+          <div className={activite.questions ? 'etapes-et-questions' : undefined}>
+            {etapesVues && (
+              <ol className="etapes">
+                {activite.etapes.map((e, i) => (
+                  <li key={i}>{e}</li>
+                ))}
+              </ol>
+            )}
+            {activite.questions && (
+              <QuestionsActivite questions={activite.questions} reponses={etat.reponses} changer={(reponses) => changer({ reponses, verdict: null })} verifier={verifier} />
+            )}
           </div>
         </div>
       )}

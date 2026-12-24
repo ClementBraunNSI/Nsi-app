@@ -1,0 +1,57 @@
+/* Choix de l'édition du New Year Advent of Code : une carte par édition, sous sa scène (tiers gauche libre, bleu nuit). */
+.page { min-height: calc(100dvh - var(--header-h)); padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.head { margin: 0.6rem 0 1.1rem; }
+.head h1 { font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--fg); }
+.head p { margin-top: 0.3rem; color: var(--muted); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1.5rem; }
+.card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+
+.cover { position: relative; display: block; container-type: inline-size; overflow: hidden; background: #10214a; color: #fff; }
+.cover:focus-visible { outline-offset: -3px; }
+.cover img { display: block; width: 100%; height: auto; }
+.name { position: absolute; inset: 0 auto 0 0; width: 35cqw; padding: 5.5cqw 0 0 5.5cqw; }
+.name small { display: block; font-size: max(0.8rem, 2.6cqw); font-weight: 600; color: #fdba74; }
+.name h2 { margin-top: 0.8cqw; font-size: clamp(1.15rem, 5cqw, 2.75rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.cover.isPlain { aspect-ratio: 16 / 9; }
+.isPlain img { position: absolute; right: 8%; bottom: -4%; width: auto; height: 82%; }
+
+.body { display: flex; flex: 1; flex-direction: column; gap: 0.9rem; padding: 1rem 1.25rem 1.25rem; }
+.body p { line-height: 1.5; text-wrap: pretty; color: var(--muted); }
+.body nav { display: grid; gap: 0.5rem; }
+.version { display: flex; min-height: 3.1rem; align-items: center; gap: 1rem; padding: 0 0.7rem 0 1rem; border: 1px solid var(--border); border-radius: 0.8rem; color: var(--fg); }
+.version b { width: 5.2rem; flex-shrink: 0; font-size: 0.95rem; font-weight: 600; }
+.version svg { flex-shrink: 0; margin-left: auto; color: var(--accent); }
+.version:hover, .version:focus-visible { border-color: var(--accent); }
+.version.isMine { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.body .waiting { font-weight: 600; color: var(--fg); }
+
+/* Un segment par jour, comme dans la barre d'une fiche. */
+.days { display: flex; min-width: 0; flex: 1; gap: 3px; }
+.days i { flex: 0 1 0.65rem; min-width: 2px; height: 0.5rem; border-radius: 2px; background: color-mix(in srgb, var(--fg) 17%, transparent); transform: skewX(-14deg); }
+.days .isSolved { background: var(--accent); }
+.days .isClosed { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 22%, transparent); }
+
+.signin { margin-top: 1.4rem; font-size: 0.925rem; color: var(--muted); }
+.signin a { font-weight: 600; color: var(--fg); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* Une seule édition : la scène à gauche, le choix de la version à droite. */
+@media (min-width: 900px) {
+  .isSingle .card { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .isSingle .body { justify-content: center; gap: 1.25rem; padding: 1.75rem 2rem; font-size: 1.05rem; }
+}
+@media (max-width: 767px) {
+  .head { margin: 0.6rem 0 1.1rem; }
+  .head h1 { font-size: 1.75rem; }
+  .cards { gap: 1rem; }
+  .body { padding: 1rem; }
+  .version { gap: 0.75rem; padding-left: 0.85rem; }
+  .days { gap: 2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover img { transition: transform 500ms var(--ease-out); }
+  .card:hover .cover:not(.isPlain) img { transform: scale(1.025); }
+  .version { transition: border-color 150ms; }
+  .version svg { transition: transform 200ms var(--ease-out); }
+  .version:hover svg { transform: translateX(3px); }
+}

@@ -9,30 +9,86 @@ export const NYAOC_NIVEAUX: NyaocNiveau[] = ["premiere", "terminale"];
 export const NYAOC_LABELS: Record<NyaocNiveau, string> = { premiere: "Première", terminale: "Terminale" };
 export const NYAOC_DAYS = 31;
 
+/** Année de l'édition en cours : décembre de l'année, encore visible jusqu'à la mi-janvier. */
+export function currentYear(now = Date.now()) {
+  return new Date(now - 20 * 86_400_000).getUTCFullYear();
+}
+
 /**
- * Éditions passées encore jouables, à côté de l'édition de l'année : tous leurs jours sont ouverts (leur décembre
- * est passé), mais elles sont réservées aux comptes connectés des classes indiquées (début de profiles.classe,
- * par exemple « 1NSI » pour 1NSI1 et 1NSI2) et à l'enseignant. Chacune a sa page /nouvel-an/<année>.
+ * Une édition : son titre (celui du fichier importé passe avant), son histoire en une phrase, le jour dont la scène
+ * sert d'affiche, ses versions, et les classes qui la gardent une fois l'année passée (début de profiles.classe, par
+ * exemple « 1NSI » pour 1NSI1 et 1NSI2).
  */
-export type NyaocArchive = { title: string; label: string; niveaux: NyaocNiveau[]; classes: string[]; pitch: string };
-export const NYAOC_ARCHIVES: Record<number, NyaocArchive> = {
+export type NyaocEdition = { title: string; label: string; pitch: string; cover: number; niveaux: NyaocNiveau[]; classes: string[] };
+export const NYAOC_EDITIONS: Record<number, NyaocEdition> = {
+  2026: {
+    title: "New Year Advent of Code : retour sur Terre",
+    label: "Édition 2026 : retour sur Terre",
+    niveaux: ["premiere", "terminale"],
+    classes: ["1NSI", "TNSI"],
+    pitch: "Six astronautes doivent quitter la station Aurore et se poser avant minuit le 31 décembre.",
+    cover: 1,
+  },
   2024: {
     title: "New Year Advent of Code 2024 : le réveillon de Jean",
     label: "Édition 2024 : le réveillon de Jean",
     niveaux: ["premiere"],
     classes: ["1NSI"],
-    pitch:
-      "Jean prépare le réveillon du Nouvel An pour ses amis : courses, chips, playlist, quiz, comptes… L'édition de décembre 2024, réservée aux élèves de Première. Les 14 jours sont ouverts, à faire à son rythme.",
+    pitch: "Courses, chips, playlist, quiz, comptes : Jean prépare le réveillon du Nouvel An pour ses amis.",
+    cover: 14,
   },
 };
 
-export function nyaocArchive(year: unknown): NyaocArchive | null {
-  return typeof year === "number" && Object.prototype.hasOwnProperty.call(NYAOC_ARCHIVES, year) ? NYAOC_ARCHIVES[year] : null;
+/**
+ * Édition passée, encore jouable à côté de celle de l'année : tous ses jours sont ouverts (son décembre est passé),
+ * mais elle est réservée aux comptes connectés de ses classes et à l'enseignant. null pour l'édition de l'année.
+ */
+export function nyaocArchive(year: unknown, now = Date.now()): NyaocEdition | null {
+  const known = typeof year === "number" && Object.prototype.hasOwnProperty.call(NYAOC_EDITIONS, year);
+  return known && year < currentYear(now) ? NYAOC_EDITIONS[year] : null;
+}
+
+/** Années des éditions passées, de la plus récente à la plus ancienne. */
+export function nyaocArchiveYears(now = Date.now()) {
+  return Object.keys(NYAOC_EDITIONS).map(Number).filter((year) => nyaocArchive(year, now)).sort((a, b) => b - a);
+}
+
+/** Année lue dans l'adresse /nouvel-an/<année> : l'édition en cours ou une édition passée, sinon null. */
+export function parseNyaocYear(value: string): number | null {
+  const year = /^\d{4}$/.test(value) ? Number(value) : null;
+  return year !== null && (year === currentYear() || nyaocArchive(year)) ? year : null;
+}
+
+export function nyaocHref(year: number, niveau?: NyaocNiveau, day?: number | null) {
+  const query = [niveau && `niveau=${niveau}`, day && `jour=${day}`].filter(Boolean).join("&");
+  return `/nouvel-an/${year}${query ? `?${query}` : ""}`;
+}
+
+/** Version proposée d'abord à un compte : celle de sa classe, quand l'édition la contient. */
+export function defaultNiveau(classe: string | null, niveaux: NyaocNiveau[]): NyaocNiveau {
+  const wanted: NyaocNiveau = classe?.trim().toUpperCase().startsWith("T") ? "terminale" : "premiere";
+  return niveaux.includes(wanted) ? wanted : niveaux[0];
+}
+
+/** « New Year Advent of Code 2024 : le réveillon de Jean » devient « Le réveillon de Jean ». */
+export function nyaocShortTitle(title: string) {
+  const story = title.replace(/^New Year Advent of Code(?: \d{4})?\s*:\s*/i, "").trim();
+  return story.charAt(0).toUpperCase() + story.slice(1);
+}
+
+/** Présentation d'une édition ; `title` : titre du fichier importé, quand il y en a un. */
+export function nyaocCard(year: number, title?: string | null) {
+  const story = NYAOC_EDITIONS[year] ?? null;
+  return {
+    title: nyaocShortTitle(title || story?.title || `Édition ${year}`),
+    pitch: story?.pitch ?? null,
+    cover: nyaocDayArt(story?.cover ?? null, year),
+  };
 }
 
 /** Accès à une édition passée : l'enseignant, ou un élève connecté d'une des classes de l'édition. */
-export function nyaocArchiveAllowed(year: number, who: { signedIn: boolean; isElevated: boolean; classe: string | null }) {
-  const archive = nyaocArchive(year);
+export function nyaocArchiveAllowed(year: number, who: { signedIn: boolean; isElevated: boolean; classe: string | null }, now = Date.now()) {
+  const archive = nyaocArchive(year, now);
   if (!archive || !who.signedIn) return false;
   if (who.isElevated) return true;
   const classe = (who.classe ?? "").trim().toUpperCase();
@@ -40,11 +96,8 @@ export function nyaocArchiveAllowed(year: number, who: { signedIn: boolean; isEl
 }
 
 /** Éditions passées qu'un compte peut ouvrir, de la plus récente à la plus ancienne. */
-export function nyaocArchivesFor(who: { signedIn: boolean; isElevated: boolean; classe: string | null }) {
-  return Object.keys(NYAOC_ARCHIVES)
-    .map(Number)
-    .filter((year) => nyaocArchiveAllowed(year, who))
-    .sort((a, b) => b - a);
+export function nyaocArchivesFor(who: { signedIn: boolean; isElevated: boolean; classe: string | null }, now = Date.now()) {
+  return nyaocArchiveYears(now).filter((year) => nyaocArchiveAllowed(year, who, now));
 }
 
 export type NyaocDay = {
@@ -79,6 +132,35 @@ export function dayOpensAt(year: number, day: number, hour: number) {
   return new Date(Date.UTC(year, 11, day, hour - 1, 0, 0));
 }
 
+/** Décembre a-t-il commencé pour cette édition ? Avant, les pages annoncent l'ouverture du premier jour. */
+export function nyaocStarted(year: number, now = Date.now()) {
+  return dayOpensAt(year, 1, 7).getTime() <= now;
+}
+
+const WEEKDAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+
+/** « 1er décembre », « 24 décembre ». */
+export function nyaocDate(day: number) {
+  return `${day === 1 ? "1er" : day} décembre`;
+}
+
+/** Jour fermé, dans la liste : sa date, ou « Pas encore disponible » quand elle est passée sans que son énoncé soit ajouté. */
+export function closedDayTitle(year: number, day: number, hour: number, now = Date.now()) {
+  if (dayOpensAt(year, day, hour).getTime() <= now) return "Pas encore disponible";
+  return `${WEEKDAYS[new Date(Date.UTC(year, 11, day)).getUTCDay()]} ${nyaocDate(day)}`;
+}
+
+/** Jours d'une édition rangés par sept, pour la barre du haut. */
+export function nyaocWeeks<T extends { day: number }>(days: T[]): { name: string; days: T[] }[] {
+  const weeks: { name: string; days: T[] }[] = [];
+  for (let from = 0; from < days.length; from += 7) {
+    const week = days.slice(from, from + 7);
+    const last = week[week.length - 1].day;
+    weeks.push({ name: week.length > 1 ? `Jours ${week[0].day} à ${last}` : `Jour ${last}`, days: week });
+  }
+  return weeks;
+}
+
 /** Le bandeau de l'accueil est montré de fin novembre à mi-janvier. */
 export function nyaocBannerVisible(now = new Date()) {
   const month = now.getMonth();
@@ -86,60 +168,46 @@ export function nyaocBannerVisible(now = new Date()) {
   return (month === 10 && date >= 25) || month === 11 || (month === 0 && date <= 15);
 }
 
-/** Série de jours résolus d'affilée en remontant depuis le dernier jour ouvert. */
-export function solvedStreak(days: NyaocDay[]) {
-  const sorted = [...days].sort((a, b) => b.day - a.day);
-  let streak = 0;
-  for (const day of sorted) {
-    if (!day.mine?.solvedAt) break;
-    streak += 1;
-  }
-  return streak;
-}
-
 /**
- * Illustrations des jours, dans public/images/nyaoc/jour-NN.webp (scènes sur fond bleu nuit, renard astronaute).
- * À compléter quand un jour reçoit la sienne ; sans illustration, l'en-tête montre le renard astronaute.
+ * Scènes des jours, par édition : 1280 × 720, tiers gauche bleu nuit. Celles de 2026 (renard astronaute) sont dans
+ * public/images/nyaoc/jour-NN.webp, celles de 2024 (renard de l'illustrateur, à quatre pattes) dans le dossier 2024 ;
+ * une nouvelle édition range les siennes dans un dossier à son année. À compléter quand un jour reçoit la sienne ;
+ * sans scène, l'en-tête montre le renard de l'édition.
  */
-const DAY_ART: Record<number, string> = {
-  1: "Le renard astronaute vérifie les voyants des modules de la station",
-  2: "Le renard astronaute se réveille dans sa cabine, l'horloge sur 7 h 30",
-  3: "Le renard astronaute remplace une cellule abîmée du panneau solaire",
-  4: "Le renard astronaute règle la vanne du régulateur d'oxygène",
-  5: "Le renard astronaute écoute la cloison derrière laquelle une conduite d'air fuit",
-  6: "Le renard astronaute répartit l'énergie au tableau électrique de la station",
-  7: "Le renard astronaute coche le rapport d'état des modules devant les voyants de la console",
-  8: "Le renard, sans casque, admire le nouvel écran de jauges qu'il vient de fixer",
-  9: "Le renard, sans casque, déroule le ruban de l'imprimante d'étiquettes entre deux caisses de la soute",
-  10: "Le renard, sans casque, pousse un chariot de caisses vers la soute du vaisseau",
-  11: "Le renard, sans casque, resserre la sangle de son poignet devant le portant des tenues de prêt",
-  12: "Le renard, sans casque, vérifie la jauge des réservoirs de carburant, tablette en main",
-  13: "Le renard, sans casque, trace un trajet en escalier sur la carte quadrillée de la table de navigation",
-  14: "Le renard, casqué et attaché à sa longe, appuie sur le bouton du sas entre les deux écoutilles",
-  15: "Le renard, sans casque, pilote depuis le cockpit en visant les étoiles, la boule d'attitude devant lui",
-  16: "Le renard, casque audio sur les oreilles, tourne le bouton de la radio jusqu'à la bande calme",
-  17: "Le renard, sans casque, tourne la roue de chiffrement devant un écran de signes brouillés",
-  18: "Le renard, sans casque, tape la réponse chiffrée : les ondes partent de l'émetteur",
-  19: "Le renard, sans casque, montre un amas de débris sur l'écran rond du radar",
-  20: "Le renard, sans casque, lance la simulation : l'hologramme du vaisseau se sépare module par module",
-  21: "Le renard, sans casque, coche sa liste de vérification devant la capsule de retour",
-  22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
-  23: "Le renard, sans casque, hésite entre une caisse de vivres et des barils de carburant devant la capsule ouverte",
-  24: "La capsule entre dans l'atmosphère, entourée de flammes, le renard casqué derrière la vitre",
-  25: "Le renard, casqué et sanglé dans son siège, tient la poignée du parachute, les yeux sur l'altimètre",
-  26: "Le renard, sans casque, lance la simulation du retour : la trajectoire de la capsule s'affiche sur le grand écran",
-  27: "Le renard, sans casque, plante un drapeau au centre de la zone d'atterrissage sur une carte, près d'un anémomètre",
-  28: "La capsule descend sous son parachute ; à la trappe ouverte, le renard casqué lit un chronomètre",
-  29: "Le renard, sans casque, grimace en soulevant un haltère dans une salle de sport",
-  30: "Le renard, sans casque, se gratte la tête entre deux horloges : minuit sur Terre, minuit moins cinq à la station",
-  31: "Le renard, sans casque, danse au micro sur une petite scène, sous les feux d'artifice",
-};
-
-/**
- * Scènes des éditions passées, dans public/images/nyaoc/<année>/jour-NN.webp : même cadrage que DAY_ART (1280 × 720,
- * tiers gauche bleu nuit), avec le renard de l'illustrateur à quatre pattes.
- */
-const ARCHIVE_ART: Record<number, Record<number, string>> = {
+const DAY_ART: Record<number, Record<number, string>> = {
+  2026: {
+    1: "Le renard astronaute vérifie les voyants des modules de la station",
+    2: "Le renard astronaute se réveille dans sa cabine, l'horloge sur 7 h 30",
+    3: "Le renard astronaute remplace une cellule abîmée du panneau solaire",
+    4: "Le renard astronaute règle la vanne du régulateur d'oxygène",
+    5: "Le renard astronaute écoute la cloison derrière laquelle une conduite d'air fuit",
+    6: "Le renard astronaute répartit l'énergie au tableau électrique de la station",
+    7: "Le renard astronaute coche le rapport d'état des modules devant les voyants de la console",
+    8: "Le renard, sans casque, admire le nouvel écran de jauges qu'il vient de fixer",
+    9: "Le renard, sans casque, déroule le ruban de l'imprimante d'étiquettes entre deux caisses de la soute",
+    10: "Le renard, sans casque, pousse un chariot de caisses vers la soute du vaisseau",
+    11: "Le renard, sans casque, resserre la sangle de son poignet devant le portant des tenues de prêt",
+    12: "Le renard, sans casque, vérifie la jauge des réservoirs de carburant, tablette en main",
+    13: "Le renard, sans casque, trace un trajet en escalier sur la carte quadrillée de la table de navigation",
+    14: "Le renard, casqué et attaché à sa longe, appuie sur le bouton du sas entre les deux écoutilles",
+    15: "Le renard, sans casque, pilote depuis le cockpit en visant les étoiles, la boule d'attitude devant lui",
+    16: "Le renard, casque audio sur les oreilles, tourne le bouton de la radio jusqu'à la bande calme",
+    17: "Le renard, sans casque, tourne la roue de chiffrement devant un écran de signes brouillés",
+    18: "Le renard, sans casque, tape la réponse chiffrée : les ondes partent de l'émetteur",
+    19: "Le renard, sans casque, montre un amas de débris sur l'écran rond du radar",
+    20: "Le renard, sans casque, lance la simulation : l'hologramme du vaisseau se sépare module par module",
+    21: "Le renard, sans casque, coche sa liste de vérification devant la capsule de retour",
+    22: "Le renard, sans casque, se pèse entre les deux rangées de sièges de la capsule",
+    23: "Le renard, sans casque, hésite entre une caisse de vivres et des barils de carburant devant la capsule ouverte",
+    24: "La capsule entre dans l'atmosphère, entourée de flammes, le renard casqué derrière la vitre",
+    25: "Le renard, casqué et sanglé dans son siège, tient la poignée du parachute, les yeux sur l'altimètre",
+    26: "Le renard, sans casque, lance la simulation du retour : la trajectoire de la capsule s'affiche sur le grand écran",
+    27: "Le renard, sans casque, plante un drapeau au centre de la zone d'atterrissage sur une carte, près d'un anémomètre",
+    28: "La capsule descend sous son parachute ; à la trappe ouverte, le renard casqué lit un chronomètre",
+    29: "Le renard, sans casque, grimace en soulevant un haltère dans une salle de sport",
+    30: "Le renard, sans casque, se gratte la tête entre deux horloges : minuit sur Terre, minuit moins cinq à la station",
+    31: "Le renard, sans casque, danse au micro sur une petite scène, sous les feux d'artifice",
+  },
   2024: {
     1: "Le renard assis à côté d'un chariot plein de courses pour le réveillon, le ticket de caisse déroulé par terre",
     2: "Le renard passe devant les rayons du supermarché : boulangerie, poissonnerie, boissons",
@@ -158,25 +226,25 @@ const ARCHIVE_ART: Record<number, Record<number, string>> = {
   },
 };
 
-export function nyaocDayArt(day: number | null, archiveYear: number | null = null) {
-  if (archiveYear !== null) {
-    const alt = day ? ARCHIVE_ART[archiveYear]?.[day] : undefined;
-    if (day && alt) {
-      return { src: `/images/nyaoc/${archiveYear}/jour-${String(day).padStart(2, "0")}.webp`, alt, width: 1280, height: 720, scene: true };
-    }
-    // Sans scène : le renard de la Première, sans fond.
-    return { src: "/images/fox_2.png", alt: "", width: 4167, height: 4167, scene: false };
+export function nyaocDayArt(day: number | null, year: number) {
+  const alt = day ? DAY_ART[year]?.[day] : undefined;
+  if (day && alt) {
+    const folder = year === 2026 ? "" : `${year}/`;
+    return { src: `/images/nyaoc/${folder}jour-${String(day).padStart(2, "0")}.webp`, alt, width: 1280, height: 720, scene: true };
   }
-  if (day && DAY_ART[day]) {
-    return { src: `/images/nyaoc/jour-${String(day).padStart(2, "0")}.webp`, alt: DAY_ART[day], width: 1280, height: 720, scene: true };
-  }
-  return { src: "/images/fox_astronaute.png", alt: "", width: 623, height: 587, scene: false };
+  // Sans scène : le renard de l'édition, sans fond.
+  return year === 2024
+    ? { src: "/images/fox_2.png", alt: "", width: 4167, height: 4167, scene: false }
+    : { src: "/images/fox_astronaute.png", alt: "", width: 623, height: 587, scene: false };
 }
 
 /** Identifiant de l'éditeur d'un jour (sert aussi de clé au brouillon gardé dans le navigateur). */
 export function nyaocLabId(year: number, niveau: NyaocNiveau, day: number) {
   return `nyaoc-${year}-${niveau}-${String(day).padStart(2, "0")}`;
 }
+
+/** Visiteur sans compte : clés de son navigateur pour le jeu de données d'un jour et sa réussite. */
+export const nyaocGuestKeys = (labId: string) => ({ data: `nyaoc-donnees-${labId}`, solved: `nyaoc-reussi-${labId}` });
 
 export const NYAOC_PERSONAL_LABEL = "Données personnelles de l'élève : les fonctions ne donnent pas le bon résultat.";
 

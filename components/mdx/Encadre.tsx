@@ -7,7 +7,7 @@ import type { EncadreType } from "@/lib/course-parts";
  * <Encadre type="definition" etiquette="Définition" titre="réseau">. Chaque genre a sa couleur et son pictogramme.
  */
 
-const ICONES: Record<EncadreType, React.ElementType> = {
+const ICONES: Partial<Record<EncadreType, React.ElementType>> = {
   definition: BookOpen,
   methode: ListChecks,
   remarque: Info,

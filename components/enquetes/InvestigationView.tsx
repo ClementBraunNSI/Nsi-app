@@ -1,30 +1,50 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Blocks, Check, Code2, Database, History, Lightbulb, NotebookPen, RotateCcw, Search, Table2, Target } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { checkAccusation, resumeEnquete } from "@/app/actions/enquetes";
-import type { EnqueteReward } from "@/lib/enquetes/rewards";
+import { insecable } from "@/app/applications/insecable";
+import { AccusationForm, Verdict } from "@/components/enquetes/Accusation";
+import { Aids, Registers } from "@/components/enquetes/Dossier";
 import RewardsDialog from "@/components/enquetes/RewardsDialog";
+import { LevelBar, type Progress } from "@/components/sheet/LevelBar";
+import { useSheetMove } from "@/components/sheet/SheetMove";
+import { SheetPanel } from "@/components/sheet/SheetPanel";
+import { clearCase, clearOutcome, markSolved, readProgress, readSolutions, readSolved, saveProgress, type Mode, type Solution } from "@/lib/enquetes/progress";
+import type { EnqueteReward } from "@/lib/enquetes/rewards";
 import type { PublicEnquete } from "@/lib/enquetes/types";
-import { clearCase, markSolved, readProgress, readSolutions, readSolved, saveProgress, type Mode, type Solution } from "@/lib/enquetes/progress";
+import { levelTint } from "@/lib/exercise-sheet";
+import styles from "./Enquete.module.css";
 
-const loading = () => <p className="enq-muted enq-loading">Ouverture de l'atelier</p>;
+/** Atelier vide, le temps de retrouver l'avancement et de charger les blocs ou l'éditeur. */
+const loading = () => (
+  <div className={styles.travail}>
+    <div className={`fiche-code ${styles.atelier} ${styles.blocs}`} />
+  </div>
+);
 const BlocklyMode = dynamic(() => import("@/components/enquetes/BlocklyMode"), { ssr: false, loading });
 const CodeMode = dynamic(() => import("@/components/enquetes/CodeMode"), { ssr: false, loading });
 
-const MODES: { id: Mode; label: string; detail: string; icon: typeof Blocks }[] = [
-  { id: "blockly", label: "Blocs", detail: "Assembler des blocs", icon: Blocks },
-  { id: "python", label: "Python", detail: "Lire des fichiers CSV", icon: Code2 },
-  { id: "sql", label: "SQL", detail: "Écrire des requêtes", icon: Database },
+const MODES: { id: Mode; label: string; detail: string }[] = [
+  { id: "blockly", label: "Blocs", detail: "Assembler des blocs" },
+  { id: "python", label: "Python", detail: "Lire des fichiers CSV" },
+  { id: "sql", label: "SQL", detail: "Écrire des requêtes" },
 ];
+
+const stageId = (index: number) => `etape-${index + 1}`;
+const notions = (skills: string[]) => skills.map((skill) => skill.charAt(0).toLowerCase() + skill.slice(1)).join(", ");
 
 type Props = { enquete: PublicEnquete; next: { slug: string; title: string } | null };
 
 /** Coupable trouvé avant la dernière étape : le rebondissement, et l'étape qu'il ouvre. */
 type Twist = Solution & { twist: string; next: PublicEnquete };
 
+/**
+ * Une enquête, sur le modèle des fiches d'exercices : le dossier et l'accusation à gauche, l'atelier à droite. Une
+ * enquête en plusieurs étapes les montre en barre ; chaque étape s'ouvre quand le coupable de la précédente est trouvé.
+ */
 export default function InvestigationView({ enquete: firstStage, next }: Props) {
   const [enquete, setEnquete] = useState(firstStage);
   const [found, setFound] = useState<string[]>([]);
@@ -33,7 +53,8 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
   const [hintCount, setHintCount] = useState(0);
   const [notes, setNotes] = useState("");
   const [answer, setAnswer] = useState("");
-  const [verdict, setVerdict] = useState<"none" | "wrong" | "right">("none");
+  /** lost : le serveur n'a pas répondu, l'accusation ne compte pas. */
+  const [verdict, setVerdict] = useState<"none" | "wrong" | "lost" | "right">("none");
   const [attempts, setAttempts] = useState(0);
   const [solution, setSolution] = useState<Solution | null>(null);
   const [checking, setChecking] = useState(false);
@@ -41,6 +62,11 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
   const [restored, setRestored] = useState(false);
   const [resetCount, setResetCount] = useState(0);
   const [rewards, setRewards] = useState<EnqueteReward[]>([]);
+  /** Étape qui vient d'être élucidée : la barre l'anime une fois. */
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const recap = useRef<HTMLDialogElement>(null);
+  const [aidSlot, setAidSlot] = useState<HTMLElement | null>(null);
+  const { card, statement, ghost, move, start } = useSheetMove();
 
   // Reprend l'enquête là où l'élève l'avait laissée sur cet appareil, à la bonne étape.
   useEffect(() => {
@@ -48,6 +74,7 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
     const slug = firstStage.slug;
     setRestored(false);
     setTwist(null);
+    setProgress(null);
     try {
       const savedMode = localStorage.getItem("enquetes-mode") as Mode | null;
       if (savedMode && MODES.some((item) => item.id === savedMode)) setMode(savedMode);
@@ -55,15 +82,15 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
     } catch {
       /* stockage indisponible */
     }
-    const progress = readProgress(slug);
+    const saved = readProgress(slug);
     const restore = (view: PublicEnquete, solved: string[]) => {
       if (cancelled) return;
       setEnquete(view);
       setFound(solved);
-      setHintCount(Math.min(progress.hints, view.hints.length));
-      setAttempts(progress.attempts);
-      setAnswer(progress.answer);
-      setOpenTable(progress.openTable);
+      setHintCount(Math.min(saved.hints, view.hints.length));
+      setAttempts(saved.attempts);
+      setAnswer(saved.answer);
+      setOpenTable(saved.openTable);
       const known = readSolutions()[slug];
       if (known && readSolved().includes(slug)) {
         setSolution(known);
@@ -74,9 +101,9 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
       }
       setRestored(true);
     };
-    if (firstStage.stage && progress.found.length) {
-      resumeEnquete(slug, progress.found)
-        .then((result) => restore(result?.view ?? firstStage, progress.found.slice(0, result?.solved ?? 0)))
+    if (firstStage.stage && saved.found.length) {
+      resumeEnquete(slug, saved.found)
+        .then((result) => restore(result?.view ?? firstStage, saved.found.slice(0, result?.solved ?? 0)))
         .catch(() => restore(firstStage, []));
     } else restore(firstStage, []);
     return () => {
@@ -84,20 +111,18 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
     };
   }, [firstStage, resetCount]);
 
-  const showHint = () => {
-    const next = Math.min(hintCount + 1, enquete.hints.length);
-    setHintCount(next);
-    saveProgress(enquete.slug, { hints: next });
+  const countHints = (count: number) => {
+    setHintCount(count);
+    saveProgress(enquete.slug, { hints: count });
   };
 
-  const toggleTable = (name: string) => {
-    const next = openTable === name ? null : name;
-    setOpenTable(next);
-    saveProgress(enquete.slug, { openTable: next });
+  const showTable = (name: string | null) => {
+    setOpenTable(name);
+    saveProgress(enquete.slug, { openTable: name });
   };
 
   const restart = () => {
-    if (!window.confirm("Effacer toute ton avancée sur cette enquête (code, blocs, notes, indices) ?")) return;
+    if (!window.confirm("Effacer toute l'avancée de cette enquête (code, blocs, carnet, indices) ?")) return;
     clearCase(enquete.slug);
     setResetCount((value) => value + 1);
   };
@@ -120,13 +145,25 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
     }
   };
 
-  const accuse = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!answer.trim() || checking) return;
+  const typeAnswer = (value: string) => {
+    setAnswer(value);
+    saveProgress(enquete.slug, { answer: value });
+    if (verdict !== "right") setVerdict("none");
+  };
+
+  const accuse = async () => {
     setChecking(true);
-    const result = await checkAccusation(enquete.slug, answer, found, { hints: hintCount, attempts }).catch(() => ({ correct: false as const }));
+    const result = await checkAccusation(enquete.slug, answer, found, { hints: hintCount, attempts }).catch(() => null);
     setChecking(false);
+    if (!result) {
+      setVerdict("lost");
+      return;
+    }
     if (result.correct && result.rewards?.length) setRewards(result.rewards);
+    if (result.correct && enquete.stage) {
+      const { index } = enquete.stage;
+      setProgress({ id: stageId(index), levelDone: true, opened: result.next ? [`Étape ${index + 2}`] : [] });
+    }
     if (result.correct && result.next) {
       // Un coupable de trouvé, mais l'enquête continue : l'étape suivante est déjà enregistrée.
       const solved = [...found, result.culprit];
@@ -140,7 +177,7 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
       markSolved(enquete.slug, final);
       saveProgress(enquete.slug, { answer: "" });
       void import("canvas-confetti").then(({ default: confetti }) =>
-        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 }, colors: ["#ea580c", "#fdba74", "#fef3c7", "#16a34a"] }),
+        confetti({ particleCount: 110, spread: 75, origin: { y: 0.6 }, colors: ["#ea580c", "#fdba74", "#fef3c7", "#16a34a"], disableForReducedMotion: true }),
       );
     } else {
       setVerdict("wrong");
@@ -151,240 +188,153 @@ export default function InvestigationView({ enquete: firstStage, next }: Props) 
 
   const openNextStage = () => {
     if (!twist) return;
+    start(1);
+    // Les registres changent : le résultat de l'étape quittée se ferme, le code et les blocs restent.
+    MODES.forEach(({ id }) => clearOutcome(enquete.slug, id));
     setEnquete(twist.next);
     setTwist(null);
+    setProgress(null);
     setHintCount(0);
     setAttempts(0);
     setAnswer("");
     setVerdict("none");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const stage = enquete.stage;
-
-  // Placé sous les résultats par l'atelier : l'objectif, la réponse et le verdict restent à l'écran pendant la recherche.
-  const accuseForm = (
-    <form className={`enq-accuse ${verdict === "right" ? "is-solved" : ""} ${twist ? "is-twist" : ""}`} onSubmit={accuse}>
-      {twist && stage ? (
-        <div className="enq-solved" role="status">
-          <div className={`enq-solved-fox enq-fox-${enquete.slug} is-twist`} aria-hidden />
-          <div>
-            <p className="enq-eyebrow">
-              Coupable désigné : {twist.culprit}. Vraiment ?
-            </p>
-            <h2>Pas si vite…</h2>
-            <p>{twist.explanation}</p>
-            <p className="enq-twist">{twist.twist}</p>
-            <button type="button" className="enq-run-button" onClick={openNextStage}>
-              Aller plus loin : étape {stage.index + 2} sur {stage.total} <ArrowRight size={16} />
-            </button>
-          </div>
-        </div>
-      ) : verdict === "right" && solution ? (
-        <div className="enq-solved">
-          <div className={`enq-solved-fox enq-fox-${enquete.slug}`} aria-hidden />
-          <div>
-            <p className="enq-eyebrow">{stage ? "Affaire enfin résolue !" : "Affaire résolue !"}</p>
-            <h2>Le coupable est {solution.culprit}.</h2>
-            <p>{solution.explanation}</p>
-            <Link href={next ? `/enquetes/${next.slug}` : "/enquetes"} className="enq-run-button">
-              {next ? `Enquête suivante : ${next.title}` : "Retour aux enquêtes"}
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <>
-          <p className="enq-accuse-goal">
-            <Target size={15} aria-hidden /> {enquete.objective}
-          </p>
-          <label htmlFor="enq-answer">
-            <b>Tu as trouvé ?</b> Écris le nom du coupable.
-          </label>
-          <div className="enq-accuse-row">
-            <input
-              id="enq-answer"
-              value={answer}
-              onChange={(event) => {
-                setAnswer(event.target.value);
-                saveProgress(enquete.slug, { answer: event.target.value });
-                if (verdict === "wrong") setVerdict("none");
-              }}
-              placeholder="Nom du coupable"
-              autoComplete="off"
-            />
-            <button type="submit" className="enq-run-button" disabled={checking}>
-              {checking ? "Vérification en cours" : "Accuser"}
-            </button>
-          </div>
-          {verdict === "wrong" ? (
-            <p className="enq-error" role="alert">
-              Ce n'est pas le bon suspect.{" "}
-              {attempts >= 2 && hintCount < enquete.hints.length ? "Un indice pourrait t'aider." : "Relis les témoignages et vérifie chaque condition."}
-            </p>
-          ) : null}
-        </>
-      )}
-    </form>
-  );
+  const { stage, solvedStages = [] } = enquete;
+  const solved = verdict === "right" && solution !== null;
+  const lastDone = twist !== null || solved;
+  const stages = Array.from({ length: stage?.total ?? 0 }, (_, index) => {
+    const name = `Étape ${index + 1}`;
+    const title = index < solvedStages.length ? solvedStages[index].title : index === stage?.index ? stage.title : "À découvrir";
+    return { name, items: [{ id: stageId(index), label: title, title, number: String(index + 1), difficulty: name, reading: false }] };
+  });
+  const isOpen = (index: number) => index <= (stage?.index ?? 0) + (twist ? 1 : 0);
+  const chooseStage = (id: string) => {
+    const index = stages.findIndex((item) => item.items[0].id === id);
+    if (index < (stage?.index ?? 0)) recap.current?.showModal();
+    else if (twist && index === (stage?.index ?? 0) + 1) openNextStage();
+  };
 
   return (
-    <div className="enq-page enq-atelier">
+    <section className={`fiche is-page ${styles.enquete}`}>
       {rewards.length > 0 ? <RewardsDialog rewards={rewards} onClose={() => setRewards([])} /> : null}
-      <header className="enq-head">
-        <Link href="/enquetes" className="enq-back">
-          <ArrowLeft size={16} /> Toutes les enquêtes
-        </Link>
-        <div className="enq-head-main">
-          <p className="enq-eyebrow">
-            Enquête {enquete.numero}, niveau {enquete.difficulty.toLowerCase()}
-          </p>
-          <h1>{enquete.title}</h1>
-          {stage ? (
-            <ol className="enq-steps" aria-label={`Étape ${stage.index + 1} sur ${stage.total}`}>
-              {Array.from({ length: stage.total }, (_, index) => {
-                const done = index < stage.index || (index === stage.index && (verdict === "right" || twist !== null));
-                return (
-                  <li key={index} className={done ? "is-done" : index === stage.index ? "is-current" : ""} aria-current={index === stage.index ? "step" : undefined}>
-                    {done ? <Check size={12} strokeWidth={3} /> : index + 1}
-                  </li>
-                );
-              })}
-              <span>
-                Étape {stage.index + 1} sur {stage.total}
-              </span>
-            </ol>
-          ) : null}
+      <div className="fiche-haut">
+        <div className="fiche-titre">
+          <Link href="/enquetes" className="fiche-retour">
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Enquêtes de la forêt</span>
+          </Link>
+          <h1>{insecable(enquete.title)}</h1>
         </div>
-        <div className="enq-modes" role="tablist" aria-label="Façon de mener l'enquête">
-          {MODES.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={mode === item.id}
-                onClick={() => chooseMode(item.id)}
-                className={mode === item.id ? "is-active" : ""}
-              >
-                <Icon size={16} />
-                <span>
-                  <b>{item.label}</b>
-                  <small>{item.detail}</small>
-                </span>
-              </button>
-            );
-          })}
+        {stage && (
+          <LevelBar
+            groups={stages}
+            currentId={stageId(stage.index)}
+            done={new Set(stages.slice(0, stage.index + (lastDone ? 1 : 0)).map((item) => item.items[0].id))}
+            ready={restored}
+            isLocked={(id) => !isOpen(stages.findIndex((item) => item.items[0].id === id))}
+            gate={null}
+            progress={progress}
+            onChoose={chooseStage}
+            label="Étapes de l'enquête"
+            lockedNote="S'ouvre quand le coupable de l'étape précédente est trouvé."
+          />
+        )}
+        <div className="fiche-outils">
+          {solvedStages.length > 0 && (
+            <SheetPanel label="Déjà établi" title="Ce qui est déjà établi" panel={recap}>
+              <div className={styles.recit}>
+                {solvedStages.map((done, index) => (
+                  <section key={done.title}>
+                    <h3>{insecable(`Étape ${index + 1} : ${done.title}`)}</h3>
+                    <p>
+                      Coupable désigné&nbsp;: <strong>{done.culprit}</strong>. {insecable(done.explanation)}
+                    </p>
+                    <p>{insecable(done.twist)}</p>
+                  </section>
+                ))}
+              </div>
+            </SheetPanel>
+          )}
+          <div className={styles.modes} role="group" aria-label="Façon de mener l'enquête">
+            {MODES.map(({ id, label, detail }) => (
+              <button key={id} type="button" aria-pressed={mode === id} title={detail} onClick={() => chooseMode(id)}>{label}</button>
+            ))}
+          </div>
         </div>
-      </header>
-
-      <div className="enq-layout">
-        <aside className="enq-dossier">
-          <section className="enq-card">
-            <h2>
-              <Search size={15} /> {stage ? `Étape ${stage.index + 1} : ${stage.title}` : "Le dossier"}
-            </h2>
-            {enquete.solvedStages?.length ? (
-              <details className="enq-history">
-                <summary>
-                  <History size={14} /> Ce qui a été établi ({enquete.solvedStages.length} {enquete.solvedStages.length > 1 ? "étapes" : "étape"})
-                </summary>
-                <ol>
-                  {enquete.solvedStages.map((done, index) => (
-                    <li key={done.title}>
-                      <b>
-                        Étape {index + 1} : {done.title}
-                      </b>
-                      <p>
-                        Coupable désigné : <b>{done.culprit}</b>. {done.explanation}
-                      </p>
-                      <p className="enq-history-twist">{done.twist}</p>
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            ) : null}
-            {enquete.story.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-            <p className="enq-objective">
-              <Target size={16} aria-hidden /> {enquete.objective}
-            </p>
-          </section>
-
-          <section className="enq-card">
-            <h2>
-              <Table2 size={15} /> Les registres de la forêt
-            </h2>
-            <p className="enq-muted">
-              {mode === "python" ? "Chaque table est un fichier CSV du même nom (par exemple animaux.csv)." : "Clique sur une table pour voir ses colonnes."}
-            </p>
-            <ul className="enq-tables">
-              {enquete.tables.map((table) => (
-                <li key={table.name}>
-                  <button type="button" onClick={() => toggleTable(table.name)} aria-expanded={openTable === table.name}>
-                    <code>{mode === "python" ? `${table.name}.csv` : table.name}</code>
-                    <span>{table.rows.length} lignes</span>
-                  </button>
-                  {openTable === table.name ? (
-                    <div className="enq-columns">
-                      <p>{table.description}</p>
-                      <ul>
-                        {table.columns.map((column) => (
-                          <li key={column.name}>
-                            <code>{column.name}</code> {column.description}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="enq-card">
-            <h2>
-              <Lightbulb size={15} /> Indices{stage ? ` de l'étape ${stage.index + 1}` : ""}
-            </h2>
-            {enquete.hints.slice(0, hintCount).map((hint, index) => (
-              <p key={hint} className="enq-hint">
-                <b>{index + 1}.</b> {hint}
-              </p>
-            ))}
-            {hintCount < enquete.hints.length ? (
-              <button type="button" className="enq-ghost" onClick={showHint}>
-                {hintCount === 0 ? "Afficher un indice" : "Indice suivant"}
-              </button>
-            ) : (
-              <p className="enq-muted">Tu as tous les indices !</p>
-            )}
-          </section>
-
-          <section className="enq-card">
-            <h2>
-              <NotebookPen size={15} /> Carnet d'enquête
-            </h2>
-            <textarea
-              className="enq-notes"
-              value={notes}
-              onChange={(event) => saveNotes(event.target.value)}
-              placeholder="Note ici tes pistes : numéros de rapport, suspects, alibis"
-              rows={4}
-            />
-            <p className="enq-saved">Ton avancée est gardée sur cet appareil.</p>
-            <button type="button" className="enq-reset" onClick={restart}>
-              <RotateCcw size={13} /> Recommencer l'enquête à zéro
-            </button>
-          </section>
-        </aside>
-
-        <main className="enq-work">
-          {restored && mode === "blockly" ? <BlocklyMode key={`${enquete.slug}-blockly-${resetCount}`} enquete={enquete} aside={accuseForm} /> : null}
-          {restored && mode === "python" ? <CodeMode key={`${enquete.slug}-python-${resetCount}`} enquete={enquete} language="python" aside={accuseForm} /> : null}
-          {restored && mode === "sql" ? <CodeMode key={`${enquete.slug}-sql-${resetCount}`} enquete={enquete} language="sql" aside={accuseForm} /> : null}
-        </main>
       </div>
-    </div>
+
+      <div
+        ref={card}
+        className={`fiche-carte${move.count > 0 ? " is-change" : ""}`}
+        style={{ ...levelTint(stage?.index ?? 0, stage?.total ?? 1), "--sens": move.direction } as CSSProperties}
+      >
+        <div className="fiche-gauche">
+          <article key={stage?.index ?? 0} ref={statement} className="fiche-sujet" tabIndex={-1} aria-label="Dossier">
+            {stage && (
+              <div className="fiche-tete">
+                <span className={`fiche-tuile${lastDone ? " is-fait" : ""}`}>Étape {stage.index + 1}</span>
+                <h2>{insecable(stage.title)}</h2>
+              </div>
+            )}
+            <div className="fiche-corps">
+              {enquete.story.map((paragraph) => (
+                <p key={paragraph}>{insecable(paragraph)}</p>
+              ))}
+              <p className={styles.objectif}>{insecable(enquete.objective)}</p>
+            </div>
+            <Registers tables={enquete.tables} asFiles={mode === "python"} open={openTable} onOpen={showTable} />
+            {restored && (
+              <Aids key={`${stage?.index ?? 0}-${resetCount}`} hints={enquete.hints} used={hintCount} onUse={countHints} notes={notes} onNotes={saveNotes} slot={aidSlot} />
+            )}
+            <div className={styles.fin}>
+              <p>{insecable(`Notions : ${notions(enquete.skills)}.`)}</p>
+              <p>
+                L&apos;avancée est gardée sur cet appareil. <button type="button" onClick={restart}>Recommencer l&apos;enquête</button>
+              </p>
+            </div>
+          </article>
+          {!lastDone && <div ref={setAidSlot} className={styles.outils} />}
+
+          {twist && stage ? (
+            <Verdict slug={enquete.slug} twist title="Pas si vite…" action={{ label: `Passer à l'étape ${stage.index + 2}`, go: openNextStage }}>
+              <p>
+                Coupable désigné&nbsp;: <strong>{twist.culprit}</strong>. {insecable(twist.explanation)}
+              </p>
+              <p>{insecable(twist.twist)}</p>
+            </Verdict>
+          ) : solved ? (
+            <Verdict
+              slug={enquete.slug}
+              title={`Le coupable est ${solution.culprit}`}
+              action={next ? { label: "Enquête suivante", title: next.title, href: `/enquetes/${next.slug}` } : { label: "Toutes les enquêtes", href: "/enquetes" }}
+            >
+              <p>{insecable(solution.explanation)}</p>
+            </Verdict>
+          ) : (
+            <AccusationForm
+              answer={answer}
+              onAnswer={typeAnswer}
+              onAccuse={accuse}
+              checking={checking}
+              wrong={verdict === "lost"
+                ? "Pas de réponse du site. Vérifier la connexion, puis réessayer."
+                : verdict !== "wrong"
+                  ? null
+                  : attempts >= 2 && hintCount < enquete.hints.length
+                    ? "Ce n'est pas le bon suspect. Un indice peut aider."
+                    : "Ce n'est pas le bon suspect. Relire les témoignages et vérifier chaque condition."}
+            />
+          )}
+          <div ref={ghost} className="fiche-ombre" aria-hidden="true" />
+        </div>
+
+        {!restored ? loading() : mode === "blockly" ? (
+          <BlocklyMode key={`blocs-${resetCount}`} enquete={enquete} />
+        ) : (
+          <CodeMode key={`${mode}-${resetCount}`} enquete={enquete} language={mode} />
+        )}
+      </div>
+    </section>
   );
 }

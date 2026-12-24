@@ -32,6 +32,15 @@ Les étapes suivantes décrivent la vie d'un message vocal envoyé à un ami. El
 2. Nommer chaque étape : création, stockage, transmission, utilisation, partage, conservation, suppression.
 3. Après l'étape A, le message a-t-il complètement disparu ? Justifier à l'aide de l'étape F.
 
+<PostIt>
+
+- cycle de vie : toutes les étapes par lesquelles passe une donnée
+- stockage : la donnée est enregistrée sur un support
+- transmission : la donnée circule d'une machine à une autre
+- partager une donnée, c'est en créer une copie
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -77,6 +86,15 @@ Associer chaque équipement à son rôle dans le voyage d'une photo.
 
 Puis répondre : pourquoi dit-on qu'Internet est un « réseau de réseaux » ?
 
+<PostIt>
+
+- client : la machine qui demande un service
+- serveur : la machine qui le fournit
+- réseau local : les machines d'un même lieu, reliées entre elles
+- paquet : un morceau de données, avec l'adresse de sa destination
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -111,6 +129,15 @@ Les unités sont en puissances de 10 : 1 ko = 10³ octets, 1 Mo = 10⁶ octets, 
 3. 4 × 10¹⁴ octets : combien de To ?
 4. Un téléphone de 128 Go : combien de photos de 3 Mo peut-il contenir, en ordre de grandeur ?
 5. Ranger du plus petit au plus grand : 50 Go ; 0,2 To ; 900 Mo ; 3 × 10¹⁰ octets.
+
+<PostIt>
+
+- passer à l'unité au-dessus : diviser par 1 000
+- passer à l'unité en dessous : multiplier par 1 000
+- 10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ
+- ordre de grandeur : une valeur arrondie, qui suffit pour comparer
+
+</PostIt>
 
 <Indices>
 <Indice>
@@ -157,6 +184,14 @@ Pour chaque situation, indiquer s'il s'agit d'une copie de **transit**, d'une **
 
 Puis expliquer pourquoi, après une demande de suppression, les copies de la situation 3 peuvent subsister plus longtemps que celles de la situation 2.
 
+<PostIt>
+
+- transit : une copie temporaire, le temps du transport ou pour aller plus vite
+- réplication : la même donnée à plusieurs endroits, contre les pannes
+- sauvegarde : une copie datée, pour revenir en arrière
+
+</PostIt>
+
 <Indices>
 <Indice>
 
@@ -191,6 +226,16 @@ Pour chaque situation, nommer le protocole en jeu : **IP**, **TCP**, **DNS**, **
 3. Un paquet de la photo s'est perdu en chemin : il est redemandé, puis tous les paquets sont remis dans l'ordre.
 4. Sur le Wi-Fi d'une gare, un mot de passe saisi sur un site traverse le réseau sans pouvoir être lu par un intermédiaire.
 5. Le navigateur demande l'image `renard.png` à un serveur, qui la lui envoie.
+
+<PostIt>
+
+- protocole : des règles communes pour communiquer
+- IP : adresser et acheminer les paquets
+- TCP : vérifier que tout est arrivé, dans l'ordre
+- DNS : trouver l'adresse IP d'un nom
+- HTTP : demander et envoyer des pages ; HTTPS : la même chose, chiffrée
+
+</PostIt>
 
 <Indices>
 <Indice>

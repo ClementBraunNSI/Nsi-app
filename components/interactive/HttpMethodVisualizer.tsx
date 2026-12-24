@@ -99,7 +99,7 @@ export default function HttpMethodVisualizer() {
                 <Eye size={16} className="mt-0.5 shrink-0" />
                 <span>
                   <strong>Attention :</strong> Avec GET, les données sont visibles dans l'URL ! 
-                  N'importe qui regardant votre écran ou l'historique peut voir le mot de passe.
+                  Toute personne qui regarde l'écran ou l'historique peut voir le mot de passe.
                 </span>
               </div>
             ) : (

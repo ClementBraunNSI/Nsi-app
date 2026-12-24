@@ -74,7 +74,7 @@ export default function GpsCoordinates() {
           </div>
           
           <div className="text-center text-sm text-slate-400 italic">
-            Cliquez sur la carte pour changer de position !
+            Cliquer sur la carte pour changer de position.
           </div>
         </div>
       </div>

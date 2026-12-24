@@ -73,6 +73,15 @@ export function saveOutcome(slug: string, mode: Mode, outcome: RunOutcome) {
   });
 }
 
+/** Résultat fermé par l'élève : il ne revient pas à la visite suivante. */
+export function clearOutcome(slug: string, mode: Mode) {
+  try {
+    localStorage.removeItem(caseKey(slug, `${mode}-resultat`));
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
 /** « new » tant que l'élève n'a rien fait, « started » dès qu'une trace existe, « solved » une fois le coupable trouvé. */
 export function caseStatus(slug: string): "new" | "started" | "solved" {
   if (readSolved().includes(slug)) return "solved";

@@ -70,7 +70,7 @@ export default function UrlBuilder() {
               type="text" 
               value={domain} 
               onChange={(e) => setDomain(e.target.value)}
-              className="flex-1 bg-white border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-slate-500 font-bold"
+              className="min-w-0 flex-1 bg-white border border-slate-300 rounded px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-slate-500 font-bold"
             />
             <select 
               value={tld} 

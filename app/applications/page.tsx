@@ -6,8 +6,7 @@ import pelageConfig from '@/desktop-rust/pelage/src-tauri/tauri.conf.json';
 import terrierConfig from '@/desktop-rust/terrier/src-tauri/tauri.conf.json';
 import goupilConfig from '@/desktop-rust/goupil/src-tauri/tauri.conf.json';
 import { ApplicationsDock } from './ApplicationsDock';
-import { Banner } from './Banner';
-import styles from './applications.module.css';
+import { PageTaniere } from './PageTaniere';
 
 export const metadata: Metadata = {
   title: 'Applications',
@@ -97,7 +96,7 @@ const APPLICATIONS: Application[] = [
       "Un réseau se construit sur le plan avec des ordinateurs, des switchs et des routeurs, puis prend vie en simulation. Dans la lignée de Filius, pour voir les paquets circuler d'une machine à l'autre.",
     points: [
       'Adresses IP, masques, passerelles, DHCP, routage RIP et OSPF (coût selon le débit), Wi-Fi et routeur domestique avec NAT.',
-      'Dix activités guidées, du SNT à la Terminale : la vérification simule le réseau et explique ce qui ne va pas encore.',
+      'Vingt activités guidées, du SNT à la Terminale : la vérification simule le réseau et explique ce qui ne va pas encore.',
       'Des pannes pendant la simulation : câble coupé, routeur éteint, trames perdues. Le réseau se reconfigure sous les yeux.',
       'Des logiciels à installer sur chaque machine (ligne de commande, serveurs web, DNS, messagerie, pare-feu), et les échanges de données de chaque carte réseau, couche par couche.',
       "Les projets Filius (.fls) s'ouvrent directement. Les réseaux restent sur l'ordinateur.",
@@ -151,31 +150,15 @@ export default async function ApplicationsPage() {
   };
 
   return (
-    <div className={`${styles.page} font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--accent)]`}>
+    <PageTaniere>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
-      {/* Pas de <header> : en thème sombre, globals.css donne un fond à tous les header. */}
-      <div className={styles.hero}>
-        <Banner />
-        <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-8">
-          <h1 className={`home-title ${styles.title}`}>
-            Les applications <span className="inline-block">de la <span className="text-[var(--accent)]">tanière</span></span>
-          </h1>
-          <p className={`home-lead ${styles.lead}`}>
-            Des logiciels gratuits à installer sur Windows, macOS ou Linux, faits pour la classe et construits avec le site.
-          </p>
-        </div>
-      </div>
-
-      <div className="relative mx-auto max-w-7xl px-4 pb-24 sm:px-8">
-        <ApplicationsDock
-          apps={APPLICATIONS.map((app, index) => ({
-            ...app,
-            release: releases[index],
-            date: publishedOn(releases[index].publishedAt),
-          }))}
-        />
-      </div>
-    </div>
+      <ApplicationsDock
+        apps={APPLICATIONS.map((app, index) => ({
+          ...app,
+          release: releases[index],
+          date: publishedOn(releases[index].publishedAt),
+        }))}
+      />
+    </PageTaniere>
   );
 }

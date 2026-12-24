@@ -202,7 +202,7 @@ export default function GraphVisualizer() {
                 <div className="space-y-2">
                   <p><strong>Astuces :</strong></p>
                   <ul className="list-disc pl-4 space-y-1 text-orange-700">
-                    <li>Cliquez sur un sommet, puis sur un autre pour créer ou supprimer une arête.</li>
+                    <li>Cliquer sur un sommet, puis sur un autre pour créer ou supprimer une arête.</li>
                     <li>Vous pouvez modifier les arêtes en cliquant directement dans la matrice !</li>
                   </ul>
                 </div>
@@ -254,7 +254,7 @@ export default function GraphVisualizer() {
                 </table>
               </div>
               <p className="text-xs text-slate-400 mt-4 italic text-center">
-                Cliquez sur les 0 et les 1 pour modifier les arêtes en direct !
+                Cliquer sur les 0 et les 1 pour modifier les arêtes.
               </p>
             </div>
           )}

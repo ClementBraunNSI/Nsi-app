@@ -2,6 +2,7 @@
 title: 'Ressources : Fichiers Chasse aux Ren-Arts'
 description: 'Modèles HTML/CSS et archive ZIP pour le projet Chasse aux Ren-Arts.'
 level: seconde
+type: projet
 chapter: Web
 icon: "package"
 badgeId: seconde_ressources_renards

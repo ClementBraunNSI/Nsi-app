@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { EnqueteReward } from "@/lib/enquetes/rewards";
 import { AchievementMark } from "@/components/fox/AchievementMark";
 
-/** Badges et succès gagnés par une accusation juste. */
+/** Badges et succès gagnés par une accusation juste ; la fenêtre passe au-dessus de l'en-tête du site. */
 export default function RewardsDialog({ rewards, onClose }: { rewards: EnqueteReward[]; onClose: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -21,7 +22,7 @@ export default function RewardsDialog({ rewards, onClose }: { rewards: EnqueteRe
     .filter(Boolean)
     .join(" et ");
 
-  return (
+  return createPortal(
     <div className="enq-reward-backdrop" onClick={onClose}>
       <div
         role="dialog"
@@ -56,6 +57,7 @@ export default function RewardsDialog({ rewards, onClose }: { rewards: EnqueteRe
           Continuer
         </button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -221,10 +221,12 @@ export default function FoxAcademy() {
   }, [isPyodideReady]);
 
   // --- Exécution et animation ---
+  // En 3D, le pas est un peu plus lent : le renard a le temps de poser ses pattes.
+  const pace = (fast ? 0.45 : 1) * (view === "3d" ? 1.4 : 1);
   const animate = async (actions: Action[]) => {
     let pos = { ...world.start };
     let dir = world.startDir;
-    const speed = fast ? 0.45 : 1;
+    const speed = pace;
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms * speed));
     const steps: Step[] = [{ ...pos, dir }];
     setTrail([...steps]);
@@ -238,10 +240,11 @@ export default function FoxAcademy() {
 
       if (action.type === "TURN_LEFT" || action.type === "TURN_RIGHT") {
         setFoxAction("turn");
-        await wait(140);
         dir = turn(dir, action.type === "TURN_LEFT" ? "LEFT" : "RIGHT");
+        // En 2D, le renard s'accroupit avant de changer de dessin ; en 3D, il commence à tourner tout de suite.
+        if (view !== "3d") await wait(140);
         setFoxDir(dir);
-        await wait(200);
+        await wait(view === "3d" ? 340 : 200);
       } else if (action.type === "READ") {
         setFoxAction("read");
         await wait(480);
@@ -478,9 +481,9 @@ export default function FoxAcademy() {
         <section className={styles.stageColumn} aria-label="Plateau">
           <div className={styles.stageFrame} ref={stageRef}>
             {view === "3d" ? (
-              <Board3D world={world} foxPos={foxPos} foxDir={foxDir} foxAction={foxAction} signLabel={signLabel} chapter={level.chapter} trail={trail} />
+              <Board3D world={world} foxPos={foxPos} foxDir={foxDir} foxAction={foxAction} stepMs={370 * pace} signLabel={signLabel} chapter={level.chapter} trail={trail} />
             ) : (
-              <Board world={world} foxPos={foxPos} foxDir={foxDir} foxAction={foxAction} signLabel={signLabel} chapter={level.chapter} trail={trail} />
+              <Board world={world} foxPos={foxPos} foxDir={foxDir} foxAction={foxAction} signLabel={signLabel} chapter={level.chapter} trail={trail} stepMs={fast ? 166 : 370} />
             )}
 
             {status === "won" ? (

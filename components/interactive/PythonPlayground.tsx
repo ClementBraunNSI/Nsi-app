@@ -71,7 +71,7 @@ export default function PythonPlayground({ initialCode = "print('Hello NSI !')",
         };
 
         script.onerror = () => {
-          setError("Impossible de charger le script Pyodide (CDN). Vérifiez votre connexion.");
+          setError("Python n'a pas pu être chargé. Vérifier la connexion à internet, puis recharger la page.");
           setIsPyodideLoading(false);
         };
 
@@ -175,7 +175,7 @@ export default function PythonPlayground({ initialCode = "print('Hello NSI !')",
           
           {output.length === 0 && !error && (
             <div className="text-slate-600 italic mt-4 text-center">
-              Le résultat de votre code s'affichera ici...
+              Le résultat du code s'affichera ici.
             </div>
           )}
 

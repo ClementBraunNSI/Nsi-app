@@ -1,15 +1,28 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
 import {
+  closedDayTitle,
+  currentYear,
   dayOpensAt,
+  defaultNiveau,
+  NYAOC_EDITIONS,
+  nyaocArchive,
+  nyaocArchiveAllowed,
+  nyaocArchivesFor,
   nyaocBannerVisible,
+  nyaocCard,
+  nyaocDayArt,
+  nyaocHref,
   nyaocLabId,
   NYAOC_PERSONAL_LABEL,
+  nyaocShortTitle,
+  nyaocStarted,
+  nyaocWeeks,
   parseDay,
   parseNiveau,
   parseNyaocImport,
+  parseNyaocYear,
   personalCheckSource,
-  solvedStreak,
-  type NyaocDay,
 } from "../lib/nyaoc";
 import { generateNyaocInput } from "../lib/nyaoc-engine";
 import { readGuestRef, signGuestRef } from "../lib/nyaoc-guest";
@@ -38,16 +51,86 @@ describe("New Year Advent of Code : calendrier", () => {
     expect(nyaocLabId(2026, "premiere", 5)).toBe("nyaoc-2026-premiere-05");
   });
 
-  it("compte la série de jours résolus depuis le dernier jour ouvert", () => {
-    const day = (n: number, solved: boolean): NyaocDay => ({
-      day: n,
-      title: "",
-      statement: "",
-      mine: solved ? { attempts: 1, solvedAt: "2026-12-01T08:00:00Z", lastWrongAt: null } : null,
-      classSolved: 0,
-    });
-    expect(solvedStreak([day(1, true), day(2, false), day(3, true), day(4, true)])).toBe(2);
-    expect(solvedStreak([day(1, true), day(2, false)])).toBe(0);
+  it("garde l'édition de l'année jusqu'à la mi-janvier", () => {
+    expect(currentYear(Date.UTC(2026, 11, 23))).toBe(2026);
+    expect(currentYear(Date.UTC(2027, 0, 20, 12))).toBe(2026);
+    expect(currentYear(Date.UTC(2027, 0, 22))).toBe(2027);
+  });
+
+  it("annonce le premier jour jusqu'à son ouverture, le 1er décembre à 7 h", () => {
+    expect(nyaocStarted(2026, Date.UTC(2026, 11, 1, 5, 59))).toBe(false);
+    expect(nyaocStarted(2026, Date.UTC(2026, 11, 1, 6))).toBe(true);
+  });
+
+  it("range les jours par sept", () => {
+    const days = (count: number) => Array.from({ length: count }, (_, index) => ({ day: index + 1 }));
+    expect(nyaocWeeks(days(31)).map(({ name }) => name)).toEqual(["Jours 1 à 7", "Jours 8 à 14", "Jours 15 à 21", "Jours 22 à 28", "Jours 29 à 31"]);
+    expect(nyaocWeeks(days(14)).map((week) => week.days.length)).toEqual([7, 7]);
+    expect(nyaocWeeks(days(8))[1].name).toBe("Jour 8");
+    expect(nyaocWeeks([])).toEqual([]);
+  });
+
+  it("annonce la date d'un jour fermé, sauf si elle est passée", () => {
+    const morning = Date.UTC(2026, 11, 23, 9);
+    expect(closedDayTitle(2026, 24, 7, morning)).toBe("Jeudi 24 décembre");
+    expect(closedDayTitle(2026, 23, 7, morning)).toBe("Pas encore disponible");
+    expect(closedDayTitle(2026, 1, 7, Date.UTC(2026, 10, 30))).toBe("Mardi 1er décembre");
+  });
+});
+
+describe("New Year Advent of Code : choix de l'édition", () => {
+  it("lit l'année de l'adresse : l'édition en cours ou une édition passée", () => {
+    expect(parseNyaocYear("2024")).toBe(2024);
+    expect(parseNyaocYear(String(currentYear()))).toBe(currentYear());
+    for (const wrong of ["2023", "2024x", "", "constructor"]) expect(parseNyaocYear(wrong)).toBeNull();
+    expect(nyaocHref(2026)).toBe("/nouvel-an/2026");
+    expect(nyaocHref(2026, "terminale", 5)).toBe("/nouvel-an/2026?niveau=terminale&jour=5");
+  });
+
+  it("garde une édition pour ses classes quand son année est passée", () => {
+    const december = Date.UTC(2026, 11, 23);
+    const february = Date.UTC(2027, 1, 1);
+    const student = (classe: string | null) => ({ signedIn: true, isElevated: false, classe });
+    // L'édition de l'année n'est pas une édition passée : ouverte à tous, un jour à la fois.
+    expect(nyaocArchive(2026, december)).toBeNull();
+    expect(nyaocArchivesFor(student("1NSI1"), december)).toEqual([2024]);
+    expect(nyaocArchivesFor(student("TNSI1"), december)).toEqual([]);
+
+    expect(nyaocArchive(2026, february)?.niveaux).toEqual(["premiere", "terminale"]);
+    expect(nyaocArchivesFor(student("1NSI2"), february)).toEqual([2026, 2024]);
+    expect(nyaocArchivesFor(student("TNSI1"), february)).toEqual([2026]);
+    expect(nyaocArchivesFor(student("SNT3"), february)).toEqual([]);
+    expect(nyaocArchivesFor({ signedIn: true, isElevated: true, classe: null }, february)).toEqual([2026, 2024]);
+    expect(nyaocArchiveAllowed(2026, { signedIn: false, isElevated: false, classe: null }, february)).toBe(false);
+  });
+
+  it("montre à chaque édition ses propres scènes", () => {
+    expect(nyaocDayArt(3, 2026).src).toBe("/images/nyaoc/jour-03.webp");
+    expect(nyaocDayArt(3, 2024).src).toBe("/images/nyaoc/2024/jour-03.webp");
+    expect(nyaocDayArt(3, 2027)).toMatchObject({ scene: false });
+    for (const year of [2024, 2026]) {
+      for (let day = 1; day <= 31; day += 1) expect(existsSync(`public${nyaocDayArt(day, year).src}`)).toBe(true);
+    }
+  });
+
+  it("propose la version de la classe quand l'édition la contient", () => {
+    expect(defaultNiveau("TNSI2", ["premiere", "terminale"])).toBe("terminale");
+    expect(defaultNiveau("1NSI1", ["premiere", "terminale"])).toBe("premiere");
+    expect(defaultNiveau(null, ["premiere", "terminale"])).toBe("premiere");
+    expect(defaultNiveau("TNSI2", ["premiere"])).toBe("premiere");
+  });
+
+  it("donne à chaque édition un titre court, une phrase et une scène", () => {
+    expect(nyaocShortTitle("New Year Advent of Code : retour sur Terre")).toBe("Retour sur Terre");
+    expect(nyaocShortTitle("New Year Advent of Code 2024 : le réveillon de Jean")).toBe("Le réveillon de Jean");
+    expect(nyaocShortTitle("Une édition sans préfixe")).toBe("Une édition sans préfixe");
+    for (const year of Object.keys(NYAOC_EDITIONS).map(Number)) {
+      const card = nyaocCard(year);
+      expect(card.pitch).toBeTruthy();
+      expect(card.cover.scene).toBe(true);
+      expect(existsSync(`public${card.cover.src}`)).toBe(true);
+    }
+    expect(nyaocCard(2031, "New Year Advent of Code : autre histoire")).toMatchObject({ title: "Autre histoire", pitch: null, cover: { scene: false } });
   });
 });
 

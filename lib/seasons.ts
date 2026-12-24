@@ -8,6 +8,7 @@ export type SeasonId =
   | "rentree"
   | "automne"
   | "halloween"
+  | "anniversaire"
   | "noel"
   | "nouvel-an"
   | "hiver"
@@ -23,11 +24,12 @@ export type Season = { id: SeasonId; label: string; start: MonthDay; end: MonthD
 
 export const SEASONS: readonly Season[] = [
   { id: "halloween", label: "Halloween", start: [10, 24], end: [11, 2] },
+  { id: "anniversaire", label: "Anniversaire", start: [11, 22], end: [11, 22] },
   { id: "poisson-avril", label: "Poisson d'avril", start: [4, 1], end: [4, 1] },
   { id: "noel", label: "Noël", start: [12, 1], end: [12, 26] },
   { id: "nouvel-an", label: "Nouvel an", start: [12, 27], end: [1, 6] },
-  { id: "hiver", label: "Hiver", start: [1, 7], end: [3, 19] },
-  { id: "printemps", label: "Printemps", start: [3, 20], end: [5, 31] },
+  { id: "hiver", label: "Hiver", start: [1, 7], end: [2, 29] },
+  { id: "printemps", label: "Printemps", start: [3, 1], end: [5, 31] },
   { id: "fin-annee", label: "Fin d'année", start: [6, 1], end: [7, 5] },
   { id: "ete", label: "Été", start: [7, 6], end: [8, 24] },
   { id: "rentree", label: "Rentrée", start: [8, 25], end: [9, 30] },
@@ -65,4 +67,32 @@ export function seasonOverride(search: string): SeasonId | "aucune" | null {
   const value = new URLSearchParams(search).get("saison");
   if (value === "aucune") return value;
   return value && SEASON_IDS.has(value) ? (value as SeasonId) : null;
+}
+
+/** Paysage de chaque période ; la lisière verte le reste de l'année. */
+export type Decor = "noel" | "hiver" | "automne" | "lisiere";
+const DECORS: Partial<Record<SeasonId, Decor>> = { noel: "noel", "nouvel-an": "noel", hiver: "hiver", automne: "automne", halloween: "automne", anniversaire: "automne" };
+export const decorDe = (saison: SeasonId | "aucune" | null): Decor => (saison && saison !== "aucune" && DECORS[saison]) || "lisiere";
+
+/** Période d'une page préparée par le serveur : celle de l'adresse (?saison=…), sinon celle du jour. */
+export const saisonDe = (saison: string | undefined, date: Date): SeasonId | "aucune" => seasonOverride(saison ? `?saison=${saison}` : "") ?? seasonAt(date).id;
+
+/** Le sous-bois suit l'année : vert, en automne ou sous la neige, et décoré pour chaque fête. */
+const MONDES: Partial<Record<SeasonId, string>> = {
+  automne: "automne",
+  halloween: "halloween",
+  anniversaire: "anniversaire",
+  noel: "noel",
+  "nouvel-an": "nouvel-an",
+  hiver: "neige",
+  "poisson-avril": "poisson-avril",
+};
+/** Ces fêtes se passent le soir : un seul décor, de jour comme de nuit. */
+const LE_SOIR = new Set(["halloween", "nouvel-an"]);
+
+/** Image d'un lieu du sous-bois (public/images/accueil/lieux). Le calendrier n'a pas de décor de fêtes : il est sous la neige. */
+export function decorDuLieu(lieu: string, saison: SeasonId | "aucune", nuit: boolean): string {
+  const voulu = (saison !== "aucune" && MONDES[saison]) || "lisiere";
+  const monde = lieu === "calendrier" && (voulu === "noel" || voulu === "nouvel-an") ? "neige" : voulu;
+  return `/images/accueil/lieux/${lieu}-${monde}-${nuit && !LE_SOIR.has(monde) ? "nuit" : "jour"}.webp`;
 }

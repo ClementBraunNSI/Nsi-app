@@ -3,8 +3,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { normaliser } from '../sim/projet';
-import { ACTIVITES } from './activites';
+import { ACTIVITES, NIVEAUX } from './activites';
 import { diagnostiquer } from './diagnostic';
+import { NOTIONS } from './notions';
 
 const activite = (id: string) => ACTIVITES.find((a) => a.id === id)!;
 const noeud = (projet: ReturnType<typeof activite>['depart'] extends () => infer P ? P : never, id: string) => projet.noeuds.find((n) => n.id === id)!;
@@ -21,11 +22,33 @@ describe('activités', () => {
       expect(depart.ok, depart.message).toBe(false);
       expect(depart.message.length).toBeGreaterThan(10);
       const projet = a.depart();
-      a.corriger(projet);
-      const solution = await a.verifier(projet);
+      const reponses = a.corriger(projet) ?? {};
+      expect(Object.keys(reponses).sort()).toEqual((a.questions ?? []).map((q) => q.id).sort());
+      const solution = await a.verifier(projet, reponses);
       expect(solution.ok, solution.message).toBe(true);
+      // Le réseau enregistré puis rouvert (activité reprise plus tard) passe aussi.
+      const repris = await a.verifier(normaliser(JSON.parse(JSON.stringify(projet))), reponses);
+      expect(repris.ok, repris.message).toBe(true);
     }, 60_000);
   }
+
+  it('se suivent par niveau puis par thème, avec une notion qui existe', () => {
+    const rangs = ACTIVITES.map((a) => NIVEAUX.indexOf(a.niveau));
+    expect(rangs).toEqual([...rangs].sort((a, b) => a - b));
+    for (const niveau of NIVEAUX) {
+      const themes = ACTIVITES.filter((a) => a.niveau === niveau).map((a) => a.theme);
+      const suites = themes.filter((t, i) => t !== themes[i - 1]);
+      expect(new Set(suites).size, `${niveau} : ${suites.join(', ')}`).toBe(suites.length);
+    }
+    for (const a of ACTIVITES) expect(NOTIONS.some((n) => n.id === a.notion), a.id).toBe(true);
+  });
+
+  it('une réponse proposée au choix figure dans la liste', () => {
+    for (const a of ACTIVITES.filter((x) => x.questions)) {
+      const reponses = a.corriger(a.depart()) as Record<string, string>;
+      for (const q of a.questions!) if (q.type === 'choix') expect(q.choix, `${a.id} ${q.id}`).toContain(reponses[q.id]);
+    }
+  });
 });
 
 describe('messages', () => {

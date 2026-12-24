@@ -215,7 +215,7 @@ export default function TrilaterationMap() {
           {step === 0 ? (
             <div className="text-center py-8">
               <p className="text-slate-600 mb-4">
-                Le renard se cache. Utilisez les signaux GPS pour trianguler sa position.
+                Le renard se cache. Utiliser les signaux GPS pour trianguler sa position.
               </p>
               <button 
                 onClick={handleStart}
@@ -350,7 +350,7 @@ export default function TrilaterationMap() {
               position={target} 
               icon={foxIcon}
             >
-              <Popup>Tu m'as trouvé !</Popup>
+              <Popup>Renard trouvé</Popup>
             </Marker>
           )}
 

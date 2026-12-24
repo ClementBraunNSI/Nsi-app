@@ -53,12 +53,14 @@ function ExerciseResult({
   item,
   exercise,
   code,
+  correction,
   suggestions,
   now,
 }: {
   item: ResultExercise;
   exercise?: EvaluationExercise;
   code: string;
+  correction: string;
   suggestions: ResultSuggestion[];
   now: Date;
 }) {
@@ -128,6 +130,12 @@ function ExerciseResult({
             <pre className="eval-res-code"><code>{code}</code></pre>
           </details>
         ) : null}
+        {correction.trim() ? (
+          <details open={!full}>
+            <summary>Correction</summary>
+            <pre className="eval-res-code"><code>{correction}</code></pre>
+          </details>
+        ) : null}
       </div>
 
       {item.review.length > 0 ? (
@@ -166,6 +174,7 @@ export function EvaluationResultView({
   exercises,
   answers,
   suggestions,
+  corrections = {},
 }: {
   title: string;
   submittedAt: string | null;
@@ -174,6 +183,7 @@ export function EvaluationResultView({
   exercises: EvaluationExercise[];
   answers: { exerciseId: string; code: string }[];
   suggestions: Record<string, ResultSuggestion[]>;
+  corrections?: Record<string, string>;
 }) {
   const now = new Date();
   const hasStats = stats.mean !== null && stats.q1 !== null && stats.median !== null && stats.q3 !== null;
@@ -226,7 +236,7 @@ export function EvaluationResultView({
         )}
       </section>
 
-      <h2 className="eval-res-title">Détail par exercice</h2>
+      <h2 id="correction" className="eval-res-title">Détail par exercice</h2>
       <p className="eval-res-intro">
         {lost === 0
           ? "Tous les points sont obtenus : rien à retravailler sur cette évaluation."
@@ -239,6 +249,7 @@ export function EvaluationResultView({
             item={item}
             exercise={exerciseOf.get(item.id)}
             code={codeOf.get(item.id) ?? ""}
+            correction={corrections[item.id] ?? ""}
             suggestions={suggestions[item.id] ?? []}
             now={now}
           />

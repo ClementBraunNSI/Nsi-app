@@ -11,7 +11,7 @@ export default function RgpdRights() {
       id: 1,
       title: "Droit d'accès",
       icon: <Eye size={32} />,
-      desc: "Vous pouvez demander à tout organisme : 'Quelles données avez-vous sur moi ?'",
+      desc: "Chacun peut demander à tout organisme : 'Quelles données avez-vous sur moi ?'",
       example: "Je demande à Google de télécharger l'historique de toutes mes recherches."
     },
     {
@@ -51,7 +51,7 @@ export default function RgpdRights() {
         Vos Droits RGPD
       </h3>
       <p className="text-center text-slate-500 text-sm mb-6">
-        Le Règlement Général sur la Protection des Données vous protège. Cliquez sur une carte pour comprendre.
+        Le Règlement Général sur la Protection des Données protège chacun. Cliquer sur une carte pour comprendre.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -78,7 +78,7 @@ export default function RgpdRights() {
                   {right.icon}
                 </div>
                 <h4 className="font-bold text-lg text-center text-slate-800">{right.title}</h4>
-                <p className="text-xs text-slate-400 mt-2 text-center">Cliquez pour voir l'exemple</p>
+                <p className="text-xs text-slate-400 mt-2 text-center">Cliquer pour voir l'exemple</p>
               </div>
 
               {/* Back */}

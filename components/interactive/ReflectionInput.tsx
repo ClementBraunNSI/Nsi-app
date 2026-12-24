@@ -9,7 +9,7 @@ interface ReflectionInputProps {
 
 export default function ReflectionInput({ 
   label = "Votre réponse :", 
-  placeholder = "Écrivez votre réponse ici...",
+  placeholder = "Écrire la réponse ici.",
   rows = 4 
 }: ReflectionInputProps) {
   const [value, setValue] = useState("");

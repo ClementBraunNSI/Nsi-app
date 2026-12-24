@@ -59,6 +59,31 @@ export const NOTIONS: Notion[] = [
     observer: '« traceroute » depuis une machine : chaque ligne est un routeur traversé, la dernière est la destination.',
   },
   {
+    id: 'paquet',
+    titre: 'Le paquet, d’un réseau à l’autre',
+    niveau: 'SNT',
+    texte: [
+      'Un paquet IP porte l’adresse IP de la machine qui l’envoie (source) et celle de la machine à atteindre (destination). Ces deux adresses restent les mêmes pendant tout le trajet.',
+      'Sur chaque liaison, le paquet voyage dans une trame. Elle porte les adresses MAC des deux machines voisines : celle qui envoie, et la suivante sur le chemin. Le routeur retire la trame et en fabrique une nouvelle pour la liaison d’après.',
+      'La durée de vie (TTL) évite qu’un paquet perdu tourne sans fin : elle diminue de 1 à chaque routeur, et le paquet est supprimé quand elle arrive à 0.',
+    ],
+    retenir: ['Les adresses IP disent d’où vient le paquet et où il va ; les adresses MAC, à quelle machine voisine le confier.', 'Dans Terrier, le TTL part de 64 : 62 à l’arrivée veut dire deux routeurs traversés.'],
+    observer: 'Les échanges de données de la machine de départ et de la machine d’arrivée, pour le même ping : l’adresse MAC et le TTL ont changé, pas les adresses IP.',
+  },
+  {
+    id: 'ping',
+    titre: 'Le ping et ses messages',
+    niveau: 'SNT',
+    texte: [
+      'La commande « ping » envoie quatre petits paquets (ICMP) à une machine, qui doit répondre à chacun. Elle affiche le temps d’aller et retour, ou un message d’erreur.',
+      '« Destination inaccessible » s’affiche aussitôt : la machine ne sait pas à qui confier le paquet, il ne part pas. Le plus souvent, il manque la passerelle.',
+      '« Timeout! » s’affiche après une attente : le paquet est parti, mais aucune réponse n’est revenue. L’adresse n’existe pas, un câble est coupé, ou la machine visée ne sait pas répondre.',
+      '« Nom d’hôte non résolu » : le nom n’a pas pu être traduit en adresse IP. Il faut regarder le serveur DNS.',
+    ],
+    retenir: ['Faire le ping par adresse IP, puis par nom : si le premier marche seul, le problème vient du DNS.', 'Le retour compte autant que l’aller : la machine visée a besoin, elle aussi, d’une passerelle.'],
+    observer: 'Ligne de commande : « ping » vers une adresse du réseau, vers un autre réseau sans passerelle, vers une adresse que personne ne porte.',
+  },
+  {
     id: 'table-routage',
     titre: 'La table de routage',
     niveau: 'Première',
@@ -86,6 +111,18 @@ export const NOTIONS: Notion[] = [
     observer: 'Les échanges de données d’un client au lancement de la simulation : les quatre messages DHCP (UDP, ports 67 et 68).',
   },
   {
+    id: 'web',
+    titre: 'Le web : un client et un serveur',
+    niveau: 'SNT',
+    texte: [
+      'Un serveur web est un logiciel qui attend des demandes sur le port 80. Le navigateur, le client, lui demande une page ; le serveur répond avec le contenu du fichier.',
+      'La demande s’écrit GET suivi du chemin de la page, par exemple « GET /renard.html ». La réponse commence par un code : 200 quand la page est trouvée, 404 quand elle n’existe pas.',
+      'Une page peut contenir des liens vers d’autres pages. Suivre un lien envoie une nouvelle demande au serveur.',
+    ],
+    retenir: ['Toute machine peut devenir un serveur : il suffit d’y faire tourner le logiciel.', 'Internet transporte les données ; le web est un des services qui l’utilisent.'],
+    observer: 'Échanges de données du client pendant l’affichage d’une page, filtre « HTTP » : la ligne GET, puis la réponse « HTTP/1.1 200 OK ».',
+  },
+  {
     id: 'dns',
     titre: 'DNS : des noms aux adresses',
     niveau: 'SNT',
@@ -108,6 +145,18 @@ export const NOTIONS: Notion[] = [
     ],
     retenir: ['IP achemine les paquets ; TCP vérifie qu’ils arrivent tous, dans l’ordre.', 'Un ping (ICMP) n’est pas renvoyé quand il se perd.'],
     observer: 'Régler « Trames perdues » sur un câble (mode conception) : le ping affiche des pertes, la page web arrive quand même, après des renvois visibles dans les échanges de données.',
+  },
+  {
+    id: 'parefeu',
+    titre: 'Le pare-feu et les ports',
+    niveau: 'Première',
+    texte: [
+      'Une machine peut proposer plusieurs services à la fois. Chacun écoute sur son port : 80 pour le web, 25 pour l’envoi de courriels, 53 pour le DNS.',
+      'Un pare-feu examine les paquets qui arrivent et n’en laisse passer qu’une partie, selon des règles : adresse source, adresse de destination, protocole, port.',
+      'Les règles se lisent de haut en bas. La première qui correspond décide ; si aucune ne correspond, la règle par défaut s’applique.',
+    ],
+    retenir: ['Tout rejeter par défaut, puis ouvrir seulement les ports utiles, est le réglage le plus sûr.', 'Un pare-feu placé sur un routeur ne voit que ce qui passe d’un réseau à l’autre.'],
+    observer: 'Routeur en simulation, onglet « Journal du pare-feu » : chaque connexion acceptée ou rejetée, et la règle appliquée.',
   },
   {
     id: 'rip',

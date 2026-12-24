@@ -116,14 +116,14 @@ export default function HtmlStructureExplorer() {
                 )}
                 {selectedTag === 'body' && (
                   <div className="mt-4 p-3 bg-green-50 text-green-800 text-sm rounded border border-green-200">
-                    <Lightbulb size={15} className="mr-1.5 inline align-[-2px]" aria-hidden />Astuce : C'est ici que vous écrirez 99% de votre code HTML.
+                    <Lightbulb size={15} className="mr-1.5 inline align-[-2px]" aria-hidden />Astuce : presque tout le code HTML d'une page s'écrit ici.
                   </div>
                 )}
               </>
             ) : (
               <div className="text-slate-400">
                 <Pointer size={36} className="mx-auto mb-4" aria-hidden />
-                <p>Cliquez sur un élément de l'arborescence à gauche pour voir à quoi il sert !</p>
+                <p>Cliquer sur un élément de l'arborescence à gauche pour voir à quoi il sert.</p>
               </div>
             )}
           </div>

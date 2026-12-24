@@ -1,6 +1,7 @@
 // Scénarios de bout en bout : de vrais petits réseaux, simulés sans attendre (horloge avancée par les tests).
 
 import { describe, expect, it } from 'vitest';
+import { Montage } from '../apprendre/montage';
 import { lireUrl, releverCourriels, envoyerCourriel, requeteHttp, analyser } from './applis/clients';
 import { PairAPair, ServeurDns, ServeurEcho, ServeurMail, ServeurWeb, installerServeurWeb, service } from './applis/serveurs';
 import { Terminal } from './applis/terminal';
@@ -250,6 +251,27 @@ describe('services', () => {
     expect(commentaires.some((l) => l.startsWith('HTTP GET /page.html HTTP/1.1'))).toBe(true);
     expect(commentaires.some((l) => l.startsWith('DNS QUERY'))).toBe(true);
     expect(sim.hotes.get(c.id)!.services.get('serveurWeb')).toBeInstanceOf(ServeurWeb);
+  });
+
+  it('page web : les deux machines ferment en même temps, sans attente ni FIN renvoyé', async () => {
+    const m = new Montage();
+    const a = m.poste('a', 'A', 100, 100, '192.168.1.1');
+    const w = m.poste('w', 'W', 300, 100, '192.168.1.2', { logiciels: { serveurWeb: { demarre: true, port: 80, hotesVirtuels: [] } } });
+    installerServeurWeb({ noeud: w });
+    m.relier(a, w);
+    const sim = new Simulation(m.projet);
+    sim.demarrer(false);
+    const page = await sim.horloge.jusqua(requeteHttp(sim.hotes.get('a')!, lireUrl('http://192.168.1.2/')!));
+    expect(page.statut).toBe(200);
+    // Quelques allers et retours de 20 ms : le navigateur affiche la page aussitôt.
+    expect(sim.maintenant()).toBeLessThan(1000);
+    await sim.horloge.avancer(60_000);
+    const segments = sim.journaux.get('a')!.flatMap((e) => (e.trame.type === 'IP' && e.trame.contenu.protocole === 'TCP' ? [{ sens: e.sens, ...e.trame.contenu.contenu.drapeaux }] : []));
+    expect(segments.filter((t) => t.fin && t.sens === 'emis')).toHaveLength(1);
+    expect(segments.filter((t) => t.fin && t.sens === 'recu')).toHaveLength(1);
+    expect(segments.some((t) => t.rst)).toBe(false);
+    for (const id of ['a', 'w']) expect(sim.hotes.get(id)!.tcp.connexions.size).toBe(0);
+    sim.arreter();
   });
 
   it('DNS : renvoi vers le serveur du domaine, suivi par le client ou par le serveur (récursif)', async () => {

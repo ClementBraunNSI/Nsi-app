@@ -18,7 +18,7 @@ export function RenartSubmitButton({ variant, firstName }: { variant: "desktop" 
     variant === "desktop" ? (
       <button type="button" className="home-ex renart-card" onClick={() => setOpen(true)}>
         <span className="home-ex-pic">
-          <Image src="/images/fox_chasse_renard.png" alt="" width={70} height={70} />
+          <Image src="/images/accueil/lieux/icone-renarts.webp" alt="" width={70} height={70} />
         </span>
         <span>
           <b>Envoyer mon tableau</b>
@@ -31,7 +31,7 @@ export function RenartSubmitButton({ variant, firstName }: { variant: "desktop" 
     ) : (
       <button type="button" className="hm-card renart-card" onClick={() => setOpen(true)}>
         <span className="hm-card-pic">
-          <Image src="/images/fox_chasse_renard.png" alt="" width={108} height={108} />
+          <Image src="/images/accueil/lieux/icone-renarts.webp" alt="" width={108} height={108} />
         </span>
         <span className="hm-card-body">
           <span className="home-eyebrow">Chasse aux Ren&apos;Arts</span>
@@ -131,7 +131,7 @@ function RenartDialog({ firstName, onClose }: { firstName: string; onClose: () =
         onDrop={onDrop}
       >
         <header className="bug-head">
-          <Image src="/images/fox_chasse_renard.png" alt="" width={64} height={64} />
+          <Image src="/images/accueil/lieux/icone-renarts.webp" alt="" width={64} height={64} />
           <div className="min-w-0">
             <h2 id="renart-title">Envoyer mon tableau</h2>
             <p>Chasse aux Ren&apos;Arts : le professeur garde une copie de ton tableau, pour qu&apos;il ne se perde pas.</p>

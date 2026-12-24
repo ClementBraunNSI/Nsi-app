@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, BarChart3, CalendarClock, Download, Eye, FileDown, Loader2, Lock, Play, RefreshCw, ShieldCheck, Square, Wand2 } from "lucide-react";
+import { ArrowLeft, BarChart3, BookOpenCheck, CalendarClock, Download, Eye, FileDown, Loader2, Lock, Play, RefreshCw, ShieldCheck, Square, Wand2 } from "lucide-react";
 import { gradeChallenge } from "@/app/actions/challengeGrading";
 import {
   answersToGrade,
@@ -12,6 +12,7 @@ import {
   lockAttemptForGood,
   unlockAttemptRemotely,
   gradeEvaluationAnswers,
+  setEvaluationCorrection,
   setEvaluationStatus,
   updateEvaluation,
   type BoardRow,
@@ -91,6 +92,15 @@ export default function EvaluationManager({
     await refresh();
     // Interrogation terminée : le bilan s'affiche, et se complète pendant la correction automatique.
     if (result.ok && status === "fermee") setSummaryOpen(true);
+  };
+
+  const toggleCorrection = async () => {
+    setBusy(true);
+    setMessage(null);
+    const result = await setEvaluationCorrection(evaluation.id, !evaluation.correctionOpen);
+    setBusy(false);
+    if (!result.ok) setMessage(result.error);
+    await refresh();
   };
 
   // Défi du lundi noté : nouvelles copies et code mis à jour depuis le défi (les copies relues ou validées ne bougent pas).
@@ -209,6 +219,11 @@ export default function EvaluationManager({
             {evaluation.status === "fermee" && handedIn.length > 0 ? (
               <button type="button" className="adm-eval-secondary" onClick={() => setSummaryOpen(true)}>
                 <BarChart3 size={15} aria-hidden /> Bilan
+              </button>
+            ) : null}
+            {evaluation.status === "fermee" && evaluation.correctionOpen !== null ? (
+              <button type="button" className="adm-eval-secondary" disabled={busy} onClick={toggleCorrection} title="La correction de chaque exercice s'affiche sous la copie de l'élève.">
+                <BookOpenCheck size={15} aria-hidden /> {evaluation.correctionOpen ? "Refermer la correction" : "Ouvrir la correction aux élèves"}
               </button>
             ) : null}
             {board.rows.some((row) => row.attemptId) ? (

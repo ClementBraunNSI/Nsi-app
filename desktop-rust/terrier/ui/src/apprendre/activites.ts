@@ -6,10 +6,13 @@ import { dansReseau, ipValide, memeReseau } from '../sim/adresses';
 import type { EnregistrementDns } from '../sim/applis/serveurs';
 import { installerServeurWeb } from '../sim/applis/serveurs';
 import * as fs from '../sim/fichiers';
-import { DHCP_DEFAUT, coutLisible, coutOspf, type Noeud, type Projet } from '../sim/projet';
-import { diagnosticRoutageAuto, diagnostiquer } from './diagnostic';
+import { DHCP_DEFAUT, coutLisible, coutOspf, type Projet } from '../sim/projet';
+import { autreChemin, compterRouteurs, construireReseau, relierReseaux, suivrePaquet } from './activites-reseaux';
+import { filtrerService, messagesPing, publierPage, segmentsTcp, siteDemenage } from './activites-services';
+import { diagnosticRoutageAuto } from './diagnostic';
 import { essayer, type Verdict } from './essai';
 import { Montage } from './montage';
+import { ecart, estVerdict, ip, joint, machines, reussi, type Question, type Reponses } from './outils';
 
 export type Niveau = 'SNT' | 'Première' | 'Terminale';
 
@@ -17,44 +20,20 @@ export type Activite = {
   id: string;
   titre: string;
   niveau: Niveau;
+  /** Groupe dans la liste du niveau (les activités d'un même thème se suivent). */
+  theme: string;
   /** Notion du guide qui l'explique. */
   notion: string;
   objectif: string;
   etapes: string[];
   indice: string;
+  /** Valeurs à relever dans la simulation, à écrire dans le bandeau de l'activité. */
+  questions?: Question[];
   depart: () => Projet;
-  verifier: (projet: Projet) => Promise<Verdict>;
-  /** Une solution, appliquée au réseau de départ (tests). */
-  corriger: (projet: Projet) => void;
+  verifier: (projet: Projet, reponses?: Reponses) => Promise<Verdict>;
+  /** Une solution, appliquée au réseau de départ (tests) ; renvoie les réponses aux questions, s'il y en a. */
+  corriger: (projet: Projet) => Reponses | void;
 };
-
-const reussi = (message: string): Verdict => ({ ok: true, message });
-const ecart = (message: string): Verdict => ({ ok: false, message });
-
-/** Machines de l'activité, retrouvées par leur identifiant (même renommées). */
-function machines<K extends string>(projet: Projet, ids: Record<K, string>): Record<K, Noeud> | Verdict {
-  const trouvees = {} as Record<K, Noeud>;
-  for (const [cle, id] of Object.entries(ids) as Array<[K, string]>) {
-    const noeud = projet.noeuds.find((n) => n.id === id);
-    if (!noeud) return ecart(`Une machine du réseau de départ a été supprimée (${id.toUpperCase()}) : « Recommencer » remet le réseau de départ.`);
-    trouvees[cle] = noeud;
-  }
-  return trouvees;
-}
-const estVerdict = (x: unknown): x is Verdict => typeof x === 'object' && x !== null && 'ok' in x && 'message' in x;
-
-const ip = (noeud: Noeud, carte = 0) => noeud.cartes[carte]?.ip.trim() ?? '';
-
-/** A joint `cible` : diagnostic de la configuration, puis ping simulé. */
-async function joint(projet: Projet, a: Noeud, cible: string, attente = 0): Promise<string | null> {
-  const diagnostic = diagnostiquer(projet, a, cible);
-  if (diagnostic) return diagnostic;
-  const ok = await essayer(projet, async (essai) => {
-    if (attente) await essai.attendre(attente);
-    return essai.ping(a, cible);
-  });
-  return ok ? null : `Le ping de ${a.nom} vers ${cible} n'aboutit pas.`;
-}
 
 // --- Réseaux de départ communs ------------------------------------------------------------------------------------
 
@@ -101,11 +80,12 @@ const automatique = (projet: Projet, protocole: 'rip' | 'ospf') => {
 
 // --- Activités ------------------------------------------------------------------------------------------------------
 
-export const ACTIVITES: Activite[] = [
+const PREMIERES: Activite[] = [
   {
     id: 'premier-reseau',
     titre: 'Relier deux ordinateurs',
     niveau: 'SNT',
+    theme: 'Le réseau local',
     notion: 'switch',
     objectif: 'Relier A et B par le switch pour qu’ils puissent communiquer.',
     etapes: [
@@ -140,6 +120,7 @@ export const ACTIVITES: Activite[] = [
     id: 'meme-reseau',
     titre: 'Le même réseau',
     niveau: 'SNT',
+    theme: 'Le réseau local',
     notion: 'adresse-ip',
     objectif: 'A et B sont reliés au même switch, mais ne communiquent pas : changer l’adresse de B (et seulement elle).',
     etapes: [
@@ -179,6 +160,7 @@ export const ACTIVITES: Activite[] = [
     id: 'passerelle',
     titre: 'Passer par un routeur',
     niveau: 'SNT',
+    theme: 'D’un réseau à l’autre',
     notion: 'routeur',
     objectif: 'Faire communiquer les deux réseaux par le routeur : A et B d’un côté, C de l’autre.',
     etapes: [
@@ -222,6 +204,7 @@ export const ACTIVITES: Activite[] = [
     id: 'table-routage',
     titre: 'Compléter les tables de routage',
     niveau: 'Première',
+    theme: 'Le routage à la main',
     notion: 'table-routage',
     objectif: 'A doit joindre B à travers trois routeurs : ajouter à la main les routes qui manquent, à l’aller et au retour.',
     etapes: [
@@ -267,6 +250,7 @@ export const ACTIVITES: Activite[] = [
     id: 'dhcp',
     titre: 'Des adresses automatiques (DHCP)',
     niveau: 'Première',
+    theme: 'Adresses et services',
     notion: 'dhcp',
     objectif: 'Les trois clients n’ont pas d’adresse : le serveur doit la leur donner (DHCP).',
     etapes: [
@@ -317,6 +301,7 @@ export const ACTIVITES: Activite[] = [
     id: 'dns-web',
     titre: 'Un site et son nom (DNS)',
     niveau: 'SNT',
+    theme: 'Le web et les noms',
     notion: 'dns',
     objectif: 'Afficher dans le navigateur de A le site www.terrier.fr, hébergé par le serveur web W.',
     etapes: [
@@ -361,6 +346,7 @@ export const ACTIVITES: Activite[] = [
     id: 'rip',
     titre: 'Le routage automatique (RIP)',
     niveau: 'Terminale',
+    theme: 'Le routage automatique',
     notion: 'rip',
     objectif: 'Aucun routeur n’a de route vers les réseaux éloignés : les leur faire apprendre avec RIP.',
     etapes: [
@@ -389,6 +375,7 @@ export const ACTIVITES: Activite[] = [
     id: 'ospf',
     titre: 'Le chemin le moins coûteux (OSPF)',
     niveau: 'Terminale',
+    theme: 'Le routage automatique',
     notion: 'ospf',
     objectif: 'Faire passer les paquets de A vers B par le chemin le plus rapide, grâce à OSPF.',
     etapes: [
@@ -419,6 +406,7 @@ export const ACTIVITES: Activite[] = [
     id: 'ospf-debit',
     titre: 'Une liaison plus rapide',
     niveau: 'Terminale',
+    theme: 'Le routage automatique',
     notion: 'ospf',
     objectif: 'La liaison directe R1–R2 passe à la fibre, à 10 Gbit/s : la régler, puis vérifier qu’OSPF change de chemin.',
     etapes: [
@@ -456,6 +444,7 @@ export const ACTIVITES: Activite[] = [
     id: 'panne',
     titre: 'Une panne, un détour',
     niveau: 'Terminale',
+    theme: 'Le routage automatique',
     notion: 'pannes',
     objectif: 'Le réseau doit continuer de fonctionner si la liaison R1–R2 tombe en panne : les routeurs doivent trouver seuls un autre chemin.',
     etapes: [
@@ -498,6 +487,32 @@ export const ACTIVITES: Activite[] = [
       automatique(projet, 'ospf');
     },
   },
+];
+
+const parId = (id: string) => PREMIERES.find((a) => a.id === id)!;
+
+/** Toutes les activités, dans l'ordre conseillé : par niveau, puis par thème (« Activité suivante » suit cette liste). */
+export const ACTIVITES: Activite[] = [
+  parId('premier-reseau'),
+  parId('meme-reseau'),
+  construireReseau,
+  parId('passerelle'),
+  relierReseaux,
+  suivrePaquet,
+  compterRouteurs,
+  publierPage,
+  parId('dns-web'),
+  siteDemenage,
+  segmentsTcp,
+  messagesPing,
+  parId('dhcp'),
+  filtrerService,
+  parId('table-routage'),
+  autreChemin,
+  parId('rip'),
+  parId('ospf'),
+  parId('ospf-debit'),
+  parId('panne'),
 ];
 
 export const NIVEAUX: Niveau[] = ['SNT', 'Première', 'Terminale'];

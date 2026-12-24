@@ -22,7 +22,7 @@ type Props = {
 };
 
 /** Monaco ne gère pas la saisie tactile : sur téléphone et tablette, on bascule sur CodeArea. */
-function useTouchEditor() {
+export function useTouchEditor() {
   const [touch, setTouch] = useState<boolean | null>(null);
   useEffect(() => {
     const query = window.matchMedia("(pointer: coarse), (max-width: 767px)");

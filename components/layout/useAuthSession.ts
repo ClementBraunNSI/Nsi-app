@@ -38,7 +38,7 @@ export function useAuthSession() {
         const nextRole = await loadRole(session.user.id);
         if (window.location.pathname === "/connexion") {
           const next = new URLSearchParams(window.location.search).get("next");
-          const safe = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+          const safe = next && next.startsWith("/") && !/^\/[\\/\s]/.test(next) ? next : null;
           const elevated = nextRole === "admin" || nextRole === "enseignant";
           const dest = safe || (elevated ? "/admin" : "/espace");
           router.push(elevated && dest.startsWith("/espace") ? "/admin" : dest);

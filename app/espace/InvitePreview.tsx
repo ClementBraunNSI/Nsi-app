@@ -5,7 +5,7 @@ import { GAME_NAME } from "@/app/foxtest/academy/meta";
 
 const LINKS = [
   { href: "/", label: "Accueil", text: "Parcourir les parcours publics. Chaque exercice s'ouvre depuis sa fiche.", icon: BookOpen },
-  { href: "/academie", label: GAME_NAME, text: "Guide le renard jusqu'à la poule en Python.", icon: GraduationCap },
+  { href: "/academie", label: GAME_NAME, text: "Guider le renard jusqu'à la poule, en Python.", icon: GraduationCap },
 ];
 
 export function InvitePreview({ name }: { name: string }) {
@@ -15,7 +15,7 @@ export function InvitePreview({ name }: { name: string }) {
         <PageHeader
           eyebrow="Aperçu invité"
           title={name}
-          description="Tu peux te promener dans les pages publiques du site."
+          description="Les pages publiques du site sont ouvertes à la visite."
         />
         <div className="grid gap-4 sm:grid-cols-2">
           {LINKS.map((item) => (

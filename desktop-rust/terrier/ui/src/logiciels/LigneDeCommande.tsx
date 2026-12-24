@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Terminal } from '../sim/applis/terminal';
 import type { PropsLogiciel } from './types';
 
-const ACCUEIL = `Terrier — ligne de commande. Tapez « help » pour la liste des commandes.\n`;
+const ACCUEIL = `Terrier — ligne de commande. Taper « help » pour la liste des commandes.\n`;
 
 /** Un terminal par machine, gardé pendant toute la simulation (dossier courant, historique, sortie). */
 const terminaux = new WeakMap<object, { terminal: Terminal; sortie: string }>();

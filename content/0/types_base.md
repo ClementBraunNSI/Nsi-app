@@ -2,7 +2,7 @@
 title: "Valeur et type des données"
 description: "Découverte des types fondamentaux en Python : nombres, chaînes et booléens."
 level: SNI
-chapter: "Programmation_Python"
+chapter: "Programmation Python"
 icon: "code"
 audience: public
 ---

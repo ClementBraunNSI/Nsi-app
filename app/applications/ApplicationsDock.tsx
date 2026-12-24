@@ -10,9 +10,9 @@ import { insecable } from './insecable';
 import styles from './applications.module.css';
 
 /*
- * Barre des applications, la même que celle des niveaux de l'accueil (.home-levels, dans globals.css), et sous elle la
- * fiche de l'application choisie. La page garde la même hauteur quel que soit le nombre d'applications. Toutes les
- * fiches sont dans le HTML (les autres en `hidden`) ; /applications#terrier ouvre directement la fiche de Terrier.
+ * La tanière vue en coupe : une pièce par application, et sous elles la fiche de l'application choisie. Les pièces sont
+ * des onglets ; celle qui est choisie est éclairée. Toutes les fiches sont dans le HTML (les autres en `hidden`) ;
+ * /applications#terrier ouvre directement la fiche de Terrier.
  */
 
 export type DockApplication = {
@@ -74,7 +74,7 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
 
   return (
     <>
-      <div ref={dock} className={`home-levels ${styles.dock}`} role="tablist" aria-label="Applications">
+      <div ref={dock} className={styles.pieces} role="tablist" aria-label="Applications">
         {apps.map((app, index) => {
           const on = app.id === selected;
           return (
@@ -86,13 +86,20 @@ export function ApplicationsDock({ apps }: { apps: DockApplication[] }) {
               aria-selected={on}
               aria-controls={app.id}
               tabIndex={on ? 0 : -1}
-              className={`home-lvl ${styles.tab}${on ? ' is-mine' : ''}`}
+              className={styles.piece}
+              data-piece={app.id}
               onClick={() => choose(app.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
             >
+              <span className={styles.vue}>
+                <span className={styles.mur} style={{ backgroundImage: `url("/images/applications/taniere/piece-${app.id}.webp")` }} />
+                <span className={styles.lueur} />
+              </span>
               <AppIcon icon={app.icon} />
-              <small>{app.kind}</small>
-              <b>{app.name}</b>
+              <span className={styles.enseigne}>
+                <b>{app.name}</b>
+                <small>{app.kind}</small>
+              </span>
             </button>
           );
         })}

@@ -54,6 +54,30 @@ export class Essai {
     }
   }
 
+  /** Adresse IP donnée par l'annuaire (DNS) de cette machine, ou le message d'erreur. */
+  async resoudre(noeud: Noeud, nom: string): Promise<{ adresse?: string; erreur?: string }> {
+    const hote = this.sim.hotes.get(noeud.id);
+    if (!hote) return { erreur: 'Machine introuvable.' };
+    try {
+      return { adresse: await this.sim.horloge.jusqua(hote.resoudre(nom)) };
+    } catch (erreur) {
+      return { erreur: (erreur as Error).message };
+    }
+  }
+
+  /** Vrai si une connexion TCP s'établit avec ce port (refermée aussitôt). */
+  async tcp(noeud: Noeud, ip: string, port: number): Promise<boolean> {
+    const hote = this.sim.hotes.get(noeud.id);
+    if (!hote) return false;
+    try {
+      const connexion = await this.sim.horloge.jusqua(hote.tcp.connecter(ip, port));
+      await this.sim.horloge.jusqua(connexion.fermer());
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   arreter() {
     this.sim.arreter();
   }

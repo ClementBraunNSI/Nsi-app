@@ -135,6 +135,8 @@ export async function deleteAssessment(id: string): Promise<Result> {
   if (!ctx) return fail(NOT_ALLOWED);
   if (!id) return fail('Date inconnue.');
   const { error } = await ctx.supabase.from('class_assessments').delete().eq('id', id);
+  // Clé étrangère de student_copies : une date qui porte des notes se garde.
+  if (error?.code === '23503') return fail('Des notes ou des copies sont enregistrées pour cette date : elle ne peut pas être supprimée.');
   if (error) return fail("La date n'a pas pu être supprimée.");
   revalidateClassInfo();
   return { ok: true };

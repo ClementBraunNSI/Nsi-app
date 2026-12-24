@@ -61,7 +61,7 @@ export default function CookieManager() {
 
         <div className="mt-auto bg-slate-100 border border-slate-200 p-4 rounded-xl">
           <h4 className="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
-            <Eye size={16} className="text-orange-500" /> Ce que les pubs savent de vous :
+            <Eye size={16} className="text-orange-500" /> Ce que les publicités savent du visiteur :
           </h4>
           <ul className="text-xs text-slate-600 list-disc pl-4">
             {cookies.some(c => c.name === 'interet_sport') && <li>Vous aimez le sport</li>}

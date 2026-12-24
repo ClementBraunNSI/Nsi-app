@@ -153,7 +153,7 @@ export function Echanges({
             ))}
           </tbody>
         </table>
-        {!rangees.length && <p className="aide-champ" style={{ padding: 12 }}>Aucune trame pour l'instant. Lancez un ping ou ouvrez une page web, puis revenez ici.</p>}
+        {!rangees.length && <p className="aide-champ" style={{ padding: 12 }}>Aucune trame pour l'instant. Lancer un ping ou ouvrir une page web, puis revenir ici.</p>}
       </div>
       <div className="echanges-detail">
         {entreeChoisie ? (
@@ -179,7 +179,7 @@ export function Echanges({
           </>
         ) : (
           <p className="aide-champ" style={{ margin: 0 }}>
-            Cliquez sur une ligne pour voir la trame couche par couche (Ethernet, IP, TCP ou UDP, application). ↑ envoyée, ↓ reçue.
+            Cliquer sur une ligne pour voir la trame couche par couche (Ethernet, IP, TCP ou UDP, application). ↑ envoyée, ↓ reçue.
           </p>
         )}
       </div>

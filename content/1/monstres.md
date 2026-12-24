@@ -2,6 +2,7 @@
 title: Galerie des Monstres
 description: Les créations des élèves pour le projet bestiaire Web (année 2024-2025).
 level: seconde
+type: projet
 chapter: Web
 icon: "gamepad-2"
 prerequisites:

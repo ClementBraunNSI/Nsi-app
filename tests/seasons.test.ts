@@ -10,8 +10,14 @@ describe("seasonal calendar", () => {
     expect(seasonAt(paris("2026-10-15T12:00", 2)).id).toBe("automne");
     expect(seasonAt(paris("2026-10-31T12:00", 1)).id).toBe("halloween");
     expect(seasonAt(paris("2026-11-15T12:00", 1)).id).toBe("automne");
+    expect(seasonAt(paris("2026-11-21T23:59", 1)).id).toBe("automne");
+    expect(seasonAt(paris("2026-11-22T00:00", 1)).id).toBe("anniversaire");
+    expect(seasonAt(paris("2026-11-23T00:00", 1)).id).toBe("automne");
     expect(seasonAt(paris("2026-12-24T12:00", 1)).id).toBe("noel");
     expect(seasonAt(paris("2027-02-10T12:00", 1)).id).toBe("hiver");
+    expect(seasonAt(paris("2027-02-28T23:59", 1)).id).toBe("hiver");
+    expect(seasonAt(paris("2028-02-29T12:00", 1)).id).toBe("hiver");
+    expect(seasonAt(paris("2027-03-01T00:00", 1)).id).toBe("printemps");
     expect(seasonAt(paris("2027-04-01T12:00", 2)).id).toBe("poisson-avril");
     expect(seasonAt(paris("2027-04-02T12:00", 2)).id).toBe("printemps");
     expect(seasonAt(paris("2027-06-20T12:00", 2)).id).toBe("fin-annee");

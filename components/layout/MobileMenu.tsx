@@ -59,7 +59,7 @@ export default function MobileMenu({ open, onClose, pathname, links, signedIn, s
         </nav>
 
         <section className="mobile-menu-block" aria-labelledby="menu-mobile-a11y">
-          <h2 id="menu-mobile-a11y">Accessibilité</h2>
+          <h2 id="menu-mobile-a11y">Confort de lecture</h2>
           <AccessibilityOptions {...accessibility} />
         </section>
 

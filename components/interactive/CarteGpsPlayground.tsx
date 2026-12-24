@@ -24,7 +24,7 @@ const DEFAULT_CODE = `import folium
 # Crée une carte centrée sur la France
 carte = folium.Map(location=[46.5, 2.5], zoom_start=6)
 
-print("Carte prête ! Cliquez sur Exécuter pour l'afficher.")
+print("Carte prête ! Cliquer sur Exécuter pour l'afficher.")
 `;
 
 export default function CarteGpsPlayground({
@@ -82,7 +82,7 @@ export default function CarteGpsPlayground({
         };
 
         script.onerror = () => {
-          setError('Impossible de charger Pyodide. Vérifiez votre connexion.');
+          setError('Impossible de charger Pyodide. Vérifier la connexion.');
           setIsPyodideLoading(false);
         };
       } catch (e) {
@@ -162,7 +162,7 @@ json.dumps(carte._repr_html_() if "carte" in globals() and hasattr(carte, "_repr
           </div>
           <div>
             <p className="text-sm font-bold text-slate-700">Carte GPS interactive</p>
-            <p className="text-xs text-slate-500">Modifiez le code, puis exécutez pour voir la carte</p>
+            <p className="text-xs text-slate-500">Modifier le code, puis exécuter pour voir la carte</p>
           </div>
           {isPyodideLoading && (
             <span className="ml-2 flex items-center gap-1 text-xs text-slate-400">
@@ -223,7 +223,7 @@ json.dumps(carte._repr_html_() if "carte" in globals() and hasattr(carte, "_repr
             >
               <MapPin size={32} className="mb-3 text-emerald-400" />
               <p className="text-sm font-medium">La carte s'affichera ici après l'exécution.</p>
-              <p className="mt-1 text-xs">Votre programme doit créer une variable <code className="rounded bg-white px-1">carte</code>.</p>
+              <p className="mt-1 text-xs">Le programme doit créer une variable <code className="rounded bg-white px-1">carte</code>.</p>
             </div>
           )}
         </div>
@@ -235,7 +235,7 @@ json.dumps(carte._repr_html_() if "carte" in globals() and hasattr(carte, "_repr
           </div>
           <div className="min-h-[120px] flex-1 overflow-y-auto p-4 font-mono" style={{ maxHeight: mapHeight }}>
             {output.length === 0 && !error && (
-              <p className="italic text-slate-600">Les messages de votre programme apparaîtront ici...</p>
+              <p className="italic text-slate-600">Les messages du programme apparaissent ici.</p>
             )}
             {output.map((line, i) => (
               <div key={i} className="mb-1 whitespace-pre-wrap text-emerald-400">

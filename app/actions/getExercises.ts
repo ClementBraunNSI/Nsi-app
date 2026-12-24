@@ -2,6 +2,7 @@
 'use server';
 
 import { getAuthContext, viewerFromAuth } from '@/lib/auth';
+import { sendAchievement, type SentAchievement } from '@/lib/achievements';
 import { canAccessCourse } from '@/lib/course-access';
 import { canOpenExerciseIde } from '@/lib/exercise-type';
 import { CHECK_UNAVAILABLE, everyTestPassed, type RunReport } from '@/lib/python-check';
@@ -24,6 +25,9 @@ import {
 } from '@/lib/exercise-catalog';
 
 export type { ExerciseCheckResult, ExternalExercise, LabExercise, WrittenExercise, ExerciseSheet };
+
+/** Résultat d'une vérification, avec des succès que le navigateur peut recevoir. */
+export type SentCheckResult = Omit<ExerciseCheckResult, 'newAchievements'> & { newAchievements: SentAchievement[] };
 
 export type SheetSummary = {
   courseId: string;
@@ -234,7 +238,7 @@ export async function getExternalExercise(exerciseId: string): Promise<ExternalE
 }
 
 /** Grade on the server. The verification source stays here; the browser receives the report only. */
-export async function checkExerciseSolution(exerciseId: string, code: string, typingTrace?: unknown): Promise<ExerciseCheckResult> {
+export async function checkExerciseSolution(exerciseId: string, code: string, typingTrace?: unknown): Promise<SentCheckResult> {
   const id = String(exerciseId || '').trim();
   const source = String(code ?? '');
   if (!id || id.length > 200 || source.length > CHECK_CODE_LIMIT) return unavailableCheck();
@@ -244,7 +248,8 @@ export async function checkExerciseSolution(exerciseId: string, code: string, ty
 
   const exercise = buildExerciseCatalog().exercises.find((item) => item.id === id);
   if (!exercise?.verificationCode?.trim() || !canAccessCourse(exercise, viewerFromAuth(auth))) return unavailableCheck();
-  return gradeExercise(exercise, auth, source, typingTrace);
+  const result = await gradeExercise(exercise, auth, source, typingTrace);
+  return { ...result, newAchievements: result.newAchievements.map(sendAchievement) };
 }
 
 // ---------- Entraînement chronométré ----------

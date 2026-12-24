@@ -1,0 +1,43 @@
+/* Choix d'une enquête : une carte par enquête, sous son renard costumé ; le fond suit la difficulté, du clair au foncé. */
+.page { min-height: calc(100dvh - var(--header-h)); max-width: 104rem; margin: 0 auto; padding: 0.75rem clamp(1rem, 2.5vw, 3rem) 2rem; }
+.back { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.back:hover { color: var(--accent); }
+.head { margin: 0.6rem 0 1.5rem; }
+.head h1 { font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; color: var(--fg); }
+.head p { margin-top: 0.3rem; color: var(--muted); }
+
+.cases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+.case { display: flex; height: 100%; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--fg); }
+.case:hover, .case:focus-visible { border-color: color-mix(in srgb, var(--nc) 70%, transparent); }
+.scene { display: block; padding: 1.25rem 1rem 1rem; background: color-mix(in srgb, var(--nc) 15%, var(--surface)); }
+.fox { width: min(100%, 17rem); margin-inline: auto; }
+
+.body { display: flex; flex: 1; flex-direction: column; gap: 0.5rem; padding: 1.1rem 1.2rem 1.35rem; }
+.line { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.tile { min-width: 2.1rem; }
+.stages { margin: 0 0 0 auto; padding: 0; }
+.stages i { width: 0.65rem; flex: none; }
+.body b { font-size: 1.2rem; font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+.teaser { font-size: 0.925rem; line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+
+@media (max-width: 1179px) {
+  .cases { grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); }
+}
+/* Téléphone : le renard à gauche, le texte à droite, les cinq enquêtes se suivent. */
+@media (max-width: 767px) {
+  .page { padding-bottom: 1rem; }
+  .head { margin-bottom: 1.1rem; }
+  .head h1 { font-size: 1.75rem; }
+  .cases { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .case { flex-direction: row; }
+  .scene { display: grid; width: 7.75rem; flex-shrink: 0; place-items: center; padding: 0.4rem; }
+  .body { justify-content: center; gap: 0.2rem; padding: 0.9rem 1rem 0.95rem; }
+  .line { margin-bottom: 0.2rem; }
+  .body b { font-size: 1.1rem; }
+  .teaser { font-size: 0.875rem; line-height: 1.45; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case { transition: border-color 160ms; }
+  .fox { transition: transform 320ms var(--ease-out); }
+  .case:hover .fox { transform: translateY(-5px); }
+}

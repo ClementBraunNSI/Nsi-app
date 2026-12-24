@@ -1,0 +1,244 @@
+/*
+ * Cours, projets et fiches d'exercices dans le style de l'accueil (app/accueil.module.css).
+ * Le décor embellit la page sans gêner le travail : une image fixe, en haut et à la fin seulement.
+ * - Cours et projets : le titre dans le ciel du paysage de la période ; la lecture commence dessous, sur un fond nu.
+ * - Fiche : une ligne de collines derrière le titre ; le paysage n'apparaît que tant qu'aucun exercice n'est ouvert.
+ * - Page d'un niveau : on y choisit, on n'y travaille pas. Le paysage du haut se prolonge par le sol de la forêt.
+ * - Rien ne bouge, sauf le renard d'une page de niveau, seul et tout en haut. En mode « Rester concentré », en contraste élevé et au tableau, le décor disparaît.
+ */
+
+.course-shell {
+  --sol: #173f2f;
+  --sol-2: #28604a;
+  --vif: #bfe6ae;
+  --encre-sol: #f5f8ee;
+  --encre-sol-2: #d3e2d2;
+  --colline: #a9c398;
+  --image: url("/images/a-propos/lisiere-jour-1536.webp");
+  --image-large: url("/images/a-propos/lisiere-jour-3061.webp");
+  overflow-x: clip;
+}
+.course-shell[data-decor="noel"] { --sol: #1d4230; --sol-2: #2e644a; --colline: #aec7cc; --image: url("/images/accueil/paysages/noel-jour-1536.webp"); --image-large: url("/images/accueil/paysages/noel-jour-3061.webp"); }
+.course-shell[data-decor="hiver"] { --sol: #2b6272; --sol-2: #3f7c8d; --vif: #bfe6f2; --encre-sol-2: #d8e8ee; --colline: #a7c6d3; --image: url("/images/accueil/paysages/hiver-jour-1536.webp"); --image-large: url("/images/accueil/paysages/hiver-jour-3061.webp"); }
+.course-shell[data-decor="automne"] { --sol: #46431f; --sol-2: #66612d; --vif: #f3cf8c; --encre-sol-2: #e6dfc4; --colline: #dcb184; --image: url("/images/accueil/paysages/automne-jour-1536.webp"); --image-large: url("/images/accueil/paysages/automne-jour-3061.webp"); }
+
+.dark .course-shell { --sol: #12352a; --sol-2: #1d4836; --colline: #1d4a39; --image: url("/images/a-propos/lisiere-nuit-1536.webp"); --image-large: url("/images/a-propos/lisiere-nuit-3061.webp"); }
+.dark .course-shell[data-decor="noel"] { --sol: #12332a; --sol-2: #1d4635; --colline: #27495a; --image: url("/images/accueil/paysages/noel-nuit-1536.webp"); --image-large: url("/images/accueil/paysages/noel-nuit-3061.webp"); }
+.dark .course-shell[data-decor="hiver"] { --sol: #17323f; --sol-2: #25485a; --colline: #28495c; --image: url("/images/accueil/paysages/hiver-nuit-1536.webp"); --image-large: url("/images/accueil/paysages/hiver-nuit-3061.webp"); }
+.dark .course-shell[data-decor="automne"] { --sol: #33211d; --sol-2: #4a3129; --colline: #4d3227; --image: url("/images/accueil/paysages/automne-nuit-1536.webp"); --image-large: url("/images/accueil/paysages/automne-nuit-3061.webp"); }
+@media (min-width: 1540px), (min-width: 780px) and (min-resolution: 1.5dppx) {
+  .course-shell { --image: var(--image-large) !important; }
+}
+
+/* ---------- En-tête d'un cours ou d'un projet ---------- */
+.cours-entete { position: relative; isolation: isolate; }
+.cours-paysage {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  /* Même cadrage à toutes les largeurs : le ciel derrière le titre, les collines dessous, le pré au bord de la page. */
+  background: var(--image) 50% 63% / max(100%, 100rem) auto no-repeat;
+  /* Le bas retombe en facettes, comme le sol de l'accueil. */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 91% 100%, 76% calc(100% - 13px), 58% calc(100% - 2px), 41% calc(100% - 14px), 23% calc(100% - 1px), 9% calc(100% - 11px), 0 calc(100% - 3px));
+}
+.cours-entete-dedans { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; min-height: max(17rem, 17.5vw); padding-block: 1.6rem 6.5rem; }
+.cours-entete[data-sobre] .cours-entete-dedans { min-height: 0; padding-block: 1.25rem 1.1rem; }
+/* Le texte s'arrête avant les sapins du milieu. */
+.cours-entete-texte { min-width: 0; max-width: 36rem; }
+.cours-entete[data-sobre] .cours-entete-texte { max-width: 56rem; }
+.cours-entete nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.cours-entete nav a:first-child { color: var(--accent-t, var(--accent)); }
+.cours-entete nav a:hover { color: var(--fg); }
+.cours-entete nav svg { flex: none; color: var(--subtle); }
+.cours-entete h1 { margin-top: 0.4rem; font-size: 2.4rem; font-weight: 650; line-height: 1.12; letter-spacing: -0.025em; color: var(--fg); text-wrap: balance; }
+.cours-entete-texte > p { margin-top: 0.4rem; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); line-height: 1.5; text-wrap: balance; }
+.cours-entete-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.85rem; }
+/* La scène du chapitre est posée dans le pré, devant le soleil, où que tombe le texte. */
+.cours-entete-scene { position: absolute; right: 28.5%; bottom: 2.9rem; width: 17rem; height: auto; translate: 50% 0; }
+/* Chapitre sans scène : le renard du niveau, seul. Son dessin n'a pas de marge. */
+.cours-entete-scene[src*="renards"] { bottom: 3.9rem; width: auto; height: 9.5rem; }
+.cours-entete[data-sobre] .cours-entete-scene { position: static; width: 15rem; margin-block: -1.75rem; translate: none; }
+
+/* La page commence sur le pré. Un projet dont le texte est posé à même le fond commence dessous. */
+.cours-entete:not([data-sobre]) + .course-wrap { margin-top: -3.4rem; }
+.cours-entete:not([data-sobre]) + .course-wrap:has(.course-prose-wide .fiche) { margin-top: 1.75rem; }
+
+/* Au défilement, le paysage ne dépasse pas entre la barre du site, un peu transparente en bas, et celle du cours. */
+.course-shell .course-topnav::before { content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: 1.75rem; background: var(--bg); }
+
+/* ---------- Fin d'une fiche : un coin de sol ---------- */
+.sheet-next { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 7.5rem; padding: 1.9rem 1.4rem 1.2rem; isolation: isolate; color: var(--encre-sol); }
+.sheet-next::before, .sheet-next::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 0 0 1.4rem 1.4rem; background: var(--sol-2); clip-path: polygon(0 9px, 12% 2px, 27% 11px, 46% 0, 63% 10px, 82% 1px, 100% 8px, 100% 100%, 0 100%); }
+.sheet-next::after { top: 1.1rem; background: var(--sol); }
+.sheet-next > img { position: absolute; z-index: -1; right: 9%; bottom: calc(100% - 0.65rem); width: auto; height: 5rem; max-width: none; margin: 0; border: 0; border-radius: 0; }
+.sheet-next a { display: flex; align-items: center; gap: 0.75rem; min-height: 4rem; padding: 0.5rem 0.6rem; border-radius: 0.8rem; color: inherit; text-decoration: none; }
+.sheet-next a:focus-visible { outline: 3px solid var(--vif); outline-offset: 0; }
+.sheet-next a > span { flex: 1; min-width: 0; }
+.sheet-next svg { flex-shrink: 0; color: var(--vif); }
+.sheet-next b { display: block; font-size: 1.1rem; font-weight: 650; line-height: 1.3; color: var(--encre-sol); transform-origin: 0 50%; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sheet-next small { display: block; font-size: 0.875rem; line-height: 1.4; color: var(--encre-sol-2); }
+.sheet-next a:is(:hover, :focus-visible) b { transform: scale(1.05); }
+.sheet-next .is-all { grid-column: 2; text-align: center; }
+.sheet-next .is-all b { transform-origin: 50% 50%; }
+/* Première fiche du chapitre : pas de trou à gauche. */
+.sheet-next:not(:has(.is-previous)) .is-all { grid-column: 1; text-align: left; }
+.sheet-next:not(:has(.is-previous)) .is-all b { transform-origin: 0 50%; }
+.sheet-next .is-next { grid-column: 3; text-align: right; }
+.sheet-next .is-next b { transform-origin: 100% 50%; }
+
+/* ---------- Page d'un niveau : le paysage, le sentier, puis le sol jusqu'en bas ---------- */
+.course-shell.lvl-page { position: relative; min-height: 100vh; padding-bottom: 11rem; background: var(--sol); }
+.lvl-page > .cours-entete { background: var(--bg); }
+.lvl-page .cours-paysage { inset: 0 0 1.4rem; clip-path: none; }
+.lvl-page .cours-entete-dedans { min-height: max(19rem, 19.5vw); padding-block: 1.6rem 6rem; }
+.course-shell.lvl-page .course-wrap { max-width: var(--container-7xl); }
+.lvl-page .cours-entete h1 { font-size: 3rem; }
+.lvl-page .cours-entete-texte > p { font-size: 1.1rem; }
+.lvl-page .cours-entete nav a { display: inline-flex; align-items: center; gap: 0.4rem; }
+.lvl-sentier { position: absolute; left: 0; bottom: -1px; width: 100%; height: 3.4rem; }
+.lvl-sentier path { fill: var(--sol-2); }
+.lvl-sentier path + path { fill: var(--sol); }
+/* Le renard du niveau sur le sentier, devant le soleil. */
+.lvl-fox { position: absolute; right: 28.5%; bottom: 1.9rem; width: auto; height: 10.5rem; max-width: none; translate: 50% 0; }
+/* Page d'un niveau : le même, animé, avec l'objet du chapitre à côté. La boîte est celle du renard ; --haut est sa hauteur,
+   --milieu le centre du renard et de l'objet réunis, en part de la largeur du renard. L'ensemble grandit avec le paysage. */
+.lvl-scene { --unite: max(1rem, 1.02vw); position: absolute; left: 72%; bottom: 1.9rem; height: calc(var(--haut) * var(--unite)); translate: calc(var(--milieu) * -100%) 0; pointer-events: none; }
+.lvl-scene[data-pose="0"] { --haut: 5.8; --milieu: 0.68; }
+.lvl-scene[data-pose="1"] { --haut: 10; --milieu: 0.9; }
+.lvl-scene[data-pose="2"] { --haut: 10.8; --milieu: 1.15; }
+.lvl-scene[data-pose="3"] { --haut: 8; --milieu: 0.8; }
+.lvl-scene[data-pose="4"] { --haut: 8.4; --milieu: 0.87; }
+.lvl-renard, .lvl-renard img { display: block; width: 100%; height: 100%; }
+.lvl-renard { position: relative; }
+.lvl-renard canvas { position: absolute; max-width: none; opacity: 0; }
+.lvl-renard[data-anime] canvas { opacity: 1; }
+.lvl-renard[data-anime] img { visibility: hidden; }
+/* Un autre chapitre : son objet se pose. */
+.lvl-objet { position: absolute; max-width: none; transform-origin: 50% 100%; transition: opacity 260ms ease-out, scale 360ms var(--ease-out); }
+@starting-style { .lvl-objet { opacity: 0; scale: 0.86; } }
+/* La lisière, ton sur ton, ferme la page derrière le panneau. */
+.lvl-lisiere { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(12rem, 19vw, 24rem); pointer-events: none; }
+.lvl-lisiere .est-loin { fill: color-mix(in srgb, var(--sol-2) 32%, var(--sol)); }
+.lvl-lisiere .est-clair { fill: color-mix(in srgb, var(--sol-2) 92%, var(--sol)); }
+.lvl-lisiere .est-ombre { fill: color-mix(in srgb, var(--sol-2) 58%, var(--sol)); }
+.lvl-lisiere .est-pres { fill: color-mix(in srgb, #000000 16%, var(--sol)); }
+
+.lvl-resume { display: inline-flex; align-items: center; gap: 1.5rem; margin-top: 1rem; padding: 0.7rem 1rem; border-radius: 0.8rem; background: var(--surface); box-shadow: 0 6px 18px -10px rgb(0 0 0 / 0.35); color: var(--fg); }
+.lvl-resume b { display: block; font-size: 1rem; font-weight: 650; }
+.lvl-resume small { font-size: 0.875rem; color: var(--muted); }
+.lvl-resume svg { flex-shrink: 0; color: var(--accent); transition: transform 200ms var(--ease-out); }
+.lvl-resume:hover svg { transform: translateX(3px); }
+
+/* Contenu écrit à même le sol : pas de carte. Les couleurs sont redéfinies ici, et les fenêtres ouvertes depuis ce
+   contenu (versions d'une fiche, liste des chapitres sur téléphone) les suivent. En mode « Rester concentré » et en contraste
+   élevé, le panneau garde sa carte d'origine. */
+html:not(.calme, .high-contrast) .sur-sol {
+  --fg: var(--encre-sol);
+  --muted: var(--encre-sol-2);
+  --subtle: color-mix(in srgb, var(--encre-sol-2) 84%, var(--sol));
+  --surface: var(--sol);
+  --surface-2: var(--sol-2);
+  --border: color-mix(in srgb, var(--encre-sol) 17%, transparent);
+  --accent: var(--vif);
+  --accent-soft: var(--sol-2);
+  color: var(--fg);
+}
+html:not(.calme, .high-contrast) .lvl-page .lvl-panel {
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  gap: 3rem;
+  margin-top: 0.4rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+html:not(.calme, .high-contrast) .lvl-page :is(.lvl-chapters, .lvl-chapters > div, .lvl-body) { padding-inline: 0; border: 0; }
+html:not(.calme, .high-contrast) .lvl-chapter { padding-block: 0.4rem; }
+html:not(.calme, .high-contrast) .lvl-chapter:hover { background: color-mix(in srgb, var(--sol-2) 55%, transparent); }
+html:not(.calme, .high-contrast) .lvl-chapter.is-active { background: var(--sol-2); }
+.lvl-thumb { background: color-mix(in srgb, var(--colline) 42%, #fffcf8); }
+.dark .lvl-thumb { background: color-mix(in srgb, var(--colline) 70%, #0c1017); }
+html:not(.calme, .high-contrast) .lvl-btn { border-color: color-mix(in srgb, var(--encre-sol) 36%, transparent); background: none; font-weight: 600; }
+html:not(.calme, .high-contrast) .lvl-btn:is(:hover, :focus-visible) { border-color: var(--vif); background: var(--sol-2); color: var(--encre-sol); }
+html:not(.calme, .high-contrast) .lvl-btn.is-cours { border-color: transparent; background: var(--vif); color: #14251c; }
+html:not(.calme, .high-contrast) .lvl-btn.is-cours svg { color: inherit; }
+html:not(.calme, .high-contrast) .lvl-btn.is-cours:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--vif) 82%, #ffffff); color: #14251c; }
+
+/* Titre du chapitre : sa scène est en haut de la page, avec le renard. */
+.lvl-title { margin-bottom: 1.6rem; }
+.lvl-title h2 { font-size: 2.1rem; font-weight: 650; }
+.lvl-title p { font-size: 1rem; }
+
+/* ---------- Fiche d'exercices ---------- */
+.course-sheet-page { position: relative; }
+.fiche-horizon { position: absolute; top: 0; left: 0; width: 100%; height: 9.4rem; pointer-events: none; }
+.fiche-horizon path { fill: color-mix(in srgb, var(--colline) 34%, var(--bg)); }
+.fiche-horizon path + path { fill: color-mix(in srgb, var(--colline) 58%, var(--bg)); }
+/* Sans z-index : la fiche passe devant les collines, ses panneaux gardent leur place par rapport à la barre du site. */
+.course-sheet-page > .fiche { position: relative; }
+
+/* Aucun exercice ouvert : le paysage remplit la carte, le texte est dans le ciel et le renard dans le pré. */
+.course-shell .fiche .fiche-choisir { grid-template-rows: auto auto 1fr; align-content: stretch; justify-items: start; min-height: 28rem; padding: clamp(2rem, 7vh, 4.5rem) clamp(1.5rem, 5vw, 6rem) 0; text-align: left; background: var(--image) 50% 100% / cover no-repeat; }
+.course-shell .fiche .fiche-choisir img { order: 3; align-self: end; justify-self: center; width: min(23rem, 90%); margin: 0; translate: 0 0.15rem; }
+.course-shell .fiche .fiche-choisir :is(h2, h3) { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.02em; }
+.course-shell .fiche .fiche-choisir p { max-width: 34ch; font-size: 1.05rem; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
+
+/* ---------- Moins de décor ---------- */
+:is(.calme, .high-contrast) :is(.cours-paysage, .fiche-horizon, .sheet-next > img) { display: none; }
+:is(.calme, .high-contrast) .cours-entete-dedans { min-height: 0; padding-block: 1.25rem 1.1rem; }
+:is(.calme, .high-contrast) .cours-entete .cours-entete-scene { position: static; width: 13rem; translate: none; }
+:is(.calme, .high-contrast) .cours-entete + .course-wrap.course-wrap { margin-top: 0; }
+:is(.calme, .high-contrast) .sheet-next { margin-top: 3rem; }
+:is(.calme, .high-contrast) :is(.lvl-sentier, .lvl-lisiere) { display: none; }
+:is(.calme, .high-contrast) .course-shell.lvl-page { background: var(--bg); }
+:is(.calme, .high-contrast) .lvl-page .cours-entete-dedans { min-height: 12rem; }
+:is(.calme, .high-contrast) .lvl-fox { right: 12%; bottom: 0; }
+:is(.calme, .high-contrast) .lvl-scene { --unite: 0.82rem; left: 78%; bottom: 1.3rem; }
+:is(.calme, .high-contrast) .lvl-objet { transition: none; }
+:is(.calme, .high-contrast) .course-shell .fiche .fiche-choisir { background: none; }
+.high-contrast .course-shell.course-shell { --sol: #000000; --sol-2: #ffffff; --vif: #ffffff; --encre-sol: #ffffff; --encre-sol-2: #ffffff; }
+
+@media (max-width: 1279px) {
+  .cours-paysage { background-position-x: 0; }
+  .cours-entete-scene { right: 1.5rem; translate: none; }
+  .lvl-fox { right: 3.5rem; translate: none; }
+  .lvl-scene { left: calc(100% - 13.5rem); }
+}
+@media (max-width: 1023px) {
+  .cours-entete-texte { max-width: 60%; }
+  .cours-entete-scene { width: 13rem; }
+  html:not(.calme, .high-contrast) .lvl-page .lvl-panel { grid-template-columns: 14rem minmax(0, 1fr); gap: 2rem; }
+  .lvl-page .lvl-scene { --unite: 0.86rem; left: calc(100% - 11rem); }
+}
+@media (max-width: 767px) {
+  /* Le texte passe au-dessus du paysage : les sapins commencent sous sa dernière ligne. */
+  .cours-entete-dedans { min-height: 0; padding-block: 1.1rem 7.4rem; }
+  .cours-entete-texte { max-width: 30rem; }
+  /* Le haut du ciel se fond dans la page, de la même couleur. */
+  .cours-paysage { inset: auto 0 0; height: 10rem; background-size: max(100%, 26rem) auto; background-position: 0 calc(100% + 1.6rem); mask-image: linear-gradient(transparent, #000 2.5rem); }
+  .cours-entete h1 { font-size: 1.8rem; }
+  .cours-entete-scene { display: none; }
+  .cours-entete:not([data-sobre]) + .course-wrap { margin-top: -2.2rem; }
+  .fiche-horizon { height: 7rem; }
+  .course-shell.lvl-page { padding-bottom: 12rem; }
+  .lvl-page .cours-paysage { inset: auto 0 1.4rem; background-position: 0 calc(100% + 0.6rem); }
+  .lvl-page .cours-entete-dedans { min-height: 0; padding-block: 1.1rem 9rem; }
+  .lvl-page .cours-entete h1 { font-size: 2.1rem; }
+  .lvl-sentier { height: 2.4rem; }
+  .lvl-title { display: none; }
+  html:not(.calme, .high-contrast) .lvl-page .lvl-choose { padding-inline: 0; }
+  .lvl-fox { right: 1.4rem; bottom: 1.2rem; height: 6.2rem; }
+  .lvl-page .lvl-scene { --unite: 0.62rem; left: calc(100% - 8.4rem); bottom: 1.2rem; }
+  .lvl-resume { width: 100%; justify-content: space-between; }
+  .sheet-next { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; margin-top: 6rem; padding: 1.7rem 0.8rem 0.9rem; }
+  .sheet-next.sheet-next :is(.is-all, .is-next) { grid-column: auto; text-align: left; }
+  .sheet-next.sheet-next b { transform-origin: 0 50%; }
+  .sheet-next .is-all { order: 3; }
+  .sheet-next > img { right: 1.2rem; height: 4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-next b, .lvl-objet { transition: none; }
+}
+@media print {
+  .cours-paysage, .fiche-horizon, .sheet-next { display: none; }
+}

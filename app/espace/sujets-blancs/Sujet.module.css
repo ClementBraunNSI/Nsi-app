@@ -1,0 +1,56 @@
+/* Sujets blancs de l'élève : liste, lecture et impression. Le texte lui-même suit le rendu des DS (.ds-prose). */
+
+.head { margin-top: 1rem; }
+.head h1 { font-size: 2.25rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.head p { margin-top: 0.45rem; max-width: 65ch; color: var(--muted); }
+
+.group { margin-top: 2rem; }
+.group h2 { margin-bottom: 0.7rem; font-size: 1.05rem; font-weight: 600; }
+
+.print { display: inline-flex; min-height: 2.6rem; align-items: center; gap: 0.5rem; margin-top: 1rem; padding: 0.4rem 0.95rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: 0.9rem; font-weight: 600; }
+.print svg { color: var(--accent); }
+.print:hover { border-color: var(--accent); }
+
+.sujet { margin-top: 1.25rem; }
+.correction { margin-top: 1.5rem; }
+.correction summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1rem; padding: 1rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; list-style: none; }
+.correction summary::-webkit-details-marker { display: none; }
+.correction summary:hover { border-color: var(--accent); }
+.correction summary h2 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.015em; }
+.correction summary span { font-size: 0.9rem; color: var(--muted); }
+.correction summary::after { content: ""; width: 0.55rem; height: 0.55rem; margin-left: auto; align-self: center; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 180ms ease-out; }
+.correction[open] summary::after { transform: rotate(225deg); }
+.correction[open] > div { margin-top: 1rem; }
+.closed { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); }
+
+/* Le code en ligne a déjà son fond coloré : pas d'accents graves autour. */
+#feuille code::before, #feuille code::after { content: none; }
+
+@media (max-width: 767px) {
+  .head h1 { font-size: 1.65rem; }
+}
+
+/*
+ * Impression. globals.css masque toute la page à l'impression (body > *:not(#print-overlay)) : seule la feuille du
+ * sujet redevient visible, sans l'en-tête ni le pied du site. L'identifiant fait passer ces règles devant.
+ */
+@media print {
+  html:has(#feuille), body:has(#feuille) { height: auto !important; overflow: visible !important; background: #fff !important; }
+  body:has(#feuille)::before { display: none; }
+  body > :has(#feuille) { display: block !important; }
+  body:has(#feuille) :not(:has(#feuille), #feuille, #feuille *) { display: none !important; }
+  :has(#feuille) { min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; animation: none !important; transform: none !important; opacity: 1 !important; }
+  #feuille .print, #feuille summary span, #feuille summary::after, #feuille .closed { display: none !important; }
+  #feuille[data-imprimer="sujet"] .correction, #feuille[data-imprimer="correction"] .sujet { display: none !important; }
+
+  /* Encre noire sur fond blanc, aussi quand le site est en thème sombre. */
+  #feuille, #feuille :not(svg, svg *) { background: #fff !important; color: #111 !important; box-shadow: none !important; }
+  #feuille { font-size: 11pt; }
+  #feuille h1 { font-size: 18pt; }
+  #feuille :global(.ds-part), #feuille summary { padding: 0 !important; border: 0 !important; }
+  #feuille :global(.ds-prose) :is(p, li, table, pre, ul, ol) { max-width: none !important; }
+  #feuille pre { border: 1px solid #bbb !important; white-space: pre-wrap !important; overflow: visible !important; }
+  #feuille :is(th, td) { border: 1px solid #bbb !important; }
+  #feuille :is(pre, table, tr, blockquote) { break-inside: avoid; }
+  #feuille :is(h1, h2, h3) { break-after: avoid; }
+}

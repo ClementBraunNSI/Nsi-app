@@ -1,5 +1,6 @@
 import fs from "fs";
 import matter from "gray-matter";
+import { preload } from "react-dom";
 import HomeView, { type HomeLevel } from "./HomeView";
 import { isPublicCourse } from "@/lib/course-access";
 import { listMarkdownFilesForContentLevel } from "@/lib/course-utils";
@@ -32,5 +33,7 @@ function levelSummaries(): HomeLevel[] {
 }
 
 export default function LandingPage() {
+  // Le renard animé est demandé dès la lecture de la page, en même temps que les scripts.
+  preload("/images/accueil/renard-anime.json", { as: "fetch", crossOrigin: "anonymous" });
   return <HomeView levels={levelSummaries()} />;
 }

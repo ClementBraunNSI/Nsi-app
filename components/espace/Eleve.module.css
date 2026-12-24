@@ -1,0 +1,207 @@
+/*
+ * Pages de l'élève : Mon espace, Évaluations, Défi du lundi et Ma classe.
+ * Même langage que l'accueil et les pages de niveau : le titre dans le ciel, un paysage de la période, puis le contenu écrit à
+ * même le sol, sans carte (.sur-sol dans app/cours/paysage.css, qui donne aussi les couleurs du sol et l'image de la période).
+ * Un seul renard bouge en haut de page. En mode « Rester concentré » et en contraste élevé, le paysage disparaît.
+ */
+
+.page {
+  --ciel: #f8f4eb;
+  --titre: #c2410c;
+  --pente: color-mix(in srgb, var(--sol-2) 96%, #ffffff);
+  --pente-claire: color-mix(in srgb, var(--sol-2) 86%, #ffffff);
+  --pente-ombre: color-mix(in srgb, var(--sol-2) 62%, var(--sol));
+}
+:global(.dark) .page { --ciel: #0b1016; --titre: #fb923c; }
+
+/* Même colonne que l'en-tête du site. */
+.bande { position: relative; width: min(100% - 3rem, var(--container-7xl) - 4rem); margin-inline: auto; }
+
+/* ---------- Haut de page ---------- */
+/* Le paysage passe derrière la barre du site. */
+.entete { position: relative; isolation: isolate; height: clamp(25rem, 33vw, 46rem); margin-top: calc(-1 * var(--header-h)); padding-top: var(--header-h); background: var(--ciel); color: var(--fg); }
+.mots { max-width: 36rem; padding-top: clamp(1.6rem, 4.6vw, 5.5rem); }
+.mots h1 { font-size: clamp(2.3rem, 4vw, 4rem); font-weight: 650; line-height: 1.1; letter-spacing: -0.025em; text-wrap: balance; }
+.mots > p { margin-top: 0.7rem; max-width: 34rem; font-size: 1.12rem; line-height: 1.5; color: color-mix(in srgb, var(--fg) 82%, var(--ciel)); }
+
+/* L'image, large de --w et décalée de --x vers la droite ; à sa gauche, son reflet. Le sapin reste ainsi sous la barre du site. */
+.fond { --w: 68vw; --x: 0vw; position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.fond::before, .fond::after { content: ""; position: absolute; right: var(--x); bottom: 0; width: calc(var(--w) + 1px); aspect-ratio: 3061 / 1312; background: var(--image) 0 0 / 100% 100%; mask-image: linear-gradient(transparent, #000 9%); }
+.fond::after { right: calc(var(--x) + var(--w)); transform: scaleX(-1); }
+
+.sentier { position: absolute; z-index: 3; left: 0; bottom: -1px; display: block; width: 100%; height: 3.4rem; }
+.sentier path { fill: var(--sol-2); }
+.sentier path + path { fill: var(--sol); }
+
+.renard { position: relative; display: block; width: 100%; }
+.renard img { display: block; width: 100%; height: auto; max-width: none; }
+.renard canvas { position: absolute; max-width: none; opacity: 0; }
+.renard[data-anime] canvas { opacity: 1; }
+.renard[data-anime] img { visibility: hidden; }
+
+/* La scène : sa boîte est celle du renard, l'objet en dépasse de --deborde hauteurs. */
+.scene { --k: 11.5vw; position: absolute; z-index: 2; right: calc(18vw + var(--deborde) * var(--k)); bottom: 6.2vw; height: var(--k); pointer-events: none; }
+.entete[data-scene="classe"] .scene { --k: 8.4vw; }
+.entete[data-scene="eleve"] .scene { --k: 13vw; }
+.objet { position: absolute; bottom: 0; width: auto; max-width: none; }
+.butte { position: absolute; left: -14%; bottom: -6.4vw; width: calc(116% + var(--deborde) * var(--k)); height: 6.6vw; }
+.butte, .terre > svg { fill: var(--pente); }
+.clair { fill: var(--pente-claire); }
+.reflet { fill: color-mix(in srgb, var(--pente-claire) 45%, var(--pente)); }
+.ombre { fill: var(--pente-ombre); }
+
+/* Un exercice est ouvert dans la page : un titre, rien d'autre. */
+.entete[data-sobre] { height: auto; margin-top: 0; padding-top: 0; background: none; }
+.entete[data-sobre] .mots { padding-block: 1.4rem 1.6rem; }
+.entete[data-sobre] h1 { font-size: 2.2rem; }
+
+/* ---------- L'année en relief ---------- */
+.annee { height: auto; }
+.annee .fond { --w: 104vw; --x: -22vw; bottom: 5vw; }
+.annee::after { content: ""; position: absolute; z-index: -1; right: 0; bottom: 0; left: 0; height: 7.6rem; background: var(--sol-2); clip-path: polygon(0 0.5rem, 14% 0, 33% 0.6rem, 56% 0.1rem, 78% 0.55rem, 100% 0, 100% 100%, 0 100%); }
+.annee .sentier { height: 2.2rem; }
+.annee .bande { display: grid; grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr); gap: 3rem; }
+.annee .mots { padding-top: clamp(1.6rem, 3.4vw, 4rem); }
+.annee h1 { font-size: clamp(2.2rem, 3.1vw, 3.3rem); }
+.gros { display: flex; align-items: center; gap: 1rem; margin: 0.8rem 0 0.4rem; line-height: 1.3; }
+.gros b { font-size: clamp(4rem, 5.6vw, 6.2rem); font-weight: 680; line-height: 1; letter-spacing: -0.05em; color: var(--titre); font-variant-numeric: tabular-nums; }
+
+.relief { --haut: clamp(16rem, 23vw, 30rem); position: relative; height: var(--haut); margin: clamp(7rem, 10.5vw, 13rem) 0 6.9rem 4.4rem; }
+.repere { position: absolute; right: 0; left: -3rem; height: 1px; background: color-mix(in srgb, var(--fg) 20%, transparent); }
+.repere i { position: absolute; right: calc(100% + 0.55rem); font-size: 0.95rem; font-style: normal; font-variant-numeric: tabular-nums; translate: 0 -50%; }
+.terre { position: absolute; z-index: calc(1 + var(--rang)); bottom: 0; left: calc(var(--rang) * 33.333%); width: 33.334%; height: 100%; }
+.terre > svg { position: absolute; right: 0; bottom: 0; left: 0; width: 100%; height: var(--h); overflow: visible; transition: filter 200ms; }
+a.terre:is(:hover, :focus-visible) > svg { filter: brightness(1.12); }
+.terre:focus-visible { outline: none; }
+.terre:focus-visible .trimestre { outline: 3px solid var(--vif); outline-offset: 4px; border-radius: 0.4rem; }
+.moyenne { position: absolute; top: calc(100% - var(--h)); right: 0; left: 0; padding-top: 0.45rem; text-align: center; font-size: clamp(1.9rem, 3vw, 3.4rem); font-weight: 680; line-height: 1.1; letter-spacing: -0.03em; color: #f7faf2; font-variant-numeric: tabular-nums; }
+.terre .renard { position: absolute; left: 50%; bottom: var(--h); width: min(66%, 18rem); translate: -50% 0; }
+.terre[data-place="basse"] .moyenne { top: auto; right: 58%; bottom: calc(var(--h) + 0.3rem); padding: 0; color: var(--fg); }
+.terre[data-place="basse"] .renard { left: 67%; width: 46%; }
+.trimestre { position: absolute; top: calc(100% + 0.75rem); right: 0; left: 0; text-align: center; line-height: 1.35; color: var(--encre-sol-2); }
+.trimestre b { display: block; font-size: 1.1rem; font-weight: 650; color: var(--encre-sol); }
+.trimestre small { display: block; font-size: 0.95rem; }
+
+/* ---------- Contenu, à même le sol ---------- */
+.corps { padding-top: 2.6rem; }
+.corps > * + * { margin-top: 3.8rem; }
+.corps h2 { font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
+.corps h2 small { display: block; margin-top: 0.3rem; font-size: 1.05rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+.corps h2 > svg { display: none; }
+.aide { margin-top: 0.3rem; max-width: 62ch; line-height: 1.5; color: var(--muted); }
+.deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.6rem 4rem; align-items: start; }
+.trimestres > * + * { margin-top: 2.2rem; }
+.trimestres > section { scroll-margin-top: calc(var(--sticky-top) + 1rem); }
+.trimestres h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.8rem; margin-top: 1.1rem; font-size: 1.25rem; font-weight: 650; letter-spacing: -0.015em; }
+.trimestres h3 small { font-size: 1rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+
+.rangs { margin-top: 0.9rem; }
+.rangs > li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1.2rem; padding: 0.9rem 0; border-top: 1px solid var(--border); }
+.rangs li > div { min-width: 0; }
+.rangs b { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+.rangs small { display: block; font-size: 0.925rem; color: var(--muted); }
+.note { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note b { font-size: 1.45rem; font-weight: 650; color: var(--fg); }
+
+.bouton { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.5rem 1.3rem; border-radius: 0.8rem; background: var(--accent); color: #14251c; font-weight: 650; }
+.bouton:hover { background: color-mix(in srgb, var(--accent) 82%, #ffffff); }
+.lien { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.lien:hover { text-decoration-thickness: 3px; }
+
+/* Ce qui est à faire maintenant : la seule surface de la page. */
+.vedette { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 1rem; padding: 1.5rem 1.7rem; border-radius: 1rem; background: var(--surface-2); }
+.vedette h3 { font-size: 1.5rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; }
+.vedette p { margin-top: 0.3rem; max-width: 42rem; line-height: 1.5; color: var(--muted); }
+
+.chapitres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.7rem 2.4rem; margin: 1.1rem -0.6rem 0; }
+.chapitre { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.3rem 1rem; padding: 0.5rem 0.6rem; border-radius: 0.8rem; }
+.chapitre:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+.chapitre img { grid-row: 1 / 3; width: 5.6rem; height: 4.1rem; object-fit: contain; }
+.chapitre b { grid-column: 2 / 4; align-self: end; font-weight: 600; line-height: 1.3; }
+.chapitre small { align-self: start; font-size: 0.925rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.jauge { display: block; align-self: start; height: 0.55rem; margin-top: 0.4rem; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
+.jauge i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+
+/* ---------- Aussi dans l'espace : le sous-bois ---------- */
+.ailleurs { margin-top: 4.6rem; }
+.ailleurs h2 { margin: 0 1.5rem 1.5rem; text-align: center; font-size: clamp(1.5rem, 2.1vw, 2.1rem); font-weight: 650; letter-spacing: -0.02em; }
+.lieux { --haut: clamp(18rem, 25vw, 36rem); display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); overflow: clip; }
+.lieu { position: relative; display: block; text-align: center; line-height: 1.45; color: var(--muted); }
+.lieu:focus-visible { outline: none; }
+.lieu:focus-visible .nom { outline: 3px solid var(--vif); outline-offset: 2px; }
+/* Les bords penchés s'emboîtent. */
+.vue { position: relative; display: block; height: var(--haut); margin-inline: -0.62rem; overflow: hidden; clip-path: polygon(1.7rem 0, 100% 0, calc(100% - 1.7rem) 100%, 0 100%); }
+.decor { position: absolute; inset: 0; background: var(--jour) 50% 100% / cover no-repeat; transform-origin: 50% 90%; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+:global(.dark) .decor { background-image: var(--nuit); }
+.page .decor[data-paysage] { background: var(--image) 76% 100% / auto 128% no-repeat; }
+.lieu:hover .decor { transform: scale(1.05); }
+.place { position: absolute; bottom: 0.9rem; display: block; translate: -50% 0; }
+.passage { position: absolute; z-index: 1; top: calc(var(--haut) - 1.9rem); left: 0; width: 100%; height: 3.4rem; }
+.passage path { fill: var(--sol); }
+.passage path + path { fill: var(--sol-2); }
+.nom { position: relative; z-index: 2; display: block; width: fit-content; max-width: 90%; margin: 2.2rem auto 0; border-radius: 0.4rem; }
+.nom b { display: block; margin-bottom: 0.1rem; font-size: 1.32rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; color: var(--fg); transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+.lieu:is(:hover, :focus-visible) .nom b { transform: scale(1.08); }
+
+/* ---------- Moins de décor ---------- */
+:global(:is(.calme, .high-contrast)) .page { --ciel: var(--bg); }
+:global(:is(.calme, .high-contrast)) :is(.fond, .sentier, .butte, .vue, .passage, .annee::after) { display: none; }
+:global(:is(.calme, .high-contrast)) .annee::after { display: none; }
+:global(:is(.calme, .high-contrast)) .entete:not(.annee) { height: 17rem; }
+:global(:is(.calme, .high-contrast)) .scene { --k: 7.5rem; right: calc(4rem + var(--deborde) * var(--k)); bottom: 0.4rem; }
+:global(:is(.calme, .high-contrast)) .entete[data-scene="classe"] .scene { --k: 5.4rem; }
+:global(:is(.calme, .high-contrast)) .trimestre, :global(:is(.calme, .high-contrast)) .trimestre b { color: var(--fg); }
+:global(:is(.calme, .high-contrast)) .nom { margin-top: 0; padding: 0.9rem 0.6rem; }
+:global(:is(.calme, .high-contrast)) .bouton { color: var(--accent-fg); }
+:global(.high-contrast) .page.page { --titre: var(--fg); --pente: var(--bg); --pente-claire: var(--bg); --pente-ombre: var(--bg); }
+:global(.high-contrast) .terre > svg { stroke: var(--fg); stroke-width: 3px; }
+:global(.high-contrast) .terre > svg polygon + polygon { display: none; }
+:global(.high-contrast) .terre > svg polygon { vector-effect: non-scaling-stroke; }
+:global(.high-contrast) .moyenne { color: var(--fg); }
+:global(.high-contrast) .vedette { border: 2px solid var(--border); }
+
+/* ---------- Écrans étroits ---------- */
+@media (max-width: 1179px) {
+  .scene { right: calc(4vw + var(--deborde) * var(--k)); }
+  .annee .bande { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .relief { margin-top: 8rem; }
+  .lieux { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 1.8rem; }
+  .lieux > li { grid-column: span 2; }
+  .lieux > li:nth-child(n + 4) { grid-column: span 3; }
+}
+@media (max-width: 767px) {
+  .bande { width: calc(100% - 2rem); }
+  .deux { grid-template-columns: minmax(0, 1fr); }
+  .corps { padding-top: 1.8rem; }
+  .corps > * + *, .deux { margin-top: 2.8rem; row-gap: 2.8rem; }
+  .entete { height: 27rem; }
+  .mots { padding-top: 0.8rem; }
+  .fond { --w: 165vw; }
+  .sentier { height: 2.4rem; }
+  .scene, .entete[data-scene="eleve"] .scene { --k: 7.2rem; right: auto; bottom: 4.2rem; left: 1.4rem; }
+  .entete[data-scene="classe"] .scene { --k: 5rem; }
+  .butte { bottom: -4.3rem; height: 4.4rem; }
+  .annee { height: auto; }
+  .annee .mots { padding-top: 0.8rem; }
+  .annee .fond { --w: 200vw; --x: -60vw; }
+  .annee::after { height: 8.1rem; }
+  .relief { --haut: 15rem; margin: 5.5rem 0 7.2rem 1.9rem; }
+  .repere { left: 0; }
+  .repere i { right: calc(100% + 0.35rem); font-size: 0.85rem; }
+  .terre .renard { width: 92%; }
+  .terre[data-place="basse"] .renard { left: 72%; width: 60%; }
+  .trimestre b { font-size: 0.95rem; }
+  .trimestre small { padding: 0 0.2rem; font-size: 0.84rem; line-height: 1.25; }
+  .vedette { flex-direction: column; align-items: stretch; padding: 1.2rem; }
+  .rangs > li { flex-wrap: wrap; }
+  .lieux { --haut: 15rem; }
+  .lieux > li, .lieux > li:nth-child(n + 4) { grid-column: span 3; }
+  .lieux > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .nom b { font-size: 1.15rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .decor, .nom b, .terre > svg { transition: none; }
+}
+@media print {
+  .fond, .scene, .sentier, .vue, .passage { display: none; }
+}

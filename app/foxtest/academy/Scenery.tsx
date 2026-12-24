@@ -1,111 +1,125 @@
+import type { CSSProperties } from "react";
+import type { ChapterId } from "./types";
+import styles from "./academy.module.css";
+
 /**
- * Décors SVG du Sentier du Renard. Les couleurs viennent des variables CSS du thème de chapitre
- * (--tree-1, --tree-2, --trunk, --flower…), définies dans academy.module.css.
+ * Décor de la vue 2D du Sentier du Renard. Les dessins sont dans public/images/foxtest/academy/2d :
+ * les personnages et les objets à la racine, le paysage et les plantes dans un dossier par saison.
  */
+const ART = "/images/foxtest/academy/2d";
 
-type DecorProps = { className?: string; style?: React.CSSProperties };
+/** Une saison par chapitre : printemps, été, automne, coucher de soleil, nuit. */
+const SEASON: Record<ChapterId, string> = {
+  sequence: "printemps",
+  variables: "ete",
+  conditions: "automne",
+  for: "couchant",
+  while: "nuit",
+};
 
-export function RoundTree({ className, style }: DecorProps) {
-  return (
-    <svg viewBox="0 0 100 130" className={className} style={style} aria-hidden>
-      <ellipse cx="50" cy="124" rx="30" ry="6" fill="rgba(30,50,25,0.22)" />
-      <path d="M44 128 L46 82 L54 82 L56 128 Z" fill="var(--trunk)" />
-      <circle cx="50" cy="52" r="34" fill="var(--tree-2)" />
-      <circle cx="34" cy="62" r="22" fill="var(--tree-2)" />
-      <circle cx="68" cy="64" r="21" fill="var(--tree-2)" />
-      <circle cx="44" cy="44" r="24" fill="var(--tree-1)" />
-      <circle cx="62" cy="48" r="18" fill="var(--tree-1)" />
-      <circle cx="40" cy="36" r="7" fill="rgba(255,255,255,0.22)" />
-    </svg>
-  );
+type ArtProps = { className?: string; style?: CSSProperties };
+type Plant = "arbre" | "sapin" | "buisson" | "fleur" | "touffe" | "nuage-1" | "nuage-2";
+type Prop = "rocher-1" | "rocher-2" | "champignon" | "cailloux" | "nid" | "nid-avant";
+
+/** Objet identique toute l'année : rocher, champignon, nid… */
+export function PropArt({ name, className, style }: ArtProps & { name: Prop | `${string}/${Plant}` }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`${ART}/${name}.webp`} alt="" draggable={false} className={className} style={style} />;
 }
 
-export function PineTree({ className, style }: DecorProps) {
-  return (
-    <svg viewBox="0 0 80 130" className={className} style={style} aria-hidden>
-      <ellipse cx="40" cy="125" rx="24" ry="5" fill="rgba(30,50,25,0.22)" />
-      <rect x="36" y="104" width="8" height="22" fill="var(--trunk)" />
-      <path d="M40 6 L66 50 L52 50 L72 84 L54 84 L76 110 L4 110 L26 84 L8 84 L28 50 L14 50 Z" fill="var(--tree-2)" />
-      <path d="M40 6 L52 28 L46 50 L58 84 L40 110 L40 6 Z" fill="var(--tree-1)" opacity="0.55" />
-    </svg>
-  );
+/** Plante ou nuage aux couleurs de la saison du chapitre. */
+export function SeasonArt({ name, chapter, ...rest }: ArtProps & { name: Plant; chapter: ChapterId }) {
+  return <PropArt name={`${SEASON[chapter]}/${name}`} {...rest} />;
 }
 
-export function Bush({ className, style }: DecorProps) {
-  return (
-    <svg viewBox="0 0 100 60" className={className} style={style} aria-hidden>
-      <ellipse cx="50" cy="56" rx="44" ry="5" fill="rgba(30,50,25,0.2)" />
-      <circle cx="30" cy="36" r="20" fill="var(--tree-2)" />
-      <circle cx="70" cy="38" r="18" fill="var(--tree-2)" />
-      <circle cx="50" cy="28" r="22" fill="var(--tree-1)" />
-      <circle cx="36" cy="40" r="3" fill="var(--flower)" />
-      <circle cx="62" cy="30" r="3" fill="var(--flower)" />
-      <circle cx="74" cy="44" r="2.5" fill="var(--flower)" />
-    </svg>
-  );
+/** Petit hachage stable : le même niveau garde le même décor d'une partie à l'autre. */
+export function noise(x: number, y: number, seed: number) {
+  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+  return n - Math.floor(n);
 }
 
-export function Flower({ className, style }: DecorProps) {
+/** Bande d'herbe autour des cases, en largeurs de case. Mêmes valeurs dans academy.module.css (.island). */
+const RIM = { side: 0.38, top: 0.32, bottom: 0.18 };
+
+/** Position en largeurs de case, depuis le coin haut gauche de la grille. */
+function place(x: number, y: number, width: number, height: number): CSSProperties {
+  const size = (n: number) => `calc(var(--cell) * ${n.toFixed(3)})`;
+  return { left: size(x + RIM.side), top: size(y + RIM.top), width: size(width), height: size(height) };
+}
+
+/** Largeur d'un dessin pour une hauteur de 1. */
+const RATIO = { arbre: 0.779, sapin: 0.589, buisson: 1.705, fleur: 0.531, touffe: 1.025 };
+
+/** Plante posée sur l'île : `x` est son milieu, `y` son pied. */
+function Planted({ name, x, y, height, chapter, className }: { name: keyof typeof RATIO; x: number; y: number; height: number; chapter: ChapterId; className: string }) {
+  const width = height * RATIO[name];
+  return <SeasonArt name={name} chapter={chapter} className={className} style={place(x - width / 2, y - height, width, height)} />;
+}
+
+type IslandProps = { cols: number; rows: number; seed: number; chapter: ChapterId };
+
+/** Dessus de l'île : l'avant est droit, les autres bords sont taillés à facettes. */
+function IslandTop({ cols, rows, seed }: Omit<IslandProps, "chapter">) {
+  const width = (cols + 2 * RIM.side) * 100;
+  const height = (rows + RIM.top + RIM.bottom) * 100;
+  const rough = (k: number) => Math.round(noise(k, 5, seed) * 10);
+  const corner = 34;
+  const sides = rows + 1;
+  const tops = cols + 1;
+  const left = Array.from({ length: sides + 1 }, (_, i) => [i ? rough(i) : 0, height - ((height - corner) * i) / sides]);
+  const top = Array.from({ length: tops + 1 }, (_, i) => [corner + ((width - 2 * corner) * i) / tops, rough(i + 20)]);
+  const right = Array.from({ length: sides + 1 }, (_, i) => [width - (i < sides ? rough(i + 40) : 0), corner + ((height - corner) * i) / sides]);
+  const outline = [...left, ...top, ...right];
+  // Le même contour, un peu plus à l'intérieur : entre les deux, une facette par segment.
+  const inner = outline.map(([x, y], i) => [
+    Math.min(width - 26, Math.max(26, x + (noise(i, 9, seed) - 0.5) * 12)),
+    Math.max(20, y),
+  ]);
+  const points = (list: number[][]) => list.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
-    <svg viewBox="0 0 30 40" className={className} style={style} aria-hidden>
-      <path d="M15 40 Q14 28 15 18" stroke="var(--stem)" strokeWidth="2.5" fill="none" />
-      <path d="M15 30 Q8 26 6 30 Q10 33 15 31" fill="var(--stem)" />
-      {[0, 72, 144, 216, 288].map((angle) => (
-        <ellipse key={angle} cx="15" cy="9" rx="4.5" ry="7" fill="var(--flower)" transform={`rotate(${angle} 15 15)`} />
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={styles.islandTop} aria-hidden>
+      <polygon points={points(outline)} fill="var(--rim)" />
+      {outline.slice(1).map((point, i) => (
+        <polygon
+          key={i}
+          points={points([outline[i], point, inner[i + 1], inner[i]])}
+          fill={i < left.length + top.length / 2 ? "#fff" : "#000"}
+          opacity={i % 2 ? 0.06 : 0.12}
+        />
       ))}
-      <circle cx="15" cy="15" r="4" fill="var(--flower-heart)" />
     </svg>
   );
 }
 
-export function Mushroom({ className, style }: DecorProps) {
+/** Île flottante : la terre à facettes dessous, l'herbe dessus, des arbres au fond et des buissons devant. */
+export function Island({ cols, rows, seed, chapter }: IslandProps) {
+  // Une île longue et basse laisse beaucoup de ciel : les arbres peuvent y être plus grands.
+  const tall = rows > 2 ? 0.96 : cols > 5 ? 1.4 : 1.12;
+  const back = -0.1;
+  const plant = { chapter, className: styles.tree };
+  const tuft = { chapter, className: styles.rimPlant };
   return (
-    <svg viewBox="0 0 30 30" className={className} style={style} aria-hidden>
-      <path d="M11 29 L12 16 L18 16 L19 29 Z" fill="#f4ead8" />
-      <path d="M2 17 Q15 -4 28 17 Z" fill="#d9542b" />
-      <circle cx="10" cy="11" r="2" fill="#fff6e6" />
-      <circle cx="18" cy="8" r="2.4" fill="#fff6e6" />
-      <circle cx="22" cy="14" r="1.6" fill="#fff6e6" />
-    </svg>
+    <>
+      <div className={styles.earth} style={{ backgroundPositionX: `calc(var(--cell) * ${(-noise(1, 2, seed) * 4).toFixed(2)})` }} aria-hidden />
+      <IslandTop cols={cols} rows={rows} seed={seed} />
+      {cols >= 5 ? <Planted name="sapin" x={cols * 0.68} y={back - 0.06} height={0.78 * tall} {...plant} /> : null}
+      {cols >= 8 ? <Planted name="arbre" x={cols * 0.5} y={back} height={0.86 * tall} {...plant} /> : null}
+      <Planted name="arbre" x={0.2} y={back} height={1 * tall} {...plant} />
+      <Planted name="sapin" x={cols - 0.16} y={back} height={1.06 * tall} {...plant} />
+      <Planted name="touffe" x={0.86} y={back + 0.02} height={0.2} {...tuft} />
+      <Planted name="fleur" x={cols - 0.72} y={back + 0.03} height={0.26} {...tuft} />
+      <Planted name="touffe" x={-0.2} y={rows * 0.5} height={0.17} {...tuft} />
+      <Planted name="fleur" x={cols + 0.2} y={rows * 0.62} height={0.24} {...tuft} />
+    </>
   );
 }
 
-export function Tuft({ className, style }: DecorProps) {
+/** Buissons des deux coins avant : dessinés après les cases, car ils passent devant. */
+export function IslandFront({ cols, rows, chapter }: Omit<IslandProps, "seed">) {
   return (
-    <svg viewBox="0 0 30 20" className={className} style={style} aria-hidden>
-      <path d="M4 20 Q6 8 9 4 Q9 12 11 20 M12 20 Q14 4 16 0 Q17 10 18 20 M19 20 Q22 9 26 6 Q24 13 24 20" stroke="var(--tuft)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
-    </svg>
-  );
-}
-
-export function Pebble({ className, style }: DecorProps) {
-  return (
-    <svg viewBox="0 0 30 18" className={className} style={style} aria-hidden>
-      <ellipse cx="11" cy="11" rx="9" ry="6" fill="#a9aa9b" />
-      <ellipse cx="22" cy="13" rx="6" ry="4" fill="#bdbdaf" />
-      <ellipse cx="9" cy="9" rx="3" ry="1.5" fill="rgba(255,255,255,0.4)" />
-    </svg>
-  );
-}
-
-export function Nest({ className, style }: DecorProps) {
-  return (
-    <svg viewBox="0 0 100 50" className={className} style={style} aria-hidden>
-      <ellipse cx="50" cy="32" rx="46" ry="16" fill="#9a6a33" />
-      <ellipse cx="50" cy="28" rx="40" ry="11" fill="#c8954e" />
-      <path d="M12 30 Q30 20 50 30 T88 28 M16 36 Q36 26 56 34 T86 34" stroke="#e7c27e" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-      <ellipse cx="36" cy="25" rx="7" ry="9" fill="#fff8ec" />
-      <ellipse cx="54" cy="24" rx="7" ry="9" fill="#fdf0d8" />
-    </svg>
-  );
-}
-
-/** Collines au loin, en bas de la prairie. */
-export function Hills({ className }: DecorProps) {
-  return (
-    <svg viewBox="0 0 400 120" preserveAspectRatio="none" className={className} aria-hidden>
-      <path d="M0 70 Q60 20 130 55 T260 45 T400 60 L400 120 L0 120 Z" fill="var(--hill-2)" />
-      <path d="M0 90 Q90 50 180 80 T340 72 T400 82 L400 120 L0 120 Z" fill="var(--hill-1)" />
-    </svg>
+    <>
+      <Planted name="buisson" x={-0.2} y={rows + 0.22} height={0.3} chapter={chapter} className={styles.frontPlant} />
+      <Planted name="buisson" x={cols + 0.16} y={rows + 0.24} height={0.36} chapter={chapter} className={styles.frontPlant} />
+    </>
   );
 }

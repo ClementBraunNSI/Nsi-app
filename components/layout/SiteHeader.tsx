@@ -32,6 +32,11 @@ const NAV: MenuLink[] = [
   { href: "/a-propos", label: "À propos", icon: Info, match: (path: string) => path === "/a-propos" },
 ];
 
+/** Pages qui commencent par un paysage : la barre se pose dessus, sans voile. */
+const LANDSCAPES = new Set(["/", "/applications", "/a-propos", "/connexion", "/espace"]);
+/** Parmi elles, celles où la barre est posée sur un décor sombre : le nom du site et les outils y passent en clair. */
+const DARK_LANDSCAPES = new Set(["/connexion"]);
+
 export default function SiteHeader({
   pathname,
   user,
@@ -108,6 +113,15 @@ export default function SiteHeader({
     setHighContrastMode,
   };
 
+  // Pages à paysage : rien derrière la barre tant qu'elle est sur le paysage, un fond plein dès que la page défile.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     menuButtonRef.current?.focus();
@@ -140,7 +154,7 @@ export default function SiteHeader({
   // Le dock du téléphone : quatre raccourcis et, au centre, le renard qui reprend là où on s'était arrêté.
   const dockCenter: MenuLink = !user
     ? { href: "/academie", label: "Commencer", icon: House, match: (path: string) => path.startsWith("/academie") }
-    : { href: spaceHref, label: elevated ? "Admin" : "Reprendre", icon: House, match: (path: string) => path.startsWith(spaceHref) };
+    : { href: spaceHref, label: elevated ? "Admin" : "Mes notes", icon: House, match: (path: string) => path.startsWith(spaceHref) };
   const linkTo = (href: string) => links.find((item) => item.href === href);
   const apps = { ...NAV[1], label: "Applis" };
   const dockSide: MenuLink[] = !user
@@ -153,7 +167,7 @@ export default function SiteHeader({
   const dockLinks: MenuLink[] = [
     NAV[0],
     // Le catalogue des cours est l'accueil : le lien descend directement au choix du niveau.
-    { href: "/#niveaux-mobile", label: "Cours", icon: BookOpen, match: (path: string) => path.startsWith("/cours/") || path.startsWith("/niveaux") },
+    { href: "/#niveaux", label: "Cours", icon: BookOpen, match: (path: string) => path.startsWith("/cours/") || path.startsWith("/niveaux") },
     ...dockSide,
   ];
 
@@ -177,7 +191,7 @@ export default function SiteHeader({
 
   return (
     <>
-    <header className="site-header print:hidden">
+    <header className="site-header print:hidden" data-paysage={LANDSCAPES.has(pathname) ? (scrolled ? "passe" : "dessous") : undefined} data-sombre={DARK_LANDSCAPES.has(pathname) || undefined}>
       <nav className="site-header-inner" aria-label="Navigation principale">
         <Link
           href="/"

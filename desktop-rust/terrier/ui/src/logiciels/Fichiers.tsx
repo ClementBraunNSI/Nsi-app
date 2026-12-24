@@ -138,7 +138,7 @@ export function LogicielExplorateur({ noeud, persister, notice, ouvrir }: PropsL
               ))}
             </tbody>
           </table>
-          {!dossier.enfants.length && <p className="aide-champ" style={{ padding: 10 }}>Dossier vide. « Importer… » copie un fichier de votre ordinateur dans la machine simulée.</p>}
+          {!dossier.enfants.length && <p className="aide-champ" style={{ padding: 10 }}>Dossier vide. « Importer… » copie un fichier de l’ordinateur dans la machine simulée.</p>}
         </div>
       </div>
       {demande && (
@@ -389,7 +389,7 @@ export function LogicielPairAPair({ hote, persister, notice }: PropsLogiciel) {
                 {v}
               </li>
             ))}
-            {!p2p.voisins.length && <li className="vide-liste">Aucun voisin. Rejoignez le réseau par l'adresse d'une machine qui a aussi Gnutella.</li>}
+            {!p2p.voisins.length && <li className="vide-liste">Aucun voisin. Rejoindre le réseau par l'adresse d'une machine qui a aussi Gnutella.</li>}
           </ul>
         </>
       )}
@@ -507,7 +507,7 @@ export function Installation({ noeud, persister, fermer, sim }: PropsLogiciel & 
           {liste(disponibles, 'disponibles')}
         </div>
       </div>
-      <p className="aide-champ" style={{ margin: 0 }}>{choix ? CATALOGUE.find((l) => l.id === choix.id)?.description : 'Double-cliquez sur un logiciel pour le faire passer de l’autre côté.'}</p>
+      <p className="aide-champ" style={{ margin: 0 }}>{choix ? CATALOGUE.find((l) => l.id === choix.id)?.description : 'Double-cliquer sur un logiciel pour le faire passer de l’autre côté.'}</p>
       <div className="ligne-boutons" style={{ justifyContent: 'flex-end' }}>
         <button onClick={fermer}>Annuler</button>
         <button

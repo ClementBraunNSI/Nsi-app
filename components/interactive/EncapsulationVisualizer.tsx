@@ -154,7 +154,7 @@ export default function EncapsulationVisualizer() {
           
           {/* Placeholder si vide */}
           {step === 0 && mode === 'encapsulation' && (
-            <div className="text-slate-400 italic">Cliquez sur "Suivant" pour commencer l'envoi...</div>
+            <div className="text-slate-400 italic">Cliquer sur « Suivant » pour commencer l'envoi.</div>
           )}
           {step === maxSteps && mode === 'desencapsulation' && (
             <div className="text-green-600 font-bold text-lg">Message reçu !</div>

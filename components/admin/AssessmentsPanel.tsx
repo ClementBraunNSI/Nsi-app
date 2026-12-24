@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Pencil, Trash2, X } from "lucide-react";
 import { deleteAssessment, saveAssessment, type AdminAssessment, type AssessmentInput } from "@/app/actions/classInfo";
 import type { ExerciseSheet } from "@/app/actions/getExercises";
+import type { MockSubjectBoard } from "@/app/actions/mockSubjects";
+import { MockSubjectLibrary, MockSubjectsOfDate } from "@/components/admin/evaluations/MockSubjects";
 import { ASSESSMENT_LABELS, formatAssessmentDate } from "@/lib/class-info";
 import { matchAssessmentSheets } from "@/lib/revisions";
 
@@ -19,11 +21,17 @@ export function AssessmentsPanel({
   classes,
   sheets = [],
   defaultClass = "",
+  mock,
+  allAssessments = assessments,
 }: {
   assessments: AdminAssessment[];
   classes: string[];
   sheets?: ExerciseSheet[];
   defaultClass?: string;
+  /** Sujets blancs et leurs associations aux dates. */
+  mock?: MockSubjectBoard;
+  /** Toutes les dates, sans le filtre de classe : pour nommer celles où un sujet est utilisé. */
+  allAssessments?: AdminAssessment[];
 }) {
   const router = useRouter();
   const fresh = () => empty(defaultClass ? [defaultClass] : []);
@@ -57,7 +65,7 @@ export function AssessmentsPanel({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6 [&_.adm-eval-form]:grid-cols-1 [&_.adm-revise-sheets]:grid-cols-1 [&_select]:max-w-[min(32rem,100%)]!">
       <div className="adm-eval-panel" ref={formRef}>
         <h2>{draft.id ? "Modifier la date" : "Nouvelle interro ou nouveau DS"}</h2>
         <div className="adm-eval-form">
@@ -222,11 +230,17 @@ export function AssessmentsPanel({
                     </button>
                   </div>
                 </div>
+                {mock?.ready ? <MockSubjectsOfDate assessment={item} board={mock} /> : null}
               </li>
             );
           })}
         </ul>
       )}
+
+      {mock?.ready ? <MockSubjectLibrary assessments={allAssessments} board={mock} /> : null}
+      {mock && !mock.ready ? (
+        <p className="admin-muted">Sujets blancs : à activer en appliquant la migration 20261223_sujets_blancs.sql.</p>
+      ) : null}
     </div>
   );
 }

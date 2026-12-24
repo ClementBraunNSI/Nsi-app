@@ -49,7 +49,7 @@ export function LogicielServeurWeb({ hote, noeud, persister }: PropsLogiciel) {
         }}
       />
       <p className="aide-champ" style={{ margin: 0 }}>
-        Les pages sont les fichiers du dossier <code>/webserver</code> de {noeud.nom} (index.html pour l'adresse seule). Modifiez-les avec l'éditeur de textes.
+        Les pages sont les fichiers du dossier <code>/webserver</code> de {noeud.nom} (index.html pour l'adresse seule). Les modifier avec l'éditeur de textes.
       </p>
       <Case label="Activer les hôtes virtuels" coche={vhosts} onChange={(v) => {
         setVhosts(v);
@@ -176,7 +176,7 @@ export function LogicielServeurDns({ hote, persister }: PropsLogiciel) {
           </div>
           {type.type === 'NS' && (
             <p className="aide-champ" style={{ margin: 0 }}>
-              Délégation : les noms du domaine sont demandés au serveur indiqué (ajoutez aussi son adresse dans l'onglet A). Domaine « . » : tous les noms (serveur racine).
+              Délégation : les noms du domaine sont demandés au serveur indiqué (ajouter aussi son adresse dans l'onglet A). Domaine « . » : tous les noms (serveur racine).
             </p>
           )}
         </>
@@ -291,7 +291,7 @@ export function LogicielClient({ hote, noeud, persister }: PropsLogiciel) {
           Envoyer
         </button>
       </form>
-      <Journal lignes={journal} vide="Connectez-vous à un serveur (par exemple un serveur générique, port 55555)." />
+      <Journal lignes={journal} vide="Se connecter à un serveur (par exemple un serveur générique, port 55555)." />
     </div>
   );
 }

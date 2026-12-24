@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACHIEVEMENTS,
+  achievementForSheet,
   completedChapterNames,
   globalAchievementsUnlockedBetween,
+  receiveAchievement,
+  sendAchievement,
   type AchievementStats,
 } from '../lib/achievements';
 
@@ -29,5 +33,19 @@ describe('succès', () => {
     const after = stats({ badgesCount: 0, exercisesCount: 5 });
     expect(globalAchievementsUnlockedBetween(before, after).map((item) => item.id)).toEqual(['exercise_warrior_1']);
     expect(globalAchievementsUnlockedBetween(after, stats({ badgesCount: 0, exercisesCount: 6 }))).toEqual([]);
+  });
+
+  it('envoie au navigateur un succès sans code, puis lui rend son icône', () => {
+    for (const item of [...ACHIEVEMENTS, achievementForSheet('les-boucles-python', 'Les boucles')]) {
+      const sent = sendAchievement(item);
+      // structuredClone refuse les fonctions, comme la réponse d'une action serveur.
+      expect(structuredClone(sent)).toEqual(sent);
+      expect(receiveAchievement(sent)).toMatchObject({ id: item.id, title: item.title, icon: item.icon });
+    }
+  });
+
+  it('laisse son icône à un succès de défi, déjà complet', () => {
+    const challenge = { ...ACHIEVEMENTS[0], id: 'defi-essai', title: 'Défi', icon: 'coupe' };
+    expect(receiveAchievement(challenge)).toEqual(challenge);
   });
 });

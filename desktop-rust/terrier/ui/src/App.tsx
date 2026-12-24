@@ -4,6 +4,7 @@ import { ACTIVITES, type Activite } from './apprendre/activites';
 import { BandeauActivite, PanneauApprendre, type ActiviteEnCours, type OngletApprendre } from './apprendre/Apprendre';
 import type { Fiche } from './apprendre/tutoriel';
 import type { Verdict } from './apprendre/essai';
+import type { Reponses } from './apprendre/outils';
 import { api, depuisBase64 } from './api';
 import { ICONES_NOEUDS, iconeLogiciel } from './composants';
 import { COULEURS_CARTES, Plan, imagePlan, type CarteReliee, type Cible, type Mode, type Outil, type Selection } from './conception/Plan';
@@ -71,6 +72,10 @@ const CLE_THEME = 'terrier.theme';
 const CLE_VITESSE = 'terrier.vitesse';
 const CLE_ACTIVITES = 'terrier.activites';
 const CLE_ACTIVITE = 'terrier.activite';
+const CLE_DERNIERE = 'terrier.derniere-activite';
+/** Travail gardé de chaque activité commencée : son réseau et les réponses écrites (une clé par activité). */
+const cleTravail = (id: string) => `terrier.travail.${id}`;
+type Travail = { projet: unknown; reponses?: Reponses };
 
 const COMPOSANTS: TypeNoeud[] = ['ordinateur', 'portable', 'switch', 'domestique', 'routeur', 'modem'];
 const COULEURS = ['#fef3c7', '#dbeafe', '#dcfce7', '#fce7f3', '#ede9fe', '#ffedd5', '#e5e7eb', '#14110e', '#c2410c'];
@@ -108,6 +113,16 @@ function ecrire(cle: string, valeur: unknown) {
     // Stockage plein ou indisponible : le brouillon n'est simplement pas gardé.
   }
 }
+
+function oublier(cle: string) {
+  try {
+    localStorage.removeItem(cle);
+  } catch {
+    // Stockage indisponible : rien n'était gardé.
+  }
+}
+
+const activiteNeuve = (id: string, reponses: Reponses = {}): ActiviteEnCours => ({ id, reponses, verdict: null, verification: false, indice: false, replie: false });
 
 /** Curseur de vitesse (1 à 100 %, comme Filius) → millisecondes simulées par milliseconde réelle. */
 const facteurVitesse = (v: number) => 10 ** ((v - 100) / 49.5);
@@ -152,11 +167,15 @@ export function App() {
   // Activité en cours : gardée d'un lancement à l'autre, avec son réseau (le brouillon).
   const [activite, setActivite] = useState<ActiviteEnCours | null>(() => {
     const id = lire<string | null>(CLE_ACTIVITE, null);
-    return id && ACTIVITES.some((a) => a.id === id) ? { id, verdict: null, verification: false, indice: false, replie: false } : null;
+    return id && ACTIVITES.some((a) => a.id === id) ? activiteNeuve(id, lire<Travail | null>(cleTravail(id), null)?.reponses) : null;
   });
+  const [derniere, setDerniere] = useState<string | null>(() => lire<string | null>(CLE_DERNIERE, null));
+  const [entamees, setEntamees] = useState<string[]>(() => ACTIVITES.map((a) => a.id).filter((id) => lire<Travail | null>(cleTravail(id), null) !== null));
   const espace = useRef<HTMLDivElement>(null);
   const depot = useRef<((type: TypeNoeud, point: { x: number; y: number } | null) => boolean) | null>(null);
   const zMax = useRef(10);
+  const questionsRef = useRef(false);
+  questionsRef.current = Boolean(ACTIVITES.find((a) => a.id === activite?.id)?.questions);
   const projetRef = useRef(projet);
   projetRef.current = projet;
 
@@ -177,13 +196,31 @@ export function App() {
   }, [doc.name, modifie]);
 
   useEffect(() => ecrire(CLE_ACTIVITES, reussies), [reussies]);
-  useEffect(() => ecrire(CLE_ACTIVITE, activite?.id ?? null), [activite?.id]);
+  useEffect(() => {
+    ecrire(CLE_ACTIVITE, activite?.id ?? null);
+    if (activite) {
+      setDerniere(activite.id);
+      ecrire(CLE_DERNIERE, activite.id);
+    }
+  }, [activite?.id]);
+
+  /** Garde le réseau et les réponses de l'activité en cours, dès que l'élève a changé quelque chose. */
+  const garderTravail = useCallback(() => {
+    if (!activite) return;
+    const { id, reponses } = activite;
+    if (!modifie && !entamees.includes(id) && !Object.values(reponses).some((r) => r.trim())) return;
+    ecrire(cleTravail(id), { projet: projetRef.current, reponses } satisfies Travail);
+    setEntamees((liste) => (liste.includes(id) ? liste : [...liste, id]));
+  }, [activite, modifie, entamees]);
 
   // Brouillon gardé dans l'application, un instant après chaque modification.
   useEffect(() => {
-    const minuterie = setTimeout(() => ecrire(CLE_BROUILLON, { doc, projet, modifie }), 600);
+    const minuterie = setTimeout(() => {
+      ecrire(CLE_BROUILLON, { doc, projet, modifie });
+      garderTravail();
+    }, 600);
     return () => clearTimeout(minuterie);
-  }, [doc, projet, modifie, version]);
+  }, [doc, projet, modifie, version, garderTravail]);
 
   /** Modification du projet (mode conception ou documentation, logiciels pendant la simulation). */
   const modifier = useCallback((fn: (p: Projet) => void) => {
@@ -275,7 +312,10 @@ export function App() {
       const decalage = (liste.length % 8) * 28;
       const largeur = Math.min(l, (rect?.width ?? 1200) - 40);
       const hauteur = Math.min(h, (rect?.height ?? 800) - 40);
-      const cadre = { x: Math.max(10, ((rect?.width ?? 1200) - largeur) / 2 - 120 + decalage), y: Math.max(10, 30 + decalage), l: largeur, h: hauteur };
+      const centre = ((rect?.width ?? 1200) - largeur) / 2 - 120 + decalage;
+      // Activité avec des questions : la fenêtre laisse libre, si possible, la colonne des réponses (à droite).
+      const x = questionsRef.current ? Math.min(centre, (rect?.width ?? 1200) - largeur - 550) : centre;
+      const cadre = { x: Math.max(10, x), y: Math.max(10, 30 + decalage), l: largeur, h: hauteur };
       return [...liste, { id: nouvelId('f'), type: f.type, noeud: f.noeud, logiciel: f.logiciel, parametre: f.parametre, cadre, z }];
     });
   }, []);
@@ -344,7 +384,7 @@ export function App() {
           const resultat = importerFls(depuisBase64(fichier.base64 ?? ''));
           charger(resultat.projet, { path: null, name: nomProjet(fichier.name) }, true);
           const reste = resultat.avertissements.length ? ` ${resultat.avertissements.length} élément(s) non repris : ${resultat.avertissements.slice(0, 3).join(' ')}` : '';
-          afficher(`Projet Filius importé (version ${resultat.version}). Enregistrez-le au format .terrier.${reste}`, resultat.avertissements.length > 0);
+          afficher(`Projet Filius importé (version ${resultat.version}). L’enregistrer au format .terrier.${reste}`, resultat.avertissements.length > 0);
         } else {
           charger(normaliser(JSON.parse(fichier.text ?? '')), { path: fichier.path, name: fichier.name });
         }
@@ -420,11 +460,22 @@ export function App() {
 
   const activiteCourante = activite ? ACTIVITES.find((a) => a.id === activite.id) ?? null : null;
 
+  /** Ouvre une activité : son réseau de départ, ou le travail déjà commencé. */
   const commencerActivite = async (a: Activite) => {
-    if (!(await confirmerAbandon())) return;
-    charger(a.depart(), { path: null, name: `${a.titre}.terrier` });
-    setActivite({ id: a.id, verdict: null, verification: false, indice: false, replie: false });
+    // Le travail de l'activité quittée est gardé : rien à confirmer.
+    if (activite) garderTravail();
+    else if (!(await confirmerAbandon())) return;
+    const travail = lire<Travail | null>(cleTravail(a.id), null);
+    let projetActivite: Projet | null = null;
+    try {
+      if (travail?.projet) projetActivite = normaliser(travail.projet);
+    } catch {
+      // Travail illisible : réseau de départ.
+    }
+    charger(projetActivite ?? a.depart(), { path: null, name: `${a.titre}.terrier` });
+    setActivite(activiteNeuve(a.id, (projetActivite && travail?.reponses) || {}));
     setApprendre(null);
+    if (projetActivite) afficher('Activité reprise là où elle en était. « Recommencer » remet le réseau de départ.');
   };
 
   // Panneau Apprendre ouvert (largeurs de styles.css, .tiroir-apprendre) : le plan cadre le réseau à côté de lui.
@@ -438,7 +489,9 @@ export function App() {
 
   /** Réseau d'exemple d'une fiche du tutoriel : le panneau reste ouvert, pour suivre les étapes de l'essai. */
   const ouvrirExemple = async (f: Fiche) => {
-    if (!f.exemple || !(await confirmerAbandon())) return;
+    if (!f.exemple) return;
+    if (activite) garderTravail();
+    else if (!(await confirmerAbandon())) return;
     charger(f.exemple(), { path: null, name: `Exemple — ${f.nom}.terrier` });
     afficher(`Réseau d’exemple « ${f.nom} » ouvert : suivre les étapes de l’essai.`);
   };
@@ -449,7 +502,7 @@ export function App() {
     setActivite((e) => e && { ...e, verification: true, verdict: null });
     let verdict: Verdict;
     try {
-      verdict = await a.verifier(projetRef.current);
+      verdict = await a.verifier(projetRef.current, activite?.reponses ?? {});
     } catch (erreur) {
       verdict = { ok: false, message: `La vérification n'a pas abouti : ${(erreur as Error).message}` };
     }
@@ -461,7 +514,18 @@ export function App() {
     const a = activiteCourante;
     if (!a || !(await api.confirm('Remettre le réseau de départ de l’activité ? Les modifications seront perdues.', 'Recommencer'))) return;
     charger(a.depart(), { path: null, name: `${a.titre}.terrier` });
-    setActivite({ id: a.id, verdict: null, verification: false, indice: false, replie: false });
+    setActivite(activiteNeuve(a.id));
+    oublier(cleTravail(a.id));
+    setEntamees((liste) => liste.filter((id) => id !== a.id));
+  };
+
+  const effacerProgression = async () => {
+    if (!(await api.confirm('Effacer la progression des activités, et le travail gardé de chacune ?', 'Effacer'))) return;
+    for (const a of ACTIVITES) if (a.id !== activite?.id) oublier(cleTravail(a.id));
+    setReussies([]);
+    setEntamees((liste) => liste.filter((id) => id === activite?.id));
+    setDerniere(activite?.id ?? null);
+    ecrire(CLE_DERNIERE, activite?.id ?? null);
   };
 
   const indexActivite = activiteCourante ? ACTIVITES.indexOf(activiteCourante) : -1;
@@ -525,7 +589,7 @@ export function App() {
     if (plein) {
       afficher(
         plein.type === 'routeur'
-          ? `${plein.nom} n'a plus d'interface libre : ajoutez-en une (« Gérer les connexions »).`
+          ? `${plein.nom} n'a plus d'interface libre : en ajouter une (« Gérer les connexions »).`
           : plein.type === 'switch'
             ? `${plein.nom} n'a plus de port libre (24 au plus).`
             : `${plein.nom} n'a qu'une carte réseau, déjà reliée.`,
@@ -547,7 +611,7 @@ export function App() {
       }
     });
     // Le côté d'un routeur domestique compte (NAT, DHCP) : on dit lequel a été pris, et où le changer.
-    if (branchements.length) afficher(`Câble branché ${branchements.join(' et ')}. Pour changer, cliquez sur le câble.`);
+    if (branchements.length) afficher(`Câble branché ${branchements.join(' et ')}. Pour changer, cliquer sur le câble.`);
   };
 
   const supprimerSelection = useCallback(() => {
@@ -866,7 +930,7 @@ export function App() {
         {mode === 'conception' && (
           <nav className="palette" aria-label="Composants">
             <div className="titre-palette">Composants</div>
-            <button className={`outil cable-outil${outil === 'cable' ? ' actif' : ''}`} onClick={() => setOutil(outil === 'cable' ? null : 'cable')} title="Câble : cliquez sur deux machines">
+            <button className={`outil cable-outil${outil === 'cable' ? ' actif' : ''}`} onClick={() => setOutil(outil === 'cable' ? null : 'cable')} title="Câble : cliquer sur deux machines">
               <IconeCable />
               Câble
             </button>
@@ -893,10 +957,10 @@ export function App() {
         {mode === 'documentation' && (
           <nav className="palette" aria-label="Documentation">
             <div className="titre-palette">Notes</div>
-            <button className={outil === 'texte' ? 'actif' : ''} onClick={() => setOutil(outil === 'texte' ? null : 'texte')} title="Cliquez sur le plan pour poser un texte">
+            <button className={outil === 'texte' ? 'actif' : ''} onClick={() => setOutil(outil === 'texte' ? null : 'texte')} title="Cliquer sur le plan pour poser un texte">
               <IconeTexte /> Texte
             </button>
-            <button className={outil === 'cadre' ? 'actif' : ''} onClick={() => setOutil(outil === 'cadre' ? null : 'cadre')} title="Glissez sur le plan pour tracer un bloc">
+            <button className={outil === 'cadre' ? 'actif' : ''} onClick={() => setOutil(outil === 'cadre' ? null : 'cadre')} title="Glisser sur le plan pour tracer un bloc">
               <IconeBloc /> Bloc structurel
             </button>
             <div className="titre-palette">Couleur</div>
@@ -915,7 +979,7 @@ export function App() {
           <nav className="palette" aria-label="Simulation">
             <div className="titre-palette">Simulation</div>
             <p className="aide-champ" style={{ textAlign: 'center' }}>
-              Cliquez sur une machine pour l'ouvrir. Clic droit : échanges de données.
+              Cliquer sur une machine pour l'ouvrir. Clic droit : échanges de données.
             </p>
             <img src="/icones/echanges.png" alt="" style={{ alignSelf: 'center', width: 64, height: 64 }} />
             <p className="aide-champ" style={{ textAlign: 'center' }}>{sim ? sim.heure().slice(0, 8) : ''}</p>
@@ -972,9 +1036,11 @@ export function App() {
               notion={notion}
               setNotion={setNotion}
               reussies={reussies}
+              entamees={entamees}
               enCours={activite?.id ?? null}
+              derniere={derniere}
               commencer={(a) => void commencerActivite(a)}
-              effacer={() => void api.confirm('Effacer la progression des activités ?', 'Effacer').then((ok) => ok && setReussies([]))}
+              effacer={() => void effacerProgression()}
               ouvrirExemple={(f) => void ouvrirExemple(f)}
               onFermer={() => setApprendre(null)}
             />
@@ -1007,9 +1073,9 @@ export function App() {
 
       <footer className="etat">
         <span>
-          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquez sur une machine, puis sur une autre. Échap ou clic droit pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glissez un composant sur le plan, ou cliquez dessus.`)}
-          {mode === 'simulation' && 'Simulation en cours. Clic droit sur un câble pour le couper, sur une machine pour l’éteindre. Revenez en mode conception pour modifier le réseau.'}
-          {mode === 'documentation' && (outil ? (outil === 'texte' ? 'Cliquez sur le plan pour poser le texte.' : 'Glissez sur le plan pour tracer le bloc.') : 'Double-cliquez sur un texte pour le modifier ; clic droit pour la couleur et la taille.')}
+          {mode === 'conception' && (outil === 'cable' ? 'Câble : cliquer sur une machine, puis sur une autre. Échap ou clic droit pour arrêter.' : `${projet.noeuds.length} machine(s), ${projet.cables.length} câble(s). Glisser un composant sur le plan, ou cliquer dessus.`)}
+          {mode === 'simulation' && 'Simulation en cours. Clic droit sur un câble pour le couper, sur une machine pour l’éteindre. Revenir en mode conception pour modifier le réseau.'}
+          {mode === 'documentation' && (outil ? (outil === 'texte' ? 'Cliquer sur le plan pour poser le texte.' : 'Glisser sur le plan pour tracer le bloc.') : 'Double-cliquer sur un texte pour le modifier ; clic droit pour la couleur et la taille.')}
         </span>
         <span>Terrier {VERSION}</span>
       </footer>
@@ -1049,7 +1115,7 @@ export function App() {
           }
         >
           <label className="champ">
-            Sélectionnez le nombre d'interfaces du routeur.
+            Sélectionner le nombre d'interfaces du routeur.
             <select autoFocus value={routeurEnAttente.interfaces} onChange={(e) => setRouteurEnAttente({ ...routeurEnAttente, interfaces: Number(e.target.value) })}>
               {Array.from({ length: INTERFACES_MAX - 1 }, (_, i) => i + 2).map((n) => (
                 <option key={n} value={n}>

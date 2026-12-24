@@ -1,85 +1,74 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Blockly from "blockly/core";
 import * as Fr from "blockly/msg/fr";
-import { Loader2, Play, RotateCcw } from "lucide-react";
-import { ResultTable } from "@/components/enquetes/ResultTable";
+import { Database } from "lucide-react";
+import Workshop from "@/components/enquetes/Workshop";
 import { TOOLBOX, defineEnqueteBlocks, setBlocklySchema, starterState, workspaceToSql } from "@/lib/enquetes/blockly";
 import { runSql, type RunOutcome } from "@/lib/enquetes/engines";
-import { readOutcome, saveOutcome } from "@/lib/enquetes/progress";
+import { clearOutcome, readOutcome, saveOutcome } from "@/lib/enquetes/progress";
 import type { PublicEnquete as Enquete } from "@/lib/enquetes/types";
 import { BLOCKLY_MEDIA_URL } from "@/lib/vendor-assets";
+import styles from "./Enquete.module.css";
 
-function theme(dark: boolean) {
-  return Blockly.Theme.defineTheme(dark ? "enquete-sombre" : "enquete-clair", {
-    name: dark ? "enquete-sombre" : "enquete-clair",
-    base: Blockly.Themes.Classic,
-    componentStyles: dark
-      ? {
-          workspaceBackgroundColour: "#161c27",
-          toolboxBackgroundColour: "#1e2633",
-          toolboxForegroundColour: "#f6f1ea",
-          flyoutBackgroundColour: "#1e2633",
-          flyoutForegroundColour: "#f6f1ea",
-          flyoutOpacity: 0.95,
-          scrollbarColour: "#4b5563",
-          insertionMarkerColour: "#fb923c",
-        }
-      : {
-          workspaceBackgroundColour: "#fffcf8",
-          toolboxBackgroundColour: "#f6efe4",
-          toolboxForegroundColour: "#3f3830",
-          flyoutBackgroundColour: "#f1ece4",
-          flyoutForegroundColour: "#3f3830",
-          flyoutOpacity: 0.97,
-          scrollbarColour: "#cbbfae",
-          insertionMarkerColour: "#ea580c",
-        },
-    fontStyle: { family: "var(--font-geist-sans), system-ui, sans-serif", weight: "600", size: 11 },
-  });
-}
+/** Couleurs du site, par leurs variables : l'atelier suit le thème clair ou sombre de lui-même. */
+const THEME = {
+  name: "enquete",
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "var(--bg)",
+    toolboxBackgroundColour: "var(--bg)",
+    toolboxForegroundColour: "var(--fg)",
+    flyoutBackgroundColour: "var(--surface-2)",
+    flyoutForegroundColour: "var(--fg)",
+    flyoutOpacity: 0.97,
+    scrollbarColour: "var(--subtle)",
+    scrollbarOpacity: 0.35,
+    insertionMarkerColour: "#ea580c",
+  },
+  fontStyle: { family: "var(--font-geist-sans), system-ui, sans-serif", weight: "600", size: 11 },
+};
 
 function storageKey(enquete: Enquete) {
   return `enquete-${enquete.slug}-blockly`;
 }
 
-// Sur un écran de salle de classe (1500 px et plus), les blocs s'affichent en taille réelle : ils se lisent de plus loin.
-const WIDE_SCREEN = 1500;
+const SQL_KEY = "enquetes-voir-sql";
+// Écran de salle de classe (1500 px et plus) : blocs en taille réelle, ils se lisent de plus loin. Téléphone : plus petits.
+const startScale = () => (window.innerWidth >= 1500 ? 1 : window.innerWidth >= 768 ? 0.85 : 0.72);
 
-/**
- * Mode Blockly : on assemble une recherche avec des blocs, la requête SQL correspondante s'affiche dessous.
- * `aside` (le formulaire d'accusation) est placé sous les résultats, dans la même colonne.
- */
-export default function BlocklyMode({ enquete, aside }: { enquete: Enquete; aside?: ReactNode }) {
+/** Enquête avec des blocs : la recherche s'assemble, et la requête SQL correspondante se montre à la demande. */
+export default function BlocklyMode({ enquete }: { enquete: Enquete }) {
   const host = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<Blockly.WorkspaceSvg | null>(null);
   const [sql, setSql] = useState<string | null>(null);
+  const [showSql, setShowSql] = useState(false);
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
   const [running, setRunning] = useState(false);
 
   useEffect(() => {
     if (!host.current) return;
     Blockly.setLocale(Fr as unknown as Record<string, string>);
+    Blockly.Scrollbar.scrollbarThickness = 10;
     defineEnqueteBlocks();
     setBlocklySchema(enquete);
 
-    const dark = document.documentElement.classList.contains("dark");
     const workspace = Blockly.inject(host.current, {
       toolbox: TOOLBOX,
       renderer: "zelos",
-      theme: theme(dark),
+      theme: Blockly.Theme.defineTheme(THEME.name, THEME),
       trashcan: true,
       sounds: false,
       media: BLOCKLY_MEDIA_URL,
-      grid: { spacing: 24, length: 3, colour: dark ? "#263041" : "#efe7da", snap: true },
-      zoom: { controls: true, wheel: false, startScale: window.innerWidth >= WIDE_SCREEN ? 1 : 0.85, maxScale: 1.6, minScale: 0.5, scaleSpeed: 1.15 },
+      zoom: { controls: true, wheel: false, startScale: startScale(), maxScale: 1.6, minScale: 0.5, scaleSpeed: 1.15 },
       move: { scrollbars: true, drag: true, wheel: true },
     });
     workspaceRef.current = workspace;
 
     let state: object = starterState();
     try {
+      setShowSql(localStorage.getItem(SQL_KEY) === "1");
       const saved = localStorage.getItem(storageKey(enquete));
       if (saved) state = JSON.parse(saved);
     } catch {
@@ -110,15 +99,7 @@ export default function BlocklyMode({ enquete, aside }: { enquete: Enquete; asid
     const resize = new ResizeObserver(() => Blockly.svgResize(workspace));
     resize.observe(host.current);
 
-    // Suit le bouton clair / sombre du site sans recharger la page.
-    const themeWatch = new MutationObserver(() => {
-      const nowDark = document.documentElement.classList.contains("dark");
-      if (workspace.getTheme().name !== theme(nowDark).name) workspace.setTheme(theme(nowDark));
-    });
-    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
     return () => {
-      themeWatch.disconnect();
       resize.disconnect();
       workspace.dispose();
       workspaceRef.current = null;
@@ -126,7 +107,7 @@ export default function BlocklyMode({ enquete, aside }: { enquete: Enquete; asid
   }, [enquete]);
 
   const run = async () => {
-    if (!sql || running) return;
+    if (!sql) return;
     setRunning(true);
     try {
       const next = await runSql(enquete, sql);
@@ -142,40 +123,45 @@ export default function BlocklyMode({ enquete, aside }: { enquete: Enquete; asid
     if (!workspace) return;
     workspace.clear();
     Blockly.serialization.workspaces.load(starterState(), workspace);
-    setOutcome(null);
+  };
+
+  const toggleSql = () => {
+    setShowSql(!showSql);
+    try {
+      localStorage.setItem(SQL_KEY, showSql ? "0" : "1");
+    } catch {
+      /* stockage indisponible */
+    }
   };
 
   return (
-    <div className="enq-mode">
-      <div className="enq-stage">
-      <div className="enq-blockly">
-        <div ref={host} className="enq-blockly-host" />
-        <aside className="enq-sql-preview" aria-label="Requête SQL fabriquée par les blocs">
-          <p>La même recherche en SQL</p>
-          <pre>{sql ?? "-- Ajoute un bloc « Chercher dans la table » pour commencer."}</pre>
-        </aside>
-      </div>
-
-      <div className="enq-run">
-        <button type="button" className="enq-ghost" onClick={reset}>
-          <RotateCcw size={14} /> Recommencer
+    <Workshop
+      look="blocs"
+      lead={
+        <button type="button" className={styles.voirSql} aria-pressed={showSql} onClick={toggleSql} title="La même recherche, écrite en SQL">
+          <Database size={15} aria-hidden="true" />
+          Voir en SQL
         </button>
-        <button type="button" className="enq-run-button" onClick={run} disabled={!sql || running}>
-          {running ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} fill="currentColor" />}
-          Lancer la recherche
-        </button>
-      </div>
-      </div>
-
-      <div className="enq-results">
-      <section className="enq-output" aria-live="polite">
-        {!outcome ? <p className="enq-muted">Assemble les blocs, puis lance la recherche : le résultat s'affichera ici.</p> : null}
-        {outcome?.error ? <p className="enq-error">{outcome.error}</p> : null}
-        {outcome?.results.map((result, index) => <ResultTable key={index} result={result} />)}
-        {outcome && !outcome.error && outcome.results.length === 0 ? <p className="enq-muted">Aucune ligne ne correspond.</p> : null}
-      </section>
-      {aside}
-      </div>
-    </div>
+      }
+      resetLabel="Remettre les blocs de départ"
+      onReset={reset}
+      runLabel="Lancer"
+      disabled={!sql}
+      running={running}
+      onRun={run}
+      outcome={outcome}
+      nothing="Aucune ligne ne correspond."
+      onClose={() => {
+        setOutcome(null);
+        clearOutcome(enquete.slug, "blockly");
+      }}
+    >
+      <div ref={host} className={styles.canevas} />
+      {showSql && (
+        <pre className={styles.sql} aria-label="Requête SQL fabriquée par les blocs">
+          {sql ?? "-- Ajouter le bloc « Chercher dans la table »."}
+        </pre>
+      )}
+    </Workshop>
   );
 }

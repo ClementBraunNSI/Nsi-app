@@ -15,7 +15,7 @@ const PROJECTS = [
     desc: "Une galerie de créations d'élèves qui revisitent les grands classiques de l'art avec la mascotte renard.",
     tag: 'Galerie artistique',
     href: '/projets/chasse-aux-renards',
-    image: '/images/fox_chasse_renard.png',
+    image: '/images/accueil/lieux/icone-renarts.webp',
     color: 'bg-rose-500',
     icon: Palette,
   },

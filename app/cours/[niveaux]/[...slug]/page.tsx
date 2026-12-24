@@ -2,23 +2,23 @@ import React from 'react';
 import fs from 'fs';
 import matter from 'gray-matter';
 import { MDXRemote } from 'next-mdx-remote/rsc';
-import Image from 'next/image';
-import Link from 'next/link';
-import { ChevronLeft, Presentation } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import rehypeHighlight from 'rehype-highlight';
 import { Metadata } from 'next';
-import { HIDDEN_LEVELS, contentFolderFromParam, coursePath, getNsiLevel, nsiLevelLabel, seoLevelName } from '@/lib/nsi-levels';
+import { HIDDEN_LEVELS, contentFolderFromParam, coursePath, getNsiLevel, seoLevelName } from '@/lib/nsi-levels';
 import PreviewUnlock from '@/components/preview/PreviewUnlock';
-import { levelFoxFromNiveau } from '@/lib/chapter-utils';
+import { chapterImageFromData, getResourceKind, levelFoxFromNiveau } from '@/lib/chapter-utils';
 import { isChasseProjectSlug } from '@/lib/chasse-project-editions';
 import ChasseEditionPicker from '@/components/chasse/ChasseEditionPicker';
 import { resolveCourseFile } from '@/lib/content-path';
 import { getAuthContext, viewerFromAuth } from '@/lib/auth';
 import { canAccessCourse } from '@/lib/course-access';
+import { decorDe, seasonAt, seasonOverride } from '@/lib/seasons';
 import '../../fiche-large.css';
+import '../../paysage.css';
 
 const RESERVED_TITLE = 'Cours réservé';
 const RESERVED_DESCRIPTION = 'Ce contenu est réservé.';
@@ -98,7 +98,7 @@ export async function generateMetadata({ params }: { params: Promise<{ niveaux: 
 }
 
 // Importation des composants pour les onglets
-import { ExerciseTabs, ExerciseSection, Enonce } from '@/components/ExerciseTabs';
+import { ExerciseTabs, ExerciseSection, Enonce, Exemple, type SheetPageHead } from '@/components/ExerciseTabs';
 import { Correction, Verification } from '@/components/SolutionBlocks';
 import { RevealCorrection } from '@/components/projection/RevealCorrection';
 import { VonNeumann } from '@/components/mdx/VonNeumannDiagram';
@@ -108,12 +108,23 @@ import { Icone, Renard, Renards } from '@/components/mdx/CourseMarks';
 import { Indice, Indices } from '@/components/mdx/Indices';
 import { PostIt } from '@/components/mdx/PostIt';
 import { Etape, Etapes } from '@/components/mdx/CourseSteps';
-import { CoursParties, Partie } from '@/components/mdx/CourseParts';
+import { CoursParties, Partie, RangPartie } from '@/components/mdx/CourseParts';
 import { Encadre } from '@/components/mdx/Encadre';
+import { Notion, NotionAdmonition } from '@/components/cours/Notion';
+import CoursImage, { type ImageSize } from '@/components/cours/CoursImage';
+import CodeCours from '@/components/cours/CodeCours';
+import EnteteCours from '@/components/cours/EnteteCours';
+import Horizon from '@/components/cours/Horizon';
+import ProgressionLecture from '@/components/cours/ProgressionLecture';
+import Reperes from '@/components/cours/Reperes';
 import { splitIntoSteps, wantsSteps } from '@/lib/course-steps';
 import { splitIntoParts, transformEncadres, wantsParts } from '@/lib/course-parts';
+import { courseReading } from '@/lib/course-reading';
+import { COURSE_WIDGETS, SNT_WIDGETS } from '@/lib/course-widgets';
+import COURSE_IMAGE_SIZES from '@/lib/course-image-sizes.json';
 import { transformAdmonitions } from '@/lib/admonition-utils';
 import { stripHiddenExerciseBlocks } from '@/lib/exercise-statement';
+import { introLabel, keepPunctuation, prepareStatements, splitSheetPage, wrapStatementCode } from '@/lib/exercise-sheet';
 // Widgets interactifs MDX: lazy-load pour réduire le bundle "cours"
 // (beaucoup de ces composants chargent des lib lourdes: Monaco, Pyodide, Leaflet, ReactFlow, etc.)
 const SqlEditor = dynamic(() => import('@/components/SqlEditor'), { loading: () => null });
@@ -166,58 +177,23 @@ const GraphVisualizer = dynamic(() => import('@/components/interactive/GraphVisu
 const LinearStructureVisualizer = dynamic(() => import('@/components/interactive/LinearStructureVisualizer'), { loading: () => null });
 import CourseNavigation from '@/components/CourseNavigation';
 import MobileBlocker from '@/components/MobileBlocker';
-import ReadingProgressBar from '@/components/ReadingProgressBar';
-import { getAdjacentCourses } from '@/lib/course-utils';
-import { PageHeader } from '@/components/ui';
+import SheetTopBar from '@/components/SheetTopBar';
+import { readSheetChapter } from '@/lib/level-chapters';
 import ResourceNotFound from '@/components/ResourceNotFound';
 import InteractiveShell from '@/components/interactive/InteractiveShell';
 import { IAI_WIDGETS } from '@/components/interactive/iai/registry';
-
-import Breadcrumbs from '@/components/experimental/Breadcrumbs';
-
-const SNT_WIDGET_META: Record<string, { title: string; description: string }> = {
-  WebPreview: { title: 'Terrier HTML', description: 'Modifie le code et observe la page se construire en direct.' },
-  PixelManipulator: { title: 'Loupe à pixels', description: 'Explore comment une image est stockée et transformée.' },
-  ImageManipulator: { title: 'Atelier image', description: 'Manipule les couleurs comme le ferait un programme.' },
-  ImageCompression: { title: 'Laboratoire de compression', description: 'Compare poids, qualité et détails visibles.' },
-  ImageRights: { title: 'Enquête sur les images', description: 'Apprends à publier des images de manière responsable.' },
-  SocialGraph: { title: 'Réseau du renard', description: 'Explore les relations, voisins et chemins dans un graphe social.' },
-  GraphMetricsExplorer: { title: 'Mesures d\'un réseau', description: 'Observe comment quelques indicateurs décrivent un graphe.' },
-  FilterBubble: { title: 'Dans la bulle', description: 'Teste comment les recommandations modifient ce que tu vois.' },
-  ReflectionInput: { title: 'Carnet d\'observation', description: 'Formule ton explication avec tes propres mots.' },
-  PacketTracer: { title: 'Pisteur de paquets', description: 'Suis un paquet de machine en machine jusqu\'à sa destination.' },
-  TcpIpLayers: { title: 'Les couches du réseau', description: 'Reconstitue le voyage d\'une information sur Internet.' },
-  EncapsulationVisualizer: { title: 'Poupées russes du réseau', description: 'Observe les enveloppes ajoutées à chaque couche.' },
-  GpsCoordinates: { title: 'Boussole GPS', description: 'Déplace le repère et lis latitude et longitude.' },
-  TrilaterationMap: { title: 'À la recherche du renard', description: 'Croise les distances des satellites pour le localiser.' },
-  NmeaDecoder: { title: 'Décodeur GPS', description: 'Transforme une trame brute en informations compréhensibles.' },
-  CookieManager: { title: 'Boîte à cookies', description: 'Distingue les cookies utiles de ceux qui suivent ta navigation.' },
-  DnsResolver: { title: 'Annuaire du Web', description: 'Suis la résolution d\'un nom de domaine vers une adresse IP.' },
-  UrlBuilder: { title: 'Constructeur d\'URL', description: 'Assemble chaque partie d\'une adresse web.' },
-  HttpMethodVisualizer: { title: 'Messager HTTP', description: 'Compare les requêtes envoyées par un navigateur.' },
-  HttpsSimulator: { title: 'Le tunnel sécurisé', description: 'Observe ce que le chiffrement protège pendant le trajet.' },
-  PageRankVisualizer: { title: 'Classement des terriers', description: 'Découvre comment les liens influencent un moteur de recherche.' },
-  HtmlStructureExplorer: { title: 'Arbre HTML', description: 'Explore les balises et leurs relations dans le document.' },
-  DataProcessor: { title: 'Atelier des données', description: 'Filtre, trie et résume un tableau structuré.' },
-  CsvDetective: { title: 'Le renard détective', description: 'Croise les indices en filtrant une base de suspects.' },
-  CloudArchitecture: { title: 'Où vivent les données ?', description: 'Relie appareils, services et stockage dans le nuage.' },
-  RgpdRights: { title: 'Les droits du renard', description: 'Identifie les bons réflexes pour protéger les données personnelles.' },
-  IotSimulator: { title: 'Fabrique d\'objet connecté', description: 'Assemble capteur, logique et actionneur.' },
-  IotInterface: { title: 'Maison connectée', description: 'Pilote les objets et observe leurs réactions.' },
-  FilterPlayground: { title: 'Filtres photographiques', description: 'Modifie la lumière et les couleurs d\'une image.' },
-  MonstersGallery: { title: 'Bestiaire numérique', description: 'Observe comment des données décrivent une collection.' },
-  CarteGpsPlayground: { title: 'Carte du renard', description: 'Programme une carte et visualise immédiatement le résultat.' },
-};
 
 export default async function CoursePage({
   params,
   searchParams,
 }: {
   params: Promise<{ niveaux: string, slug: string[] }>;
-  searchParams: Promise<{ edition?: string; projection?: string }>;
+  searchParams: Promise<{ edition?: string; projection?: string; saison?: string }>;
 }) {
   const { niveaux, slug } = await params;
-  const { edition, projection } = await searchParams;
+  const { edition, projection, saison } = await searchParams;
+  // La page est préparée à chaque visite : le paysage de la période est connu dès le premier affichage.
+  const decor = decorDe(seasonOverride(saison ? `?saison=${saison}` : '') ?? seasonAt(new Date()).id);
   
   const slugStr = Array.isArray(slug) 
     ? slug.map(s => decodeURIComponent(s)).join('/') 
@@ -267,17 +243,22 @@ export default async function CoursePage({
 
   // Solution and test blocks are removed before MDX reaches the browser.
   // En projection, la correction reste, cachée derrière un bouton (RevealCorrection).
-  const withoutHidden = stripHiddenExerciseBlocks(content, { keepCorrection: projecting });
+  const withoutHidden = prepareStatements(stripHiddenExerciseBlocks(content, { keepCorrection: projecting }));
   // Cours en parties (lib/course-parts.ts) : une partie à la fois, avec un sommaire ; pas en projection,
   // ni pour une fiche d'exercices ou un projet à étapes.
   // Projet : chaque titre ## devient une étape, choisie dans une mini-barre (lib/course-steps.ts).
   const parted = !projecting && !wantsSteps(data) && wantsParts(data, withoutHidden);
+  // Grille de lecture (.cours-lecture) : les cours et les TP. Les fiches d'exercices, les projets à étapes et le parcours
+  // caché IAI gardent leur propre présentation.
+  const lecture = folder !== 'iai' && !wantsSteps(data) && !/<ExerciseTabs\b/.test(content);
   // next-mdx-remote 6 ignore par défaut les expressions ({…}) : les quiz IAI (options={[…]}) et
   // <MachineCompteurs a={3} /> en ont besoin. Le contenu vient du dépôt ; les expressions dangereuses restent bloquées.
   const allowExpressions = folder === 'iai';
   const contentWithAdmonitions = transformAdmonitions(
-    parted
-      ? splitIntoParts(transformEncadres(withoutHidden)).markdown
+    lecture && !parted
+      ? transformEncadres(withoutHidden, { lecture })
+      : parted
+      ? splitIntoParts(transformEncadres(withoutHidden, { lecture }), { lecture }).markdown
       : wantsSteps(data)
         ? splitIntoSteps(withoutHidden).markdown
         : withoutHidden,
@@ -286,17 +267,25 @@ export default async function CoursePage({
   // Fiche d'exercices (<ExerciseTabs>) : la page prend toute la largeur de l'écran (fiche-large.css).
   // Un cours sans fiche garde sa largeur de lecture ; la projection a sa propre mise en page.
   const wideSheet = !projecting && /<ExerciseTabs\b/.test(content);
+  // Quand presque toute la page est la fiche, elle tient dans la fenêtre et son introduction s'ouvre dans un panneau.
+  const kind = getResourceKind({ title: String(data.title || ''), slug: slugStr, description: String(data.description || ''), type: data.type });
+  const sheetPage = projecting ? null : splitSheetPage(contentWithAdmonitions, { kind, stepped: wantsSteps(data) });
 
-  // Navigation entre les cours
-  const { prev, next } = getAdjacentCourses(folder, slugStr);
-  // Cours en parties : la navigation entre chapitres ferme la dernière partie.
-  const FinCours = () => <CourseNavigation prevCourse={prev || undefined} nextCourse={next || undefined} currentLevel={niveaux} />;
+  // Chapitre de la fiche : retour, liste de ses fiches, précédente et suivante (même ordre que la page du niveau).
+  const chapter = readSheetChapter(folder, slugStr, viewerFromAuth(auth));
+  // Cours en parties : la navigation entre fiches ferme la dernière partie.
+  const FinCours = () => (chapter ? <CourseNavigation chapter={chapter} fox={getNsiLevel(folder).image} /> : null);
+
+  // Avec un compte, la place de l'éditeur est réservée dès le premier affichage.
+  type TabsProps = React.ComponentProps<typeof ExerciseTabs>;
+  const Tabs = (props: TabsProps) => <ExerciseTabs {...props} signedIn={Boolean(auth.user)} />;
 
   const baseMdxComponents = {
-    ExerciseTabs,
+    ExerciseTabs: Tabs,
     ExerciseSection,
     Correction: projecting ? RevealCorrection : Correction,
     Enonce,
+    Exemple,
     Verification,
     Admonition,
     Icone,
@@ -368,11 +357,11 @@ export default async function CoursePage({
 
   const mdxComponents = Object.fromEntries(
     Object.entries(baseMdxComponents).map(([name, Component]) => {
-      const meta = folder === '1' ? SNT_WIDGET_META[name] : undefined;
+      const meta = lecture ? COURSE_WIDGETS[name] : folder === '1' ? SNT_WIDGETS[name] : undefined;
       if (!meta) return [name, Component];
 
       const FramedSntWidget = (props: Record<string, unknown>) => (
-        <InteractiveShell title={meta.title} description={meta.description}>
+        <InteractiveShell title={meta.title} description={meta.description} marge={meta.marge}>
           {React.createElement(Component as React.ElementType, props)}
         </InteractiveShell>
       );
@@ -380,67 +369,162 @@ export default async function CoursePage({
       return [name, FramedSntWidget];
     }),
   );
+  const mdxOptions = {
+    blockJS: !allowExpressions,
+    mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex, wrapStatementCode, keepPunctuation] },
+  };
+
+  if (sheetPage) {
+    const head: SheetPageHead = {
+      title: String(data.title || slugStr.replace(/[_-]/g, ' ')),
+      back: chapter ? { href: chapter.href, label: chapter.name } : null,
+      intro: sheetPage.intro || data.meta ? (
+        <>
+          {data.meta ? <p className="fiche-rappels-resume">{String(data.meta)}</p> : null}
+          {sheetPage.intro ? <MDXRemote source={sheetPage.intro} components={mdxComponents} options={mdxOptions} /> : null}
+        </>
+      ) : null,
+      introLabel: introLabel(sheetPage.intro, kind),
+      projectHref: auth.isElevated ? `${coursePath(niveaux, slugStr)}?projection=1` : undefined,
+    };
+    const PageTabs = (props: TabsProps) => <Tabs {...props} page={head} />;
+    return (
+      <div className="course-shell course-sheet-page" data-decor={decor}>
+        <Horizon />
+        <MobileBlocker />
+        {/* Le texte MDX peut arriver après le début de l'hydratation. Posé directement dans le <div>, il ferait relire ce
+            <div> par React, qui perdrait sa place dans la page ; le fragment avec une clé l'évite. */}
+        <React.Fragment key="fiche">
+          <MDXRemote source={sheetPage.tabs} components={{ ...mdxComponents, ExerciseTabs: PageTabs }} options={mdxOptions} />
+        </React.Fragment>
+        <div className="course-wrap relative mx-auto px-3 pb-8 sm:px-6">
+          <button
+            type="button"
+            data-fox-easter-id="cours"
+            aria-label="Secret renard cours"
+            className="fox-secret-spot absolute -top-8 right-8 z-20"
+          />
+          {sheetPage.after ? (
+            <article className="prose prose-slate course-prose fiche-apres">
+              <MDXRemote source={sheetPage.after} components={mdxComponents} options={mdxOptions} />
+            </article>
+          ) : null}
+          <FinCours />
+        </div>
+      </div>
+    );
+  }
+
+  if (lecture) {
+    const title = String(data.title || slugStr.replace(/[_-]/g, ' '));
+    const readingComponents = {
+      ...mdxComponents,
+      Admonition: NotionAdmonition,
+      Encadre: Notion,
+      RangPartie,
+      CoursParties: (props: React.ComponentProps<typeof CoursParties>) => <CoursParties {...props} lecture />,
+      pre: CodeCours,
+      img: ({ className, ...props }: React.ComponentProps<'img'>) =>
+        className === 'cours-image' ? (
+          <CoursImage src={String(props.src ?? '')} alt={props.alt} size={(COURSE_IMAGE_SIZES as Record<string, ImageSize>)[String(props.src)]} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+          <img {...props} />
+        ),
+    };
+    const article = (
+      <article className="prose prose-slate max-w-none course-prose cours-article">
+        <MDXRemote
+          // Le titre « # … » du fichier est déjà celui de la page.
+          source={contentWithAdmonitions.replace(/^\s*#\s+[^\n]*\n/, '')}
+          components={readingComponents}
+          options={{
+            ...mdxOptions,
+            mdxOptions: { ...mdxOptions.mdxOptions, rehypePlugins: [rehypeKatex, [rehypeHighlight, { detect: false }], courseReading] },
+          }}
+        />
+      </article>
+    );
+    // Cours d'un seul tenant : son sommaire, à gauche, vient de ses titres.
+    const outlined = !parted && (contentWithAdmonitions.replace(/```[\s\S]*?```/g, '').match(/^#{1,2}\s+\S/gm) ?? []).length > 2;
+
+    return (
+      <div className="min-h-screen course-shell cours-lecture" data-level={folder} data-decor={decor}>
+        <MobileBlocker />
+        <nav className="course-topnav" aria-label="Fiches du chapitre">
+          <div className="course-topnav-inner mx-auto px-4 py-1.5 sm:px-8">{chapter ? <SheetTopBar chapter={chapter} /> : null}</div>
+          <ProgressionLecture />
+        </nav>
+
+        <EnteteCours
+          level={{ label: level.label, href: coursePath(niveaux) }}
+          chapter={data.chapter ? { label: String(data.chapter), href: chapter?.href } : null}
+          title={title}
+          description={data.description ? String(data.description) : undefined}
+          meta={data.meta ? String(data.meta) : undefined}
+          image={data.chapter ? chapterImageFromData(folder, String(data.chapter)) : levelFox}
+          sobre={projecting}
+          projectHref={auth.isElevated ? `${coursePath(niveaux, slugStr)}?projection=1` : undefined}
+        />
+
+        <div className="course-wrap relative mx-auto px-3 pb-10 sm:px-8">
+          <button
+            type="button"
+            data-fox-easter-id="cours"
+            aria-label="Secret renard cours"
+            className="fox-secret-spot absolute top-2 right-2 z-20"
+          />
+
+          {projecting ? (
+            <ProjectionShell title={title} exitHref={coursePath(niveaux, slugStr)}>
+              {article}
+            </ProjectionShell>
+          ) : parted ? (
+            <div className="course-content">{article}</div>
+          ) : (
+            <div className={`course-content cours-simple${outlined ? ' is-outlined' : ''}`}>
+              {outlined ? <Reperes className="is-cours" title="Sommaire" within=".cours-article" selector="h1, h2" /> : null}
+              {article}
+            </div>
+          )}
+
+          {parted ? null : <FinCours />}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={`min-h-screen course-shell${wideSheet ? ' course-sheet-page' : ''}${parted ? ' course-parted' : ''}`}>
+    <div className={`min-h-screen course-shell${wideSheet ? ' course-sheet-page' : ''}${parted ? ' course-parted' : ''}`} data-decor={decor}>
       <MobileBlocker />
-      {parted ? null : <ReadingProgressBar />}
-
       {/* Barre de navigation haute */}
       <nav className="course-topnav">
-        <div className="course-topnav-inner max-w-5xl mx-auto px-4 py-2.5 sm:px-6 sm:py-4">
-          <Link href={coursePath(niveaux)} className="flex items-center gap-2 text-[var(--muted)] hover:text-[var(--accent)] transition-colors duration-150 text-xs font-semibold">
-            <ChevronLeft size={16} /> Retour à {nsiLevelLabel(niveaux)}
-          </Link>
+        <div className="course-topnav-inner max-w-5xl mx-auto px-4 py-1.5 sm:px-6">
+          {chapter ? <SheetTopBar chapter={chapter} /> : null}
         </div>
+        {parted ? null : <ProgressionLecture />}
       </nav>
 
-      <div className="course-wrap max-w-7xl mx-auto px-3 py-5 sm:px-6 sm:py-8">
+      <EnteteCours
+        className="sm:px-6"
+        level={{ label: level.label, href: coursePath(niveaux) }}
+        chapter={data.chapter ? { label: String(data.chapter), href: chapter?.href } : null}
+        title={String(data.title || slugStr.replace(/[_-]/g, ' '))}
+        description={data.description ? String(data.description) : undefined}
+        meta={data.meta ? String(data.meta) : undefined}
+        image={data.chapter && folder !== 'iai' ? chapterImageFromData(folder, String(data.chapter)) : levelFox}
+        sobre={projecting}
+        projectHref={auth.isElevated ? `${coursePath(niveaux, slugStr)}?projection=1` : undefined}
+      />
+
+      <div className="course-wrap relative max-w-7xl mx-auto px-3 pb-8 sm:px-6">
         <button
           type="button"
           data-fox-easter-id="cours"
           aria-label="Secret renard cours"
-          className="fox-secret-spot absolute top-32 right-8 z-20"
+          className="fox-secret-spot absolute top-2 right-2 z-20"
         />
-        {/* Sur téléphone, le lien de retour et l'en-tête du cours suffisent : le fil d'Ariane prendrait trois lignes. */}
-        <div className="hidden md:block">
-          <Breadcrumbs customItems={[
-            { label: nsiLevelLabel(niveaux), href: coursePath(niveaux) },
-            { label: data.chapter || 'Cours', href: '#' },
-            { label: data.title || slugStr, href: '#' }
-          ]} />
-        </div>
-
-        <div className="md:mt-6">
-          <PageHeader
-            className="mb-8"
-            eyebrow={
-              <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span>{level.label}</span>
-                {data.chapter ? <span className="font-medium text-[var(--muted)]">{data.chapter}</span> : null}
-              </span>
-            }
-            title={data.title || slugStr.replace(/[_-]/g, ' ')}
-            description={data.description}
-            actions={
-              data.meta || auth.isElevated ? (
-                <span className="inline-flex flex-wrap items-center gap-2">
-                  {data.meta ? <span className="course-meta-pill">{data.meta}</span> : null}
-                  {auth.isElevated ? (
-                    <Link href={`${coursePath(niveaux, slugStr)}?projection=1`} className="course-project-button">
-                      <Presentation size={15} aria-hidden /> Projeter
-                    </Link>
-                  ) : null}
-                </span>
-              ) : undefined
-            }
-            media={
-              levelFox ? (
-                <Image src={levelFox} alt={`Renard ${level.label}`} fill className="object-contain" sizes="160px" />
-              ) : undefined
-            }
-          />
-
+        <div>
           {isChasseProjectSlug(slugStr) && (
             <ChasseEditionPicker
               niveaux={niveaux}
@@ -457,7 +541,7 @@ export default async function CoursePage({
                   <MDXRemote
                     source={contentWithAdmonitions}
                     components={mdxComponents}
-                    options={{ blockJS: !allowExpressions, mdxOptions: { remarkPlugins: [remarkGfm, remarkMath], rehypePlugins: [rehypeKatex] } }}
+                    options={mdxOptions}
                   />
                 </article>
               </ProjectionShell>
@@ -466,25 +550,13 @@ export default async function CoursePage({
               <MDXRemote 
                 source={contentWithAdmonitions}
                 components={mdxComponents}
-                options={{
-                  blockJS: !allowExpressions,
-                  mdxOptions: {
-                    remarkPlugins: [remarkGfm, remarkMath],
-                    rehypePlugins: [rehypeKatex],
-                  },
-                }}
+                options={mdxOptions}
               />
             </article>
             )}
           </div>
 
-          {parted ? null : (
-            <CourseNavigation
-              prevCourse={prev || undefined}
-              nextCourse={next || undefined}
-              currentLevel={niveaux}
-            />
-          )}
+          {parted ? null : <FinCours />}
         </div>
       </div>
     </div>

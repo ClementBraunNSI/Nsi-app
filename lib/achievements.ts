@@ -60,6 +60,19 @@ export function achievementForSheet(courseId: string, courseTitle: string): Achi
   };
 }
 
+/** Succès envoyé par une action serveur : l'icône et la condition sont du code, le navigateur ne peut pas les recevoir. */
+export type SentAchievement = Omit<Achievement, 'icon' | 'condition'>;
+
+export function sendAchievement({ id, title, description, color }: Achievement): SentAchievement {
+  return { id, title, description, color };
+}
+
+/** Le même succès dans le navigateur, avec son icône. Un succès de défi arrive déjà complet : il garde la sienne. */
+export function receiveAchievement(sent: SentAchievement): Achievement {
+  const known = ACHIEVEMENTS.find((item) => item.id === sent.id) ?? achievementForSheet(sent.id.replace(/^fiche:/, ''), sent.title);
+  return { ...known, ...sent };
+}
+
 export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'first_badge',

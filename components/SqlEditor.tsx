@@ -191,7 +191,7 @@ export default function SqlEditor({
           </div>
         ) : (
           <div className="text-slate-400 italic text-center py-4 text-sm">
-            Les résultats de votre requête s'afficheront ici...
+            Les résultats de la requête s'affichent ici.
           </div>
         )}
       </div>

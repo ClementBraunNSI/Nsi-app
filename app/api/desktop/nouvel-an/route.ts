@@ -38,7 +38,7 @@ export async function GET(request: Request) {
       edition: {
         ...edition,
         days: edition.days.map((day) => {
-          const art = nyaocDayArt(day.day);
+          const art = nyaocDayArt(day.day, edition.year);
           return { ...day, art: art.scene ? { src: art.src, alt: art.alt } : null };
         }),
       },

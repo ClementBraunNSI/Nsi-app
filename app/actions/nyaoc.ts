@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { getAuthContext } from '@/lib/auth';
 import {
+  currentYear,
   NYAOC_LABELS,
   NYAOC_NIVEAUX,
   nyaocArchive,
@@ -14,7 +15,7 @@ import {
   type NyaocNiveau,
 } from '@/lib/nyaoc';
 import { generateNyaocInput, type NyaocEngine } from '@/lib/nyaoc-engine';
-import { currentYear, nyaocCheck, nyaocCode, nyaocView, TEACHER_SEED, type NyaocCheckResult } from '@/lib/nyaoc-server';
+import { nyaocCheck, nyaocCode, nyaocView, TEACHER_SEED, type NyaocCheckResult } from '@/lib/nyaoc-server';
 
 /*
  * New Year Advent of Code : actions du site. La logique côté élève est dans lib/nyaoc-server.ts, partagée avec
@@ -173,6 +174,7 @@ export async function saveNyaocDay(input: { day: number; title: string; premiere
   }
   revalidatePath('/admin/nouvel-an');
   revalidatePath('/nouvel-an');
+  revalidatePath(`/nouvel-an/${currentYear()}`);
   return { ok: true, saved: niveaux, warnings };
 }
 

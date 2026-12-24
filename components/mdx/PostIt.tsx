@@ -3,6 +3,7 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { StickyNote, X } from "lucide-react";
+import { SheetAidsContext, SheetNote } from "@/components/sheet/Aids";
 import styles from "./PostIt.module.css";
 
 /**
@@ -13,6 +14,7 @@ import styles from "./PostIt.module.css";
  *
  *   </PostIt>
  * Dans <Enonce>, il est déplacé dans la colonne de droite ; sous l'énoncé quand la place manque.
+ * Dans une fiche d'exercices, il s'ouvre sous l'énoncé, avec un bouton à côté de celui des indices.
  */
 
 /** Colonne de l'énoncé qui reçoit le post-it ; `undefined` hors d'un énoncé (le post-it reste où il est écrit). */
@@ -44,6 +46,8 @@ export function PostItNote({ title = "Pense-bête", children }: { title?: string
 
 export function PostIt({ children }: { children?: ReactNode }) {
   const slot = useContext(SlotContext);
+  const inSheet = useContext(SheetAidsContext) !== null;
+  if (inSheet) return <SheetNote>{children}</SheetNote>;
   const note = <PostItNote>{children}</PostItNote>;
   if (slot === undefined) return note;
   // Rien au premier rendu (serveur compris) : le post-it apparaît directement dans sa colonne.

@@ -13,6 +13,7 @@ import { getAllExercises } from '@/app/actions/getExercises';
 import { buildAdminToday, buildTodayExtra, type AdminTodayData, type AdminTodayExtra } from '@/lib/admin-today';
 import { adminClassLabel, inAdminClass, touchesAdminClass } from '@/lib/admin-class';
 import { readAdminClass } from '@/lib/admin-class-server';
+import { CLASSE_ESSAI, estCompteEssai, seulementEssai } from '@/lib/vue-eleve';
 
 export type AdminTodayPage = { data: AdminTodayData; extra: AdminTodayExtra; selection: string; classLabel: string };
 
@@ -48,10 +49,12 @@ export async function getAdminToday(): Promise<AdminTodayPage | null> {
   ]);
 
   const { selection } = chosen;
-  const students = dashboard.students.filter((student) => inAdminClass(selection, student));
+  // Élèves fictifs, défi et évaluation d'essai : seulement quand leur classe est choisie dans la barre du haut.
+  const touche = (classes: string[]) => touchesAdminClass(selection, classes) && (Boolean(selection) || !seulementEssai(classes));
+  const students = dashboard.students.filter((student) => inAdminClass(selection, student) && (Boolean(selection) || !estCompteEssai({ role: 'student', classe: student.classe })));
   const ids = new Set(students.map((student) => student.id));
   const now = new Date();
-  const shownEvaluations = evaluations.filter((item) => item.kind === 'evaluation' && touchesAdminClass(selection, item.classes));
+  const shownEvaluations = evaluations.filter((item) => item.kind === 'evaluation' && touche(item.classes));
 
   const data = buildAdminToday({
     now,
@@ -59,7 +62,7 @@ export async function getAdminToday(): Promise<AdminTodayPage | null> {
     pending: pending.filter((item) => ids.has(item.userId)),
     inbox: (inbox?.threads ?? []).filter((thread) => !selection || ids.has(thread.id)),
     evaluations: shownEvaluations,
-    challenges: challenges.filter((item) => touchesAdminClass(selection, item.classes)),
+    challenges: challenges.filter((item) => touche(item.classes)),
     assessments: assessments.map((item) => ({ ...item, classes: item.classes ?? [] })).filter((item) => touchesAdminClass(selection, item.classes)),
     lessons: (lessons?.rows ?? []).filter((row) => !selection || ids.has(row.id)),
     visios: visios.filter((item) => touchesAdminClass(selection, item.classes)),
@@ -88,6 +91,8 @@ export type AdminNavCounts = {
   live: boolean;
 };
 
+/** Classes d'un élément d'essai, comme la base écrit un tableau : il n'allume ni pastille ni voyant. */
+const ESSAI = `{"${CLASSE_ESSAI}"}`;
 const NO_COUNTS: AdminNavCounts = { corrections: 0, messages: 0, bugs: 0, grades: 0, live: false };
 
 /** Pastilles du menu : ce qui attend dans « À corriger », et le voyant « En direct ». Des comptes seulement, sans contenu. */
@@ -105,8 +110,8 @@ export async function getAdminNavCounts(): Promise<AdminNavCounts> {
     // Nouveaux signalements de bugs ; 0 tant que la table n'existe pas.
     supabase.from('bug_reports').select('id', { count: 'exact', head: true }).eq('status', 'nouveau'),
     // Le résumé de la copie n'est écrit qu'à la validation de la note : sans résumé, la note reste à valider.
-    supabase.from('evaluation_attempts').select('id', { count: 'exact', head: true }).eq('status', 'rendue').is('result', null),
-    supabase.from('evaluations').select('id', { count: 'exact', head: true }).eq('status', 'ouverte').eq('kind', 'evaluation'),
+    supabase.from('evaluation_attempts').select('id, evaluations!inner(classes)', { count: 'exact', head: true }).eq('status', 'rendue').is('result', null).neq('evaluations.classes', ESSAI),
+    supabase.from('evaluations').select('id', { count: 'exact', head: true }).eq('status', 'ouverte').eq('kind', 'evaluation').neq('classes', ESSAI),
   ]);
   return {
     corrections: pending.length,

@@ -15,9 +15,9 @@ export default function TcpIpLayers() {
       textColor: "text-slate-800",
       icon: <Smartphone className="w-8 h-8 text-white" />,
       role: "L'interface avec l'utilisateur",
-      description: "C'est la couche que vous voyez ! Elle permet aux applications (Navigateur, Email, Jeux) de communiquer.",
+      description: "C'est la couche visible à l'écran. Elle permet aux applications (Navigateur, Email, Jeux) de communiquer.",
       analogy: "Écrire la lettre",
-      analogyDetail: "Vous rédigez le contenu de votre message. Peu importe comment il sera transporté, l'important c'est ce qu'il y a écrit.",
+      analogyDetail: "Rédiger le contenu du message. Peu importe comment il sera transporté, seul compte ce qui est écrit.",
       protocols: ["HTTP (Web)", "SMTP (Email)", "FTP (Fichiers)"]
     },
     {
@@ -144,7 +144,7 @@ export default function TcpIpLayers() {
             <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mb-4">
               <Pointer size={36} aria-hidden />
             </div>
-            <p className="text-lg font-medium">Cliquez sur une couche<br/>pour découvrir ses secrets !</p>
+            <p className="text-lg font-medium">Cliquer sur une couche<br/>pour lire son rôle</p>
           </div>
         )}
       </div>

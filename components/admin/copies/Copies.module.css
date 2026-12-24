@@ -1,0 +1,56 @@
+/* À corriger › Notes et copies papier : les dates à gauche, le tableau de saisie à droite. */
+.page { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.dates { position: sticky; top: calc(var(--sticky-top, 5rem) + 1rem); display: grid; gap: 0.15rem; max-height: calc(100dvh - 8rem); overflow-y: auto; scrollbar-width: thin; }
+.dates a { display: block; padding: 0.6rem 0.75rem; border-radius: 0.7rem; }
+.dates a:hover { background: var(--surface-2); }
+.dates a[aria-current] { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); }
+.dates b { display: block; font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
+.dates small { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.825rem; color: var(--muted); }
+.dates em { font-style: normal; font-weight: 600; color: #15803d; }
+:global(.dark) .dates em { color: #86efac; }
+
+.board { padding: 1.25rem 1.4rem 1.4rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.board[data-over] { outline: 2px dashed var(--accent); outline-offset: -6px; }
+.settings { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.9rem 1.2rem; }
+.settings label { display: grid; gap: 0.25rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.settings :is(input, select) { min-height: 2.5rem; padding: 0 0.7rem; border: 1px solid var(--border); border-radius: 0.6rem; background: var(--bg); color: var(--fg); font-size: 0.95rem; }
+.settings input { width: 5.5rem; }
+.correction { flex: 1 1 14rem; }
+.correction select { width: 100%; }
+.primary, .secondary { display: inline-flex; min-height: 2.5rem; align-items: center; gap: 0.5rem; padding: 0 1rem; border: 1px solid transparent; border-radius: 0.6rem; font-size: 0.925rem; font-weight: 600; cursor: pointer; }
+.primary { background: color-mix(in srgb, var(--accent) 84%, #000); color: #fff; }
+.secondary { border-color: var(--border); background: var(--surface); color: var(--fg); }
+.summary { margin-top: 0.9rem; font-size: 0.925rem; color: var(--muted); }
+
+.drop { display: flex; width: 100%; align-items: center; gap: 0.9rem; margin-top: 0.9rem; padding: 0.8rem 1rem; border: 1.5px dashed color-mix(in srgb, var(--fg) 26%, transparent); border-radius: 0.8rem; text-align: left; cursor: pointer; }
+.drop:hover { border-color: var(--accent); }
+.drop svg { flex-shrink: 0; color: var(--accent); }
+.drop b { display: block; font-size: 0.95rem; font-weight: 600; }
+.drop small { font-size: 0.85rem; color: var(--muted); }
+.ok, .error { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.8rem; font-size: 0.9rem; font-weight: 600; color: #15803d; }
+.error { color: #b91c1c; }
+:global(.dark) .ok { color: #86efac; }
+:global(.dark) .error { color: #fca5a5; }
+.unmatched { margin-top: 0.8rem; }
+.unmatched li { display: grid; grid-template-columns: minmax(0, 1fr) 14rem 2.25rem; align-items: center; gap: 0.6rem; padding: 0.35rem 0; font-size: 0.9rem; }
+.unmatched span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.unmatched select { min-height: 2.25rem; padding: 0 0.5rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--bg); color: var(--fg); }
+
+.table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.95rem; }
+.table thead th { padding: 0 0.6rem 0.5rem 0; font-size: 0.825rem; font-weight: 600; text-align: left; color: var(--muted); }
+.table tbody :is(th, td) { padding: 0.35rem 0.6rem 0.35rem 0; border-top: 1px solid var(--border); text-align: left; }
+.table tbody th { width: 28%; font-weight: 600; }
+.table th small { margin-left: 0.5rem; font-weight: 500; color: var(--muted); }
+.table input { min-height: 2.4rem; padding: 0 0.7rem; border: 1px solid var(--border); border-radius: 0.55rem; background: var(--bg); color: var(--fg); }
+.table input:focus-visible { outline: 2px solid var(--ring, var(--accent)); outline-offset: 0; }
+.grade { width: 6rem; font-variant-numeric: tabular-nums; }
+.grade[aria-invalid] { border-color: #b91c1c; background: color-mix(in srgb, #ef4444 9%, var(--bg)); }
+.comment { width: 100%; }
+.file { width: 9.5rem; white-space: nowrap; }
+.file button, .unmatched button { display: inline-flex; min-height: 2.25rem; align-items: center; gap: 0.35rem; padding: 0 0.5rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.file button:hover, .unmatched button:hover { background: var(--surface-2); color: var(--fg); }
+
+@media (max-width: 1023px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .dates { position: static; max-height: 16rem; }
+}

@@ -188,7 +188,7 @@ export default function NmeaDecoder() {
             <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
               <Terminal size={32} />
             </div>
-            <p>Entrez une trame NMEA valide<br/>pour voir les résultats.</p>
+            <p>Saisir une trame NMEA valide<br/>pour voir les résultats.</p>
           </div>
         )}
       </div>

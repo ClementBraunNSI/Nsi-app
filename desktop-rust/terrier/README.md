@@ -8,7 +8,7 @@ Application de bureau pour la classe, dans la lignée de Filius : on construit u
 - **Échanges de données** de chaque carte réseau : une ligne par trame (ou toutes les couches), couleurs des couches de Filius, filtre, détail couche par couche (Ethernet, IP/ARP/ICMP, TCP/UDP, application), export en texte. Les paquets se déplacent sur le plan ; la vitesse se règle.
 - **Mode documentation** : blocs de couleur et textes, export du plan en PNG, rapport (plan et configuration de chaque machine) en page HTML à imprimer.
 - **Au-delà de Filius** : routage automatique **OSPF** (voisins, annonces, Dijkstra ; coût = 10⁸ / débit, débit réglé sur chaque câble et affiché sur le plan), à côté de RIP ; **pannes** pendant la simulation (couper un câble, éteindre une machine : les routeurs le voient aussitôt sur leurs cartes, RIP annonce la métrique 16, OSPF recalcule) ; **trames perdues** sur un câble (TCP renvoie, le ping perd).
-- **Apprendre** : dix activités guidées, du SNT à la Terminale (relier, adresses, passerelle, tables de routage, DHCP, DNS, RIP, OSPF, débit, pannes), chacune avec son réseau de départ, ses étapes et une vérification qui simule le réseau à part et explique le premier problème ; douze notions de cours avec ce qu'il faut observer dans Terrier.
+- **Apprendre** : vingt activités guidées, chacune avec son réseau de départ, ses étapes et une vérification qui simule le réseau à part et explique le premier problème. Douze en SNT (relier, adresses, construire un réseau, passerelle, relier deux réseaux, suivre un paquet, compter les routeurs, publier une page, DNS, site qui change de serveur, segments TCP, messages du ping), quatre en Première (DHCP, pare-feu, tables de routage, changer de chemin), quatre en Terminale (RIP, OSPF, débit, pannes). Certaines demandent une valeur à relever dans la simulation. La liste montre un niveau à la fois, avec la progression ; le travail commencé de chaque activité est gardé. Seize notions de cours avec ce qu'il faut observer dans Terrier. Le TP de Seconde du site, « TP : Internet dans un terrier », s'appuie sur ces activités.
 - **Projets Filius** : « Ouvrir » importe les `.fls` (machines et positions, câbles, Wi-Fi, adresses, DHCP, routes, redirections, logiciels et leurs réglages, fichiers des machines, notes). Les 18 exemples livrés avec Filius 2.14 s'importent et fonctionnent (tests).
 
 ## Organisation
@@ -19,7 +19,7 @@ Application de bureau pour la classe, dans la lignée de Filius : on construit u
 | `ui/src/sim/` | **simulation**, sans interface et testée : adresses, horloge (temps simulé), trames et couches, pile réseau des machines (ARP, IP, routage, ICMP, UDP, pare-feu, NAT, DHCP, RIP, DNS), TCP, switchs, câbles et Wi-Fi |
 | `ui/src/sim/applis/` | serveurs (web, DNS, DHCP, messagerie, echo, pair à pair), clients (HTTP, SMTP, POP3), ligne de commande |
 | `ui/src/import/` | lecture du format de Filius : décodeur java.beans.XMLEncoder, conversion en projet Terrier |
-| `ui/src/apprendre/` | activités (réseau de départ, étapes, vérification, corrigé), diagnostic d'après la configuration, essai d'une copie du réseau, notions, panneau et bandeau |
+| `ui/src/apprendre/` | activités (réseau de départ, étapes, questions, vérification, corrigé) : la liste ordonnée et les premières dans `activites.ts`, les autres dans `activites-reseaux.ts` et `activites-services.ts`, ce qu'elles partagent dans `outils.ts` ; diagnostic d'après la configuration, essai d'une copie du réseau, notions, liste des activités, panneau et bandeau |
 | `ui/src/conception/` | plan du réseau (SVG), réglages des machines et leurs boîtes de dialogue |
 | `ui/src/fenetres/`, `ui/src/logiciels/` | fenêtres de simulation (bureau, échanges de données, table SAT, routeur, modem) et logiciels |
 | `ui/public/icones/` | icônes des composants et des logiciels, dessinées avec ElevenLabs (flux « Terrier – icônes ») ; `fond-bureau.jpg`, fond du bureau des machines |
@@ -45,6 +45,10 @@ Une panne (câble coupé, machine éteinte) prévient aussitôt les routeurs des
 
 La vérification d'une activité ne touche pas au réseau affiché : elle simule une copie, horloge avancée d'un coup (`apprendre/essai.ts`). Le diagnostic (`apprendre/diagnostic.ts`) suit le chemin d'après la configuration seule (machines reliées, passerelle, table de chaque routeur, boucle, puis le retour) ; avec le routage automatique, seule la simulation tranche. Les machines des activités ont des identifiants fixes : la vérification les retrouve même renommées.
 
+Une activité peut poser des questions (`questions` : un nombre, une adresse IP ou un choix), affichées dans le bandeau. La bonne réponse n'est pas écrite dans le code : la vérification la relève en simulant le réseau de l'élève, donc un réseau modifié mais juste est accepté. `corriger` renvoie les réponses du corrigé, pour les tests. Le réseau et les réponses de chaque activité commencée sont gardés dans le stockage local (`terrier.travail.<id>`), et repris quand elle est rouverte ; « Recommencer » remet le réseau de départ.
+
+Ajouter une activité : l'écrire dans l'un des deux fichiers, l'insérer à sa place dans `ACTIVITES` (par niveau, puis par thème), et ajouter ses tests (erreurs probables et leur message, autre solution juste) dans `activites-snt.test.ts`.
+
 ## Lancer en développement
 
 Dans `desktop-rust/`, après `npm install` :
@@ -53,7 +57,7 @@ Dans `desktop-rust/`, après `npm install` :
 
 ## Tests
 
-- `npm run terrier:ui:test` : réseaux de bout en bout (ping, traceroute, RIP, OSPF, pannes et trames perdues, DHCP et adresse de secours, DNS avec délégation et récursion, HTTP, SMTP/POP3 avec relais, echo, pair à pair, pare-feu, NAT et redirection, Wi-Fi), chaque activité (le départ échoue, le corrigé réussit, messages du diagnostic), et import des exemples de Filius si la variable `FILIUS_EXEMPLES` désigne le dossier `beispiele` du dépôt de Filius ;
+- `npm run terrier:ui:test` : réseaux de bout en bout (ping, traceroute, RIP, OSPF, pannes et trames perdues, DHCP et adresse de secours, DNS avec délégation et récursion, HTTP, SMTP/POP3 avec relais, echo, pair à pair, pare-feu, NAT et redirection, Wi-Fi), chaque activité (le départ échoue, le corrigé réussit, messages pour les erreurs probables, autres solutions acceptées), et import des exemples de Filius si la variable `FILIUS_EXEMPLES` désigne le dossier `beispiele` du dépôt de Filius ;
 - `cargo test -p terrier` : lecture des projets, liaison entre deux modems.
 
 ## Construire et publier

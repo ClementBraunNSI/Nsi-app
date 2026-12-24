@@ -16,9 +16,21 @@ export const metadata: Metadata = {
   },
 };
 
+/*
+ * Avant le premier affichage. Le thème sombre est posé tout de suite, sans passer par le thème clair.
+ * Sur l'accueil et la page Applications, la barre du site reste cachée avec la page (classe `ouverture`) : tout apparaît
+ * ensemble quand la page est prête (useOuverture).
+ * Si les scripts sont bloqués, la page s'affiche quand même au bout de six secondes (classe `depart`).
+ */
+const OUVERTURE = `(function(){var c=document.documentElement.classList;try{if(localStorage.getItem("darkMode")==="true")c.add("dark")}catch(e){}
+if(location.pathname==="/"||location.pathname==="/applications"){c.add("ouverture");setTimeout(function(){c.remove("ouverture");c.add("depart")},6000)}})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: OUVERTURE }} />
+      </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans`}>
         <a href="#contenu" className="skip-link">Aller au contenu</a>
         <ClientLayoutShell>{children}</ClientLayoutShell>

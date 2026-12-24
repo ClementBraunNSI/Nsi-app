@@ -45,12 +45,13 @@ const OEUFS: Enquete = {
   title: "Qui a croqué les œufs ?",
   difficulty: "Facile",
   skills: ["Lire une table", "Filtrer avec plusieurs conditions"],
+  teaser: "Douze œufs ont disparu du poulailler.",
   pitch: "Douze œufs ont disparu du poulailler. Toute la forêt accuse Roux le renard. À tort ?",
   story: [
     "Au matin du 13 octobre 2026, la fermière des Tilleuls découvre son poulailler sens dessus dessous : douze œufs ont disparu pendant la nuit.",
-    "Toute la forêt montre Roux le renard du doigt. Lui jure qu'il est innocent. Le garde forestier te confie le dossier : retrouve le vrai coupable grâce aux registres de la forêt.",
+    "Toute la forêt montre Roux le renard du doigt. Lui jure qu'il est innocent. Le garde forestier ouvre un dossier : le nom du vrai coupable se cache dans les registres de la forêt.",
   ],
-  objective: "Trouve le nom de l'animal qui a volé les œufs.",
+  objective: "Trouver le nom de l'animal qui a volé les œufs.",
   tables: [
     rapports([
       [1, "2026-10-10", "Mare aux Iris", "Un nénuphar a été arraché. Rien de grave."],
@@ -81,9 +82,9 @@ const OEUFS: Enquete = {
   ],
   culprit: "Zélie",
   hints: [
-    "Commence par la table rapports : quel rapport parle du poulailler ? Note son numéro.",
-    "Lis les témoignages de ce rapport (rapport_id). Ils décrivent le pelage, la taille et le terrier du coupable.",
-    "Dans animaux, garde ceux dont le pelage vaut « brun et blanc », qui vivent au « Vieux Moulin » et qui mesurent entre 15 et 35 cm.",
+    "Commencer par la table rapports : quel rapport parle du poulailler ? Noter son numéro.",
+    "Lire les témoignages de ce rapport (rapport_id). Ils décrivent le pelage, la taille et le terrier du coupable.",
+    "Dans animaux, garder ceux dont le pelage vaut « brun et blanc », qui vivent au « Vieux Moulin » et qui mesurent entre 15 et 35 cm.",
   ],
   explanation:
     "Les témoins décrivent un animal brun et blanc, fin, entre 15 et 35 cm, qui vit au Vieux Moulin. Trois conditions dans la table animaux ne laissent qu'un nom : Zélie la belette. Le piège photo du poulailler l'a d'ailleurs vue à 23 h 10, pendant que Roux pêchait au ruisseau.",
@@ -101,12 +102,13 @@ const MIEL: Enquete = {
   title: "Le miel envolé",
   difficulty: "Moyen",
   skills: ["Croiser deux tables", "Comparer des dates et des heures"],
+  teaser: "Les ruches de la clairière ont été pillées.",
   pitch: "Les ruches de la clairière ont été pillées en plein après-midi. Le voleur a laissé une empreinte, et chaque suspect a un alibi qu'il faudra vérifier.",
   story: [
     "Le 19 octobre 2026, les abeilles de la clairière sont furieuses : trois rayons de miel ont disparu de leurs ruches.",
     "Le voleur a laissé une empreinte bien nette dans la boue. Il ne reste plus qu'à savoir à qui elle appartient, et qui n'était pas ailleurs à ce moment-là.",
   ],
-  objective: "Trouve le nom de l'animal qui a volé le miel.",
+  objective: "Trouver le nom de l'animal qui a volé le miel.",
   tables: [
     rapports([
       [5, "2026-10-18", "Sentier des Fougères", "Un panneau indicateur a été renversé."],
@@ -158,9 +160,9 @@ const MIEL: Enquete = {
   ],
   culprit: "Bourru",
   hints: [
-    "Le rapport sur les ruches donne la longueur de l'empreinte. Cherche cette longueur dans la table empreintes : quelle espèce ?",
-    "Liste les animaux de cette espèce. Note leurs numéros (id).",
-    "Regarde les alibis du 19 octobre de ces animaux : qui n'a aucun alibi entre 14 h et 16 h ?",
+    "Le rapport sur les ruches donne la longueur de l'empreinte. Chercher cette longueur dans la table empreintes : quelle espèce ?",
+    "Lister les animaux de cette espèce. Noter leurs numéros (id).",
+    "Regarder les alibis du 19 octobre de ces animaux : qui n'a aucun alibi entre 14 h et 16 h ?",
   ],
   explanation:
     "Une empreinte de 9 cm correspond à un blaireau. Trois blaireaux vivent dans la forêt : Grisou, Moka et Bourru. Grisou jouait aux cartes et Moka faisait le marché pendant le vol. Bourru, lui, n'a d'alibi que le matin : c'est lui, le voleur de miel.",
@@ -178,12 +180,13 @@ const BARRAGE: Enquete = {
   title: "Le barrage percé",
   difficulty: "Difficile",
   skills: ["Relier plusieurs tables", "Compter et regrouper"],
+  teaser: "Le barrage des castors a été saboté en pleine nuit.",
   pitch: "Le barrage des castors a été saboté en pleine nuit. Le coupable a laissé une corde, et beaucoup d'indices dans les registres.",
   story: [
     "Dans la nuit du 26 octobre 2026, un trou a été percé à la base du barrage des castors. Bâtisseur et sa famille ont passé la nuit à colmater.",
     "Le saboteur a laissé une corde coupée sur l'eau. Trois indices le désignent : la corde, le club dont il fait partie et ses visites répétées au barrage.",
   ],
-  objective: "Trouve le nom de l'animal qui a saboté le barrage.",
+  objective: "Trouver le nom de l'animal qui a saboté le barrage.",
   tables: [
     rapports([
       [8, "2026-10-25", "Comptoir du Ruisseau", "Inventaire : le stock de corde est presque épuisé."],
@@ -254,9 +257,9 @@ const BARRAGE: Enquete = {
   ],
   culprit: "Ziggy",
   hints: [
-    "Qui a acheté de la corde le 25 octobre ? Relie achats et animaux grâce à animal_id.",
-    "Parmi eux, qui fait partie du Club des Nageurs ? La table clubs te le dira.",
-    "Compte les passages de chacun au Barrage des Castors en octobre : il en faut au moins trois.",
+    "Qui a acheté de la corde le 25 octobre ? Relier achats et animaux grâce à animal_id.",
+    "Parmi eux, qui fait partie du Club des Nageurs ? La table clubs donne la réponse.",
+    "Compter les passages de chacun au Barrage des Castors en octobre : il en faut au moins trois.",
   ],
   explanation:
     "Trois animaux ont acheté de la corde le 25 : Ondine, Ziggy et Filou. Filou n'est pas nageur. Entre Ondine et Ziggy, seul Ziggy le rat musqué est passé au moins trois fois au barrage ce mois-ci (quatre fois !). Le saboteur, c'est lui.",
@@ -300,7 +303,8 @@ const GLAND: Enquete = {
   numero: 4,
   title: "L'affaire du Gland d'Or",
   difficulty: "Difficile",
-  skills: ["Une enquête en quatre étapes", "Valeurs manquantes (NULL)", "Repérer un changement dans le temps", "Regrouper et additionner"],
+  skills: ["Valeurs manquantes (NULL)", "Repérer un changement dans le temps", "Regrouper et additionner"],
+  teaser: "Le trophée de la forêt a disparu pendant la Nuit des Lanternes.",
   pitch: "Le trophée de la forêt a disparu pendant la Nuit des Lanternes. Un coupable est vite désigné. Un peu trop vite ?",
   stageTitle: "Le vol de la Nuit des Lanternes",
   story: [
@@ -635,6 +639,7 @@ const DETOURS: Enquete = {
   title: "Le Bois des Détours",
   difficulty: "Difficile",
   skills: ["Des sentiers qui tournent en rond", "Comparer deux colonnes", "Se méfier des horloges", "Sous-requête avec NOT IN", "Relier une table à elle-même"],
+  teaser: "Chaque promeneur ressort du bois par où il est entré.",
   pitch: "Chaque promeneur qui entre dans le Bois des Détours ressort… par où il est entré. Les panneaux indiquent de mauvais chemins, la carte aussi, et les registres réservent quelques pièges aux enquêteurs.",
   stageTitle: "Les panneaux qui mentent",
   story: [

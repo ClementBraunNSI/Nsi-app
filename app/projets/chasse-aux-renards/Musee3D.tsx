@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Brush, ChevronLeft, ChevronRight, ExternalLink, Maximize, Minimize, MousePointer2, Pause, Play, X } from 'lucide-react';
 import styles from './musee3d.module.css';
 import type { Piece, Room } from './pieces';
-import { EYE, HALL_W, THEMES, buildHall, type Hall, type Slot } from './museeScene';
+import { EYE, HALL_W, THEMES, buildHall, loadLight, loadMuseum, type Hall, type Museum, type Slot } from './museeScene';
+import { pushOut } from './museePlan';
+import { createGuide, GUIDE_SIZE, stepGuide, type Guide } from './guide';
+import { groundPaws, poseFox, prepareFox, type Fox } from './guideFox';
 
 /** Durée d'un tableau pendant la visite guidée. */
 const TOUR_MS = 10000;
-/** Le renard géométrique du logo, en 3D (scripts/fox-geometric-3d.mjs). */
-const FOX_MODEL = '/images/renard-geometrique.glb';
-/** Hauteur visée du renard, oreilles comprises (m). */
-const FOX_HEIGHT = 0.82;
+/** Le renard guide : celui du Sentier du Renard (scripts/blender/renard.py). */
+const FOX_MODEL = '/images/foxtest/academy/3d/renard.glb';
 
 type Props = {
   room: Room;
@@ -24,95 +24,6 @@ type Props = {
   onOpenSite: (piece: Piece) => void;
 };
 
-type Fox = {
-  model: THREE.Object3D;
-  materials: THREE.MeshStandardMaterial[];
-  bones: THREE.Object3D[];
-  bone: (name: string) => THREE.Object3D;
-};
-
-/** Articulations du renard : des nœuds du glTF, pivot à l'articulation, rotation de repos nulle. */
-const JOINTS = [
-  'corps', 'tete', 'oreille_g', 'oreille_d', 'queue_1', 'queue_2',
-  'patte_av_1', 'patte_av_1_bas', 'patte_av_2', 'patte_av_2_bas',
-  'patte_ar_1', 'patte_ar_1_bas', 'patte_ar_2', 'patte_ar_2_bas',
-];
-
-/** Facettes colorées par sommet, avec un léger éclat de leur propre couleur (réglé par le thème). */
-function facetMaterial() {
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0 });
-  material.emissive = new THREE.Color('#ffffff');
-  material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      'vec3 totalEmissiveRadiance = emissive;',
-      'vec3 totalEmissiveRadiance = emissive * vColor.rgb;'
-    );
-  };
-  return material;
-}
-
-function prepareFox(source: THREE.Object3D): Fox {
-  const model = cloneSkinned(source);
-  const nodes = new Map<string, THREE.Object3D>();
-  const facets = facetMaterial();
-  const materials = new Set<THREE.MeshStandardMaterial>();
-  model.traverse((object) => {
-    const mesh = object as THREE.Mesh;
-    if (mesh.isMesh) {
-      mesh.frustumCulled = false;
-      if (mesh.geometry.getAttribute('color')) {
-        mesh.material = facets;
-        materials.add(facets);
-      } else {
-        // Couleurs unies : le même léger éclat, de la couleur du matériau.
-        const material = (mesh.material as THREE.MeshStandardMaterial).clone();
-        material.emissive = material.color.clone();
-        mesh.material = material;
-        materials.add(material);
-      }
-    }
-    if (JOINTS.includes(object.name) && !nodes.has(object.name)) nodes.set(object.name, object);
-  });
-  // Mise à la hauteur voulue, quelle que soit l'unité du fichier.
-  model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
-  model.scale.setScalar(FOX_HEIGHT / Math.max(0.01, box.max.y - box.min.y));
-  const spare = new THREE.Object3D();
-  return { model, materials: [...materials], bones: [...nodes.values()], bone: (name) => nodes.get(name) ?? spare };
-}
-
-/** Pose du renard : marche (pas en diagonale), assis (sit de 0 à 1), petits mouvements au repos. */
-function poseFox(fox: Fox, s: { walkPhase: number; walkWeight: number; sit: number; t: number; calm: number; admire: number; reduced: boolean }) {
-  const b = fox.bone;
-  const { walkPhase, walkWeight, sit, t, calm, admire } = s;
-  const swing = Math.sin(walkPhase) * 0.5 * walkWeight;
-  const liftA = Math.max(0, Math.cos(walkPhase)) * walkWeight;
-  const liftB = Math.max(0, -Math.cos(walkPhase)) * walkWeight;
-  // Assis : le corps bascule autour des hanches et descend jusqu'au sol.
-  const body = b('corps');
-  const rest = (body.userData.rest as THREE.Vector3 | undefined) ?? (body.userData.rest = body.position.clone());
-  body.position.set(rest.x, rest.y - 0.22 * sit, rest.z + 0.02 * sit);
-  body.rotation.set(-0.7 * sit, 0, 0);
-  // Pattes arrière repliées à plat sous le corps, pattes avant droites sous le poitrail relevé.
-  b('patte_ar_1').rotation.set(-swing - 0.65 * sit, 0, 0);
-  b('patte_ar_2').rotation.set(swing - 0.65 * sit, 0, 0);
-  b('patte_ar_1_bas').rotation.set(0.7 * liftA - 0.3 * sit, 0, 0);
-  b('patte_ar_2_bas').rotation.set(0.7 * liftB - 0.3 * sit, 0, 0);
-  b('patte_av_1').rotation.set(swing + 0.7 * sit, 0, 0);
-  b('patte_av_2').rotation.set(-swing + 0.7 * sit, 0, 0);
-  b('patte_av_1_bas').rotation.set(0.7 * liftB, 0, 0);
-  b('patte_av_2_bas').rotation.set(0.7 * liftA, 0, 0);
-  // Tête : à l'horizontale une fois assis, levée vers le tableau qu'il regarde.
-  b('tete').rotation.set(0.55 * sit + admire + Math.sin(t * 0.9) * 0.03 * calm, Math.sin(t * 0.6) * 0.2 * calm, 0);
-  // Queue : elle balance au repos, puis se pose au sol, enroulée sur le côté.
-  const free = 1 - sit;
-  b('queue_1').rotation.set(1.0 * sit, Math.sin(t * 1.5) * 0.18 * calm * free + 1.1 * sit + Math.sin(walkPhase) * 0.2 * walkWeight, 0);
-  b('queue_2').rotation.set(0.3 * sit, Math.sin(t * 1.5 - 0.9) * 0.24 * calm * free + 0.8 * sit + Math.sin(t * 1.2) * 0.06 * sit * calm, 0);
-  const twitch = !s.reduced && t % 5 < 0.3 ? Math.sin(((t % 5) / 0.3) * Math.PI) * 0.4 : 0;
-  b('oreille_g').rotation.set(0, 0, -twitch);
-  b('oreille_d').rotation.set(0, 0, 0);
-}
-
 const forwardOf = (yaw: number) => new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
 const angleDelta = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
@@ -120,6 +31,12 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
   const shellRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLElement>(null);
+  const youRef = useRef<SVGGElement>(null);
+  const [museum, setMuseum] = useState<Museum | null>(null);
+  const [ready, setReady] = useState(false);
+  const enteredRef = useRef('');
+  // Bienvenue, à chaque ouverture de la page : portes fermées, puis ouvertes une fois la salle prête et à l'écran.
+  const [welcome, setWelcome] = useState<'closed' | 'open' | null>('closed');
   const [focus, setFocus] = useState<number | null>(null);
   const [touring, setTouring] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number }>({ done: 0, total: 0 });
@@ -182,6 +99,7 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      loadMuseum().then(setMuseum, () => setFailed(true));
     } catch {
       setFailed(true);
       return;
@@ -197,19 +115,11 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envMap;
-    const camera = new THREE.PerspectiveCamera(58, 1, 0.05, 200);
+    const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 220);
     camera.rotation.order = 'YXZ';
     const hemi = new THREE.HemisphereLight('#ffffff', '#886644', 1);
     scene.add(hemi);
     const foxRig = new THREE.Group();
-    const foxShadow = new THREE.Mesh(
-      new THREE.CircleGeometry(0.42, 24),
-      new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.22, depthWrite: false })
-    );
-    foxShadow.rotation.x = -Math.PI / 2;
-    foxShadow.position.y = 0.004;
-    foxShadow.scale.set(0.55, 1.25, 1);
-    foxRig.add(foxShadow);
     scene.add(foxRig);
     engine.current = { renderer, scene, camera, hemi, foxRig, fox: null, hall: null };
     new GLTFLoader()
@@ -217,7 +127,8 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
       .then((gltf) => {
         if (!engine.current) return;
         const fox = prepareFox(gltf.scene);
-        foxRig.add(fox.model);
+        fox.model.scale.setScalar(GUIDE_SIZE);
+        foxRig.add(fox.model, fox.shade, ...fox.pawShades);
         engine.current.fox = fox;
       })
       .catch(() => {});
@@ -321,12 +232,9 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
     /* Boucle. */
     const clock = new THREE.Clock();
     let frame = 0;
-    let walkPhase = 0;
-    let walkWeight = 0;
     let sitWeight = 0;
-    const foxPos = new THREE.Vector3(0, 0, 0);
-    let foxYaw = Math.PI;
-    let foxReady = false;
+    let guide: Guide | null = null;
+    const lastGoal = new THREE.Vector3();
     const tmp = new THREE.Vector3();
 
     const tick = () => {
@@ -335,7 +243,7 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
         clock.getDelta();
         return;
       }
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const dt = Math.min(clock.getDelta(), 0.1);
       const t = clock.elapsedTime;
       const hall = engine.current?.hall;
       if (!hall) return;
@@ -364,10 +272,16 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
       }
       c.pos.x = THREE.MathUtils.clamp(c.pos.x, -HALL_W / 2 + 0.7, HALL_W / 2 - 0.7);
       c.pos.z = THREE.MathUtils.clamp(c.pos.z, -halfL + 0.7, halfL - 0.7);
+      pushOut(c.pos, hall.obstacles, 0.45);
       // Pas de marche discret en se déplaçant au clavier.
       const bob = fwd && !reduced ? Math.sin(t * 9) * 0.012 : 0;
       camera.position.set(c.pos.x, EYE + bob, c.pos.z);
       camera.rotation.set(c.pitch, c.yaw, 0);
+      // Plan de la salle : le fond est à droite.
+      youRef.current?.setAttribute(
+        'transform',
+        `translate(${(((halfL - c.pos.z) / hall.length) * 100).toFixed(2)} ${((c.pos.x / HALL_W + 0.5) * 20).toFixed(2)}) rotate(${(-THREE.MathUtils.radToDeg(c.yaw)).toFixed(1)})`,
+      );
 
       // Cartel ouvert : la vue se décale pour garder le tableau au centre de la place libre.
       const panel = panelRef.current;
@@ -398,52 +312,49 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
       let look: THREE.Vector3;
       if (slot) {
         // Assis au pied du tableau, un peu sur la gauche du visiteur.
-        foxGoal.copy(slot.pos).addScaledVector(slot.normal, 0.95);
-        foxGoal.z += Math.max(0.5, slot.outerW / 2 - 0.25) * (slot.side < 0 ? 1 : -1);
+        foxGoal.copy(slot.pos).addScaledVector(slot.normal, 0.75);
+        foxGoal.z += Math.max(0.6, slot.outerW / 2 - 0.3) * (slot.side < 0 ? 1 : -1);
         look = slot.pos;
       } else {
         const f = forwardOf(c.yaw);
-        foxGoal.copy(c.pos).addScaledVector(f, 3.8).add(new THREE.Vector3(-f.z, 0, f.x).multiplyScalar(-1.1));
+        foxGoal
+          .copy(c.pos)
+          .addScaledVector(f, 3.8)
+          .add(new THREE.Vector3(-f.z, 0, f.x).multiplyScalar(-1.1));
         look = camera.position;
       }
       foxGoal.y = 0;
       foxGoal.x = THREE.MathUtils.clamp(foxGoal.x, -HALL_W / 2 + 0.6, HALL_W / 2 - 0.6);
       foxGoal.z = THREE.MathUtils.clamp(foxGoal.z, -halfL + 0.8, halfL - 0.8);
-      if (!foxReady) {
-        foxPos.copy(foxGoal);
-        foxReady = true;
+      pushOut(foxGoal, hall.obstacles, 0.4);
+      const target = { x: look.x, z: look.z };
+      if (!guide) guide = createGuide(foxGoal, Math.PI);
+      if (reduced) {
+        // Animations réduites : pas de glissade derrière le visiteur, le renard change de place une fois la vue arrêtée.
+        const still = Math.hypot(foxGoal.x - lastGoal.x, foxGoal.z - lastGoal.z) < 0.002;
+        if (still) guide = createGuide(foxGoal, Math.atan2(target.x - foxGoal.x, target.z - foxGoal.z));
+        lastGoal.copy(foxGoal);
+      } else {
+        stepGuide(guide, dt, foxGoal, target, hall.obstacles);
       }
-      tmp.subVectors(foxGoal, foxPos);
-      const dist = tmp.length();
-      const walking = dist > 0.12 && !reduced;
-      let speed = 0;
-      if (dist > 0.01) {
-        speed = reduced ? dist / Math.max(dt, 0.001) : Math.min(3, dist * 2.2);
-        foxPos.addScaledVector(tmp.normalize(), Math.min(dist, speed * dt));
-      }
-      const heading = walking ? Math.atan2(foxGoal.x - foxPos.x, foxGoal.z - foxPos.z) : Math.atan2(look.x - foxPos.x, look.z - foxPos.z);
-      foxYaw += angleDelta(foxYaw, heading) * (1 - Math.exp(-dt * (walking ? 8 : 3)));
-      foxRig.position.copy(foxPos);
-      foxRig.rotation.y = foxYaw;
+      foxRig.position.set(guide.pos.x, 0, guide.pos.z);
+      foxRig.rotation.y = guide.course.back;
 
       if (fox) {
-        walkWeight += ((walking ? 1 : 0) - walkWeight) * (1 - Math.exp(-dt * 10));
-        walkPhase += dt * (6 + speed * 4) * walkWeight;
         // Arrivé au pied du tableau, il s'assoit ; il se relève dès qu'il repart.
-        const wantSit = slot && dist < 0.3 ? 1 : 0;
-        sitWeight = reduced ? wantSit : sitWeight + (wantSit - sitWeight) * (1 - Math.exp(-dt * (wantSit ? 3 : 9)));
+        const wantSit = slot && !guide.walking && guide.speed < 0.05 && Math.abs(guide.off) < 0.5 ? 1 : 0;
+        sitWeight = reduced ? wantSit : sitWeight + (wantSit - sitWeight) * (1 - Math.exp(-dt * (wantSit ? 3.2 : 9)));
         poseFox(fox, {
-          walkPhase,
-          walkWeight,
+          guide,
           sit: sitWeight,
           t,
-          calm: reduced ? 0 : 1 - walkWeight,
-          // Devant un tableau, il lève la tête vers lui.
-          admire: slot && !walking ? -0.3 : 0,
+          calm: reduced ? 0 : 1 - guide.gait,
+          // Devant un tableau, il lève la tête vers lui ; en route, il jette un œil au visiteur.
+          up: guide.walking ? 0 : slot ? 0.42 : 0.3,
+          aside: guide.walking ? THREE.MathUtils.clamp(guide.off, -0.5, 0.5) : 0,
           reduced,
         });
-        fox.model.position.y =Math.abs(Math.sin(walkPhase)) * 0.015 * walkWeight;
-        foxShadow.scale.set(0.55 + 0.25 * sitWeight, 1.25 - 0.45 * sitWeight, 1);
+        groundPaws(fox, foxRig, sitWeight);
       }
 
       renderer.render(scene, camera);
@@ -477,54 +388,78 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
   /* Salle : reconstruite au changement de salle ou de thème. */
   useEffect(() => {
     const e = engine.current;
-    if (!e) return;
+    if (!e || !museum) return;
+    let token = true;
     const theme = THEMES[dark ? 'dark' : 'light'];
     const font = getComputedStyle(document.body).fontFamily || 'sans-serif';
-    e.hall?.dispose();
-    if (e.hall) e.scene.remove(e.hall.group);
-    const hall = buildHall(room, theme, font);
-    e.scene.add(hall.group);
-    e.hall = hall;
-    e.scene.background = new THREE.Color(theme.fog);
-    e.scene.fog = new THREE.Fog(theme.fog, 18, hall.length + 10);
-    e.scene.environmentIntensity = theme.env;
-    e.hemi.color.set(theme.sky);
-    e.hemi.groundColor.set(theme.ground);
-    e.hemi.intensity = theme.hemi;
-    if (e.fox) for (const m of e.fox.materials) m.emissiveIntensity = theme.dark ? 0.1 : 0.22;
-    let token = true;
-    hall.loadPaintings((done, total) => {
-      if (token) setProgress({ done, total });
-    });
+    loadLight(museum, dark)
+      .catch(() => {})
+      .then(() => {
+        if (!token || engine.current !== e) return;
+        e.hall?.dispose();
+        if (e.hall) e.scene.remove(e.hall.group);
+        const hall = buildHall(room, theme, font, museum);
+        e.scene.add(hall.group);
+        e.hall = hall;
+        e.scene.environmentIntensity = theme.env;
+        e.hemi.color.set(theme.sky);
+        e.hemi.groundColor.set(theme.ground);
+        e.hemi.intensity = theme.hemi;
+        if (enteredRef.current !== room.id) {
+          enteredRef.current = room.id;
+          // Nouvelle salle : retour à l'entrée, regard vers le fond.
+          const c = ctrl.current;
+          c.pos.set(0, EYE, hall.length / 2 - 1.1);
+          c.yaw = 0;
+          c.pitch = 0.03;
+          c.goal = null;
+          c.focus = null;
+          setFocus(null);
+          setTouring(false);
+        }
+        hall.loadPaintings((done, total) => {
+          if (token) setProgress({ done, total });
+        });
+        setReady(true);
+      });
     return () => {
       token = false;
     };
-  }, [room, dark]);
+  }, [room, dark, museum]);
+
+  // Les portes attendent que la salle soit chargée et bien visible ; le visiteur avance alors, le renard devant lui.
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (welcome !== 'closed' || !ready || !shell) return;
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        const c = ctrl.current;
+        if (c.focus === null) c.goal = { pos: new THREE.Vector3(0, EYE, c.pos.z - 2.6), yaw: 0, pitch: 0.03 };
+        setWelcome('open');
+      },
+      { threshold: 0.6 },
+    );
+    watcher.observe(shell);
+    return () => watcher.disconnect();
+  }, [welcome, ready]);
+
+  useEffect(() => {
+    if (welcome !== 'open') return;
+    const timer = window.setTimeout(() => setWelcome(null), 4400);
+    return () => window.clearTimeout(timer);
+  }, [welcome]);
 
   // Le renard reçoit son éclat du thème une fois chargé (il arrive souvent après la salle).
   useEffect(() => {
     const id = window.setInterval(() => {
       const fox = engine.current?.fox;
       if (!fox) return;
-      for (const m of fox.materials) m.emissiveIntensity = dark ? 0.1 : 0.22;
+      for (const m of fox.materials) m.emissiveIntensity = dark ? 0.12 : 0.2;
       window.clearInterval(id);
     }, 300);
     return () => window.clearInterval(id);
   }, [dark]);
-
-  /* Nouvelle salle : retour à l'entrée, regard vers le fond. */
-  useEffect(() => {
-    const e = engine.current;
-    const c = ctrl.current;
-    if (!e?.hall) return;
-    c.pos.set(0, EYE, e.hall.length / 2 - 2.2);
-    c.yaw = 0;
-    c.pitch = -0.04;
-    c.goal = null;
-    c.focus = null;
-    setFocus(null);
-    setTouring(false);
-  }, [room]);
 
   /* Aller devant un tableau (ou repartir librement avec null). */
   const goTo = useCallback((index: number | null) => {
@@ -546,10 +481,10 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
     const tanV = Math.tan(THREE.MathUtils.degToRad(e.camera.fov / 2));
     const halfW = (areaW * tanV) / fullH;
     const halfH = (areaH * tanV) / fullH;
-    const d = THREE.MathUtils.clamp(Math.max((slot.outerW * 0.68) / halfW, (slot.outerH * 0.62) / halfH), 1.4, HALL_W - 1.3);
+    const d = THREE.MathUtils.clamp(Math.max((slot.outerW * 0.78) / halfW, (slot.outerH * 0.84) / halfH), 3.2, HALL_W - 1.6);
     const pos = slot.pos.clone().addScaledVector(slot.normal, d);
     pos.y = EYE;
-    c.goal = { pos, yaw: -slot.side * (Math.PI / 2), pitch: Math.atan2(slot.pos.y - EYE, d) };
+    c.goal = { pos, yaw: -slot.side * (Math.PI / 2), pitch: Math.atan2(slot.pos.y - 0.58 - EYE, d) };
   }, []);
   focusRef.current = goTo;
 
@@ -573,6 +508,7 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
   /* Clavier : seulement quand le musée a le focus, pour ne pas voler le défilement de la page. */
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const code = e.code;
+    if (welcome) endWelcome();
     if (code === 'Escape') {
       if (focus !== null) {
         goTo(null);
@@ -608,6 +544,14 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
     setTouring(false);
     if (document.fullscreenElement) void document.exitFullscreen();
     onOpenSite(p);
+  };
+
+  /* Plan de la salle : un point par tableau, dans l'ordre des murs. */
+  const bays = Math.max(1, Math.ceil(pieces.length / 2));
+  const planX = (index: number) => ((3 + 2.4 + Math.floor(index / 2) * 4.8) / (bays * 4.8 + 6)) * 100;
+
+  const endWelcome = () => {
+    if (ready) setWelcome(null);
   };
 
   const loading = progress.total > 0 && progress.done < progress.total;
@@ -649,14 +593,46 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
             <span className={styles.toolText}>{touring ? 'Pause' : 'Visite guidée'}</span>
           </button>
           {canFullscreen && (
-            <button type="button" className={`${styles.tool} ${styles.isIcon}`} onClick={toggleFullscreen} aria-label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
+            <button
+              type="button"
+              className={`${styles.tool} ${styles.isIcon}`}
+              onClick={toggleFullscreen}
+              aria-label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}
+            >
               {fullscreen ? <Minimize size={17} /> : <Maximize size={17} />}
             </button>
           )}
         </div>
       </div>
 
-      {loading && (
+      {welcome && (
+        <div className={`${styles.welcome} ${welcome === 'open' ? styles.isOpen : ''}`} onClick={endWelcome} role="status">
+          <div className={`${styles.door} ${styles.left}`}>
+            <i />
+          </div>
+          <div className={`${styles.door} ${styles.right}`}>
+            <i />
+          </div>
+          <div className={styles.greeting}>
+            <div className={styles.plaque}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/fox_head.svg" alt="" />
+              <p>
+                Bienvenue dans la galerie de la Chasse aux <em>Ren&apos;Arts</em>
+              </p>
+              <span>{ready ? 'Un clic pour entrer tout de suite' : 'Ouverture du musée…'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!ready && !welcome && (
+        <div className={styles.opening} aria-live="polite">
+          Ouverture du musée…
+        </div>
+      )}
+
+      {ready && loading && (
         <div className={styles.loading} aria-live="polite">
           Accrochage des tableaux : {progress.done} / {progress.total}
           <span style={{ transform: `scaleX(${progress.done / progress.total})` }} />
@@ -667,8 +643,10 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
         <p className={styles.hint}>
           <MousePointer2 size={15} aria-hidden />
           <span>
-            Glisser pour regarder, <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches pour marcher, un clic sur un tableau pour
-            s&apos;en approcher.
+            Glisser pour regarder, <kbd>Z</kbd>
+            <kbd>Q</kbd>
+            <kbd>S</kbd>
+            <kbd>D</kbd> ou les flèches pour marcher, un clic sur un tableau pour s&apos;en approcher.
           </span>
         </p>
       )}
@@ -678,6 +656,22 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
           <button type="button" onClick={() => step(-1)} aria-label="Tableau précédent">
             <ChevronLeft size={18} />
           </button>
+          <svg className={styles.plan} viewBox="-2 -3 104 26" aria-hidden>
+            <rect x="0" y="0" width="100" height="20" rx="2.5" className={styles.planRoom} />
+            {pieces.map((p, i) => (
+              <circle
+                key={p.id}
+                cx={planX(i)}
+                cy={i % 2 ? 20 : 0}
+                r={i === focus ? 2.6 : 1.7}
+                className={i === focus ? styles.planOn : styles.planDot}
+                onClick={() => goTo(i)}
+              />
+            ))}
+            <g ref={youRef}>
+              <path d="M3.6 0 L-2.2 -2.4 L-1 0 L-2.2 2.4 Z" className={styles.planYou} />
+            </g>
+          </svg>
           <span>{focus !== null ? `${focus + 1} / ${pieces.length}` : `${pieces.length} tableaux`}</span>
           <button type="button" onClick={() => step(1)} aria-label="Tableau suivant">
             <ChevronRight size={18} />
@@ -687,7 +681,15 @@ export default function Musee3D({ room, rooms, onRoomChange, onOpenSite }: Props
 
       {piece && (
         <aside ref={panelRef} className={styles.panel} aria-live="polite" key={piece.id}>
-          <button type="button" className={styles.close} onClick={() => { goTo(null); setTouring(false); }} aria-label="Fermer le cartel">
+          <button
+            type="button"
+            className={styles.close}
+            onClick={() => {
+              goTo(null);
+              setTouring(false);
+            }}
+            aria-label="Fermer le cartel"
+          >
             <X size={18} />
           </button>
           <p className={styles.eyebrow}>

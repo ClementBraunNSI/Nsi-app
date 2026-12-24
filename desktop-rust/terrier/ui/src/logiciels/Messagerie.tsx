@@ -101,7 +101,7 @@ export function LogicielServeurMail({ hote, persister }: PropsLogiciel) {
               ))}
             </tbody>
           </table>
-          {!config.comptes.length && <p className="aide-champ" style={{ padding: 10 }}>Aucun compte : créez-en un dans « Nouveau compte ».</p>}
+          {!config.comptes.length && <p className="aide-champ" style={{ padding: 10 }}>Aucun compte : en créer un dans « Nouveau compte ».</p>}
         </div>
       )}
       {onglet === 'journal' && <Journal lignes={serveur.journal} />}
@@ -246,7 +246,7 @@ export function LogicielClientMail({ hote, noeud, persister, notice }: PropsLogi
               <div className="courriel-corps">{message.corps}</div>
             </>
           ) : (
-            <p className="aide-champ">Choisissez un message.</p>
+            <p className="aide-champ">Choisir un message.</p>
           )}
         </div>
       </div>

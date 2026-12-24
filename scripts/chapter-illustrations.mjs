@@ -33,8 +33,8 @@ const CHAPTERS = {
   0: {
     cybersecurite: 'shieldlock',
     'donnees structurees': 'table',
-    programmation_python: 'terminal',
-    representation_de_base: 'binary',
+    'programmation python': 'terminal',
+    'representation de base': 'binary',
   },
   1: {
     'donnees structurees': 'table',

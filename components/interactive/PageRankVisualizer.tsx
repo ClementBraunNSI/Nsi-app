@@ -198,7 +198,7 @@ export default function PageRankVisualizer() {
           </svg>
           
           <div className="absolute bottom-2 left-2 text-[10px] text-slate-400 bg-white/80 p-1 rounded">
-            Cliquez sur un noeud pour voir le détail du calcul.
+            Cliquer sur un nœud pour voir le détail du calcul.
           </div>
         </div>
 
@@ -279,7 +279,7 @@ export default function PageRankVisualizer() {
                   <li>Chaque page commence avec un score de 1.</li>
                   <li>Une page "vote" pour les pages vers lesquelles elle pointe.</li>
                   <li>Plus une page a un score élevé, plus son vote a de poids !</li>
-                  <li>Cliquez sur <strong>+1 Itération</strong> pour voir les scores s'ajuster.</li>
+                  <li>Cliquer sur <strong>+1 Itération</strong> pour voir les scores s'ajuster.</li>
                 </ul>
               </>
             )}

@@ -1,0 +1,54 @@
+/*
+ * Une édition du New Year Advent of Code (NyaocSheet) : ce qui s'ajoute aux styles des fiches (app/cours/fiche-large.css).
+ * Les scènes (1280 × 720) sont dessinées sur un fond bleu nuit, avec un tiers gauche laissé libre pour le titre du jour.
+ */
+
+/* ---------- Haut de la page : version Première ou Terminale ---------- */
+.versions { display: inline-flex; padding: 0.2rem; border: 1px solid var(--border); border-radius: 0.8rem; background: var(--surface); }
+.versions a { display: inline-flex; min-height: 1.95rem; align-items: center; padding: 0 0.7rem; border-radius: 0.6rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.versions a:hover { color: var(--accent); }
+.versions a[aria-current] { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); color: var(--fg); }
+
+/* ---------- Scène du jour, en haut de l'énoncé : mêmes bords que le bloc de code, à côté ---------- */
+.scene { position: relative; container-type: inline-size; margin: -0.45rem -0.7rem 1.25rem; overflow: hidden; border-radius: 0.9rem; background: #10214a; color: #fff; }
+.scene > img { display: block; width: 100%; height: auto; }
+.cartel { position: absolute; z-index: 1; inset: 0 auto 0 0; display: flex; width: 36.5cqw; flex-direction: column; align-items: flex-start; padding: 4.6cqw 0 3.4cqw 4.6cqw; }
+.cartel h2 { max-width: 100%; margin-top: 2.6cqw; font-size: clamp(0.95rem, var(--titre, 3.7cqw), 2.1rem); font-weight: 600; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; hyphens: auto; overflow-wrap: break-word; }
+.cartel .isLong { --titre: 3.4cqw; }
+.cartel :global(.fiche-fleches) { margin: auto 0 0 -0.55rem; }
+.cartel :global(.fiche-fleches) button { color: #fdba74; }
+.cartel :global(.fiche-fleches) button:not(:disabled):hover { background: rgb(255 255 255 / 0.13); }
+.cartel :global(.fiche-fleches) button:disabled { color: #fff; }
+
+/* Colonne étroite : le titre passe au-dessus de la scène, sur le même bleu nuit. */
+@container (max-width: 24.99rem) {
+  .cartel { position: static; width: auto; flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem; padding: 1rem 1.1rem 0.4rem; }
+  .cartel h2 { order: 3; flex: 0 0 100%; margin: 0; font-size: 1.3rem; }
+  .cartel :global(.fiche-fleches) { margin: -0.3rem -0.6rem -0.3rem auto; }
+  .scene > img { mask-image: linear-gradient(transparent, #000 14%); }
+}
+
+/* Jour sans illustration : le renard de l'édition sur le même fond. */
+.isPlain { min-height: 12rem; }
+.isPlain > img { position: absolute; right: 7%; bottom: -4%; width: auto; height: 88%; mask-image: none; }
+@container (max-width: 24.99rem) {
+  .isPlain > img { position: static; width: auto; height: 9rem; margin: 0 auto; }
+}
+
+.classe { margin-top: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+
+/* ---------- Édition fermée, réservée ou pas encore commencée ---------- */
+:global(.fiche .fiche-choisir).notice img { width: min(26rem, 100%); aspect-ratio: 4 / 3; margin-bottom: 1.25rem; border-radius: var(--radius); object-fit: cover; object-position: right; }
+.notice a { display: inline-flex; min-height: 2.5rem; align-items: center; margin-top: 1rem; padding: 0 1rem; border-radius: var(--radius-sm); background: var(--accent); font-size: 0.9rem; font-weight: 600; color: var(--accent-fg); }
+
+@media (max-width: 1179px) {
+  .edition :global(.fiche-titre) { padding-right: 19rem; }
+}
+@media (max-width: 767px) {
+  .edition :global(.fiche-titre) { padding-right: 0; }
+  .edition :global(.fiche-titre) h1 { display: flex; min-height: 2.6rem; align-items: center; font-size: 1.3rem; }
+  .edition:has(.versions) :global(.fiche-titre) h1 { padding-right: 11.5rem; }
+  .versions { position: absolute; top: 2.3rem; right: 0; }
+  .versions a { min-height: 2.1rem; padding: 0 0.55rem; font-size: 0.8rem; }
+  .scene { margin: -0.5rem -0.5rem 1.1rem; }
+}

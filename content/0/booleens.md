@@ -2,7 +2,7 @@
 title: Logique booléenne
 description: 'Les valeurs Vrai/Faux et les opérateurs logiques (ET, OU, NON).'
 level: SNI
-chapter: Representation_de_base
+chapter: "Représentation de base"
 icon: "circle-dot"
 prerequisites:
   - binaire

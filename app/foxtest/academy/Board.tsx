@@ -1,9 +1,9 @@
 "use client";
 
-import { PawPrint } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { ChapterId, Direction, Position, World } from "./types";
 import { posKey, samePos } from "./world";
-import { Bush, Flower, Hills, Mushroom, Nest, Pebble, PineTree, RoundTree, Tuft } from "./Scenery";
+import { Island, IslandFront, noise, PropArt, SeasonArt } from "./Scenery";
 import styles from "./academy.module.css";
 
 export type FoxAction = "idle" | "walk" | "turn" | "read" | "bump";
@@ -17,6 +17,8 @@ type Props = {
   chapter: ChapterId;
   /** Cases déjà parcourues pendant l'exécution : on y laisse des empreintes. */
   trail: Array<Position & { dir: Direction }>;
+  /** Durée d'un pas, en millisecondes. */
+  stepMs?: number;
 };
 
 const directionClass: Record<Direction, string> = {
@@ -45,67 +47,48 @@ const themeClass: Record<ChapterId, string> = {
 
 const pawRotation: Record<Direction, number> = { N: 0, E: 90, S: 180, W: 270 };
 
-/** Petit hachage stable : le même niveau garde les mêmes fleurs d'une partie à l'autre. */
-function noise(x: number, y: number, seed: number) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-}
-
 function TileDecor({ x, y, seed, chapter }: { x: number; y: number; seed: number; chapter: ChapterId }) {
   const r = noise(x, y, seed);
-  if (r < 0.62) return null;
-  const left = `${12 + noise(y, x, seed) * 52}%`;
-  const style = { left, top: r > 0.85 ? "10%" : "56%" };
-  if (r > 0.92) return chapter === "conditions" ? <Mushroom className={styles.tileDecor} style={style} /> : <Flower className={styles.tileDecor} style={style} />;
-  if (r > 0.8) return <Tuft className={styles.tileDecor} style={style} />;
-  if (r > 0.7) return <Pebble className={styles.tileDecor} style={style} />;
-  return <Tuft className={styles.tileDecorSmall} style={style} />;
+  if (r < 0.66) return null;
+  const style = { left: `${10 + noise(y, x, seed) * 56}%`, top: r > 0.85 ? "10%" : "60%" };
+  if (r > 0.92) {
+    return chapter === "conditions" ? (
+      <PropArt name="champignon" className={styles.tileDecor} style={style} />
+    ) : (
+      <SeasonArt name="fleur" chapter={chapter} className={styles.tileFlower} style={style} />
+    );
+  }
+  if (r > 0.86 || r < 0.76) return <SeasonArt name="touffe" chapter={chapter} className={styles.tileDecor} style={style} />;
+  return <PropArt name="cailloux" className={styles.tileDecor} style={style} />;
 }
 
 /** Plateau de jeu : une île d'herbe dans un paysage de saison, avec la poule, le renard et ses empreintes. */
-export default function Board({ world, foxPos, foxDir, foxAction, signLabel, chapter, trail }: Props) {
+export default function Board({ world, foxPos, foxDir, foxAction, signLabel, chapter, trail, stepMs = 370 }: Props) {
+  const { cols, rows } = world;
   const rocks = new Set(world.rocks.map(posKey));
   const visited = new Map(trail.map((step) => [posKey(step), step.dir]));
-  const seed = world.cols * 13 + world.rows * 7 + world.goal.x * 3 + world.goal.y;
-  const tile = (n: number, axis: "x" | "y") => `${(n / (axis === "x" ? world.cols : world.rows)) * 100}%`;
+  const seed = cols * 13 + rows * 7 + world.goal.x * 3 + world.goal.y;
+  const caught = samePos(foxPos, world.goal);
 
   return (
     <div className={`${styles.meadow} ${themeClass[chapter]} ${foxAction === "bump" ? styles.meadowBump : ""}`}>
-      <div className={styles.sky} aria-hidden>
-        <span className={styles.sun} />
-        <span className={`${styles.cloud} ${styles.cloudOne}`} />
-        <span className={`${styles.cloud} ${styles.cloudTwo}`} />
-        {chapter === "while" ? (
-          <>
-            {[12, 28, 46, 63, 81, 90].map((left, index) => (
-              <span key={left} className={styles.firefly} style={{ left: `${left}%`, top: `${20 + ((index * 23) % 55)}%`, animationDelay: `${index * 0.7}s` }} />
-            ))}
-          </>
-        ) : null}
+      <div className={styles.landscape} aria-hidden>
+        <SeasonArt name="nuage-1" chapter={chapter} className={`${styles.cloud} ${styles.cloudOne}`} />
+        <SeasonArt name="nuage-2" chapter={chapter} className={`${styles.cloud} ${styles.cloudTwo}`} />
+        {chapter === "while"
+          ? [12, 28, 46, 63, 81, 90].map((left, index) => (
+              <span key={left} className={styles.firefly} style={{ left: `${left}%`, top: `${44 + ((index * 23) % 48)}%`, animationDelay: `${index * 0.7}s` }} />
+            ))
+          : null}
       </div>
-      <Hills className={styles.hills} />
 
-      <div
-        className={styles.boardWrap}
-        style={{
-          aspectRatio: `${world.cols} / ${world.rows}`,
-          // Aussi grand que possible en gardant de la place pour le décor, cases de 140 px au plus.
-          width: `min(86cqw, ${world.cols * 140}px, calc(80cqh * ${world.cols} / ${world.rows}))`,
-        }}
-      >
-        {/* Décor autour de l'île : arbres et buissons dont la taille suit celle des cases */}
-        <RoundTree className={styles.decor} style={{ left: `calc(-0.95 * ${tile(1, "x")})`, bottom: "8%", width: tile(0.95, "x") }} />
-        <PineTree className={styles.decor} style={{ right: `calc(-0.85 * ${tile(1, "x")})`, bottom: "22%", width: tile(0.75, "x") }} />
-        <Bush className={styles.decorFront} style={{ right: `calc(-0.35 * ${tile(1, "x")})`, bottom: `calc(-0.42 * ${tile(1, "y")})`, width: tile(0.9, "x") }} />
-        <Bush className={styles.decorFront} style={{ left: `calc(-0.25 * ${tile(1, "x")})`, bottom: `calc(-0.4 * ${tile(1, "y")})`, width: tile(0.7, "x") }} />
-        {world.cols >= 4 ? (
-          <RoundTree className={styles.decorBack} style={{ left: tile(world.cols * 0.55, "x"), top: `calc(-0.95 * ${tile(1, "y")})`, width: tile(0.7, "x") }} />
-        ) : null}
+      <div className={styles.island} style={{ "--cols": cols, "--rows": rows, "--step": `${stepMs}ms` } as CSSProperties}>
+        <Island cols={cols} rows={rows} seed={seed} chapter={chapter} />
 
         <div className={styles.board}>
-          {Array.from({ length: world.rows * world.cols }).map((_, idx) => {
-            const x = idx % world.cols;
-            const y = Math.floor(idx / world.cols);
+          {Array.from({ length: rows * cols }).map((_, idx) => {
+            const x = idx % cols;
+            const y = Math.floor(idx / cols);
             const key = `${x},${y}`;
             const isRock = rocks.has(key);
             const isGoal = samePos(world.goal, { x, y });
@@ -117,52 +100,57 @@ export default function Board({ world, foxPos, foxDir, foxAction, signLabel, cha
             return (
               <div
                 key={key}
-                className={`${styles.tile} ${(x + y) % 2 ? styles.tileAlt : ""} ${isRock ? styles.tileRock : ""}`}
-                style={{ left: tile(x, "x"), top: tile(y, "y"), width: tile(1, "x"), height: tile(1, "y") }}
+                className={`${styles.tile} ${(x + y) % 2 ? styles.tileAlt : ""}`}
+                style={{ left: `calc(var(--cell) * ${x})`, top: `calc(var(--cell) * ${y})` }}
               >
-                <div className={styles.tileInner}>
-                  {plain && pawDir === undefined ? <TileDecor x={x} y={y} seed={seed} chapter={chapter} /> : null}
-                  {pawDir !== undefined && !isGoal && !samePos(foxPos, { x, y }) ? (
-                    <span className={styles.paw} style={{ transform: `rotate(${pawRotation[pawDir]}deg)` }} aria-hidden>
-                      <PawPrint size="1em" strokeWidth={2.4} />
-                    </span>
-                  ) : null}
-                  {isRock && (
-                    <div className={styles.rock}>
-                      <span className={styles.moss} />
-                    </div>
-                  )}
-                  {isSign && signLabel && <div className={styles.sign}>{signLabel}</div>}
-                  {isGoal && (
-                    <>
-                      <div className={styles.goalGlow} />
-                      <Nest className={styles.nest} />
-                      <div className={styles.henSheet} role="img" aria-label="La poule" />
-                    </>
-                  )}
-                </div>
+                <span className={styles.ground} style={{ transform: `rotate(${Math.floor(noise(x, y, seed + 1) * 4) * 90}deg)` }} aria-hidden />
+                {plain && pawDir === undefined ? <TileDecor x={x} y={y} seed={seed} chapter={chapter} /> : null}
+                {pawDir !== undefined && !isGoal && !samePos(foxPos, { x, y }) ? (
+                  <span className={styles.paws} style={{ transform: `rotate(${pawRotation[pawDir]}deg)` }} aria-hidden>
+                    <i />
+                    <i />
+                  </span>
+                ) : null}
+                {isRock ? (
+                  <>
+                    <span className={styles.shade} />
+                    <PropArt name={noise(y, x, seed + 2) > 0.5 ? "rocher-1" : "rocher-2"} className={styles.rock} />
+                  </>
+                ) : null}
+                {isSign && signLabel ? (
+                  <div className={`${styles.sign} ${signLabel.length > 2 ? "" : styles.signNumber}`}>
+                    <span>{signLabel}</span>
+                  </div>
+                ) : null}
+                {isGoal ? (
+                  <>
+                    <span className={styles.goalGlow} />
+                    <PropArt name="nid" className={styles.nest} />
+                    <div className={`${styles.henSheet} ${caught ? styles.henCaught : ""}`} role="img" aria-label="La poule" />
+                    <PropArt name="nid-avant" className={styles.nest} />
+                  </>
+                ) : null}
               </div>
             );
           })}
 
-          <div
-            className={styles.character}
-            style={{
-              left: `${((foxPos.x - 0.14) / world.cols) * 100}%`,
-              top: `${((foxPos.y - 0.34) / world.rows) * 100}%`,
-              width: `${128 / world.cols}%`,
-              height: `${128 / world.rows}%`,
-            }}
-          >
-            <div className={`${styles.characterShadow} ${foxDir === "E" || foxDir === "W" ? styles.shadowWide : styles.shadowNarrow}`} />
-            <div className={`${styles.dust} ${foxAction === "walk" ? styles.dustActive : ""}`} />
+          <div className={styles.character} style={{ left: `calc(var(--cell) * ${foxPos.x - 0.2})`, top: `calc(var(--cell) * ${foxPos.y - 0.46})` }}>
+            <span className={`${styles.characterShadow} ${foxDir === "E" || foxDir === "W" ? styles.shadowWide : styles.shadowNarrow}`} />
             <div
               className={`${styles.foxSheet} ${directionClass[foxDir]} ${actionClass[foxAction]}`}
               role="img"
               aria-label={`Le renard, tourné vers ${{ N: "le haut", E: "la droite", S: "le bas", W: "la gauche" }[foxDir]}`}
             />
+            {foxAction === "bump" ? (
+              <svg viewBox="0 0 60 30" className={`${styles.bumpStars} ${directionClass[foxDir]}`} aria-hidden>
+                <path d="M18 4 21 13 30 16 21 19 18 28 15 19 6 16 15 13Z" />
+                <path d="M44 2 46 8 52 10 46 12 44 18 42 12 36 10 42 8Z" />
+              </svg>
+            ) : null}
           </div>
         </div>
+
+        <IslandFront cols={cols} rows={rows} chapter={chapter} />
       </div>
     </div>
   );
