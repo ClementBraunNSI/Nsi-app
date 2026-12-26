@@ -41,13 +41,31 @@ function safeNextPath(next?: string | null): string {
  */
 export const getAuthContext = cache(loadAuthContext);
 
-async function hasPreviewCookie(): Promise<boolean> {
+export async function hasPreviewCookie(): Promise<boolean> {
   try {
     const store = await cookies();
     return isValidPreviewToken(store.get(PREVIEW_COOKIE)?.value);
   } catch {
     return false;
   }
+}
+
+type AuthProfile = { role?: unknown; full_name?: string | null; has_private_lessons?: unknown; classe?: unknown; must_change_password?: unknown } | null | undefined;
+
+/** Contexte d'un compte connecté, à partir de son profil déjà lu. */
+export function authContextOf(user: { id: string; email?: string | null }, profile: AuthProfile, previewCookie: boolean): AuthContext {
+  const role = typeof profile?.role === "string" ? profile.role : null;
+  return {
+    user: { id: user.id },
+    role,
+    fullName: profile?.full_name || null,
+    email: user.email?.trim() || null,
+    isElevated: isElevatedUser(role),
+    hasPrivateLessons: Boolean(profile?.has_private_lessons),
+    classe: typeof profile?.classe === "string" && profile.classe.trim() ? profile.classe.trim() : null,
+    mustChangePassword: Boolean(profile?.must_change_password),
+    previewUnlocked: previewCookie || isElevatedUser(role),
+  };
 }
 
 async function loadAuthContext(): Promise<AuthContext> {
@@ -74,18 +92,7 @@ async function loadAuthContext(): Promise<AuthContext> {
     .eq("id", user.id)
     .single();
 
-  const role = typeof profile?.role === "string" ? profile.role : null;
-  return {
-    user: { id: user.id },
-    role,
-    fullName: profile?.full_name || null,
-    email: user.email?.trim() || null,
-    isElevated: isElevatedUser(role),
-    hasPrivateLessons: Boolean(profile?.has_private_lessons),
-    classe: typeof profile?.classe === "string" && profile.classe.trim() ? profile.classe.trim() : null,
-    mustChangePassword: Boolean(profile?.must_change_password),
-    previewUnlocked: previewCookie || isElevatedUser(role),
-  };
+  return authContextOf({ id: user.id, email: user.email }, profile, previewCookie);
 }
 
 export async function requireUser(nextPath = "/espace"): Promise<AuthContext> {

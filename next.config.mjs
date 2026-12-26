@@ -8,6 +8,8 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: '4mb',
     },
+    // Une page préparée d'avance (components/Lien.tsx) sert pendant 30 s, pas 5 min : elle montre l'avancement de l'élève.
+    staleTimes: { static: 30 },
   },
   // La vérification des exercices lance lib/pyodide-check-child.cjs, qui charge Pyodide,
   // et charge sql.js par un require dynamique : aucun import ne les relie,

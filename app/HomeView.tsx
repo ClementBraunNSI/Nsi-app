@@ -5,9 +5,8 @@ import Image from "next/image";
 import Link from "@/components/Lien";
 import { ArrowRight, ChevronRight, Search } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { estEnseignant } from "@/lib/connexion";
-import { getLandingPrivateCard, type LandingPrivateCard } from "@/app/actions/coursePages";
-import { getHomeDashboard, type HomeDashboard } from "@/app/actions/home";
+import type { HomeDashboard, LandingPrivateCard } from "@/lib/accueil-server";
+import { lireCompte } from "@/components/home/compte";
 import { isAbortError } from "@/lib/is-abort-error";
 import SplashText from "@/components/SplashText";
 import { useArrivee, useOuverture, usePaysage } from "@/components/home/ouverture";
@@ -54,21 +53,17 @@ let remembered: Compte | null = null;
 /** Visiteur ou élève : la réponse est déjà arrivée une fois. */
 let checked = false;
 
-/** Ce que l'accueil montre à un compte connecté. Chargés à part : si l'un échoue, l'autre s'affiche quand même. */
-async function readAccount(): Promise<Compte> {
-  const [card, home] = await Promise.allSettled([getLandingPrivateCard(), getHomeDashboard()]);
-  for (const result of [card, home]) {
-    if (result.status === "rejected" && !isAbortError(result.reason)) console.error(result.reason);
-  }
-  const mine = home.status === "fulfilled" ? home.value : null;
-  return { dashboard: mine, privateCard: card.status === "fulfilled" ? card.value : emptyPrivateCard, teacher: !mine && (await estEnseignant()) };
+/** Ce que l'accueil montre à un compte connecté. */
+async function readAccount(userId: string): Promise<Compte> {
+  const account = await lireCompte(userId);
+  return { dashboard: account?.dashboard ?? null, privateCard: account?.privateCard ?? emptyPrivateCard, teacher: account?.teacher ?? false };
 }
 
 /** Avant d'arriver sur l'accueil depuis une autre page : le compte est lu, la page se dessine complète du premier coup. */
 async function prepareAccount() {
   if (remembered) return;
   const { data: { session } } = await supabase.auth.getSession();
-  if (session) remembered = await readAccount();
+  if (session) remembered = await readAccount(session.user.id);
   checked = true;
 }
 
@@ -90,15 +85,17 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
   const { saison: season, nuit: night, calme: calm } = usePaysage();
   const [sceneReady, setSceneReady] = useState(false);
   const onSceneReady = useCallback(() => setSceneReady(true), []);
-  // Le paysage, le renard et le compte : tout apparaît ensemble.
-  const { page: pageRef, arrivee: arrived } = useOuverture(sceneReady && known);
+  const [placesReady, setPlacesReady] = useState(false);
+  const onPlacesReady = useCallback(() => setPlacesReady(true), []);
+  // Le paysage, le renard et le compte : tout apparaît ensemble. Les renards du bas de page n'y comptent que s'ils sont à l'écran.
+  const { page: pageRef, arrivee: arrived } = useOuverture(sceneReady && known && placesReady);
 
   useEffect(() => {
-    const checkAccess = async (session: unknown) => {
+    const checkAccess = async (session: { user: { id: string } } | null) => {
       try {
         if (session) {
           setSignedIn(true);
-          const account = await readAccount();
+          const account = await readAccount(session.user.id);
           remembered = account;
           checked = true;
           setPrivateCard(account.privateCard);
@@ -226,7 +223,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
                 </span>
               </p>
             )}
-            {signedIn && dashboard ? <Reprendre dashboard={dashboard} /> : null}
+            {signedIn && dashboard ? <Reprendre dashboard={dashboard} avance={arrived} /> : null}
             <div className={styles.recherche} role="search">
               <div className={styles.champRecherche}>
                 <Search size={20} aria-hidden />
@@ -288,7 +285,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
               const percent = mine ? dashboard?.level?.percent ?? 0 : 0;
               const fox = LEVEL_FOXES[level.image];
               return (
-                <Link key={level.folder} href={`/cours/${level.urlSlug}`} className={styles.niveau} data-mien={mine || undefined}>
+                <Link key={level.folder} href={`/cours/${level.urlSlug}`} avance={arrived} className={styles.niveau} data-mien={mine || undefined}>
                   <span className={styles.dessin}>
                     <span>
                       <Image
@@ -330,7 +327,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
             Ressources supplémentaires <ArrowRight size={18} aria-hidden />
           </Link>
         </div>
-        <Lieux nouvelAn={nyaoc} calme={calm} saison={season} nuit={night} />
+        <Lieux nouvelAn={nyaoc} calme={calm} saison={season} nuit={night} arrivee={arrived} onPret={onPlacesReady} />
         <div className={`${styles.bande} ${styles.plus}`}>
           {/* Tous les élèves, connectés ou non : envoyer son tableau au professeur. */}
           <RenartSubmitButton variant="desktop" firstName={dashboard?.firstName} />

@@ -16,16 +16,18 @@ type Props = {
   className?: string;
   /** La boucle part de sa première image, au lieu de suivre l'horloge commune. */
   duDebut?: boolean;
+  /** Rien n'est encore chargé : seule sa place est réservée. */
+  attente?: boolean;
 };
 
 /** Un personnage : son dessin fixe, remplacé par la marionnette animée dès qu'elle est prête. */
-export function Personnage({ dossier, nom, image, taille: [largeur, hauteur], calme, className, duDebut = false }: Props) {
+export function Personnage({ dossier, nom, image, taille: [largeur, hauteur], calme, className, duDebut = false, attente = false }: Props) {
   const placeRef = useRef<HTMLSpanElement>(null);
   const [anime, setAnime] = useState(false);
   const [margeX, margeY] = [MARGE * 100, (MARGE * 100 * largeur) / hauteur];
 
   useEffect(() => {
-    if (calme || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (attente || calme || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let parti = false;
     let lecteur: ReturnType<typeof animerMarionnette> = null;
     // Une surface neuve à chaque montage : une surface libérée ne peut pas resservir.
@@ -49,12 +51,12 @@ export function Personnage({ dossier, nom, image, taille: [largeur, hauteur], ca
       canvas.remove();
       setAnime(false);
     };
-  }, [dossier, nom, calme, margeX, margeY, duDebut]);
+  }, [dossier, nom, calme, margeX, margeY, duDebut, attente]);
 
   return (
     <span ref={placeRef} className={className} style={{ aspectRatio: `${largeur} / ${hauteur}` }} data-anime={anime || undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element -- déjà à la bonne taille */}
-      <img src={dossier + image} alt="" width={largeur} height={hauteur} />
+      <img src={attente ? undefined : dossier + image} alt="" width={largeur} height={hauteur} />
     </span>
   );
 }

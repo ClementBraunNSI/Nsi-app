@@ -129,6 +129,13 @@ export default function SiteHeader({
     return () => window.removeEventListener("scroll", lire);
   }, [pathname]);
 
+  // Les pages déjà prêtes sur le réseau de l'hébergeur se préparent d'avance, une fois celle-ci bien affichée.
+  const [repos, setRepos] = useState(false);
+  useEffect(() => {
+    const minuteur = window.setTimeout(() => setRepos(true), 3000);
+    return () => window.clearTimeout(minuteur);
+  }, []);
+
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
     menuButtonRef.current?.focus();
@@ -235,6 +242,7 @@ export default function SiteHeader({
               <Link
                 key={href}
                 href={href}
+                avance={repos && !match(pathname) && NAV.some((item) => item.href === href)}
                 aria-current={match(pathname) ? "page" : undefined}
                 className="site-nav-link"
               >

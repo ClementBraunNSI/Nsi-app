@@ -2,14 +2,14 @@
 
 import Link from "@/components/Lien";
 import { ArrowRight, Play } from "lucide-react";
-import type { HomeDashboard } from "@/app/actions/home";
+import type { HomeDashboard } from "@/lib/accueil-server";
 import styles from "@/app/accueil.module.css";
 
-/** Élève connecté : le bouton qui ramène à la fiche en cours, ou à la suivante. */
-export function Reprendre({ dashboard: { resume, level } }: { dashboard: HomeDashboard }) {
+/** Élève connecté : le bouton qui ramène à la fiche en cours, ou à la suivante. `avance` : la page est affichée, sa cible se prépare. */
+export function Reprendre({ dashboard: { resume, level }, avance }: { dashboard: HomeDashboard; avance: boolean }) {
   if (!resume) {
     return (
-      <Link href={level?.href ?? "#niveaux"} className={styles.reprendre}>
+      <Link href={level?.href ?? "#niveaux"} avance={avance && level !== null} className={styles.reprendre}>
         <span className={styles.lecture}>
           <Play size={20} aria-hidden />
         </span>
@@ -21,7 +21,7 @@ export function Reprendre({ dashboard: { resume, level } }: { dashboard: HomeDas
     );
   }
   return (
-    <Link href={resume.href} className={styles.reprendre}>
+    <Link href={resume.href} avance={avance} className={styles.reprendre}>
       <span className={styles.lecture}>
         <Play size={20} aria-hidden />
       </span>

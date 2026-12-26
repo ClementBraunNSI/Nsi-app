@@ -49,7 +49,9 @@ export const saisonDuJour = () => seasonOverride(window.location.search) ?? seas
 /** Charge d'avance le paysage du moment et tout ce que sa scène demande. */
 export async function preparerScene() {
   const saison = saisonDuJour();
-  const image = Object.assign(new Image(), paysage(decorDe(saison), localStorage.getItem("darkMode") === "true"));
+  const { sizes, srcSet, src } = paysage(decorDe(saison), localStorage.getItem("darkMode") === "true");
+  // Les attributs d'une image s'écrivent `srcset` hors de React : sans lui, une petite version se chargeait en plus de la bonne.
+  const image = Object.assign(new Image(), { sizes, srcset: srcSet, src });
   await Promise.all([donnees(saison === "aucune" ? "" : saison), image.decode()]);
 }
 

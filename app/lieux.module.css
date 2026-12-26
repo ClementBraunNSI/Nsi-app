@@ -12,7 +12,7 @@
 .lieu:first-child .vue { clip-path: polygon(0 0, 100% 0, calc(100% - var(--biais)) 100%, 0 100%); }
 .lieu:last-child .vue { clip-path: polygon(var(--biais) 0, 100% 0, 100% 100%, 0 100%); }
 
-.fond { position: absolute; inset: 0; transform-origin: 50% 90%; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.fond { position: absolute; inset: 0; transform-origin: 50% 90%; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease-out; }
 .lieu:hover .fond { transform: scale(1.05); }
 .decor { position: absolute; inset: 0; background: 50% 100% / cover no-repeat; }
 /* La poule et le bord du nid : leur place dans le décor, en part de sa largeur depuis le bas */
@@ -40,6 +40,9 @@
 
 /* ---------- Le renard, debout sur le sentier ---------- */
 .personnage { display: block; }
+/* Les quatre lieux se montrent d'un coup. */
+.lieux .personnage { transition: opacity 420ms ease-out; }
+.lieux:not([data-charges]) :is(.fond, .personnage) { opacity: 0; }
 .renard { position: absolute; z-index: 2; left: 50%; top: calc(var(--haut) + 0.3rem); display: block; translate: -50% -100%; pointer-events: none; }
 .lieu[data-lieu="sentier"] .renard { left: 39%; width: min(70%, calc(var(--haut) * 0.9)); }
 .lieu[data-lieu="enquetes"] .renard { width: min(80%, var(--haut)); }

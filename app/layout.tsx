@@ -21,9 +21,11 @@ export const metadata: Metadata = {
  * Sur l'accueil et la page Applications, la barre du site reste cachée avec la page (classe `ouverture`) : tout apparaît
  * ensemble quand la page est prête (useOuverture).
  * Si les scripts sont bloqués, la page s'affiche quand même au bout de six secondes (classe `depart`).
+ * Compte connecté sur l'accueil : ses données sont demandées tout de suite, pendant que les scripts arrivent (components/home/compte.ts).
  */
 const OUVERTURE = `(function(){var c=document.documentElement.classList;try{if(localStorage.getItem("darkMode")==="true")c.add("dark")}catch(e){}
-if(location.pathname==="/"||location.pathname==="/applications"){c.add("ouverture");setTimeout(function(){c.remove("ouverture");c.add("depart")},6000)}})()`;
+if(location.pathname==="/"||location.pathname==="/applications"){c.add("ouverture");setTimeout(function(){c.remove("ouverture");c.add("depart")},6000)}
+if(location.pathname==="/"&&/(^|; )sb-[^=]+-auth-token/.test(document.cookie))window.__accueil=fetch("/api/accueil",{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
