@@ -3,7 +3,7 @@
 import { useAdminClass } from "@/components/admin/AdminClassContext";
 import { ADMIN_PRIVATE } from "@/lib/admin-class";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ChevronDown, ChevronRight, Search } from "lucide-react";
 import { ExerciseCode } from "@/components/admin/ExerciseCode";
 import { classGroups, NO_CLASS } from "@/lib/class-groups";

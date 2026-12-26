@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Plus } from "lucide-react";
 import { WEEK_LABELS, type WeekDay, type WeekKind } from "@/lib/admin-week";
 

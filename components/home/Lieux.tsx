@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { GAME_NAME } from "@/app/foxtest/academy/meta";
 import { decorDuLieu, type SeasonId } from "@/lib/seasons";
 import { Personnage } from "./renard/Personnage";

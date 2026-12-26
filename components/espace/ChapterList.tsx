@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, Check } from "lucide-react";
 import type { EspaceProgress } from "@/app/actions/espace";
 import { dansLePaysage } from "@/lib/chapter-utils";

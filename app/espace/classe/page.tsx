@@ -4,12 +4,14 @@ import { getStudentEspaceData } from "@/app/actions/espace";
 import { listMyEvaluations } from "@/app/actions/evaluations";
 import { MyClassView } from "@/components/class-info/MyClassView";
 import { buildTasks } from "@/lib/espace";
+import { saisonDe } from "@/lib/seasons";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ma classe", robots: { index: false } };
 
-export default async function MyClassPage() {
-  const [info, announcements, tokenDate, data, evaluations] = await Promise.all([
+export default async function MyClassPage({ searchParams }: { searchParams: Promise<{ saison?: string }> }) {
+  const [{ saison }, info, announcements, tokenDate, data, evaluations] = await Promise.all([
+    searchParams,
     getMyClassInfo(),
     listMyAnnouncements(),
     getExtensionTokenDate(),
@@ -32,5 +34,5 @@ export default async function MyClassPage() {
         teacher: data.teacher,
       }
     : null;
-  return <MyClassView info={info} announcements={announcements} tokenDate={tokenDate} work={work} now={now.toISOString()} />;
+  return <MyClassView info={info} announcements={announcements} tokenDate={tokenDate} work={work} now={now.toISOString()} saison={saisonDe(saison, now)} />;
 }

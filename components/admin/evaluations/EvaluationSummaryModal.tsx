@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { AlertTriangle, FileDown, Loader2, ShieldCheck, X } from "lucide-react";
 import { getEvaluationSummary, type EvaluationSummaryPage } from "@/app/actions/evaluations";
 import type { EvaluationSummary } from "@/lib/evaluation-summary";

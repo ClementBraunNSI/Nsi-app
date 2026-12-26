@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, ChevronRight, Search } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { estEnseignant } from "@/lib/connexion";
@@ -10,9 +10,9 @@ import { getLandingPrivateCard, type LandingPrivateCard } from "@/app/actions/co
 import { getHomeDashboard, type HomeDashboard } from "@/app/actions/home";
 import { isAbortError } from "@/lib/is-abort-error";
 import SplashText from "@/components/SplashText";
-import { useOuverture, usePaysage } from "@/components/home/ouverture";
+import { useArrivee, useOuverture, usePaysage } from "@/components/home/ouverture";
 import { SceneAccueil } from "@/components/home/renard/SceneAccueil";
-import { CarteCompte, CarteEleve } from "@/components/home/CarteAccueil";
+import { AFaire, CarteCompte, Reprendre } from "@/components/home/CarteAccueil";
 import { dansLePaysage } from "@/lib/chapter-utils";
 import { Lieux } from "@/components/home/Lieux";
 import { BugReportButton } from "@/components/bugs/BugReportButton";
@@ -47,10 +47,33 @@ const LEVEL_FOXES: Record<string, { size: [number, number]; share: string }> = {
   "/images/fox_4.png": { size: [1300, 826], share: "84%" },
 };
 
+type Compte = { dashboard: HomeDashboard | null; privateCard: LandingPrivateCard; teacher: boolean };
+
 /** Accueil de l'élève, gardé tant que l'onglet reste ouvert : en revenant sur la page, sa progression est là tout de suite. */
-let remembered: { dashboard: HomeDashboard | null; privateCard: LandingPrivateCard; teacher: boolean } | null = null;
+let remembered: Compte | null = null;
+/** Visiteur ou élève : la réponse est déjà arrivée une fois. */
+let checked = false;
+
+/** Ce que l'accueil montre à un compte connecté. Chargés à part : si l'un échoue, l'autre s'affiche quand même. */
+async function readAccount(): Promise<Compte> {
+  const [card, home] = await Promise.allSettled([getLandingPrivateCard(), getHomeDashboard()]);
+  for (const result of [card, home]) {
+    if (result.status === "rejected" && !isAbortError(result.reason)) console.error(result.reason);
+  }
+  const mine = home.status === "fulfilled" ? home.value : null;
+  return { dashboard: mine, privateCard: card.status === "fulfilled" ? card.value : emptyPrivateCard, teacher: !mine && (await estEnseignant()) };
+}
+
+/** Avant d'arriver sur l'accueil depuis une autre page : le compte est lu, la page se dessine complète du premier coup. */
+async function prepareAccount() {
+  if (remembered) return;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) remembered = await readAccount();
+  checked = true;
+}
 
 export default function HomeView({ levels }: { levels: HomeLevel[] }) {
+  useArrivee("accueil", prepareAccount);
   const [privateCard, setPrivateCard] = useState<LandingPrivateCard>(remembered?.privateCard ?? emptyPrivateCard);
   const [dashboard, setDashboard] = useState<HomeDashboard | null>(remembered?.dashboard ?? null);
   const [teacher, setTeacher] = useState(remembered?.teacher ?? false);
@@ -58,7 +81,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
   const [signedIn, setSignedIn] = useState(remembered !== null);
   const [loaded, setLoaded] = useState(remembered !== null);
   // Visiteur ou élève ? Vrai dès que la réponse est là, progression comprise.
-  const [known, setKnown] = useState(remembered !== null);
+  const [known, setKnown] = useState(remembered !== null || checked);
   const [searchQuery, setSearchQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -75,19 +98,14 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
       try {
         if (session) {
           setSignedIn(true);
-          // Chargés à part : si l'un échoue, l'autre s'affiche quand même.
-          const [card, home] = await Promise.allSettled([getLandingPrivateCard(), getHomeDashboard()]);
-          setPrivateCard(card.status === "fulfilled" ? card.value : emptyPrivateCard);
-          const mine = home.status === "fulfilled" ? home.value : null;
-          const elevated = !mine && (await estEnseignant());
-          setDashboard(mine);
-          setTeacher(elevated);
+          const account = await readAccount();
+          remembered = account;
+          checked = true;
+          setPrivateCard(account.privateCard);
+          setDashboard(account.dashboard);
+          setTeacher(account.teacher);
           setLoaded(true);
           setKnown(true);
-          remembered = { dashboard: mine, privateCard: card.status === "fulfilled" ? card.value : emptyPrivateCard, teacher: elevated };
-          for (const result of [card, home]) {
-            if (result.status === "rejected" && !isAbortError(result.reason)) console.error(result.reason);
-          }
         } else {
           setSignedIn(false);
           setPrivateCard(emptyPrivateCard);
@@ -95,6 +113,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
           setLoaded(false);
           setKnown(true);
           remembered = null;
+          checked = true;
         }
       } catch (error) {
         if (!isAbortError(error)) console.error(error);
@@ -120,6 +139,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
         setDashboard(null);
         setLoaded(false);
         remembered = null;
+        checked = false;
       }
       if (event === "SIGNED_IN" && session) checkAccess(session);
     });
@@ -206,6 +226,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
                 </span>
               </p>
             )}
+            {signedIn && dashboard ? <Reprendre dashboard={dashboard} /> : null}
             <div className={styles.recherche} role="search">
               <div className={styles.champRecherche}>
                 <Search size={20} aria-hidden />
@@ -246,7 +267,7 @@ export default function HomeView({ levels }: { levels: HomeLevel[] }) {
               </div>
             </div>
             {signedIn ? (
-              <div className={styles.compte}>{dashboard ? <CarteEleve dashboard={dashboard} /> : loaded ? <CarteCompte enseignant={teacher} /> : null}</div>
+              <div className={styles.compte}>{dashboard ? <AFaire dashboard={dashboard} /> : loaded ? <CarteCompte enseignant={teacher} /> : null}</div>
             ) : null}
           </div>
         </div>

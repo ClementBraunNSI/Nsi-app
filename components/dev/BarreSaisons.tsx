@@ -21,7 +21,7 @@ export default function BarreSaisons() {
   const [ouverte, setOuverte] = useState(false);
   const nuit = useClasseRacine("dark");
   const choisie = useSyncExternalStore(suivreSaison, () => seasonOverride(window.location.search) ?? "", () => "");
-  const cours = page.startsWith("/cours/");
+  const cours = page.startsWith("/cours/") || ["/espace", "/espace/classe", "/evaluations", "/defi"].includes(page);
   if (page !== "/" && page !== "/applications" && !cours) return null;
 
   const choisir = (saison: string) => {

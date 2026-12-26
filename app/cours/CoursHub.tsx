@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { BookOpen, ChevronRight, Search } from "lucide-react";
 import { Badge, EmptyState, PageHeader } from "@/components/ui";
 

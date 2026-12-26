@@ -2,6 +2,7 @@
 
 import {
   Children,
+  Fragment,
   createContext,
   isValidElement,
   useContext,
@@ -13,12 +14,12 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { usePathname } from 'next/navigation';
 import { ArrowLeft, Check, Code2, Presentation } from 'lucide-react';
 import { getExerciseById } from '@/app/actions/getExercises';
 import { PostItLayout } from '@/components/mdx/PostIt';
-import { SheetAidsContext } from '@/components/sheet/Aids';
+import { SheetAids } from '@/components/sheet/Aids';
 import { LevelBar, type Progress } from '@/components/sheet/LevelBar';
 import { CodePlaceholder, SheetIde } from '@/components/sheet/SheetIde';
 import { SheetArrows, useSheetMove } from '@/components/sheet/SheetMove';
@@ -43,6 +44,8 @@ type SectionProps = {
 export type SheetPageHead = {
   title: string;
   back: { href: string; label: string } | null;
+  /** Les autres fiches du chapitre. */
+  menu?: ReactNode;
   /** Rappels ou mode d'emploi, ouverts dans un panneau. */
   intro: ReactNode;
   introLabel: string;
@@ -219,10 +222,13 @@ export function ExerciseTabs({ children, courseId, unlockAfter, signedIn = false
         <div className="fiche-haut">
           <div className="fiche-titre">
             {page.back && (
-              <Link href={page.back.href} className="fiche-retour">
-                <ArrowLeft size={16} aria-hidden="true" />
-                <span>{page.back.label}</span>
-              </Link>
+              <div className="fiche-surtitre">
+                <Link href={page.back.href} className="fiche-retour">
+                  <ArrowLeft size={16} aria-hidden="true" />
+                  <span>{page.back.label}</span>
+                </Link>
+                <Fragment key="menu">{page.menu}</Fragment>
+              </div>
             )}
             <h1 className={page.title.length > 26 ? 'is-long' : undefined}>{page.title}</h1>
           </div>
@@ -310,19 +316,7 @@ export function ExerciseTabs({ children, courseId, unlockAfter, signedIn = false
 /** Énoncé d'un exercice. Dans une fiche, les boutons du pense-bête et des indices tiennent sur une rangée, à la fin. */
 export function Enonce({ children }: { children?: ReactNode }) {
   const sheet = useContext(SheetContext);
-  const [hintSlot, setHintSlot] = useState<HTMLElement | null>(null);
-  const [noteSlot, setNoteSlot] = useState<HTMLElement | null>(null);
-  const noteOpen = sheet?.noteOpen ?? false;
-  const aids = useMemo(() => ({ hintSlot, noteSlot, noteOpen }), [hintSlot, noteSlot, noteOpen]);
-
-  if (sheet) {
-    return (
-      <SheetAidsContext.Provider value={aids}>
-        {children}
-        <div className="fiche-aides"><span ref={setHintSlot} /><span ref={setNoteSlot} /></div>
-      </SheetAidsContext.Provider>
-    );
-  }
+  if (sheet) return <SheetAids noteOpen={sheet.noteOpen}>{children}</SheetAids>;
   return (
     <div className="rounded-[1.25rem] border border-orange-100 bg-orange-50/35 p-3.5 sm:rounded-[1.6rem] sm:p-5 md:p-7">
       <div className="mb-4 flex items-center gap-2 text-xs font-semibold text-orange-600">

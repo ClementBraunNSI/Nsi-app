@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { listClasses, listEvaluations, type EvaluationSummary } from "@/app/actions/evaluations";
 import { listGradableChallenges } from "@/app/actions/challengeGrading";
 import EvaluationsAdmin from "@/components/admin/evaluations/EvaluationsAdmin";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { LockOpen, Square, Table2 } from "lucide-react";
 import { getEvaluationBoard, setEvaluationStatus, unlockAttemptRemotely, type BoardRow, type EvaluationBoard } from "@/app/actions/evaluations";

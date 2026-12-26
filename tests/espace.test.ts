@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildTasks,
   daysUntil,
-  foxMood,
   inDays,
   pickResume,
   sheetProgress,
@@ -53,16 +52,6 @@ describe("fiche à reprendre", () => {
     expect(resume([chapter("Algorithmique", [sheet("tris", 0, 5)]), chapter("Introduction à Python", [sheet("types", 0, 5)])])).toBe("types");
     expect(resume([chapter("Listes", [sheet("a", 4, 4)])])).toBeNull();
     expect(resume([])).toBeNull();
-  });
-});
-
-describe("renard", () => {
-  it("suit la progression", () => {
-    expect(foxMood(null, 0)).toBe("repos");
-    expect(foxMood(null, 2)).toBe("assis");
-    expect(foxMood(sheet("a", 0, 4), 0)).toBe("assis");
-    expect(foxMood(sheet("a", 2, 4), 0)).toBe("marche");
-    expect(foxMood(sheet("a", 3, 4), 0)).toBe("bond");
   });
 });
 

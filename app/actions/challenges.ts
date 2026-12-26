@@ -159,7 +159,7 @@ export async function checkChallenge(challengeId: string, exerciseId: string, co
     return { report: LOCKED_LEVEL, recorded: false, expired: false, challengePassed: Boolean(previous?.passed), newAchievements: [] };
   }
 
-  // Chrono : compté depuis l'ouverture de la page ; à défaut (page ouverte sans démarrage), depuis ce premier essai.
+  // Chrono : compté depuis l'ouverture des exercices ; à défaut (ouverts sans démarrage), depuis ce premier essai.
   const startedAt = previous?.started_at ?? new Date(now).toISOString();
   const deadline = challengeDeadline(startedAt, challenge.time_limit_minutes);
   if (deadline !== null && now > deadline + CHALLENGE_GRACE_MS) {
@@ -212,7 +212,9 @@ export async function reportChallengeIncident(challengeId: string, kind: Inciden
   return { ok: true, incidentId: data === null ? null : Number(data) };
 }
 
-export async function challengeHeartbeat(challengeId: string): Promise<Result<{ locked: boolean; lockReason: IncidentKind | null }>> {
+export type ChallengeBeat = Result<{ locked: boolean; lockReason: IncidentKind | null }>;
+
+export async function challengeHeartbeat(challengeId: string): Promise<ChallengeBeat> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('challenge_heartbeat', { p_challenge: challengeId });
   if (error || !data) return fail(messageOf(error, 'Connexion perdue.'));
@@ -340,7 +342,7 @@ export type ChallengeInput = {
   /** Jour d'ouverture « AAAA-MM-JJ », à 7 h 30 (heure de Paris). */
   openDay: string;
   durationDays: number;
-  /** Temps par élève, en minutes, compté depuis l'ouverture de la page ; 0 ou vide : pas de limite. */
+  /** Temps par élève, en minutes, compté depuis l'ouverture des exercices ; 0 ou vide : pas de limite. */
   timeLimitMinutes: number | null;
   /** Surveillance des évaluations pratiques : verrouillage, incidents, capture d'écran. */
   proctored: boolean;

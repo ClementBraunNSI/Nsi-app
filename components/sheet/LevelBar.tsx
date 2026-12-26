@@ -41,6 +41,10 @@ type LevelBarProps = {
   label?: string;
   /** Phrase en haut d'une liste qui contient un élément verrouillé, à la place de celle de `gate`. */
   lockedNote?: string;
+  /** Un bouton par exercice (évaluation, défi) : celui qui n'a qu'un niveau s'ouvre au clic, sans liste. */
+  direct?: boolean;
+  /** Mot lu par les lecteurs d'écran pour un exercice fait ; « validé » par défaut. */
+  doneWord?: string;
 };
 
 const OPEN_DELAY = 90;
@@ -51,7 +55,7 @@ const EMPTY = 'color-mix(in srgb, var(--fg) 17%, transparent)';
  * Niveaux de la fiche, en barre : un segment par exercice, et la liste d'un niveau au survol, au toucher ou au clavier.
  * Même lecture que dans l'application de bureau : segment plein validé, gris à faire, vide verrouillé, noir en cours.
  */
-export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progress, onChoose, onOpenAll, label, lockedNote }: LevelBarProps) {
+export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progress, onChoose, onOpenAll, label, lockedNote, direct = false, doneWord = 'validé' }: LevelBarProps) {
   const listId = useId();
   const barRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -97,8 +101,22 @@ export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progr
     halo.classList.add('is-la');
   };
 
+  const close = () => {
+    window.clearTimeout(timer.current);
+    moveHalo(null);
+    setOpen(null);
+  };
+
+  /** Bouton qui mène tout droit à son seul exercice. */
+  const only = (index: number) => (direct && groups[index].items.length === 1 ? groups[index].items[0] : null);
+
   const openLevel = (index: number, focus = false) => {
     window.clearTimeout(timer.current);
+    if (only(index)) {
+      close();
+      moveHalo(levels.current[index]);
+      return;
+    }
     moveHalo(levels.current[index]);
     if (open === index) {
       if (focus) focusFirst();
@@ -110,11 +128,6 @@ export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progr
     setOpen(index);
   };
 
-  const close = () => {
-    window.clearTimeout(timer.current);
-    moveHalo(null);
-    setOpen(null);
-  };
 
   // La liste s'ouvre sous son niveau, sans dépasser de la barre.
   useLayoutEffect(() => {
@@ -271,7 +284,7 @@ export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progr
         : `S'ouvre quand les ${gate.total} exercices « ${gate.name} » sont validés.`);
 
   return (
-    <div className={`fiche-barre${groups.length === 1 ? ' is-seule' : ''}`} onPointerLeave={leave} onKeyDown={onKeyDown} onBlur={onBlur}>
+    <div className={`fiche-barre${groups.length === 1 ? ' is-seule' : ''}${direct ? ' is-directe' : ''}`} onPointerLeave={leave} onKeyDown={onKeyDown} onBlur={onBlur}>
       <nav ref={barRef} className="fiche-niveaux" aria-label={label ?? (isDifficulty(groups[0].name) || groups.length === 1 ? 'Niveaux de la fiche' : 'Thèmes de la fiche')}>
         <span ref={haloRef} className="fiche-halo" />
         <span ref={pillRef} className="fiche-pilule" style={tints[currentLevel]} />
@@ -288,13 +301,22 @@ export function LevelBar({ groups, currentId, done, ready, isLocked, gate, progr
               className={`fiche-niveau${index === currentLevel ? ' is-ouvert' : ''}${closed ? ' is-ferme' : ''}${opening >= 0 ? ' is-ouverture' : ''}${progress?.levelDone && index === currentLevel ? ' is-termine' : ''}`}
               style={opening >= 0 ? { ...tints[index], '--d': `${780 + opening * 80}ms` } as CSSProperties : tints[index]}
               aria-current={index === currentLevel ? 'true' : undefined}
-              aria-expanded={open === index}
-              aria-controls={listId}
-              aria-label={exercises.length ? `${group.name}, ${count} validé${count > 1 ? 's' : ''} sur ${exercises.length}${closed ? ', verrouillé' : ''}` : group.name}
+              aria-expanded={only(index) ? undefined : open === index}
+              aria-controls={only(index) ? undefined : listId}
+              aria-label={only(index)
+                ? `${group.name}${count ? `, ${doneWord}` : ''}`
+                : exercises.length ? `${group.name}, ${count} validé${count > 1 ? 's' : ''} sur ${exercises.length}${closed ? ', verrouillé' : ''}` : group.name}
+              title={direct ? group.name : undefined}
               onPointerDown={(event) => { touch.current = event.pointerType !== 'mouse'; }}
               onPointerEnter={(event) => hover(event, index)}
               onClick={(event) => {
                 const keyboard = event.detail === 0;
+                const alone = only(index);
+                if (alone) {
+                  close();
+                  onChoose(alone.id);
+                  return;
+                }
                 if (!keyboard && touch.current && open === index) close();
                 else openLevel(index, keyboard);
               }}

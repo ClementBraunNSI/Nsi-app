@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -7,9 +7,12 @@ import type { EvaluationExercise } from "@/lib/evaluation-subject";
 import type { IncidentKind } from "@/lib/evaluation-guard";
 import EvaluationStart from "@/components/evaluations/EvaluationStart";
 import EvaluationRunner from "@/components/evaluations/EvaluationRunner";
+import { EnonceTravail } from "@/components/travail/EnonceTravail";
 import { EvaluationResultView } from "@/components/evaluations/EvaluationResultView";
 import { loadMyEvaluationResult } from "@/lib/evaluation-result-server";
 import ResourceNotFound from "@/components/ResourceNotFound";
+import { PageEleve } from "@/components/espace/PageEleve";
+import { saisonDe } from "@/lib/seasons";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Évaluation", robots: { index: false } };
@@ -31,8 +34,10 @@ type Payload = {
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
 
-export default async function EvaluationPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+const NATURES: Record<string, string> = { rattrapage: "Évaluation de révision", travail: "Fiche de travail" };
+
+export default async function EvaluationPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saison?: string }> }) {
+  const [{ id }, { saison }] = await Promise.all([params, searchParams]);
   const auth = await requireUser(`/evaluations/${id}`);
   if (auth.isElevated) redirect(`/admin/evaluations/${id}`);
 
@@ -54,15 +59,9 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
   const { evaluation, attempt } = payload;
   if (!attempt) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <EvaluationStart
-          evaluationId={evaluation.id}
-          title={evaluation.title}
-          description={evaluation.description}
-          durationMinutes={evaluation.durationMinutes}
-          kind={evaluation.kind}
-        />
-      </div>
+      <PageEleve titre={evaluation.title} texte={evaluation.description || NATURES[evaluation.kind ?? ""] || "Évaluation pratique"} scene="evaluations" saison={saisonDe(saison, new Date())}>
+        <EvaluationStart evaluationId={evaluation.id} durationMinutes={evaluation.durationMinutes} kind={evaluation.kind} />
+      </PageEleve>
     );
   }
 
@@ -71,10 +70,8 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
     const closed = evaluation.status === "fermee" ? await loadMyEvaluationResult(evaluation.id, auth.user!.id) : null;
     if (closed?.result) {
       return (
-        <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+        <PageEleve titre={evaluation.title} texte={`Corrigée${attempt.submittedAt ? `. Copie rendue le ${dateFormat.format(new Date(attempt.submittedAt))}.` : "."}`} scene="evaluations" saison={saisonDe(saison, new Date())}>
           <EvaluationResultView
-            title={evaluation.title}
-            submittedAt={attempt.submittedAt}
             result={closed.result}
             stats={closed.stats}
             exercises={payload.exercises ?? []}
@@ -82,16 +79,15 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
             suggestions={closed.suggestions}
             corrections={closed.corrections}
           />
-        </div>
+        </PageEleve>
       );
     }
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-        <div className="eval-done">
-          <Check size={28} aria-hidden />
-          <h1>{evaluation.title}</h1>
-          <p>Copie rendue{attempt.submittedAt ? ` le ${dateFormat.format(new Date(attempt.submittedAt))}` : ""}. Le code de chaque exercice est enregistré.</p>
+      <PageEleve titre={evaluation.title} texte={evaluation.description || "Évaluation pratique"} scene="evaluations" saison={saisonDe(saison, new Date())}>
+        <div className="eval-rendue">
+          <h2><Check size={24} aria-hidden /> Copie rendue{attempt.submittedAt ? ` le ${dateFormat.format(new Date(attempt.submittedAt))}` : ""}</h2>
           <p>
+            Le code de chaque exercice est enregistré.{" "}
             {evaluation.status === "fermee"
               ? "Copie en cours de correction : la note apparaîtra ici dès qu'elle sera validée."
               : "La note apparaîtra ici après la fermeture de l'évaluation et la correction de la copie."}
@@ -100,7 +96,7 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
             <ArrowLeft size={15} aria-hidden /> Mes évaluations
           </Link>
         </div>
-      </div>
+      </PageEleve>
     );
   }
 
@@ -111,6 +107,7 @@ export default async function EvaluationPage({ params }: { params: Promise<{ id:
       guarded={evaluation.kind !== "travail"}
       attempt={{ id: attempt.id, locked: attempt.locked, lockReason: attempt.lockReason, deadline: attempt.deadline }}
       exercises={payload.exercises ?? []}
+      statements={Object.fromEntries((payload.exercises ?? []).map((exercise) => [exercise.id, <EnonceTravail key={exercise.id} label={exercise.label} contenu={exercise.statement} />]))}
       answers={answers}
     />
   );

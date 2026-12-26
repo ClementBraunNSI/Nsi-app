@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft } from "lucide-react";
 import { getPracticeSetup } from "@/app/actions/revisions";
 import { PageHeader } from "@/components/ui";

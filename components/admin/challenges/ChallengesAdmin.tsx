@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Plus } from "lucide-react";
 import type { ChallengeSummary } from "@/app/actions/challenges";
 import ChallengeEditor, { defaultChallenge } from "./ChallengeEditor";

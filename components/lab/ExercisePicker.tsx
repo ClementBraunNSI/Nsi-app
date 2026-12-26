@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, CheckCircle } from "lucide-react";
-import type { LabExercise } from "@/app/actions/getExercises";
+import type { LabExercise } from "@/lib/exercise-catalog";
 
 type Props = {
   selectedChapter: string;

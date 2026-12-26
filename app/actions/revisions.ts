@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { getAuthContext } from '@/lib/auth';
-import { getAllExercises, type LabExercise } from '@/app/actions/getExercises';
+import { getAllExercises } from '@/app/actions/getExercises';
+import type { LabExercise } from '@/lib/exercise-catalog';
 import { parseErrorSummary, type ErrorSummary } from '@/lib/error-notebook';
 import { PRACTICE_COLUMNS, toPracticeSession, type PracticeSession } from '@/lib/practice-server';
 import {

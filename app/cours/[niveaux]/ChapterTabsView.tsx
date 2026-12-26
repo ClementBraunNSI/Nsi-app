@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { ChevronRight, LayoutGrid, Zap } from 'lucide-react';
 import { CourseIcon } from "@/components/ui/CourseIcon";
 

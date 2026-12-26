@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { ChevronRight, GraduationCap, GitBranch, Lock, ShieldCheck } from 'lucide-react';
 import { canAccessCourse, isPublicCourse } from '@/lib/course-access';
 import { getAuthContext, viewerFromAuth } from '@/lib/auth';

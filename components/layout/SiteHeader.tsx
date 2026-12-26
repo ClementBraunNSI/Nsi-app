@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { FoxHead } from "@/components/ui/FoxHead";
 import { AppWindow, BookOpen, CalendarDays, ClipboardCheck, Eye, House, Info, LayoutDashboard, LogIn, LogOut, Megaphone, Menu, X } from "lucide-react";
 import AccessibilityMenu from "./AccessibilityMenu";
@@ -32,11 +32,13 @@ const NAV: MenuLink[] = [
   { href: "/a-propos", label: "À propos", icon: Info, match: (path: string) => path === "/a-propos" },
 ];
 
-/** Pages qui commencent par un paysage : la barre se pose dessus, sans voile. */
-const LANDSCAPES = new Set(["/", "/applications", "/a-propos", "/connexion", "/espace"]);
-/** Parmi elles, celles où la barre est posée sur un décor sombre : le nom du site et les outils y passent en clair. */
+/** Pages dont le haut est un décor sombre : la barre y est écrite en clair. */
 const DARK_LANDSCAPES = new Set(["/connexion"]);
 
+/**
+ * Barre du site. Ses liens sont écrits à même la page, sans cadre ni bandeau. Sur une fiche d'exercices, elle se replie dans
+ * la rangée du titre : le renard, un menu avec les mêmes liens, et le compte (app/globals.css, « Barre repliée »).
+ */
 export default function SiteHeader({
   pathname,
   user,
@@ -113,13 +115,18 @@ export default function SiteHeader({
     setHighContrastMode,
   };
 
-  // Pages à paysage : rien derrière la barre tant qu'elle est sur le paysage, un fond plein dès que la page défile.
-  const [scrolled, setScrolled] = useState(false);
+  // En haut de la page, rien derrière la barre ; dès qu'elle défile, un fond blanc. `data-defile` sur la page : les barres
+  // collées dessous font de même.
+  const [defile, setDefile] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const lire = () => {
+      const oui = window.scrollY > 24;
+      setDefile(oui);
+      document.documentElement.toggleAttribute("data-defile", oui);
+    };
+    lire();
+    window.addEventListener("scroll", lire, { passive: true });
+    return () => window.removeEventListener("scroll", lire);
   }, [pathname]);
 
   const closeMenu = useCallback(() => {
@@ -131,10 +138,9 @@ export default function SiteHeader({
     setMenuOpen(false);
   }, [pathname]);
 
-  // L'îlot : une pastille orange glisse sous la page active, une plus discrète suit le survol.
+  // Un petit trait penché, comme ceux des fiches d'exercices, glisse sous la page active.
   const islandRef = useRef<HTMLDivElement>(null);
   const [activePill, setActivePill] = useState<Pill | null>(null);
-  const [hoverPill, setHoverPill] = useState<Pill | null>(null);
   const linkKey = links.map((item) => `${item.href}:${item.badge ?? ""}`).join("|");
   useLayoutEffect(() => {
     const island = islandRef.current;
@@ -175,7 +181,8 @@ export default function SiteHeader({
     <Link
       href={spaceHref}
       title={spaceLabel}
-      className={`flex items-center gap-2 rounded-xl border py-1.5 pl-1.5 pr-2 md:pr-3 transition-colors hover:bg-[var(--surface-2)] ${pathname.startsWith("/espace") || pathname.startsWith("/admin") ? "border-[var(--accent)] text-[var(--fg)]" : "border-[var(--border)] text-[var(--fg)]"}`}
+      className="site-compte"
+      aria-current={pathname === spaceHref ? "page" : undefined}
     >
       {firstName ? (
         <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-[var(--accent)] text-xs font-bold text-[var(--accent-fg)]">
@@ -184,14 +191,18 @@ export default function SiteHeader({
       ) : (
         <LayoutDashboard size={18} className="m-1" />
       )}
-      <span className="hidden md:inline text-sm font-semibold">{firstName ?? "Espace"}</span>
-      <span className="sr-only md:hidden">{spaceLabel}</span>
+      <span className="site-compte-nom">{firstName ?? "Espace"}</span>
+      <span className="sr-only">, {spaceLabel.toLowerCase()}</span>
     </Link>
   );
 
   return (
     <>
-    <header className="site-header print:hidden" data-paysage={LANDSCAPES.has(pathname) ? (scrolled ? "passe" : "dessous") : undefined} data-sombre={DARK_LANDSCAPES.has(pathname) || undefined}>
+    <header
+      className="site-header print:hidden"
+      data-defile={defile || undefined}
+      data-encre={DARK_LANDSCAPES.has(pathname) && !defile ? "claire" : undefined}
+    >
       <nav className="site-header-inner" aria-label="Navigation principale">
         <Link
           href="/"
@@ -218,8 +229,7 @@ export default function SiteHeader({
         </Link>
 
         <div className="site-island-wrap">
-          <div ref={islandRef} className="site-island hide-scrollbar" onMouseLeave={() => setHoverPill(null)}>
-            <span className="site-island-hover" style={pillStyle(hoverPill)} aria-hidden="true" />
+          <div ref={islandRef} className="site-island hide-scrollbar">
             <span className="site-island-active" style={pillStyle(activePill)} aria-hidden="true" />
             {links.map(({ href, label, icon: Icon, match, badge, badgeLabel }) => (
               <Link
@@ -227,10 +237,8 @@ export default function SiteHeader({
                 href={href}
                 aria-current={match(pathname) ? "page" : undefined}
                 className="site-nav-link"
-                onMouseEnter={(event) => setHoverPill(pillOf(event.currentTarget))}
               >
-                <Icon size={16} aria-hidden className="site-nav-icon" />
-                {label}
+                <span className="site-nav-nom"><Icon size={16} aria-hidden className="site-nav-icon" />{label}</span>
                 {badge ? <span className="nav-badge" aria-label={badgeLabel}>{badge}</span> : null}
               </Link>
             ))}
@@ -240,7 +248,8 @@ export default function SiteHeader({
         <div className="site-tools">
           <button
             onClick={() => setShowA11yMenu(!showA11yMenu)}
-            className={`p-2.5 rounded-xl transition-colors ${showA11yMenu ? "bg-[var(--accent-soft)] text-[var(--accent)]" : "text-[var(--muted)] hover:bg-[var(--surface-2)]"}`}
+            className="site-outil"
+            aria-expanded={showA11yMenu}
             title="Accessibilité"
           >
             <Eye size={20} />
@@ -251,13 +260,13 @@ export default function SiteHeader({
           {user ? (
             <>
               {avatar}
-              <button onClick={signOut} title="Déconnexion" className="flex items-center p-2.5 text-[var(--muted)] hover:text-red-600 hover:bg-[var(--surface-2)] rounded-xl transition-colors cursor-pointer relative z-[110]">
+              <button onClick={signOut} title="Déconnexion" className="site-outil is-sortie">
                 <LogOut size={18} aria-hidden />
                 <span className="sr-only">Déconnexion</span>
               </button>
             </>
           ) : (
-            <Link href="/connexion" className="px-5 py-2.5 bg-[var(--accent)] text-[var(--accent-fg)] rounded-[14px] font-semibold text-sm hover:brightness-105 transition-[filter]">
+            <Link href="/connexion" className="site-connexion">
               Connexion
             </Link>
           )}

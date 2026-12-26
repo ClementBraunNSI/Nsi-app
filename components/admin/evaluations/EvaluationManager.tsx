@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, BarChart3, BookOpenCheck, CalendarClock, Download, Eye, FileDown, Loader2, Lock, Play, RefreshCw, ShieldCheck, Square, Wand2 } from "lucide-react";
 import { gradeChallenge } from "@/app/actions/challengeGrading";

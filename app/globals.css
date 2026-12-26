@@ -1,7 +1,13 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@import "tailwindcss";
+/* Tailwind ne lit que les dossiers du site. Sans cette liste, il parcourt tout le dépôt (maquettes, applications de bureau,
+   images) à chaque compilation : douze secondes au lieu d'une. Un nouveau dossier qui utilise ses classes s'ajoute ici. */
+@import "tailwindcss" source(none);
+@source "../app";
+@source "../components";
+@source "../lib";
+@source "../content";
 @plugin "@tailwindcss/typography";
 
 @font-face {
@@ -155,8 +161,9 @@ body::before {
   top: 1rem;
 }
 
+/* Un plan à part : rien, dans une page, ne passe devant la barre du site. */
 .page-main {
-  view-transition-name: page-main;
+  isolation: isolate;
 }
 
 /* Hauteur de l'en-tête (marge du haut comprise), et décalage des éléments collants placés dessous.
@@ -179,9 +186,9 @@ body::before {
   }
 }
 
-/* En-tête : le renard et le nom du site à gauche, les liens dans un îlot central où une pastille orange glisse
-   jusqu'à la page active, l'accessibilité et le compte à droite. La marge du haut fait partie de --header-h,
-   pour que les éléments collants se placent toujours dessous. */
+/* En-tête : le renard et le nom du site à gauche, les liens au centre, l'accessibilité et le compte à droite. Tout est écrit
+   à même la page, sans cadre ni voile : le paysage commence derrière. Une fois la page défilée, la barre devient blanche.
+   La marge du haut fait partie de --header-h, pour que les éléments collants se placent toujours dessous. */
 .site-header {
   position: sticky;
   top: 0;
@@ -189,41 +196,26 @@ body::before {
   view-transition-name: site-header;
   height: var(--header-h);
   padding: 0.75rem 1.5rem 0;
-  background: linear-gradient(to bottom, var(--bg) 70%, transparent);
-}
-
-/* Accueil, Applications, À propos, connexion : pas de voile entre la barre et le paysage. */
-.site-header[data-paysage] {
-  background: transparent;
   transition: background-color 220ms, box-shadow 220ms, opacity 450ms ease-out;
 }
+/* Sélecteur doublé : « .dark header », plus bas, donne un fond à tous les autres en-têtes. */
+.site-header.site-header { background: none; }
+.site-header.site-header[data-defile] { background: var(--surface); box-shadow: 0 1px 0 var(--border); }
+.high-contrast .site-header.site-header { background: var(--bg); }
 
-.site-header[data-paysage] ~ .site-dock {
-  transition: opacity 450ms ease-out;
-}
+/* Première ouverture de l'accueil ou d'Applications : la barre attend la page, elles apparaissent ensemble (app/layout.tsx, useOuverture). */
+.site-dock { transition: opacity 450ms ease-out; }
+.ouverture :is(.site-header, .site-dock) { opacity: 0; }
 
-/* Première ouverture d'une page à paysage : la barre attend la page, elles apparaissent ensemble (app/layout.tsx, useOuverture). */
-.ouverture .site-header[data-paysage],
-.ouverture .site-header[data-paysage] ~ .site-dock {
-  opacity: 0;
-}
-
-.site-header[data-paysage="passe"] {
-  background: var(--bg);
-  box-shadow: 0 1px 0 var(--border);
-}
-
-/* Posée sur un décor sombre (la tanière de la connexion) : le nom du site et les outils en clair. L'îlot garde son fond, et
-   le menu d'accessibilité, ouvert depuis les outils, garde ses couleurs. */
-html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"] :is(.site-brand-name, .site-tools > button, .site-tools > a, .site-header-mobile > button, .site-header-mobile > a) {
+/* Sur la tanière de la connexion : en clair. Le menu d'accessibilité, ouvert depuis les outils, garde ses couleurs. */
+html:not(.high-contrast) .site-header[data-encre="claire"] :is(.site-brand-name, .site-island, .site-tools > button, .site-tools > a, .site-header-mobile > button, .site-header-mobile > a) {
   --fg: #fffaf0;
-  --muted: #fffaf0;
+  --muted: #f6efe3;
   --subtle: #f0e6d8;
-  --border: rgb(255 250 240 / 0.5);
-  --surface-2: rgb(255 250 240 / 0.18);
+  --surface-2: rgb(255 250 240 / 0.16);
+  --repere: #ffb981;
 }
-html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"] .site-brand-name { --accent: #ffb981; }
-.high-contrast .site-header[data-sombre] { background: var(--bg); }
+html:not(.high-contrast) .site-header[data-encre="claire"] .site-brand-name { --accent: #ffb981; }
 
 @media (orientation: landscape) and (max-height: 540px) {
   .site-header {
@@ -295,37 +287,22 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0.25rem;
   max-width: 100%;
   overflow-x: auto;
-  padding: 0.3rem;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(14px);
-  box-shadow: var(--shadow);
 }
 
-.site-island-active,
-.site-island-hover {
+/* Page active : un trait penché, comme les segments des fiches d'exercices. Il glisse d'une page à l'autre. */
+.site-island-active {
   position: absolute;
-  top: 0.3rem;
-  bottom: 0.3rem;
+  bottom: 0.15rem;
   left: 0;
-  border-radius: 999px;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
   transition: transform 350ms var(--ease-out), width 350ms var(--ease-out), opacity 200ms;
 }
-
-.site-island-active {
-  background: var(--accent);
-  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--accent) 80%, transparent);
-}
-
-.site-island-hover {
-  background: var(--surface-2);
-  transition-duration: 250ms, 250ms, 200ms;
-}
+.site-island-active::before { content: ""; width: 1.7rem; height: 0.28rem; border-radius: 1px; background: var(--repere, var(--accent)); transform: skewX(-14deg); }
 
 .site-nav-link {
   position: relative;
@@ -333,33 +310,21 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
+  gap: 0.4rem;
+  padding: 0.7rem 0.85rem 0.8rem;
+  border-radius: 0.7rem;
   white-space: nowrap;
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--fg) 86%, transparent);
   transition: color 200ms;
 }
-
-.site-nav-link:hover {
-  color: var(--fg);
-}
-
-.site-nav-link[aria-current="page"] {
-  color: var(--accent-fg);
-}
-
-.site-nav-link .nav-badge {
-  box-shadow: 0 0 0 2px var(--surface);
-}
-
-.site-nav-link[aria-current="page"] .nav-badge {
-  background: var(--accent-fg);
-  color: var(--accent);
-  box-shadow: none;
-}
+.site-nav-nom { display: inline-flex; align-items: center; gap: 0.4rem; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.site-nav-icon { opacity: 0.72; }
+.site-nav-link:hover { color: var(--fg); }
+.site-nav-link:is(:hover, :focus-visible) .site-nav-nom { transform: scale(1.07); }
+.site-nav-link[aria-current="page"] { color: var(--fg); }
+.site-nav-link[aria-current="page"] .site-nav-icon { color: var(--repere, var(--accent)); opacity: 1; }
 
 .site-tools {
   position: relative;
@@ -371,6 +336,24 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   gap: 0.5rem;
 }
 
+.site-outil {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms;
+}
+.site-outil:is(:hover, [aria-expanded="true"]) { background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); }
+
+.site-compte { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.7rem 0.3rem 0.35rem; border-radius: 0.8rem; font-size: 0.95rem; font-weight: 600; color: var(--fg); transition: background-color 150ms; }
+.site-compte:is(:hover, [aria-current="page"]) { background: color-mix(in srgb, var(--fg) 9%, transparent); }
+
+.site-connexion { padding: 0.6rem 1.25rem; border-radius: 0.85rem; background: var(--accent); font-size: 0.95rem; font-weight: 600; color: var(--accent-fg); transition: filter 150ms; }
+.site-connexion:hover { filter: brightness(1.06); }
+
 /* Écran moyen : les liens perdent leur icône, puis le sous-titre du site s'efface. */
 @media (max-width: 1279px) {
   .site-nav-icon {
@@ -378,7 +361,7 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   }
 
   .site-nav-link {
-    padding: 0.55rem 0.85rem;
+    padding-inline: 0.65rem;
   }
 }
 
@@ -417,8 +400,13 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   }
 
   .site-island-wrap,
-  .site-tools {
+  .site-tools,
+  .site-compte-nom {
     display: none;
+  }
+
+  .site-compte {
+    padding: 0.3rem;
   }
 
   .site-header-mobile {
@@ -450,6 +438,30 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
 .site-menu-button[aria-expanded="true"] {
   background: var(--surface-2);
 }
+
+/* ---------- Barre repliée : fiches d'exercices, entraînement et défi sur toute la page ----------
+   La fiche prend la fenêtre entière. Dans sa rangée du haut, à gauche, le renard et un menu avec toutes les pages ; à droite,
+   l'accessibilité et le compte. Rien n'est perdu : la déconnexion est dans le menu. */
+@media (min-width: 768px) {
+  :root:has(.fiche.is-page) { --header-h: 0px; --sticky-top: 0px; --rangee: 5rem; }
+  :root:has(.fiche.is-page) .site-header.site-header { position: absolute; inset: 0 0 auto; height: var(--rangee); padding: 0 1.25rem; background: none; pointer-events: none; }
+  :root:has(.fiche.is-page) .site-header-inner { max-width: none; gap: 0.35rem; }
+  :root:has(.fiche.is-page) .site-header-inner > *, :root:has(.fiche.is-page) :is(.mobile-menu, .mobile-menu-backdrop) { pointer-events: auto; }
+  :root:has(.fiche.is-page) .site-brand { flex: none; min-width: 0; }
+  :root:has(.fiche.is-page) :is(.site-brand-name, .site-island-wrap, .site-compte-nom, .site-outil.is-sortie, .site-header-mobile > a) { display: none; }
+  :root:has(.fiche.is-page) .site-header-mobile { display: flex; order: 1; margin-right: auto; }
+  :root:has(.fiche.is-page) .site-tools { flex: none; min-width: 0; order: 2; gap: 0.1rem; }
+  :root:has(.fiche.is-page) .site-compte { padding: 0.35rem; }
+  /* Visiteur : le bouton « Connexion » est plus large que la pastille du compte. */
+  :root:has(.site-tools > .site-connexion) .fiche.is-page { --droite: 11.9rem; }
+  :root:has(.fiche.is-page) .mobile-menu { top: calc(var(--rangee) - 0.5rem); right: auto; left: 1rem; width: 21rem; max-height: calc(100dvh - var(--rangee) - 0.5rem); border: 1px solid var(--border); border-radius: var(--radius); }
+  :root:has(.fiche.is-page) .mobile-menu-backdrop { inset: 0; background: rgb(12 10 8 / 0.16); }
+  :root:has(.fiche.is-page) .mobile-menu-links a { min-height: 2.75rem; font-size: 1rem; }
+}
+
+/* Entraînement chronométré : ses exercices couvrent la page qui les a lancés. */
+.travail-plein { position: fixed; z-index: 90; inset: 0; overflow-y: auto; background: var(--bg); }
+body:has(> .travail-plein) { overflow: hidden; }
 
 /* Le dock du téléphone : les raccourcis sous le pouce, le renard au centre pour reprendre. */
 .site-dock {
@@ -552,12 +564,12 @@ html:not(.dark, .high-contrast) .site-header[data-sombre][data-paysage="dessous"
   }
 
   /* Pas de dock là où la page prend tout l'écran : exercice, évaluation, projection, fiche en plein écran. */
-  :root:has(.exercise-workspace, .eval-shell, .projection-shell),
+  :root:has(.exercise-workspace, .eval-shell, .travail-plein, .projection-shell),
   .sheet-full-open {
     --dock-space: 0px;
   }
 
-  :root:has(.exercise-workspace, .eval-shell, .projection-shell) .site-dock,
+  :root:has(.exercise-workspace, .eval-shell, .travail-plein, .projection-shell) .site-dock,
   .sheet-full-open .site-dock {
     display: none;
   }
@@ -1525,47 +1537,46 @@ a.home-app-btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accen
   animation: none;
 }
 
+/* La barre du téléphone reste devant les pages qui passent. */
+.site-dock { view-transition-name: site-dock; }
+::view-transition-group(site-dock) { animation: none; z-index: 100; }
+::view-transition-old(site-dock) { display: none; }
+::view-transition-new(site-dock) { animation: none; }
+
+/*
+ * Passage d'une page à l'autre (components/layout/FluidNavigation.tsx).
+ * Entre deux pages de la barre, le regard suit le sentier : l'ancienne page sort d'un côté pendant que la nouvelle arrive de
+ * l'autre, bord à bord, comme un panoramique. Ailleurs dans le site, un court glissement vers l'avant ou l'arrière.
+ */
+::view-transition-group(page-main) { animation: none; overflow: clip; }
+::view-transition-image-pair(page-main) { isolation: auto; }
 ::view-transition-old(page-main),
-::view-transition-new(page-main) {
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease-out);
-}
+::view-transition-new(page-main) { height: auto; animation: 280ms var(--ease-out) both; mix-blend-mode: normal; }
+::view-transition-old(page-main) { top: calc(-1 * var(--defile, 0px)); }
+html[data-passage="avant"]::view-transition-old(page-main) { animation-name: page-sort-gauche; }
+html[data-passage="avant"]::view-transition-new(page-main) { animation-name: page-entre-droite; }
+html[data-passage="retour"]::view-transition-old(page-main) { animation-name: page-sort-droite; }
+html[data-passage="retour"]::view-transition-new(page-main) { animation-name: page-entre-gauche; }
+html:is([data-passage="droite"], [data-passage="gauche"])::view-transition-old(page-main),
+html:is([data-passage="droite"], [data-passage="gauche"])::view-transition-new(page-main) { animation-duration: 680ms; animation-timing-function: cubic-bezier(0.62, 0.02, 0.18, 1); }
+html[data-passage="droite"]::view-transition-old(page-main) { animation-name: sentier-part-gauche; }
+html[data-passage="droite"]::view-transition-new(page-main) { animation-name: sentier-vient-droite; }
+html[data-passage="gauche"]::view-transition-old(page-main) { animation-name: sentier-part-droite; }
+html[data-passage="gauche"]::view-transition-new(page-main) { animation-name: sentier-vient-gauche; }
+/* « Rester concentré » : la page change, sans mouvement. */
+html.calme::view-transition-old(page-main) { display: none; }
+html.calme::view-transition-new(page-main) { animation: none; }
+/* La page qui arrive en glissant n'a pas à apparaître en plus. */
+html[data-passage] .page-enter { animation: none; }
 
-::view-transition-old(page-main) {
-  animation-name: page-leave;
-}
-
-::view-transition-new(page-main) {
-  animation-name: page-enter;
-}
-
-html[data-nav-dir="back"]::view-transition-old(page-main) {
-  animation-name: page-leave-back;
-}
-
-html[data-nav-dir="back"]::view-transition-new(page-main) {
-  animation-name: page-enter-back;
-}
-
-@keyframes page-leave {
-  from { opacity: 1; translate: 0 0; }
-  to { opacity: 0; translate: -18px 0; }
-}
-
-@keyframes page-enter {
-  from { opacity: 0; translate: 22px 0; }
-  to { opacity: 1; translate: 0 0; }
-}
-
-@keyframes page-leave-back {
-  from { opacity: 1; translate: 0 0; }
-  to { opacity: 0; translate: 18px 0; }
-}
-
-@keyframes page-enter-back {
-  from { opacity: 0; translate: -22px 0; }
-  to { opacity: 1; translate: 0 0; }
-}
+@keyframes page-sort-gauche { to { opacity: 0; translate: -18px 0; } }
+@keyframes page-sort-droite { to { opacity: 0; translate: 18px 0; } }
+@keyframes page-entre-droite { from { opacity: 0; translate: 22px 0; } }
+@keyframes page-entre-gauche { from { opacity: 0; translate: -22px 0; } }
+@keyframes sentier-part-gauche { to { translate: -100% 0; } }
+@keyframes sentier-part-droite { to { translate: 100% 0; } }
+@keyframes sentier-vient-droite { from { translate: 100% 0; } }
+@keyframes sentier-vient-gauche { from { translate: -100% 0; } }
 
 /* Compatibilité : pages hors périmètre encore en classes Tailwind slate */
 .dark header {
@@ -5055,21 +5066,6 @@ input, textarea {
 }
 .sheet-tools button:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 
-.sheet-ide {
-  --ex-dark: #1b1d22;
-  --ex-dark-2: #23262d;
-  --ex-dark-line: rgba(255, 255, 255, 0.08);
-  padding: 0.75rem;
-  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
-}
-.sheet-ide .exercise-work {
-  height: clamp(30rem, 74dvh, 54rem);
-  overflow: hidden;
-  border-radius: 0.85rem;
-}
-.sheet-work.is-folded .sheet-ide .exercise-work { height: clamp(34rem, 84dvh, 62rem); }
-.sheet-ide-loading { display: grid; min-height: 12rem; place-items: center; font-size: 0.9rem; color: var(--subtle); }
-
 .sheet-written { padding: 0 1.25rem 1rem; }
 
 .sheet-signin {
@@ -5147,8 +5143,6 @@ input, textarea {
   background: var(--surface);
 }
 .sheet-work.is-full .sheet-brief { max-height: 38dvh; overflow-y: auto; }
-.sheet-work.is-full .sheet-ide { display: flex; flex: 1; min-height: 0; }
-.sheet-work.is-full .sheet-ide .exercise-work { flex: 1; height: auto; }
 
 @media (max-width: 860px) {
   .sheet-layout, .sheet-layout.is-list-closed { grid-template-columns: minmax(0, 1fr); }
@@ -5156,8 +5150,6 @@ input, textarea {
   .sheet-pick { display: block; }
   .sheet-pick .sheet-meter { margin: 0 0 0.5rem; }
   .sheet-brief { padding: 0.9rem 0.9rem 1rem; }
-  .sheet-ide { padding: 0; }
-  .sheet-ide .exercise-work, .sheet-work.is-folded .sheet-ide .exercise-work { height: auto; border-radius: 0; }
   .sheet-empty { min-height: 0; padding: 1.5rem 1rem; }
   .sheet-empty img { width: 15rem; }
   .sheet-signin { margin: 0 0.9rem 0.9rem; }
@@ -5197,13 +5189,16 @@ input, textarea {
 }
 
 /* ---------- Évaluation : page de l'élève ---------- */
-.eval-start { padding: 1.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
-.eval-start-eyebrow { margin: 0; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
-.eval-start h1 { margin: 0.2rem 0 0.4rem; font-size: 1.7rem; font-weight: 650; letter-spacing: -0.02em; }
-.eval-start h2 { margin: 1.4rem 0 0.5rem; font-size: 1.05rem; }
+.eval-start { max-width: 48rem; }
+.eval-start h2 { margin: 1.8rem 0 0.7rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.015em; }
 .eval-start-desc { margin: 0 0 0.5rem; color: var(--muted); }
-.eval-start-meta { margin: 0; font-size: 0.9rem; color: var(--subtle); }
+.eval-start-meta { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 600; }
 .eval-rules { display: grid; gap: 0.45rem; margin: 0 0 1.25rem; padding-left: 1.25rem; color: var(--fg); }
+/* Copie rendue, pas encore corrigée. */
+.eval-rendue { max-width: 48rem; }
+.eval-rendue h2 { display: flex; align-items: center; gap: 0.6rem; font-size: 1.5rem; font-weight: 650; letter-spacing: -0.015em; }
+.eval-rendue h2 svg { flex-shrink: 0; color: var(--accent); }
+.eval-rendue p { margin: 0.6rem 0 1.3rem; color: var(--muted); }
 .eval-note { padding: 0.6rem 0.8rem; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 0.9rem; color: var(--muted); }
 .eval-accept { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-weight: 600; }
 .eval-accept input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
@@ -5258,9 +5253,6 @@ input, textarea {
 .eval-res { display: grid; gap: 1.25rem; }
 .eval-res-back { justify-self: start; display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.88rem; font-weight: 600; color: var(--muted); text-decoration: none; }
 .eval-res-back:hover { color: var(--accent); }
-.eval-res-head { display: grid; justify-items: start; gap: 0.4rem; }
-.eval-res-head h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.02em; }
-.eval-res-head p { margin: 0; color: var(--muted); }
 .eval-res-card { display: grid; gap: 1.25rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .eval-res-grade { display: grid; gap: 0.2rem; }
 .eval-res-grade > span { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
@@ -5316,13 +5308,14 @@ input, textarea {
 .eval-res-details { display: grid; gap: 0.4rem; }
 .eval-res-details summary { cursor: pointer; font-size: 0.88rem; font-weight: 650; color: var(--fg); }
 .eval-res-details details[open] summary { margin-bottom: 0.5rem; }
-.eval-res-details .eval-statement { border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.eval-res-details .eval-statement { padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.eval-res-details .exercise-statement { padding: 0; border: 0; background: none; overflow: visible; }
 .eval-res-code { max-height: 24rem; margin: 0; overflow: auto; padding: 0.85rem 1rem; border-radius: var(--radius-sm); background: var(--surface-2); font-size: 0.82rem; line-height: 1.5; }
 .eval-res-train { display: grid; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
 .eval-res-train h4 { display: flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.92rem; font-weight: 700; }
 .eval-res-train h4 svg { color: var(--accent); }
-.dark .eval-res-error { color: #fca5a5; }
-.dark .eval-res-failed li > svg { color: #f87171; }
+.dark .eval-res-error, .sur-sol .eval-res-error, .sur-sol .eval-error { color: #fecaca; }
+.dark .eval-res-failed li > svg, .sur-sol .eval-res-failed li > svg { color: #fca5a5; }
 .dark .eval-res-points.is-full { background: #14532d; color: #bbf7d0; }
 .dark .eval-res-points.is-zero { background: #450a0a; color: #fecaca; }
 @media (max-width: 640px) {
@@ -5339,41 +5332,18 @@ input, textarea {
   position: fixed;
   inset: 0;
   z-index: 140;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  overflow-y: auto;
   background: var(--bg);
   color: var(--fg);
 }
-.eval-shell.is-done { place-items: center; padding: 1rem; }
-.eval-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  padding: 0.6rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-.eval-bar-title { display: flex; min-width: 0; flex: 1; align-items: center; gap: 0.5rem; }
-.eval-bar-title svg { flex-shrink: 0; color: var(--accent); }
-.eval-bar-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.eval-timer { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 99px; background: var(--surface-2); font-variant-numeric: tabular-nums; font-weight: 700; }
+.eval-shell.is-done { display: grid; place-items: center; padding: 1rem; }
+/* Pas de barre du site pendant une épreuve : la rangée du haut va d'un bord à l'autre. */
+:root .eval-shell .fiche.is-page.is-travail { --gauche: 1.6rem; --droite: 1.25rem; }
+.eval-timer { display: inline-flex; white-space: nowrap; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border-radius: 99px; background: var(--surface-2); font-variant-numeric: tabular-nums; font-weight: 700; }
 .eval-timer.is-short { background: #fee2e2; color: #b91c1c; }
-.eval-save { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--subtle); }
+.eval-save { display: inline-flex; white-space: nowrap; align-items: center; gap: 0.35rem; font-size: 0.82rem; color: var(--subtle); }
 .eval-save.is-error { color: #b91c1c; font-weight: 600; }
-.eval-submit { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border-radius: 0.7rem; background: var(--fg); color: var(--bg); font-size: 0.88rem; font-weight: 650; }
-
-.eval-body { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 0; }
-.eval-list { overflow-y: auto; padding: 0.75rem 0.5rem; border-right: 1px solid var(--border); background: var(--surface-2); }
-.eval-item { display: flex; width: 100%; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem; border-radius: 0.6rem; text-align: left; font-size: 0.88rem; color: var(--fg); }
-.eval-item:hover { background: color-mix(in srgb, var(--surface) 70%, transparent); }
-.eval-item.is-current { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
-.eval-dot { display: grid; width: 1.5rem; height: 1.5rem; flex-shrink: 0; place-items: center; border: 2px solid var(--border); border-radius: 50%; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
-.eval-dot.is-saved { border-color: #16a34a; color: #15803d; }
-.eval-main { min-width: 0; overflow-y: auto; }
-.eval-statement { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
-.eval-statement .exercise-statement { padding: 0; border: 0; background: none; overflow: visible; }
-.eval-main .sheet-ide .exercise-work { height: clamp(26rem, calc(100dvh - 15rem), 60rem); }
+.eval-submit { display: inline-flex; white-space: nowrap; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem; border-radius: 0.7rem; background: var(--fg); color: var(--bg); font-size: 0.88rem; font-weight: 650; }
 
 .eval-overlay {
   position: fixed;
@@ -5439,11 +5409,6 @@ input, textarea {
 }
 
 @media (max-width: 860px) {
-  .eval-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .eval-list { display: flex; gap: 0.35rem; overflow-x: auto; padding: 0.5rem; border-right: 0; border-bottom: 1px solid var(--border); }
-  .eval-item { width: auto; flex-shrink: 0; }
-  .eval-item span:last-child { display: none; }
-  .eval-main .sheet-ide .exercise-work { height: auto; }
   .eval-save { display: none; }
 }
 
@@ -5762,9 +5727,9 @@ input, textarea {
 .challenge-current-head h2 { margin: 0.1rem 0; font-size: 1.35rem; font-weight: 650; letter-spacing: -0.01em; }
 .challenge-eyebrow { margin: 0; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
 .challenge-meta { margin: 0; font-size: 0.85rem; color: var(--subtle); }
+.challenge-open { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0 1.2rem; border-radius: var(--radius-sm); background: var(--accent); font-weight: 650; color: var(--accent-fg); transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.challenge-open:is(:hover, :focus-visible) { transform: scale(1.04); }
 .challenge-done { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.8rem; border-radius: 99px; background: #dcfce7; color: #15803d; font-weight: 700; font-size: 0.85rem; }
-.challenge-statement { padding: 0 1.25rem 1rem; border-bottom: 1px solid var(--border); }
-.challenge-statement .exercise-statement { padding: 0; border: 0; background: none; overflow: visible; }
 .challenge-none { padding: 1.25rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--muted); text-align: center; }
 
 .challenge-history { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
@@ -5846,7 +5811,6 @@ input, textarea {
 .projection-content .exercise-result-body,
 .projection-content .sheet-brief-body { font-size: 1em; }
 .projection-content .sheet-list { top: 0.5rem; max-height: calc(100dvh - 6rem); }
-.projection-content .sheet-ide .exercise-work { height: clamp(28rem, calc(100dvh - 12rem), 70rem); }
 
 .reveal-correction { margin: 1rem 0; }
 .reveal-correction > button {
@@ -5916,30 +5880,8 @@ input, textarea {
 
 /* ---------- Défi du lundi : plusieurs exercices et chrono ---------- */
 .challenge-current-head { flex-wrap: wrap; }
-/* Toujours visible pendant le défi, même en faisant défiler jusqu'au deuxième exercice. */
-.challenge-timer {
-  position: fixed;
-  right: 1rem;
-  bottom: calc(1rem + var(--dock-space, 0px));
-  z-index: 60;
-  box-shadow: var(--shadow);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 99px;
-  background: var(--fg);
-  color: var(--bg);
-  font-weight: 700;
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
-}
-.challenge-timer.is-low { background: #dc2626; color: #fff; }
-.challenge-exercise + .challenge-exercise { border-top: 6px solid var(--surface-2); }
-.challenge-exercise-head { display: flex; align-items: center; gap: 0.6rem; padding-top: 0.75rem; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
-.challenge-done.is-small { padding: 0.15rem 0.55rem; font-size: 0.72rem; text-transform: none; letter-spacing: 0; }
 .challenge-expired { display: grid; gap: 1rem; padding: 0 1.25rem 1.25rem; }
-.challenge-expired > p { margin: 0; padding: 0.8rem 1rem; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--fg); }
+.challenge-expired > p { margin: 0; color: var(--fg); }
 .challenge-expired .challenge-past-body { padding: 0; }
 .challenge-past-exercise { display: grid; gap: 0.6rem; }
 .challenge-past-exercise + .challenge-past-exercise { padding-top: 0.8rem; border-top: 1px solid var(--border); }
@@ -6747,8 +6689,6 @@ a.admin-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .practice-rules { display: grid; gap: 0.3rem; margin: 0; padding-left: 1.1rem; list-style: disc; font-size: 0.88rem; color: var(--muted); }
 .practice-error { margin: 0; font-size: 0.9rem; color: #dc2626; }
 .practice-start .carnet-button { justify-self: start; }
-.practice-run-head { align-items: center; }
-.practice-ending { padding: 1rem 1.25rem; }
 .practice-result { display: grid; gap: 0.6rem; padding: 1.2rem 1.25rem; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border)); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .practice-result h2 { margin: 0; font-size: 1.2rem; font-weight: 650; }
 .practice-result ul, .practice-history { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
@@ -6762,54 +6702,6 @@ a.admin-card:hover { border-color: var(--accent); transform: translateY(-2px); }
 .dark .practice-score.is-full { background: color-mix(in srgb, #16a34a 25%, var(--surface)); color: #86efac; }
 
 /* ---------- Défi du lundi : exercices à niveaux et mots-clés interdits ---------- */
-.challenge-levels { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0.4rem; }
-.challenge-level-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--border);
-  border-radius: 99px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-.challenge-level-tab.is-current { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
-.challenge-level-tab.is-done svg { color: #16a34a; }
-.challenge-level-tab:disabled { opacity: 0.55; cursor: not-allowed; }
-.challenge-level-bonus {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.05rem 0.45rem;
-  border-radius: 99px;
-  background: color-mix(in srgb, #a855f7 16%, var(--surface));
-  color: #7e22ce;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-.dark .challenge-level-bonus { color: #d8b4fe; }
-.challenge-level-info,
-.challenge-level-notice { margin: 0.4rem 0; padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); font-size: 0.88rem; }
-.challenge-level-info { background: var(--surface-2); color: var(--muted); }
-.challenge-level-notice { background: color-mix(in srgb, #16a34a 12%, var(--surface)); color: #166534; font-weight: 600; }
-.dark .challenge-level-notice { color: #86efac; }
-.challenge-forbidden {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0.3rem 0 0.5rem;
-  padding: 0.3rem 0.7rem;
-  border-radius: 0.6rem;
-  background: color-mix(in srgb, #dc2626 10%, var(--surface));
-  color: #b91c1c;
-  font-size: 0.85rem;
-  font-weight: 650;
-}
-.dark .challenge-forbidden { color: #fca5a5; }
-.challenge-forbidden code { padding: 0 0.3rem; border-radius: 0.3rem; background: var(--surface); }
 .challenge-bonus-chip {
   display: inline-flex;
   align-items: center;
@@ -6822,6 +6714,8 @@ a.admin-card:hover { border-color: var(--accent); transform: translateY(-2px); }
   font-size: 0.85rem;
 }
 .dark .challenge-bonus-chip { color: #d8b4fe; }
+.sur-sol .challenge-bonus-chip { background: var(--sol); color: var(--fg); }
+.sur-sol .challenge-bonus-chip svg { color: var(--accent); }
 
 /* ---------- Signaler un bug (accueil, élève connecté) ---------- */
 button.home-ex.bug-card,

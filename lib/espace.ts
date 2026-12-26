@@ -71,15 +71,6 @@ export function pickResume(input: {
   return [...(intro ? [intro] : []), ...chapters].flatMap((item) => item.sheets).find((sheet) => sheet.total > 0 && !isComplete(sheet)) ?? null;
 }
 
-/** Renard de l'illustrateur : il dort quand tout est fait, attend, marche, puis bondit dans la dernière ligne droite. */
-export type FoxMood = 'repos' | 'assis' | 'marche' | 'bond';
-
-export function foxMood(resume: SheetProgress | null, openTasks: number): FoxMood {
-  if (!resume) return openTasks === 0 ? 'repos' : 'assis';
-  if (resume.done === 0) return 'assis';
-  return resume.done / resume.total >= 0.75 ? 'bond' : 'marche';
-}
-
 // ---------- Dates ----------
 
 const parisDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' });

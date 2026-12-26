@@ -7,6 +7,7 @@ import { exerciseIdsForPage } from '@/lib/page-exercises';
 import { sheetBadgeSrc } from '@/lib/sheet-badge-art';
 import { coursePath, getNsiLevel, profileCodeToLevelId } from '@/lib/nsi-levels';
 import { firstNameOf } from '@/lib/first-name';
+import { listMyEvaluations } from '@/app/actions/evaluations';
 
 export type HomeResume = {
   href: string;
@@ -26,6 +27,10 @@ export type HomeDashboard = {
   badgeCount: number;
   badgeTotal: number;
   exercisesCount: number;
+  /** Évaluations et fiches ouvertes, pas encore rendues. */
+  evaluations: { id: string; title: string }[];
+  /** Un défi du lundi est ouvert et pas encore réussi. */
+  challenge: boolean;
 };
 
 type PageStats = { href: string; title: string; chapter: string; courseId: string; total: number; done: number };
@@ -46,7 +51,7 @@ export async function getHomeDashboard(): Promise<HomeDashboard | null> {
     .eq('id', userId)
     .maybeSingle();
 
-  const [progressRes, badgesRes, ownHomeworkRes, classHomeworkRes, completionRes, exercises] = await Promise.all([
+  const [progressRes, badgesRes, ownHomeworkRes, classHomeworkRes, completionRes, exercises, evaluations, challengeRes] = await Promise.all([
     supabase.from('user_progress').select('exercise_id, completed_at').eq('user_id', userId).order('completed_at', { ascending: false, nullsFirst: false }),
     supabase
       .from('badges')
@@ -66,6 +71,8 @@ export async function getHomeDashboard(): Promise<HomeDashboard | null> {
       : Promise.resolve({ data: [] as { id: string; title: string; due_at: string | null; page_path: string | null; status: string }[] }),
     supabase.from('homework_completions').select('homework_id').eq('user_id', userId),
     getAllExercises(),
+    listMyEvaluations().catch(() => []),
+    profile?.classe ? supabase.rpc('challenge_pending_count') : Promise.resolve({ data: 0 }),
   ]);
 
   const completed = new Set((progressRes.data || []).map((row) => row.exercise_id));
@@ -146,5 +153,7 @@ export async function getHomeDashboard(): Promise<HomeDashboard | null> {
     badgeCount: badgesRes.data?.length || 0,
     badgeTotal: new Set(levelPages.map((page) => page.courseId)).size,
     exercisesCount: progressRes.data?.length || 0,
+    evaluations: evaluations.filter((item) => item.evaluationStatus === 'ouverte' && item.attemptStatus !== 'rendue').map(({ id, title }) => ({ id, title })),
+    challenge: Number(challengeRes.data) > 0,
   };
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft } from "lucide-react";
 import { checkAccusation, resumeEnquete } from "@/app/actions/enquetes";
 import { insecable } from "@/app/applications/insecable";

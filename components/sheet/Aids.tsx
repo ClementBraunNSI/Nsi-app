@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Lightbulb, RotateCcw, StickyNote } from "lucide-react";
 import { follow, unfold } from "./motion";
@@ -19,7 +19,21 @@ export type SheetAids = {
 
 export const SheetAidsContext = createContext<SheetAids | null>(null);
 
-export function SheetHints({ items, name }: { items: ReactNode[]; name: (index: number, count: number) => string }) {
+/** Énoncé d'une fiche : son texte, puis les boutons du pense-bête et des indices sur une rangée. */
+export function SheetAids({ noteOpen, children }: { noteOpen: boolean; children?: ReactNode }) {
+  const [hintSlot, setHintSlot] = useState<HTMLElement | null>(null);
+  const [noteSlot, setNoteSlot] = useState<HTMLElement | null>(null);
+  const aids = useMemo(() => ({ hintSlot, noteSlot, noteOpen }), [hintSlot, noteSlot, noteOpen]);
+  return (
+    <SheetAidsContext.Provider value={aids}>
+      {children}
+      <div className="fiche-aides"><span ref={setHintSlot} /><span ref={setNoteSlot} /></div>
+    </SheetAidsContext.Provider>
+  );
+}
+
+/** Indices ouverts un par un. `last` : nom du dernier, qui est le pseudo-code dans les fiches. */
+export function SheetHints({ items, last: lastName = "Pseudo-code" }: { items: ReactNode[]; last?: string }) {
   const { hintSlot } = useContext(SheetAidsContext)!;
   const [shown, setShown] = useState(0);
   const last = useRef<HTMLElement>(null);
@@ -42,7 +56,7 @@ export function SheetHints({ items, name }: { items: ReactNode[]; name: (index: 
     <>
       {items.slice(0, shown).map((item, index) => (
         <section key={index} ref={index === shown - 1 ? last : undefined} className="fiche-indice">
-          <h4>{name(index, count)}</h4>
+          <h4>{index === count - 1 ? lastName : `Indice ${index + 1}`}</h4>
           {item}
         </section>
       ))}
@@ -51,7 +65,7 @@ export function SheetHints({ items, name }: { items: ReactNode[]; name: (index: 
           {shown < count && (
             <button type="button" className="fiche-bouton is-indice" onClick={() => setShown(shown + 1)}>
               <Lightbulb size={15} aria-hidden="true" />
-              {shown === count - 1 ? "Pseudo-code" : shown ? "Indice suivant" : "Indice"}
+              {shown === count - 1 ? lastName : shown ? "Indice suivant" : "Indice"}
             </button>
           )}
           {shown > 0 && (

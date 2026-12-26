@@ -11,7 +11,7 @@ export type MyChallenge = {
   opensAt: string;
   closesAt: string;
   open: boolean;
-  /** Temps pour faire le défi, compté depuis l'ouverture de la page ; null : pas de limite. */
+  /** Temps pour faire le défi, compté depuis l'ouverture des exercices ; null : pas de limite. */
   timeLimitMinutes: number | null;
   /** Surveillance des évaluations pratiques : partage d'écran, verrouillage, code du professeur. */
   proctored?: boolean;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, Timer } from "lucide-react";
 import type { RevisionItem } from "@/app/actions/revisions";
 import { ASSESSMENT_LABELS, formatAssessmentDate } from "@/lib/class-info";

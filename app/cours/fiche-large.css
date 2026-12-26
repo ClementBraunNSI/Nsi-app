@@ -1,7 +1,9 @@
 /*
  * Fiche d'exercices (components/ExerciseTabs.tsx) : les niveaux en barre, puis une carte avec l'énoncé à gauche et le
  * code à droite ; le résultat apparaît sous l'énoncé quand il existe.
- * - Une fiche qui occupe toute la page (.fiche.is-page) tient dans la hauteur de la fenêtre, sous l'en-tête du site.
+ * - Une fiche qui occupe toute la page (.fiche.is-page) prend toute la fenêtre : une rangée en haut, où la barre du site est
+ *   repliée (app/globals.css), puis l'énoncé à même la page et le code jusqu'aux bords. Les évaluations, le défi et
+ *   l'entraînement ont la même page (components/travail/FeuilleTravail.tsx).
  * - Dans un cours ou un projet, la page reçoit .course-sheet-page : elle prend la largeur de l'écran, son texte garde
  *   une largeur de lecture.
  * La fiche peut être posée dans .course-prose : les règles de son énoncé passent devant celles des articles.
@@ -62,14 +64,8 @@
 }
 .course-prose > .fiche:first-child { margin-top: 0; }
 .fiche button:not(:disabled) { cursor: pointer; }
-.fiche.is-page {
-  display: flex;
-  flex-direction: column;
-  max-width: 156rem;
-  min-height: calc(100dvh - var(--header-h));
-  margin: 0 auto;
-  padding: 0.35rem clamp(1rem, 2.5vw, 3rem) 1.1rem;
-}
+.fiche.is-page { display: flex; height: 100dvh; min-height: 36rem; flex-direction: column; margin: 0; }
+.fiche.is-page:has(> .is-seule) { height: auto; min-height: 100dvh; }
 
 /* ---------- Titre, niveaux et rappels ---------- */
 .fiche-haut { position: relative; z-index: 40; display: flex; align-items: center; gap: 2rem; margin-bottom: 14px; }
@@ -80,6 +76,16 @@
 .fiche-retour span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fiche-retour svg { flex-shrink: 0; color: var(--accent); }
 .fiche-retour:hover, .fiche-outil:hover { color: var(--accent); }
+.fiche-surtitre { display: flex; min-width: 0; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 600; line-height: 1.5; white-space: nowrap; color: var(--muted); }
+.fiche-surtitre > svg { flex-shrink: 0; color: var(--accent); }
+.fiche-surtitre .fiche-retour { min-width: 0; }
+.fiche-surtitre .sheet-menu > button { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0 0.35rem; border: 0; border-radius: 0.4rem; background: none; }
+.fiche-surtitre .sheet-menu > button:is(:hover, [aria-expanded="true"]) { background: var(--surface-2); color: var(--fg); }
+.fiche-surtitre .sheet-menu > button svg { color: var(--accent); }
+.fiche-surtitre .sheet-menu > ol { left: 0; transform: none; white-space: normal; }
+.fiche-surtitre .sheet-menu li a { align-items: center; gap: 0.45rem; padding: 0 0.75rem; border-radius: 0.6rem; color: var(--fg); }
+.fiche-surtitre .sheet-menu li a:hover { background: var(--surface-2); }
+.fiche-surtitre .sheet-menu li svg { flex-shrink: 0; color: var(--accent); }
 .fiche-outils { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
 .fiche-outil { display: inline-flex; min-height: 2.25rem; align-items: center; gap: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .fiche-outil svg { color: var(--accent); }
@@ -98,6 +104,12 @@
 .fiche-niveau.is-ferme { color: var(--subtle); }
 .fiche-cadenas { position: absolute; top: 50%; right: 100%; margin-right: 0.3rem; color: var(--subtle); opacity: 0; translate: 0 -50%; }
 .fiche-cadenas path { transform-box: fill-box; transform-origin: 100% 100%; }
+
+/* Un bouton par exercice (évaluation, défi) : son titre se coupe quand la place manque. */
+.is-directe .fiche-niveaux { width: fit-content; max-width: 100%; }
+.is-directe .fiche-niveau { flex: 0 1 auto; padding-inline: 0.9rem; }
+.is-directe .fiche-niveau b { display: block; overflow: hidden; text-overflow: ellipsis; }
+.is-directe .fiche-segments i { flex-basis: 1.6rem; }
 
 /* Un segment par exercice : plein validé, gris à faire, vide verrouillé, noir en cours */
 .fiche-segments { display: flex; justify-content: center; gap: 4px; margin-top: 0.4rem; padding-inline: 0.4rem; }
@@ -124,7 +136,15 @@
 
 /* ---------- Carte : énoncé et résultat à gauche, code à droite ---------- */
 .fiche-carte { display: grid; grid-template: minmax(0, 1fr) / minmax(20rem, 37fr) minmax(0, 63fr); height: clamp(27rem, calc(100dvh - var(--sticky-top) - 6.5rem), 72rem); overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); scroll-margin-top: calc(var(--sticky-top) + 0.5rem); }
-.fiche.is-page .fiche-carte { flex: 1 1 27rem; height: auto; min-height: 27rem; }
+/* Page entière : ni carte ni marge. L'énoncé est écrit sur la page, le code va jusqu'aux bords de la fenêtre. */
+.fiche.is-page .fiche-haut { min-height: var(--rangee, 5rem); flex: none; margin: 0; padding: 0 var(--droite, 7.6rem) 0 var(--gauche, 8.6rem); }
+.fiche.is-page .fiche-niveaux { border-color: transparent; background: none; box-shadow: none; }
+.fiche.is-page .fiche-pilule { background: color-mix(in srgb, var(--nc) 20%, var(--surface)); }
+.fiche.is-page .fiche-carte { flex: 1 1 0; height: auto; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }
+.fiche.is-page .fiche-sujet { padding: 1.7rem 2.2rem 1.5rem 2.4rem; }
+.fiche.is-page .fiche-resultat { margin: 0.6rem 1.4rem 1.4rem; }
+.fiche.is-page .fiche-code { margin: 0; border-radius: 0; }
+.fiche.is-page .fiche-actions { margin: 0.475rem 1.1rem 0 0; }
 .fiche-gauche { position: relative; display: flex; min-width: 0; min-height: 0; flex-direction: column; }
 .fiche-place { display: contents; }
 .fiche-ombre { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; pointer-events: none; }
@@ -136,6 +156,11 @@
 .fiche-tuile { position: relative; display: inline-flex; min-width: 3.4rem; height: 1.8rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 0.25rem; padding: 0 0.5rem; overflow: hidden; isolation: isolate; border: 1px solid color-mix(in srgb, var(--nc) 60%, transparent); border-radius: 0.45rem; background: color-mix(in srgb, var(--nc) 17%, var(--surface)); font-size: 0.8rem; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--fg); }
 .fiche-tuile.is-fait { border-color: var(--nc); color: var(--nt); }
 .fiche-tuile.is-fait::before { content: ""; position: absolute; z-index: -1; inset: -1px; background: var(--nc); transform-origin: left; }
+.fiche-bareme { flex-shrink: 0; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+.fiche .fiche-precision { max-width: 68ch; margin: 0 0 0.9rem; padding-left: 1.45rem; text-indent: -1.45rem; font-size: 0.9rem; line-height: 1.5; color: var(--muted); }
+.fiche-precision svg { display: inline; margin: -0.15rem 0.35rem 0 0; color: var(--accent); }
+.fiche .fiche-precision.is-regle { font-weight: 600; color: var(--fg); }
+.fiche-precision code { font-family: var(--code-police); color: var(--accent-t); }
 .fiche-fleches { display: inline-flex; gap: 0.15rem; margin: -0.2rem -0.5rem -0.2rem auto; }
 .fiche-fleches button { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 0.6rem; color: var(--accent); }
 .fiche-fleches button:not(:disabled):hover { background: var(--surface-2); }
@@ -306,7 +331,7 @@
 
 /* ---------- Énoncé seul : visiteur, réponse écrite, consignes ---------- */
 .fiche-carte.is-seule { grid-template: auto / minmax(0, 1fr); height: auto; min-height: 20rem; }
-.fiche.is-page .fiche-carte.is-seule { flex-basis: auto; }
+.fiche.is-page .fiche-carte.is-seule { flex: 1 0 auto; }
 .is-seule .fiche-sujet { width: 100%; max-width: 56rem; margin-inline: auto; padding-block: 1.6rem 1.9rem; overflow: visible; mask-image: none; }
 .fiche-reponse .written-answer { box-shadow: none; }
 .fiche .written-answer-title { display: block; font-size: 0.95rem; font-weight: 650; color: var(--fg); }
@@ -343,6 +368,13 @@
   .fiche-titre h1 { flex-shrink: 0; max-width: 100%; }
   .fiche-retour { min-width: 0; }
   .fiche-outils { position: absolute; top: 0; right: 0; }
+  .fiche.is-page .fiche-haut { gap: 0; padding: 0; }
+  .fiche.is-page .fiche-titre { min-height: var(--rangee, 5rem); align-items: center; padding: 0 calc(var(--droite, 7.6rem) + 9rem) 0 var(--gauche, 8.6rem); }
+  .fiche.is-page .fiche-outils { top: 1.35rem; right: var(--droite, 7.6rem); }
+  .fiche.is-page .fiche-barre { margin: 0 0.75rem 0.35rem; }
+  .fiche.is-travail .fiche-titre { padding-right: calc(var(--droite, 7.6rem) + 24rem); }
+  .is-directe .fiche-niveaux { width: auto; }
+  .is-directe .fiche-niveau { flex: 1 1 0; }
   .fiche-barre, .fiche-barre.is-seule { flex: none; max-width: none; }
   .fiche-niveau b { font-size: 0.85rem; }
   .fiche-carte:not(.is-seule) .fiche-tete { flex-wrap: wrap; gap: 0.35rem 0.75rem; }
@@ -351,7 +383,21 @@
 
 /* ---------- Téléphone : tout se suit, les boutons restent en bas de l'écran ---------- */
 @media (max-width: 767px) {
-  .fiche.is-page { min-height: 0; padding: 0.35rem 0.75rem 1rem; }
+  .fiche.is-page { height: auto; min-height: 0; }
+  .fiche.is-page .fiche-haut { gap: 0.6rem; margin-bottom: 0.6rem; padding: 0.35rem 0.75rem 0; }
+  .fiche.is-page .fiche-titre { min-height: 0; padding: 0; }
+  .fiche.is-page .fiche-outils { top: 0.35rem; right: 0.75rem; }
+  .fiche.is-page .fiche-barre { margin: 0; }
+  .fiche.is-page .fiche-sujet { padding: 1.1rem 1.1rem 1.25rem; }
+  .fiche.is-page .fiche-resultat { margin: 0 0.6rem 0.6rem; }
+  .fiche.is-page .fiche-code { margin: 0 0.6rem 0.6rem; border-radius: 0.9rem; }
+  .fiche.is-page .fiche-actions { margin: 0; border-radius: 0; }
+  .is-directe .fiche-niveau { flex: 1 0 8rem; }
+  /* Les autres fiches du chapitre sont en bas de la page. */
+  .fiche-surtitre .sheet-menu { display: none; }
+  .fiche.is-travail .fiche-titre { padding: 0; }
+  .fiche.is-travail .fiche-retour { padding: 0; }
+  .fiche.is-travail .fiche-outils { position: static; justify-content: space-between; margin: 0; }
   .fiche-titre { display: block; padding-right: 0; }
   .fiche-retour { min-height: 2.25rem; padding-right: 8rem; }
   .fiche-outils { gap: 0.25rem; }
@@ -360,7 +406,7 @@
   .fiche-niveau { flex: 1 0 6.5rem; min-height: 3rem; padding-inline: 0.2rem; }
   .fiche-liste { right: 0; width: auto; max-height: 60dvh; }
   .fiche-rangee { min-height: 2.9rem; }
-  .fiche-carte, .fiche.is-page .fiche-carte { display: flex; height: auto; min-height: 0; flex: none; flex-direction: column; overflow: visible; }
+  .fiche-carte.fiche-carte, .fiche.is-page .fiche-carte { display: flex; height: auto; min-height: 0; flex: none; flex-direction: column; overflow: visible; }
   .fiche-gauche { display: contents; }
   .fiche-ombre { display: none; }
   .fiche-sujet { flex: none; min-height: 12rem; padding: 1.1rem 1.1rem 1.25rem; overflow: visible; mask-image: none; }

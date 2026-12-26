@@ -14,6 +14,8 @@ import postItStyles from "@/components/mdx/PostIt.module.css";
 type Props = {
   label: string;
   content: string;
+  /** Titre à la place de « Énoncé » : énoncé relu dans une liste d'exercices. */
+  title?: string;
 };
 
 function Markdown({ children }: { children: string }) {
@@ -59,7 +61,7 @@ function Fold({
   );
 }
 
-export function ExerciseStatement({ label, content }: Props) {
+export function ExerciseStatement({ label, content, title = "Énoncé" }: Props) {
   const parts = splitStatement(content, label);
   return (
     <div id="exercise-statement" className="exercise-statement">
@@ -68,7 +70,7 @@ export function ExerciseStatement({ label, content }: Props) {
         <section className={postItStyles.main}>
           <h2 className="exercise-enonce-title">
             <BookOpen size={16} aria-hidden />
-            Énoncé
+            {title}
           </h2>
           {parts.enonce ? <Markdown>{parts.enonce}</Markdown> : null}
         </section>

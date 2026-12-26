@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Loader2, Play, RotateCw, X } from "lucide-react";
-import type { LabExercise } from "@/app/actions/getExercises";
+import type { LabExercise } from "@/lib/exercise-catalog";
 import { CHECK_UNAVAILABLE, type RunReport } from "@/lib/python-check";
 import { RunResultPanel } from "@/components/lab/RunResultPanel";
 import { ErrorHelpBox } from "@/components/lab/ErrorHelpBox";

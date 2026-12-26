@@ -2,21 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
-import { Check, CircleDashed, Flag, Loader2, Timer } from "lucide-react";
-import type { LabExercise } from "@/app/actions/getExercises";
+import Link from "@/components/Lien";
+import { Check, CircleDashed, Flag, Loader2, Timer, TimerReset } from "lucide-react";
+import type { LabExercise } from "@/lib/exercise-catalog";
 import { checkPracticeSolution } from "@/app/actions/getExercises";
 import { finishPractice, startPractice, type PracticeChoice, type PracticeExercise, type PracticeRun, type PracticeSetup } from "@/app/actions/revisions";
-import { ExerciseStatement } from "@/components/lab/ExerciseStatement";
-import { ExerciseWorkspace } from "@/components/lab/ExerciseWorkspace";
+import { EnonceTravail } from "@/components/travail/EnonceTravail";
+import { FeuilleTravail, type ExerciceTravail } from "@/components/travail/FeuilleTravail";
+import { formatRemaining } from "@/lib/evaluation-guard";
+import { titreExercice } from "@/lib/feuille-travail";
 import { cleanLabel, difficultyLabel, practiceRemaining, PRACTICE_DURATIONS, PRACTICE_PICKS, type PracticePick } from "@/lib/revisions";
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
-
-function clock(ms: number) {
-  const seconds = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 function spentMinutes(run: PracticeRun) {
   const end = run.finishedAt ? Date.parse(run.finishedAt) : Date.parse(run.startedAt) + run.minutes * 60_000;
@@ -186,7 +183,18 @@ function PracticeRunner({ run, onFinished }: { run: PracticeRun; onFinished: (ru
   const [ending, setEnding] = useState(false);
   const endedRef = useRef(false);
   const remaining = practiceRemaining(run.startedAt, run.minutes, now);
-  const labs = useMemo(() => run.exercises.map((exercise) => ({ exercise, lab: labExercise(run, exercise) })), [run]);
+  const codes = useRef<Record<string, string>>({});
+  const enonces = useMemo(() => new Map(run.exercises.map(({ id, label, statement }) => [id, <EnonceTravail key={id} label={cleanLabel(label)} contenu={statement} />])), [run]);
+  const sheet = useMemo<ExerciceTravail[]>(
+    () => run.exercises.map((exercise) => ({
+      id: exercise.id,
+      titre: titreExercice(exercise.label),
+      detail: difficultyLabel(exercise.difficulty),
+      lab: labExercise(run, exercise),
+      niveaux: [{ id: exercise.id, enonce: enonces.get(exercise.id), fait: solved.includes(exercise.id), ouvert: true }],
+    })),
+    [enonces, run, solved],
+  );
 
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -207,73 +215,46 @@ function PracticeRunner({ run, onFinished }: { run: PracticeRun; onFinished: (ru
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining <= 0]);
 
-  const checker = (exerciseId: string) => async (code: string, trace: unknown) => {
+  const checker = async (exerciseId: string, code: string, trace: unknown) => {
     const outcome = await checkPracticeSolution(run.id, exerciseId, code, trace);
     if (outcome.expired) void end();
     return outcome;
   };
 
-  return (
-    <section className="challenge-current practice-run" aria-labelledby="practice-run-title">
-      <header className="challenge-current-head practice-run-head">
-        <div className="min-w-0">
-          <p className="challenge-eyebrow">Sujet blanc · {run.minutes} minutes</p>
-          <h2 id="practice-run-title">{run.label}</h2>
-          <p className="challenge-meta">
-            {solved.length} exercice{solved.length > 1 ? "s" : ""} réussi{solved.length > 1 ? "s" : ""} sur {run.exercises.length}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="carnet-button"
-          disabled={ending}
-          onClick={() => {
-            if (window.confirm("Terminer l'entraînement maintenant ? Le code ne sera plus vérifié.")) void end();
-          }}
-        >
-          <Flag size={15} aria-hidden /> Terminer
-        </button>
-      </header>
-      {mounted && !ending
-        ? createPortal(
-            <span className={`challenge-timer ${remaining < 120_000 ? "is-low" : ""}`} role="timer" aria-live="off">
-              <Timer size={17} aria-hidden />
-              {clock(remaining)} restantes
-            </span>,
-            document.body,
-          )
-        : null}
-      {ending ? (
-        <p className="carnet-muted practice-ending">
-          <Loader2 size={15} className="animate-spin" aria-hidden /> Fin de l&apos;entraînement…
-        </p>
-      ) : (
-        labs.map(({ exercise, lab }, index) => (
-          <div key={exercise.id} className="challenge-exercise">
-            <div className="challenge-statement">
-              <div className="challenge-exercise-head">
-                <span>
-                  Exercice {index + 1} · {difficultyLabel(exercise.difficulty)}
-                </span>
-                {solved.includes(exercise.id) ? (
-                  <span className="challenge-done is-small">
-                    <Check size={14} aria-hidden /> Réussi
-                  </span>
-                ) : null}
-              </div>
-              <ExerciseStatement label={cleanLabel(exercise.label)} content={exercise.statement} />
-            </div>
-            <ExerciseWorkspace
-              exercise={lab}
-              nav={null}
-              embedded
-              onCompleted={() => setSolved((ids) => (ids.includes(exercise.id) ? ids : [...ids, exercise.id]))}
-              checker={checker(exercise.id)}
-            />
-          </div>
-        ))
-      )}
-    </section>
+  // Les exercices prennent toute la fenêtre, comme une fiche ; le bilan revient ensuite dans la page.
+  if (!mounted) return null;
+  return createPortal(
+    <div className="travail-plein">
+      <FeuilleTravail
+        titre={run.label}
+        surtitre={`Entraînement de ${run.minutes} minutes`}
+        exercices={sheet}
+        motFait="réussi"
+        codeDe={(id) => codes.current[id]}
+        onCode={(id, code) => { codes.current[id] = code; }}
+        verifier={checker}
+        onReussi={(id) => setSolved((ids) => (ids.includes(id) ? ids : [...ids, id]))}
+        outils={
+          <>
+            <span className="eval-save">{solved.length} / {run.exercises.length} réussi{solved.length > 1 ? "s" : ""}</span>
+            <span className={`eval-timer ${remaining < 120_000 ? "is-short" : ""}`} role="timer" aria-live="off">
+              <TimerReset size={15} aria-hidden /> {formatRemaining(Math.max(0, remaining))}
+            </span>
+            <button
+              type="button"
+              className="eval-submit"
+              disabled={ending}
+              onClick={() => {
+                if (window.confirm("Terminer l'entraînement maintenant ? Le code ne sera plus vérifié.")) void end();
+              }}
+            >
+              {ending ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Flag size={15} aria-hidden />} Terminer
+            </button>
+          </>
+        }
+      />
+    </div>,
+    document.body,
   );
 }
 

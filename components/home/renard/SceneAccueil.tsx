@@ -46,12 +46,15 @@ export const suivreSaison = (prevenir: () => void) => {
 };
 export const saisonDuJour = () => seasonOverride(window.location.search) ?? seasonAt(new Date()).id;
 
-// Arrivée directe sur une page qui montre le paysage : le chargement part avec le script, sans attendre que la page soit montée.
-if (typeof window !== "undefined" && ["/", "/applications"].includes(window.location.pathname)) {
+/** Charge d'avance le paysage du moment et tout ce que sa scène demande. */
+export async function preparerScene() {
   const saison = saisonDuJour();
-  donnees(saison === "aucune" ? "" : saison).catch(() => undefined);
-  Object.assign(new Image(), paysage(decorDe(saison), localStorage.getItem("darkMode") === "true"));
+  const image = Object.assign(new Image(), paysage(decorDe(saison), localStorage.getItem("darkMode") === "true"));
+  await Promise.all([donnees(saison === "aucune" ? "" : saison), image.decode()]);
 }
+
+// Arrivée directe sur une page qui montre le paysage : le chargement part avec le script, sans attendre que la page soit montée.
+if (typeof window !== "undefined" && ["/", "/applications"].includes(window.location.pathname)) preparerScene().catch(() => undefined);
 
 type Lecteur = ReturnType<typeof animer>;
 type Props = { saison: SeasonId | "aucune" | null; nuit: boolean; calme: boolean; onClic?: () => void; onPret: () => void; arrivee: boolean; children?: ReactNode };

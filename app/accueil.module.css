@@ -95,18 +95,23 @@
 .page .carte h2 { font-size: 1.35rem; }
 .carte > p { margin-top: 0.2rem; line-height: 1.5; color: var(--muted); }
 .carte > .bouton { width: 100%; }
-.reprise { display: grid; gap: 0.1rem; margin: 0.9rem 0 1rem; color: var(--muted); }
-.reprise b { font-size: 1.15rem; font-weight: 650; line-height: 1.35; color: var(--fg); }
+/* Le bouton de l'élève : la fiche en cours, sur la terre de la période. */
+.reprendre { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.1rem; margin-top: 1.3rem; padding: 1rem 1.3rem; border-radius: 1.1rem; background: var(--sol); color: var(--encre-sol-2); line-height: 1.4; transition: filter 200ms; }
+:global(.dark) .reprendre { background: var(--sol-2); }
+.reprendre:hover { filter: brightness(1.14); }
+.reprendre:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.lecture { display: grid; width: 3.2rem; height: 3.2rem; place-items: center; border-radius: 50%; background: var(--vif); color: var(--sur-vif, #14251c); }
+.reprendre small, .reprendre b { display: block; }
+.reprendre small { font-size: 0.95rem; }
+.reprendre b { font-size: 1.4rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; color: var(--encre-sol); }
+.mots .reprendre em { align-self: end; color: inherit; font-style: normal; font-variant-numeric: tabular-nums; }
+.reprendre .jauge { margin: 0.5rem 0 0.35rem; background: color-mix(in srgb, var(--encre-sol) 24%, transparent); }
+.reprendre .jauge i { background: var(--vif); }
+.aFaire { max-width: 34rem; line-height: 1.6; color: color-mix(in srgb, var(--fg) 82%, var(--ciel)); }
+.aFaire a { font-weight: 650; color: var(--fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.aFaire a:hover { text-decoration-thickness: 3px; }
 .jauge { display: block; height: 0.65rem; margin: 0.4rem 0 0.3rem; border-radius: 99px; background: color-mix(in srgb, var(--fg) 16%, transparent); overflow: hidden; }
 .jauge i { display: block; height: 100%; border-radius: 99px; background: var(--titre); }
-.taches { display: grid; gap: 0.2rem; margin: 0.9rem -0.6rem -0.4rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
-@media (min-width: 1101px) { .taches { grid-template-columns: 1fr 1fr; } }
-.taches a { display: flex; gap: 0.8rem; min-height: 3rem; padding: 0.45rem 0.6rem; border-radius: 0.7rem; line-height: 1.45; color: var(--muted); }
-.taches a:hover { background: var(--surface-2); }
-.taches svg { flex: none; margin-top: 0.15rem; color: var(--titre); }
-.taches b { display: block; font-weight: 650; color: var(--fg); }
-.badges { display: flex; gap: 0.3rem; margin-top: 0.25rem; }
-.badges img { width: 2rem; height: 2rem; object-fit: contain; }
 
 /* ---------- Les niveaux, au premier plan du paysage ---------- */
 .niveaux { position: relative; z-index: 3; display: flow-root; padding: 0 0 2.4rem; background: var(--sol); color: var(--encre-sol); scroll-margin-top: calc(var(--sticky-top) + var(--n)); }
@@ -221,7 +226,7 @@
 .mots :global(.home-line) { overflow: visible; }
 .mots :global(.home-line) > span { transform: none; animation: monter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .mots :global(.home-underline) path { stroke-dashoffset: 0; animation: none; }
-.accroche, .recherche, .compte { animation: monter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.accroche, .reprendre, .recherche, .compte { animation: monter 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 
 @keyframes ouvrir { from { opacity: 0; } }
 @keyframes poser { from { transform: scale(1.05); } }

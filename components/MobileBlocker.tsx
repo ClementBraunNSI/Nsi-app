@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { Clock, Monitor } from 'lucide-react';
 
 export default function MobileBlocker() {

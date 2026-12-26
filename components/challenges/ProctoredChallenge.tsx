@@ -2,21 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Flag, Loader2, Lock, MonitorUp, ShieldAlert, TimerReset } from "lucide-react";
-import type { ExerciseCheckResult, LabExercise } from "@/app/actions/getExercises";
+import type { ExerciseCheckResult } from "@/lib/exercise-catalog";
 import {
-  challengeHeartbeat,
   finishChallenge,
   reportChallengeIncident,
   startChallenge,
   unlockChallenge,
   type UnlockedIncident,
 } from "@/app/actions/challenges";
-import type { EvaluationExercise } from "@/lib/evaluation-subject";
 import { formatRemaining, INCIDENT_LABELS, isAllowedPaste, LOCK_FALLBACK, LOCK_MESSAGES, type IncidentKind } from "@/lib/evaluation-guard";
 import type { MyChallenge } from "@/lib/challenges";
-import { latestLevelCode, LeveledExercise } from "./LeveledExercise";
-import { ExerciseStatement } from "@/components/lab/ExerciseStatement";
-import { ExerciseWorkspace } from "@/components/lab/ExerciseWorkspace";
+import { beatChallenge } from "@/lib/evaluation-live";
+import { FeuilleTravail, type ExerciceTravail } from "@/components/travail/FeuilleTravail";
 import {
   captureActive,
   captureSupported,
@@ -98,7 +95,7 @@ export function ChallengeStart({ challenge, onStarted }: { challenge: MyChalleng
   return (
     <div className="challenge-start">
       <p className="challenge-meta">
-        {challenge.timeLimitMinutes ? `${challenge.timeLimitMinutes} minutes à partir du début.` : "Pas de limite de temps."} Le défi se fait dans les mêmes conditions qu&apos;une évaluation.
+        Le défi se fait dans les mêmes conditions qu&apos;une évaluation.
       </p>
       <h3>Règles</h3>
       <ol className="eval-rules">
@@ -125,23 +122,18 @@ type RunnerProps = {
   /** Fin du temps de l'élève (ms), ou null sans limite. */
   deadline: number | null;
   remaining: number | null;
-  /** Un élément par exercice : son niveau 1 (`exercise`), l'éditeur et tous ses niveaux. */
-  labs: { exercise: EvaluationExercise; lab: LabExercise; levels: EvaluationExercise[] }[];
-  isPassed: (exerciseId: string) => boolean;
+  sheet: ExerciceTravail[];
+  /** Code repris à l'ouverture, par exercice. */
+  savedCodes: Record<string, string | undefined>;
   allPassed: boolean;
-  checker: (exerciseId: string, code: string) => Promise<ExerciseCheckResult>;
-  onPassed: (exerciseId: string) => void;
+  checker: (levelId: string, code: string) => Promise<ExerciseCheckResult>;
+  onPassed: (levelId: string) => void;
   /** L'élève quitte la page surveillée : défi arrêté ou réussi. */
   onLeave: (reason: "arret" | "reussi") => void;
 };
 
 /** Le défi en cours, en plein écran, sous surveillance. */
-export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed, allPassed, checker, onPassed, onLeave }: RunnerProps) {
-  const answers = challenge.mine?.answers ?? {};
-  const [codes, setCodes] = useState<Record<string, string | undefined>>(() =>
-    Object.fromEntries(labs.map(({ exercise, levels }) => [exercise.id, latestLevelCode(levels, answers)])),
-  );
-  const [selectedId, setSelectedId] = useState(labs[0]?.exercise.id ?? "");
+export function ProctoredRunner({ challenge, deadline, remaining, sheet, savedCodes, allPassed, checker, onPassed, onLeave }: RunnerProps) {
   const [locked, setLocked] = useState(Boolean(challenge.mine?.locked));
   // Cause affichée à l'élève : le dernier incident qui a verrouillé la page.
   const [lockReason, setLockReason] = useState<IncidentKind | null>(challenge.mine?.lockReason ?? null);
@@ -158,11 +150,10 @@ export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed
   const historyRef = useRef<string[]>([]);
   const lockedRef = useRef(Boolean(challenge.mine?.locked));
   const finishedRef = useRef(false);
-  const codesRef = useRef(codes);
+  const codesRef = useRef(savedCodes);
   const copiedRef = useRef<string[]>([]);
   const lockRef = useRef<HTMLDivElement>(null);
   const deadlineRef = useRef(deadline);
-  codesRef.current = codes;
   deadlineRef.current = deadline;
 
   const showToast = useCallback((message: string) => {
@@ -177,7 +168,6 @@ export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed
     if (previous === code) return;
     if (previous) historyRef.current = [...historyRef.current.slice(-59), previous];
     codesRef.current = { ...codesRef.current, [exerciseId]: code };
-    setCodes(codesRef.current);
   }, []);
 
   // ---------- Verrouillage ----------
@@ -273,7 +263,7 @@ export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed
     const onCopy = (event: ClipboardEvent) => {
       if (insideLock(event.target) || finishedRef.current) return;
       const target = event.target as HTMLElement | null;
-      const inEditor = Boolean(target?.closest?.(".exercise-editor"));
+      const inEditor = Boolean(target?.closest?.(".fiche-code"));
       if (!inEditor) {
         // Copier l'énoncé ne sert qu'à le coller ailleurs : la copie est simplement bloquée.
         event.preventDefault();
@@ -348,7 +338,7 @@ export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed
   useEffect(() => {
     const beat = async () => {
       if (finishedRef.current) return;
-      const result = await challengeHeartbeat(challenge.id);
+      const result = await beatChallenge(challenge.id);
       if (!result.ok) return;
       if (!result.locked && lockedRef.current) {
         lockedRef.current = false;
@@ -397,71 +387,40 @@ export function ProctoredRunner({ challenge, deadline, remaining, labs, isPassed
     setNeedsShare(false);
   };
 
-  const current = labs.find(({ exercise }) => exercise.id === selectedId) ?? labs[0];
-  const passedCount = labs.filter(({ exercise }) => isPassed(exercise.id)).length;
+  const passedCount = sheet.filter(({ niveaux }) => niveaux[0].fait).length;
 
   return (
     <div className="eval-shell">
-      <header className="eval-bar">
-        <div className="eval-bar-title">
-          <ShieldAlert size={18} aria-hidden />
-          <b>{challenge.title}</b>
-        </div>
-        {remaining !== null && !allPassed ? (
-          <span className={`eval-timer ${remaining < 2 * 60_000 ? "is-short" : ""}`} role="timer" aria-live="off">
-            <TimerReset size={15} aria-hidden /> {formatRemaining(remaining)}
-          </span>
-        ) : null}
-        <span className="eval-save">
-          {passedCount} / {labs.length} réussi{passedCount > 1 ? "s" : ""}
-        </span>
-        {allPassed ? (
-          <button type="button" className="eval-submit" onClick={() => onLeave("reussi")}>
-            <Check size={15} aria-hidden /> Défi réussi : quitter
-          </button>
-        ) : (
-          <button type="button" className="eval-submit" onClick={() => setConfirmStop(true)}>
-            <Flag size={15} aria-hidden /> Arrêter le défi
-          </button>
-        )}
-      </header>
-
-      <div className="eval-body">
-        <nav className="eval-list" aria-label="Exercices">
-          {labs.map(({ exercise }, index) => (
-            <button
-              key={exercise.id}
-              type="button"
-              className={`eval-item ${exercise.id === current?.exercise.id ? "is-current" : ""}`}
-              aria-current={exercise.id === current?.exercise.id ? "true" : undefined}
-              onClick={() => setSelectedId(exercise.id)}
-            >
-              <span className={`eval-dot ${isPassed(exercise.id) ? "is-saved" : ""}`} aria-hidden>{isPassed(exercise.id) ? <Check size={12} /> : index + 1}</span>
-              <span>{exercise.label}</span>
-            </button>
-          ))}
-        </nav>
-        <main className="eval-main">
-          {current ? (
-            <>
-              <LeveledExercise
-                key={current.exercise.id}
-                challengeId={challenge.id}
-                challengeTitle={challenge.title}
-                levels={current.levels}
-                answers={answers}
-                isPassed={isPassed}
-                checker={checker}
-                onPassed={onPassed}
-                statementClassName="eval-statement"
-                lockdown
-                initialCode={codes[current.exercise.id] ?? latestLevelCode(current.levels, answers)}
-                onCodeChange={(code) => onCodeChange(current.exercise.id, code)}
-              />
-            </>
-          ) : null}
-        </main>
-      </div>
+      <FeuilleTravail
+        titre={challenge.title}
+        surtitre={<><ShieldAlert size={15} aria-hidden /> Défi du lundi</>}
+        exercices={sheet}
+        motFait="réussi"
+        verrouille
+        codeDe={(id) => codesRef.current[id]}
+        onCode={onCodeChange}
+        verifier={checker}
+        onReussi={onPassed}
+        outils={
+          <>
+            <span className="eval-save">{passedCount} / {sheet.length} réussi{passedCount > 1 ? "s" : ""}</span>
+            {remaining !== null && !allPassed ? (
+              <span className={`eval-timer ${remaining < 2 * 60_000 ? "is-short" : ""}`} role="timer" aria-live="off">
+                <TimerReset size={15} aria-hidden /> {formatRemaining(remaining)}
+              </span>
+            ) : null}
+            {allPassed ? (
+              <button type="button" className="eval-submit" onClick={() => onLeave("reussi")}>
+                <Check size={15} aria-hidden /> Défi réussi : quitter
+              </button>
+            ) : (
+              <button type="button" className="eval-submit" onClick={() => setConfirmStop(true)}>
+                <Flag size={15} aria-hidden /> Arrêter le défi
+              </button>
+            )}
+          </>
+        }
+      />
 
       {toast ? <div className="eval-toast" role="status">{toast}</div> : null}
 

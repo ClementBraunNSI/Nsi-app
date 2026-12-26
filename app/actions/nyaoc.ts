@@ -25,8 +25,6 @@ import { nyaocCheck, nyaocCode, nyaocView, TEACHER_SEED, type NyaocCheckResult }
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 const fail = (error: string) => ({ ok: false as const, error });
 
-export type { NyaocCheckResult };
-
 /**
  * Jours ouverts d'une version : énoncés pour tous, avancement seulement si l'élève est connecté. `year` : une
  * édition passée (page /nouvel-an/<année>), réservée aux comptes autorisés ; par défaut, l'édition de l'année.

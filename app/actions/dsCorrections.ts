@@ -5,8 +5,6 @@ import { createClient } from '@/utils/supabase/server';
 import { getAuthContext } from '@/lib/auth';
 import { checkDsInput, dsRow, type DsCorrectionInput } from '@/lib/ds-corrections';
 
-export type { DsCorrectionInput } from '@/lib/ds-corrections';
-
 /*
  * Corrections de DS : sujet et correction en Markdown, déposés par l'enseignant depuis le panel admin.
  * Les textes ne vivent qu'en base (table ds_corrections). Côté élève, la RLS ne laisse lire une ligne

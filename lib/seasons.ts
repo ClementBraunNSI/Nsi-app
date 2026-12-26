@@ -90,9 +90,8 @@ const MONDES: Partial<Record<SeasonId, string>> = {
 /** Ces fêtes se passent le soir : un seul décor, de jour comme de nuit. */
 const LE_SOIR = new Set(["halloween", "nouvel-an"]);
 
-/** Image d'un lieu du sous-bois (public/images/accueil/lieux). Le calendrier n'a pas de décor de fêtes : il est sous la neige. */
+/** Image d'une activité de l'accueil (public/images/accueil/lieux). */
 export function decorDuLieu(lieu: string, saison: SeasonId | "aucune", nuit: boolean): string {
-  const voulu = (saison !== "aucune" && MONDES[saison]) || "lisiere";
-  const monde = lieu === "calendrier" && (voulu === "noel" || voulu === "nouvel-an") ? "neige" : voulu;
+  const monde = (saison !== "aucune" && MONDES[saison]) || "lisiere";
   return `/images/accueil/lieux/${lieu}-${monde}-${nuit && !LE_SOIR.has(monde) ? "nuit" : "jour"}.webp`;
 }

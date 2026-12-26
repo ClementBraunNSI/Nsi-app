@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { getAuthContext } from "@/lib/auth";
 import { currentYear, defaultNiveau, NYAOC_LABELS, NYAOC_NIVEAUX, nyaocArchive, nyaocArchivesFor, nyaocCard, nyaocHref, nyaocStarted } from "@/lib/nyaoc";

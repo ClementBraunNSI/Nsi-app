@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { getAuthContext } from "@/lib/auth";
 import { getMyNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
 import { insecable } from "@/app/applications/insecable";

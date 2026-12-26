@@ -37,6 +37,9 @@ next-env.d.ts
 
 # Monaco et Pyodide copiés au build (scripts/copy-vendor-assets.mjs)
 /public/vendor
+
+# Image mémoire de Pyodide, faite au build (scripts/pyodide-snapshot.mjs)
+/lib/pyodide-snapshot
 node_modules
 app/apercu-illustrations/page.tsx
 _drafts/maquette-accueil-T.html

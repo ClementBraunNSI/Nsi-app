@@ -71,7 +71,7 @@ export function Messages({ initial, studentId, teacher }: { initial: EspaceMessa
             maxLength={2000}
             rows={messages.length > 0 ? 1 : 2}
             aria-label="Message"
-            placeholder={messages.length > 0 ? "Écrire un message" : "Poser une question, signaler une absence. Le trombone joint du code ou une image."}
+            placeholder={messages.length > 0 ? "Écrire un message" : "Poser une question, signaler une absence"}
           />
           {teacher ? (
             <AttachmentButton studentId={studentId} disabled={pending} sendCode={sendStudentCodeMessage} sendImage={sendStudentImageMessage} onSent={add} />

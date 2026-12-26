@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, FileCheck2, FileText } from "lucide-react";
 import type { EspaceData } from "@/app/actions/espace";
 import type { MyProgression } from "@/app/actions/progression";

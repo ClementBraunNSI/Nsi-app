@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { listCopies, listCopyDates } from "@/app/actions/copies";
 import { listDsCorrections } from "@/app/actions/dsCorrections";
 import { AdminHiddenNote, AdminPageHead } from "@/components/admin/AdminPageHead";

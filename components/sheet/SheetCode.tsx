@@ -90,9 +90,11 @@ type SheetCodeProps = {
   /** Côté d'où entre le code : 1 vers un exercice suivant, -1 vers un précédent. */
   direction: number;
   handle: Ref<SheetCodeHandle>;
+  /** Pas de menu contextuel (« Coller ») ni de dépôt de fichier ou de texte extérieur. */
+  lockdown?: boolean;
 };
 
-export function SheetCode({ run, paused, direction, handle }: SheetCodeProps) {
+export function SheetCode({ run, paused, direction, handle, lockdown = false }: SheetCodeProps) {
   const { exercise, code, codeOf } = run;
   const sql = exercise.type === 'sql';
   const starter = exercise.starterCode ?? '';
@@ -330,6 +332,8 @@ export function SheetCode({ run, paused, direction, handle }: SheetCodeProps) {
                 bracketPairColorization: { enabled: false },
                 // Les mots proposés viennent du programme ouvert, pas de celui d'un autre exercice.
                 wordBasedSuggestions: 'currentDocument',
+                contextmenu: !lockdown,
+                dropIntoEditor: { enabled: !lockdown },
                 scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false, alwaysConsumeMouseWheel: false },
               }}
             />

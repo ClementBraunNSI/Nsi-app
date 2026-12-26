@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Editor from "@monaco-editor/react";
 import "@/lib/monaco-loader";
 import { FileText, RotateCcw } from "lucide-react";
-import type { LabExercise } from "@/app/actions/getExercises";
+import type { LabExercise } from "@/lib/exercise-catalog";
 import { CodeArea } from "@/components/lab/CodeArea";
 import { useProjectionScale } from "@/components/projection/ProjectionShell";
 

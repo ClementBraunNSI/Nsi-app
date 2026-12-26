@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowUpRight, CalendarClock, Check, FilePlus2, Loader2, Send, X } from "lucide-react";
 import { getStudentDetail, type StudentDetail } from "@/app/actions/studentSheets";
 import { sendTeacherMessage } from "@/app/actions/followup";

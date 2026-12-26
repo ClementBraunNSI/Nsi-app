@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, Check } from "lucide-react";
 import Renard from "@/components/enquetes/Renard";
 import { caseStatus, readProgress } from "@/lib/enquetes/progress";

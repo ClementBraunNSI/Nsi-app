@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+/// <reference types="react/canary" />
+
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import SiteHeader from "./SiteHeader";
@@ -25,6 +27,12 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
   const [highContrastMode, setHighContrastMode] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const pathname = usePathname();
+  // Seul un changement d'adresse est animé : ni un autre chapitre de la même page, ni une page qui se relit toute seule.
+  const affichee = useRef(pathname);
+  const passage = affichee.current !== pathname;
+  useEffect(() => {
+    affichee.current = pathname;
+  }, [pathname]);
   const { user, role, fullName, classe, signOut } = useAuthSession();
 
   useEffect(() => {
@@ -70,7 +78,9 @@ export default function ClientLayoutShell({ children }: { children: React.ReactN
       <NoQuickFind />
       <BarreVueEleve compte={user?.id ?? null} />
       {BarreSaisons ? <BarreSaisons /> : null}
-      <main id="contenu" className="page-main">{children}</main>
+      <ViewTransition name="page-main" default="none" update={passage ? "auto" : "none"}>
+        <main id="contenu" className="page-main">{children}</main>
+      </ViewTransition>
     </FoxEasterEggProvider>
   );
 }

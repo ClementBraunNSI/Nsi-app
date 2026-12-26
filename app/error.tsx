@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import ResourceNotFound from "@/components/ResourceNotFound";
 
 /** Erreur inattendue pendant l'affichage d'une page : l'équivalent d'une erreur 500. */

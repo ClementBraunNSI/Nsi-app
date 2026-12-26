@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { CheckCircle2, ChevronDown, CircleDashed, Loader2 } from "lucide-react";
 import { analyzeMySubmission } from "@/app/actions/getExercises";
 import type { NotebookItem } from "@/app/actions/revisions";

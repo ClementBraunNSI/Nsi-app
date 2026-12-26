@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, KeyRound } from "lucide-react";
 import { AdminPageHead } from "@/components/admin/AdminPageHead";
 

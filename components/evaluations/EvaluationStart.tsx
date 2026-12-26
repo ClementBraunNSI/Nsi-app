@@ -16,10 +16,9 @@ const RULES = [
   "Le code est enregistré automatiquement. Une extinction du poste ou un plantage du navigateur ne fait rien perdre.",
 ];
 
-export default function EvaluationStart({ evaluationId, title, description, durationMinutes, kind = "evaluation" }: {
+/** Règles et départ d'une évaluation, sous son titre (PageEleve). */
+export default function EvaluationStart({ evaluationId, durationMinutes, kind = "evaluation" }: {
   evaluationId: string;
-  title: string;
-  description: string;
   durationMinutes: number | null;
   /** travail : fiche particulière, sans surveillance ; rattrapage : surveillée comme une évaluation. */
   kind?: string;
@@ -61,9 +60,6 @@ export default function EvaluationStart({ evaluationId, title, description, dura
 
   return (
     <section className="eval-start">
-      <p className="eval-start-eyebrow">{kind === "rattrapage" ? "Évaluation de révision" : kind === "travail" ? "Fiche de travail" : "Évaluation"}</p>
-      <h1>{title}</h1>
-      {description ? <p className="eval-start-desc">{description}</p> : null}
       <p className="eval-start-meta">{durationMinutes ? `Durée : ${durationMinutes} minutes à partir du début.` : "Pas de limite de temps : la copie part quand elle est rendue ou quand le professeur ferme l'évaluation."}</p>
       {kind === "rattrapage" ? (
         <p className="eval-start-desc">

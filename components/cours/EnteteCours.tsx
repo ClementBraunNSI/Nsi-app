@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ChevronRight, Presentation } from "lucide-react";
 import { dansLePaysage } from "@/lib/chapter-utils";
 

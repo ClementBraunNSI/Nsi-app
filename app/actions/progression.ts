@@ -30,8 +30,8 @@ export type MyProgression = MyGrades & {
   progress: EspaceProgress;
 };
 
-/** `details` : moyenne de la classe, points perdus et correction des évaluations du site, une lecture par évaluation. */
-async function readGrades(details = true): Promise<MyGrades> {
+/** Moyenne de la classe, points perdus et correction des évaluations du site : une lecture par évaluation. */
+async function readGrades(): Promise<MyGrades> {
   const supabase = await createClient();
   const [paper, online] = await Promise.all([supabase.rpc('copies_mine'), listMyEvaluations().catch(() => [])]);
 
@@ -55,7 +55,6 @@ async function readGrades(details = true): Promise<MyGrades> {
   const graded = returned.filter((item) => item.grade !== null);
   const extra = await Promise.all(
     graded.map(async (item) => {
-      if (!details) return { result: null, corrected: false };
       const [result, correction] = await Promise.all([
         supabase.rpc('eval_my_result', { p_evaluation: item.id }),
         supabase.rpc('eval_my_correction', { p_evaluation: item.id }),
@@ -91,13 +90,6 @@ async function readGrades(details = true): Promise<MyGrades> {
     waiting: returned.filter((item) => item.grade === null).map((item) => ({ key: item.id, title: item.title, day: dayOf(item) })),
     lost,
   };
-}
-
-/** Les notes les plus récentes, pour l'accueil de l'espace élève. */
-export async function getLatestGrades(count = 3): Promise<Grade[]> {
-  const auth = await getAuthContext();
-  if (!auth.user || auth.role !== 'student') return [];
-  return (await readGrades(false)).grades.filter((grade) => grade.points !== null).slice(0, count);
 }
 
 export async function getMyProgression(): Promise<MyProgression | null> {

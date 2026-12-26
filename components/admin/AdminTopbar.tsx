@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { usePathname, useRouter } from "next/navigation";
 import { ClipboardCheck, Code2, LayoutGrid, Plus, Search, Trophy, User, X } from "lucide-react";
 import { getAdminSearchIndex, type AdminSearchItem } from "@/app/actions/adminToday";

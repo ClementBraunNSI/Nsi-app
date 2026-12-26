@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, ArrowRight, BarChart3, MessageSquare } from "lucide-react";
 import type { StudentCard, StudentCardEvaluation } from "@/app/actions/studentCard";
 import { getStudentWorkDetail, type StudentWorkDetail } from "@/app/actions/activity";

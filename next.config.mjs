@@ -15,6 +15,37 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/exercice/[id]': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
+      './lib/pyodide-extra-packages.cjs',
+      './lib/pyodide-wheels/*.whl',
+      './node_modules/pyodide/**/*',
+      './node_modules/sql.js/dist/sql-asm.js',
+    ],
+    // Entraînement chronométré : mêmes vérifications qu'une fiche.
+    '/espace/entrainement': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
+      './lib/pyodide-extra-packages.cjs',
+      './lib/pyodide-wheels/*.whl',
+      './node_modules/pyodide/**/*',
+      './node_modules/sql.js/dist/sql-asm.js',
+    ],
+    // Copie ouverte depuis « À corriger » ou depuis la classe : la correction automatique y lance Python aussi.
+    '/admin/a-corriger': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
+      './lib/pyodide-extra-packages.cjs',
+      './lib/pyodide-wheels/*.whl',
+      './node_modules/pyodide/**/*',
+      './node_modules/sql.js/dist/sql-asm.js',
+    ],
+    '/admin/classe': [
+      './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -23,6 +54,8 @@ const nextConfig = {
     // Correction automatique des évaluations, lancée depuis le tableau de bord de l'enseignant.
     '/admin/evaluations/[id]': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -31,6 +64,8 @@ const nextConfig = {
     // Défi du lundi : vérification de l'élève, et test de la correction par l'enseignant.
     '/defi': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -39,17 +74,23 @@ const nextConfig = {
     // New Year Advent of Code : le générateur de données de chaque élève tourne avec Pyodide.
     '/nouvel-an': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './node_modules/pyodide/**/*',
     ],
     // Application de bureau : compilation des tests et vérification qui enregistre.
     '/api/desktop/tests': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './node_modules/pyodide/**/*',
     ],
     '/api/desktop/verifier': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -57,6 +98,8 @@ const nextConfig = {
     ],
     '/admin/defis': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -64,11 +107,15 @@ const nextConfig = {
     ],
     '/admin/nouvel-an': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './node_modules/pyodide/**/*',
     ],
     '/admin/defis/[id]': [
       './lib/pyodide-check-child.cjs',
+      './lib/pyodide-load.cjs',
+      './lib/pyodide-snapshot/*.bin',
       './lib/pyodide-extra-packages.cjs',
       './lib/pyodide-wheels/*.whl',
       './node_modules/pyodide/**/*',
@@ -92,6 +139,10 @@ const nextConfig = {
         statusCode: 301,
       },
     ];
+  },
+  // Le navigateur n'a pas les modules de Node que sql.js cite sans s'en servir.
+  turbopack: {
+    resolveAlias: Object.fromEntries(['fs', 'path', 'crypto'].map((nom) => [nom, { browser: './lib/module-vide.ts' }])),
   },
   webpack: (config, { isServer }) => {
     if (!isServer) {

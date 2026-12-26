@@ -43,17 +43,15 @@
 .scene { --k: 11.5vw; position: absolute; z-index: 2; right: calc(18vw + var(--deborde) * var(--k)); bottom: 6.2vw; height: var(--k); pointer-events: none; }
 .entete[data-scene="classe"] .scene { --k: 8.4vw; }
 .entete[data-scene="eleve"] .scene { --k: 13vw; }
+/* L'objet est à côté du renard, jamais devant lui : son museau bouge. */
+.scene .renard { z-index: 1; }
 .objet { position: absolute; bottom: 0; width: auto; max-width: none; }
-.butte { position: absolute; left: -14%; bottom: -6.4vw; width: calc(116% + var(--deborde) * var(--k)); height: 6.6vw; }
+/* Son pied s'arrête derrière le sentier. */
+.butte { position: absolute; left: -6%; bottom: calc(0.8rem - 6.2vw); width: calc(104% + var(--deborde) * var(--k)); height: calc(6.3vw - 0.8rem); overflow: visible; }
 .butte, .terre > svg { fill: var(--pente); }
 .clair { fill: var(--pente-claire); }
 .reflet { fill: color-mix(in srgb, var(--pente-claire) 45%, var(--pente)); }
 .ombre { fill: var(--pente-ombre); }
-
-/* Un exercice est ouvert dans la page : un titre, rien d'autre. */
-.entete[data-sobre] { height: auto; margin-top: 0; padding-top: 0; background: none; }
-.entete[data-sobre] .mots { padding-block: 1.4rem 1.6rem; }
-.entete[data-sobre] h1 { font-size: 2.2rem; }
 
 /* ---------- L'année en relief ---------- */
 .annee { height: auto; }
@@ -83,7 +81,8 @@ a.terre:is(:hover, :focus-visible) > svg { filter: brightness(1.12); }
 .trimestre small { display: block; font-size: 0.95rem; }
 
 /* ---------- Contenu, à même le sol ---------- */
-.corps { padding-top: 2.6rem; }
+.corps { padding-top: 2.6rem; padding-bottom: 0; }
+.corps h3 { font-weight: 650; }
 .corps > * + * { margin-top: 3.8rem; }
 .corps h2 { font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; }
 .corps h2 small { display: block; margin-top: 0.3rem; font-size: 1.05rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
@@ -122,6 +121,43 @@ a.terre:is(:hover, :focus-visible) > svg { filter: brightness(1.12); }
 .jauge { display: block; align-self: start; height: 0.55rem; margin-top: 0.4rem; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--fg) 18%, transparent); }
 .jauge i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 
+.rangs li > a { min-width: 0; }
+.rangs li > a:hover b { color: var(--accent); }
+.discret { display: inline-flex; flex: none; align-items: center; min-height: 2.6rem; padding: 0 0.95rem; border: 1px solid color-mix(in srgb, var(--fg) 36%, transparent); border-radius: 0.65rem; font-size: 0.95rem; font-weight: 600; }
+.discret:hover { border-color: var(--accent); background: var(--surface-2); }
+.pile > * + * { margin-top: 2.8rem; }
+.ancre { scroll-margin-top: calc(var(--sticky-top) + 1rem); }
+
+/* ---------- Blocs venus d'ailleurs (annonces, visio, défi, messagerie), sans leur carte ---------- */
+:global(html:not(.calme, .high-contrast)) .page :global(.sur-sol) { --accent-fg: #14251c; --danger: #ffb4a8; }
+:global(html:not(.calme, .high-contrast)) .page > .corps:global(.sur-sol) { --accent-text: var(--vif); --danger: #ffb4a8; }
+.corps :global(.classe-block), .corps :global(.annonce-card), .corps :global(.classe-token), .corps :global(.challenge-past) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.corps :global(.annonce-list) { gap: 0; margin-top: 0.9rem; }
+.corps :global(.annonce-card) { padding: 1rem 0; border-top: 1px solid var(--border); }
+.corps :global(.annonce-text) { max-width: 75ch; }
+.corps :global(.annonce-empty), .corps :global(.classe-token) { margin-top: 0.4rem; }
+.corps :global(.classe-token) { max-width: 75ch; }
+.corps :global(.classe-block) { padding: 1.3rem 1.6rem; border-radius: 1rem; background: var(--surface-2); }
+.corps section > [class*="empty"] { font-size: 1rem; }
+
+.corps :global(.challenge-page) > * + * { margin-top: 2.8rem; }
+.corps :global(.challenge-stats) { gap: 0.4rem 2rem; }
+.corps :global(.challenge-stat) { padding: 0; border: 0; background: none; box-shadow: none; }
+.corps:global(.sur-sol) :global(.challenge-current) { padding: 0.5rem 0.4rem; border: 0; border-radius: 1rem; background: var(--surface-2); box-shadow: none; }
+.corps:global(.sur-sol) :global(.challenge-eyebrow) { display: none; }
+.corps:global(.sur-sol) :global(.challenge-current .challenge-current-head) { background: none; }
+.corps :global(.challenge-meta), .corps :global(.challenge-past > button small) { color: var(--muted); }
+.corps :global(.challenge-none) { padding: 0; border: 0; text-align: left; }
+.corps :global(.challenge-history) { gap: 0; margin-top: 0.9rem; }
+.corps :global(.challenge-past) { border-top: 1px solid var(--border); }
+.corps :global(.challenge-past > button) { padding: 0.9rem 0; }
+.corps :global(.challenge-past-body) { padding: 0 0 1.2rem; }
+/* Énoncés relus sous le défi : sur la terre, comme le reste. */
+:global(html:not(.calme, .high-contrast)) .corps:global(.sur-sol) :is(:global(.challenge-past-body), :global(.challenge-expired)) { --bg: var(--sol); }
+.corps:global(.sur-sol) :global(.challenge-past-body .exercise-statement) { padding: 0; border: 0; background: none; }
+/* L'écran surveillé est ouvert : plus rien ne bouge dessous. */
+:global(body:has(.eval-shell)) .entete { display: none; }
+
 /* ---------- Aussi dans l'espace : le sous-bois ---------- */
 .ailleurs { margin-top: 4.6rem; }
 .ailleurs h2 { margin: 0 1.5rem 1.5rem; text-align: center; font-size: clamp(1.5rem, 2.1vw, 2.1rem); font-weight: 650; letter-spacing: -0.02em; }
@@ -133,9 +169,9 @@ a.terre:is(:hover, :focus-visible) > svg { filter: brightness(1.12); }
 .vue { position: relative; display: block; height: var(--haut); margin-inline: -0.62rem; overflow: hidden; clip-path: polygon(1.7rem 0, 100% 0, calc(100% - 1.7rem) 100%, 0 100%); }
 .decor { position: absolute; inset: 0; background: var(--jour) 50% 100% / cover no-repeat; transform-origin: 50% 90%; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
 :global(.dark) .decor { background-image: var(--nuit); }
-.page .decor[data-paysage] { background: var(--image) 76% 100% / auto 128% no-repeat; }
 .lieu:hover .decor { transform: scale(1.05); }
 .place { position: absolute; bottom: 0.9rem; display: block; translate: -50% 0; }
+.place[data-tourne] { scale: -1 1; }
 .passage { position: absolute; z-index: 1; top: calc(var(--haut) - 1.9rem); left: 0; width: 100%; height: 3.4rem; }
 .passage path { fill: var(--sol); }
 .passage path + path { fill: var(--sol-2); }
@@ -180,7 +216,7 @@ a.terre:is(:hover, :focus-visible) > svg { filter: brightness(1.12); }
   .sentier { height: 2.4rem; }
   .scene, .entete[data-scene="eleve"] .scene { --k: 7.2rem; right: auto; bottom: 4.2rem; left: 1.4rem; }
   .entete[data-scene="classe"] .scene { --k: 5rem; }
-  .butte { bottom: -4.3rem; height: 4.4rem; }
+  .butte { bottom: -3.4rem; height: 3.5rem; }
   .annee { height: auto; }
   .annee .mots { padding-top: 0.8rem; }
   .annee .fond { --w: 200vw; --x: -60vw; }

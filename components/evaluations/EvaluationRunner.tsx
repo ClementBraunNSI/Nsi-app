@@ -1,21 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CloudOff, Loader2, Lock, MonitorUp, Send, ShieldAlert, TimerReset } from "lucide-react";
-import type { LabExercise } from "@/app/actions/getExercises";
 import {
-  evaluationHeartbeat,
   reportEvaluationIncident,
-  saveEvaluationAnswer,
   submitEvaluation,
   unlockEvaluation,
   type UnlockedIncident,
 } from "@/app/actions/evaluations";
+import { beatEvaluation, saveAnswer } from "@/lib/evaluation-live";
 import type { EvaluationExercise } from "@/lib/evaluation-subject";
 import { formatRemaining, INCIDENT_LABELS, isAllowedPaste, LOCK_FALLBACK, LOCK_MESSAGES, type IncidentKind } from "@/lib/evaluation-guard";
-import { ExerciseStatement } from "@/components/lab/ExerciseStatement";
-import { ExerciseWorkspace } from "@/components/lab/ExerciseWorkspace";
+import { FeuilleTravail, type ExerciceTravail } from "@/components/travail/FeuilleTravail";
+import { exerciceTravail, titreExercice } from "@/lib/feuille-travail";
 import {
   captureActive,
   captureSupported,
@@ -29,6 +27,8 @@ type Props = {
   evaluation: { id: string; title: string; durationMinutes: number | null };
   attempt: { id: string; locked: boolean; lockReason?: IncidentKind | null; deadline: string | null };
   exercises: EvaluationExercise[];
+  /** Énoncés mis en forme par le serveur, par exercice. */
+  statements: Record<string, ReactNode>;
   answers: Record<string, string>;
   /** false : fiche particulière, sans surveillance ni verrouillage (rattrapage et évaluation restent surveillés). */
   guarded?: boolean;
@@ -49,12 +49,8 @@ const reopenReported = new Set<string>();
 /** Clé de session : posée au début de l'évaluation, pour ne pas noter ce premier affichage comme une réouverture. */
 export const freshStartKey = (evaluationId: string) => `evaluation-debut-${evaluationId}`;
 
-export default function EvaluationRunner({ evaluation, attempt, exercises, answers, guarded = true }: Props) {
+export default function EvaluationRunner({ evaluation, attempt, exercises, statements, answers, guarded = true }: Props) {
   const router = useRouter();
-  const [codes, setCodes] = useState<Record<string, string>>(() =>
-    Object.fromEntries(exercises.map((exercise) => [exercise.id, answers[exercise.id] ?? exercise.starter ?? ""])),
-  );
-  const [selectedId, setSelectedId] = useState(exercises[0]?.id ?? "");
   const [locked, setLocked] = useState(attempt.locked);
   // Cause affichée à l'élève : le dernier incident qui a verrouillé la page.
   const [lockReason, setLockReason] = useState<IncidentKind | null>(attempt.lockReason ?? null);
@@ -76,12 +72,13 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
   const historyRef = useRef<string[]>([]);
   const lockedRef = useRef(attempt.locked);
   const finishedRef = useRef(false);
-  const codesRef = useRef(codes);
+  const codesRef = useRef<Record<string, string>>(
+    Object.fromEntries(exercises.map((exercise) => [exercise.id, answers[exercise.id] ?? exercise.starter ?? ""])),
+  );
   const pendingRef = useRef(new Map<string, string>());
   const saveTimerRef = useRef<number | null>(null);
   const copiedRef = useRef<string[]>([]);
   const lockRef = useRef<HTMLDivElement>(null);
-  codesRef.current = codes;
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -98,7 +95,7 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
     setSaveState("saving");
     let ok = true;
     for (const [exerciseId, code] of pending) {
-      const result = await saveEvaluationAnswer(attempt.id, exerciseId, code);
+      const result = await saveAnswer(attempt.id, exerciseId, code);
       if (result.ok) {
         if (pendingRef.current.get(exerciseId) === code) pendingRef.current.delete(exerciseId);
         setSavedIds((prev) => (prev.has(exerciseId) ? prev : new Set(prev).add(exerciseId)));
@@ -116,7 +113,6 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
       if (previous === code) return;
       if (previous) historyRef.current = [...historyRef.current.slice(-59), previous];
       codesRef.current = { ...codesRef.current, [exerciseId]: code };
-      setCodes(codesRef.current);
       pendingRef.current.set(exerciseId, code);
       setSaveState("saving");
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
@@ -213,7 +209,7 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
     const onCopy = (event: ClipboardEvent) => {
       if (insideLock(event.target) || !guarded) return;
       const target = event.target as HTMLElement | null;
-      const inEditor = Boolean(target?.closest?.(".exercise-editor"));
+      const inEditor = Boolean(target?.closest?.(".fiche-code"));
       if (!inEditor) {
         // Copier l'énoncé ne sert qu'à le coller ailleurs : la copie est simplement bloquée.
         event.preventDefault();
@@ -294,7 +290,7 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
   useEffect(() => {
     const beat = async () => {
       if (finishedRef.current) return;
-      const result = await evaluationHeartbeat(attempt.id);
+      const result = await beatEvaluation(attempt.id);
       if (!result.ok) return;
       if (result.status === "rendue") {
         finish(
@@ -365,27 +361,15 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
     setNeedsShare(false);
   };
 
-  const current = exercises.find((exercise) => exercise.id === selectedId) ?? exercises[0];
-  const labExercise = useMemo<LabExercise | null>(
-    () =>
-      current
-        ? {
-            id: `evaluation-${attempt.id}-${current.id}`,
-            label: current.label,
-            courseId: "evaluation",
-            courseTitle: evaluation.title,
-            content: current.statement,
-            starterCode: current.starter || undefined,
-            sqlSetup: current.sqlSetup || undefined,
-            pythonPackages: current.packages?.length ? current.packages : undefined,
-            chapter: "",
-            level: "",
-            fileName: current.id,
-            type: current.type,
-            hasVerification: false,
-          }
-        : null,
-    [attempt.id, current, evaluation.title],
+  const sheet = useMemo<ExerciceTravail[]>(
+    () => exercises.map((exercise) => ({
+      id: exercise.id,
+      titre: titreExercice(exercise.label),
+      detail: exercise.points ? `${String(exercise.points).replace(".", ",")} point${exercise.points > 1 ? "s" : ""}` : undefined,
+      lab: exerciceTravail(`evaluation-${attempt.id}-${exercise.id}`, exercise, { courseId: "evaluation", titre: evaluation.title, verifie: false }),
+      niveaux: [{ id: exercise.id, enonce: statements[exercise.id], fait: savedIds.has(exercise.id), ouvert: true }],
+    })),
+    [attempt.id, evaluation.title, exercises, savedIds, statements],
   );
 
   if (finished) {
@@ -404,61 +388,32 @@ export default function EvaluationRunner({ evaluation, attempt, exercises, answe
 
   return (
     <div className="eval-shell">
-      <header className="eval-bar">
-        <div className="eval-bar-title">
-          <ShieldAlert size={18} aria-hidden />
-          <b>{evaluation.title}</b>
-        </div>
-        {remaining !== null ? (
-          <span className={`eval-timer ${remaining < 5 * 60_000 ? "is-short" : ""}`}>
-            <TimerReset size={15} aria-hidden /> {formatRemaining(remaining)}
-          </span>
-        ) : null}
-        <span className={`eval-save is-${saveState}`}>
-          {saveState === "saving" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : saveState === "error" ? <CloudOff size={14} aria-hidden /> : <Check size={14} aria-hidden />}
-          {saveState === "saving" ? "Enregistrement…" : saveState === "error" ? "Non enregistré, nouvel essai à la prochaine frappe" : "Enregistré"}
-        </span>
-        <button type="button" className="eval-submit" onClick={() => setConfirmSubmit(true)}>
-          <Send size={15} aria-hidden /> Rendre la copie
-        </button>
-      </header>
-
-      <div className="eval-body">
-        <nav className="eval-list" aria-label="Exercices">
-          {exercises.map((exercise, index) => (
-            <button
-              key={exercise.id}
-              type="button"
-              className={`eval-item ${exercise.id === current?.id ? "is-current" : ""}`}
-              aria-current={exercise.id === current?.id ? "true" : undefined}
-              onClick={() => {
-                void flushSaves();
-                setSelectedId(exercise.id);
-              }}
-            >
-              <span className={`eval-dot ${savedIds.has(exercise.id) ? "is-saved" : ""}`} aria-hidden>{index + 1}</span>
-              <span>{exercise.label}</span>
+      <FeuilleTravail
+        titre={evaluation.title}
+        surtitre={guarded ? <><ShieldAlert size={15} aria-hidden /> Évaluation</> : "Fiche de travail"}
+        exercices={sheet}
+        motFait="enregistré"
+        verrouille
+        codeDe={(id) => codesRef.current[id]}
+        onCode={onCodeChange}
+        onChange={() => void flushSaves()}
+        outils={
+          <>
+            <span className={`eval-save is-${saveState}`} role="status">
+              {saveState === "saving" ? <Loader2 size={14} className="animate-spin" aria-hidden /> : saveState === "error" ? <CloudOff size={14} aria-hidden /> : <Check size={14} aria-hidden />}
+              {saveState === "saving" ? "Enregistrement…" : saveState === "error" ? "Non enregistré, nouvel essai à la prochaine frappe" : "Enregistré"}
+            </span>
+            {remaining !== null ? (
+              <span className={`eval-timer ${remaining < 5 * 60_000 ? "is-short" : ""}`}>
+                <TimerReset size={15} aria-hidden /> {formatRemaining(remaining)}
+              </span>
+            ) : null}
+            <button type="button" className="eval-submit" onClick={() => setConfirmSubmit(true)}>
+              <Send size={15} aria-hidden /> Rendre la copie
             </button>
-          ))}
-        </nav>
-        <main className="eval-main">
-          {current && labExercise ? (
-            <>
-              <div className="eval-statement">
-                <ExerciseStatement label={current.label} content={current.statement} />
-              </div>
-              <ExerciseWorkspace
-                exercise={labExercise}
-                nav={null}
-                embedded
-                lockdown
-                initialCode={codes[current.id]}
-                onCodeChange={(code) => onCodeChange(current.id, code)}
-              />
-            </>
-          ) : null}
-        </main>
-      </div>
+          </>
+        }
+      />
 
       {toast ? <div className="eval-toast" role="status">{toast}</div> : null}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Lock, LockOpen, Trash2, X } from "lucide-react";
 import {

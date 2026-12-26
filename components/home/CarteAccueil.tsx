@@ -1,79 +1,66 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Medal, NotebookPen } from "lucide-react";
+import Link from "@/components/Lien";
+import { ArrowRight, Play } from "lucide-react";
 import type { HomeDashboard } from "@/app/actions/home";
 import styles from "@/app/accueil.module.css";
 
-/** Élève connecté : la fiche à reprendre, le prochain devoir et les derniers badges. */
-export function CarteEleve({ dashboard }: { dashboard: HomeDashboard }) {
-  const { firstName, level, resume, homework, badges, badgeCount, badgeTotal } = dashboard;
-  const heure = new Date().getHours();
-  const part = resume && resume.total ? Math.round((resume.done / resume.total) * 100) : 0;
-  const echeance = homework?.dueAt
-    ? new Date(homework.dueAt).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })
-    : null;
-  return (
-    <section className={styles.carte} aria-labelledby="accueil-eleve">
-      <h2 id="accueil-eleve">
-        {heure < 5 || heure >= 18 ? "Bonsoir" : "Bonjour"}
-        {firstName ? ` ${firstName}` : ""}
-      </h2>
-      {level ? (
-        <p>
-          {level.label} : {level.percent} % du parcours terminé
-        </p>
-      ) : null}
-      {resume ? (
-        <div className={styles.reprise}>
-          <span>
-            {resume.done > 0 ? "À reprendre" : "Prochaine étape"} : {resume.chapter}
-          </span>
-          <b>{resume.title}</b>
-          <span className={styles.jauge} aria-hidden="true">
-            <i style={{ width: `${part}%` }} />
-          </span>
-          <span>
-            {resume.done} exercice{resume.done > 1 ? "s" : ""} sur {resume.total}
-          </span>
-        </div>
-      ) : (
-        <div className={styles.reprise}>
-          <b>Toutes les fiches du niveau sont terminées</b>
-        </div>
-      )}
-      <Link href={resume?.href || level?.href || "/espace"} className={styles.bouton}>
-        {resume ? (resume.done > 0 ? "Continuer" : "Commencer") : "Revoir le niveau"} <ArrowRight size={20} aria-hidden />
+/** Élève connecté : le bouton qui ramène à la fiche en cours, ou à la suivante. */
+export function Reprendre({ dashboard: { resume, level } }: { dashboard: HomeDashboard }) {
+  if (!resume) {
+    return (
+      <Link href={level?.href ?? "#niveaux"} className={styles.reprendre}>
+        <span className={styles.lecture}>
+          <Play size={20} aria-hidden />
+        </span>
+        <span>
+          <small>{level ? "Toutes les fiches du niveau sont terminées" : "Pour commencer"}</small>
+          <b>{level ? `Revoir ${level.label}` : "Choisir un niveau"}</b>
+        </span>
       </Link>
-      <div className={styles.taches}>
-        <Link href={homework?.href || "/espace"}>
-          <NotebookPen size={20} aria-hidden />
-          <span>
-            <b>{homework ? (echeance ? `Devoir pour ${echeance}` : "Devoir") : "Devoirs"}</b>
-            {homework ? homework.title : "Aucun devoir à rendre"}
-          </span>
-        </Link>
-        <Link href="/espace">
-          <Medal size={20} aria-hidden />
-          <span>
-            <b>
-              Badges : {badgeCount}
-              {badgeTotal ? ` sur ${badgeTotal}` : ""}
-            </b>
-            {badges.length ? (
-              <span className={styles.badges}>
-                {badges.slice(0, 5).map((badge) => (
-                  <Image key={badge.courseId} src={badge.src} alt={badge.name} width={32} height={32} />
-                ))}
-              </span>
-            ) : (
-              "Une fiche validée donne un premier badge"
-            )}
-          </span>
-        </Link>
-      </div>
-    </section>
+    );
+  }
+  return (
+    <Link href={resume.href} className={styles.reprendre}>
+      <span className={styles.lecture}>
+        <Play size={20} aria-hidden />
+      </span>
+      <span>
+        <small>{resume.done > 0 ? "Reprendre la fiche en cours" : "Commencer la fiche suivante"}</small>
+        <b>{resume.title}</b>
+        <span>{resume.chapter}</span>
+        <span className={styles.jauge} aria-hidden="true">
+          <i style={{ width: `${resume.total ? Math.round((resume.done / resume.total) * 100) : 0}%` }} />
+        </span>
+      </span>
+      <em>
+        <span className="sr-only">Exercices validés : </span>
+        {resume.done} sur {resume.total}
+      </em>
+    </Link>
+  );
+}
+
+/** Ce qui attend l'élève, en une phrase : prochain devoir, évaluations ouvertes, défi du lundi. Rien s'il n'y a rien. */
+export function AFaire({ dashboard: { homework, evaluations, challenge } }: { dashboard: HomeDashboard }) {
+  const jour = homework?.dueAt ? new Date(homework.dueAt).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : null;
+  const items = [
+    ...(homework ? [{ href: homework.href ?? "/espace/classe", texte: `${homework.title}${jour ? `, pour ${jour}` : ""}` }] : []),
+    ...(evaluations.length > 2 ? [{ href: "/evaluations", texte: `${evaluations.length} évaluations` }] : evaluations.map(({ id, title }) => ({ href: `/evaluations/${id}`, texte: title }))),
+    ...(challenge ? [{ href: "/defi", texte: "défi du lundi" }] : []),
+  ];
+  if (items.length === 0) return null;
+  return (
+    <p className={styles.aFaire}>
+      À faire :{" "}
+      {items.map(({ href, texte }, index) => (
+        <span key={href}>
+          {index === 0 ? "" : index === items.length - 1 ? " et " : ", "}
+          <Link href={href}>{texte}</Link>
+        </span>
+      ))}
+      .
+    </p>
   );
 }
 

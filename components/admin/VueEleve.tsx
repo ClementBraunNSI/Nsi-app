@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { Eye, RotateCcw } from "lucide-react";
 import { ouvrirVueEleve, recommencerEssais, type PageVueEleve, type RefusVue } from "@/app/actions/vueEleve";

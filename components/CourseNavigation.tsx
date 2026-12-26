@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dansLePaysage } from "@/lib/chapter-utils";
 import type { SheetChapter } from "@/lib/level-chapters";

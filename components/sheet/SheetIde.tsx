@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { ExerciseCheckResult, LabExercise } from '@/app/actions/getExercises';
+import type { ExerciseCheckResult, LabExercise } from '@/lib/exercise-catalog';
 import { ExerciseWorkspace } from '@/components/lab/ExerciseWorkspace';
 import { everyTestPassed } from '@/lib/python-check';
 import { SheetActions, SheetCode, type SheetCodeHandle } from './SheetCode';
@@ -27,16 +27,20 @@ type SheetIdeProps = {
   fox: string;
   onCompleted: (id: string) => void;
   /** Vérification propre à la page ; par défaut, celle des exercices des fiches. */
-  checker?: (code: string) => Promise<ExerciseCheckResult>;
+  checker?: (code: string, typingTrace: unknown) => Promise<ExerciseCheckResult>;
   /** Code qui passe avant le brouillon du navigateur, pour l'exercice donné. */
   codeFor?: (id: string) => string | undefined;
   onCodeChange?: (id: string, code: string) => void;
   /** Change quand les codes de départ déjà chargés ne sont plus à jour : seul l'exercice affiché garde le sien. */
   revision?: number;
+  /** Évaluation, défi surveillé : ni menu contextuel ni dépôt de texte venu d'ailleurs dans l'éditeur. */
+  lockdown?: boolean;
+  /** Exercice à niveaux : en changer efface le résultat affiché, le code reste. */
+  resultsKey?: string;
 };
 
 /** Code et résultat de l'exercice affiché. L'éditeur et Python restent en place d'un exercice à l'autre. */
-export function SheetIde({ exerciseId, nextId, load, unavailable, slot, direction, success, fox, onCompleted, checker, codeFor, onCodeChange, revision = 0 }: SheetIdeProps) {
+export function SheetIde({ exerciseId, nextId, load, unavailable, slot, direction, success, fox, onCompleted, checker, codeFor, onCodeChange, revision = 0, lockdown = false, resultsKey }: SheetIdeProps) {
   const [cache, setCache] = useState<Record<string, LabExercise | null>>({});
   const [failed, setFailed] = useState<string | null>(null);
   const [last, setLast] = useState<LabExercise | null>(null);
@@ -81,6 +85,8 @@ export function SheetIde({ exerciseId, nextId, load, unavailable, slot, directio
       paused={!wanted}
       onCompleted={onCompleted}
       checker={checker}
+      lockdown={lockdown}
+      resultsKey={resultsKey}
       initialCode={codeFor?.(exercise.id)}
       onCodeChange={onCodeChange && ((value) => onCodeChange(exercise.id, value))}
       renderSheet={(run) => (
@@ -94,7 +100,7 @@ export function SheetIde({ exerciseId, nextId, load, unavailable, slot, directio
             paused={!wanted}
             resting={Boolean(success.onNext && run.view === 'tests' && !run.running && run.report && everyTestPassed(run.report))}
           />
-          <SheetCode run={run} paused={!wanted} direction={direction} handle={code} />
+          <SheetCode run={run} paused={!wanted} direction={direction} handle={code} lockdown={lockdown} />
         </>
       )}
     />

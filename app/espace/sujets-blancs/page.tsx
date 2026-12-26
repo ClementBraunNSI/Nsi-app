@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, ChevronRight, FileText } from "lucide-react";
 import { listMyMockSubjects } from "@/app/actions/mockSubjects";
 import { correctionLabel } from "@/components/espace/Evaluations";

@@ -2,7 +2,7 @@
 
 import { FormEvent, KeyboardEvent, ReactNode, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowBigUpDash, ArrowLeft, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
 import { estEnseignant, ouvrirSession } from "@/lib/connexion";
 import styles from "./connexion.module.css";

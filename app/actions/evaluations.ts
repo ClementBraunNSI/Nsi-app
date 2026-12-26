@@ -102,9 +102,9 @@ export async function reportEvaluationIncident(attemptId: string, kind: Incident
   return { ok: true, incidentId: data === null ? null : Number(data) };
 }
 
-export async function evaluationHeartbeat(
-  attemptId: string,
-): Promise<Result<{ locked: boolean; status: string; evaluationStatus: string; lockReason: IncidentKind | null }>> {
+export type EvaluationBeat = Result<{ locked: boolean; status: string; evaluationStatus: string; lockReason: IncidentKind | null }>;
+
+export async function evaluationHeartbeat(attemptId: string): Promise<EvaluationBeat> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc('eval_heartbeat', { p_attempt: attemptId });
   if (error || !data) return fail(messageOf(error, 'Connexion perdue.'));

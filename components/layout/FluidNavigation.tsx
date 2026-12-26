@@ -18,18 +18,26 @@ function destinationFromAnchor(anchor: HTMLAnchorElement, currentPath: string) {
   return url;
 }
 
+/** Pages de la barre du site, de gauche à droite : on y passe comme on suit un sentier, vers la droite ou vers la gauche. */
+const SENTIER = ["/", "/applications", "/a-propos", "/evaluations", "/defi", "/espace/classe", "/espace", "/connexion"];
+
+/** Sens du passage : le long du sentier entre deux pages de la barre, sinon en avant ou en arrière dans le site. */
+export function sensDe(depuis: string, vers: string) {
+  const [ici, la] = [SENTIER.indexOf(depuis), SENTIER.indexOf(vers)];
+  if (ici >= 0 && la >= 0) return la > ici ? "droite" : "gauche";
+  const niveau = (chemin: string) => chemin.split("/").filter(Boolean).length;
+  return niveau(vers) < niveau(depuis) ? "retour" : "avant";
+}
+
+/**
+ * Prépare le passage à chaque clic sur un lien interne. React l'anime au moment où la nouvelle page est prête (<ViewTransition>
+ * dans ClientLayoutShell) : l'ancienne reste utilisable jusque-là. Le sens est dans l'attribut `data-passage` de la page, les mouvements dans app/globals.css.
+ */
 export default function FluidNavigation() {
   const pathname = usePathname();
   const router = useRouter();
-  const pending = useRef<(() => void) | null>(null);
-  const navGen = useRef(0);
   const pathnameRef = useRef(pathname);
   pathnameRef.current = pathname;
-
-  useEffect(() => {
-    pending.current?.();
-    pending.current = null;
-  }, [pathname]);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -43,42 +51,13 @@ export default function FluidNavigation() {
       if (!url) return;
 
       event.preventDefault();
-      const dest = `${url.pathname}${url.search}${url.hash}`;
-      const fromDepth = pathnameRef.current.split("/").filter(Boolean).length;
-      const toDepth = url.pathname.split("/").filter(Boolean).length;
-      document.documentElement.dataset.navDir = toDepth < fromDepth ? "back" : "forward";
-
-      const generation = ++navGen.current;
-      const go = () => {
-        if (generation !== navGen.current) return;
-        router.push(dest);
-      };
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const canTransition = !reduceMotion && typeof document.startViewTransition === "function";
-
-      window.setTimeout(() => {
-        if (!canTransition) {
-          go();
-          return;
-        }
-        try {
-          document.startViewTransition(async () => {
-            go();
-            await new Promise<void>((resolve) => {
-              let settled = false;
-              const finish = () => {
-                if (settled) return;
-                settled = true;
-                resolve();
-              };
-              pending.current = finish;
-              window.setTimeout(finish, 180);
-            });
-          });
-        } catch {
-          go();
-        }
-      }, 0);
+      if (typeof document.startViewTransition === "function") {
+        const racine = document.documentElement;
+        racine.dataset.passage = sensDe(pathnameRef.current, url.pathname);
+        // La nouvelle page s'ouvre en haut ; l'ancienne doit partir de l'endroit où elle était lue.
+        racine.style.setProperty("--defile", `${Math.round(window.scrollY)}px`);
+      }
+      router.push(`${url.pathname}${url.search}${url.hash}`);
     };
 
     document.addEventListener("click", onClick, true);

@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2, X } from "lucide-react";
 import { deleteAssessment, saveAssessment, type AdminAssessment, type AssessmentInput } from "@/app/actions/classInfo";
-import type { ExerciseSheet } from "@/app/actions/getExercises";
+import type { ExerciseSheet } from "@/lib/exercise-catalog";
 import type { MockSubjectBoard } from "@/app/actions/mockSubjects";
 import { MockSubjectLibrary, MockSubjectsOfDate } from "@/components/admin/evaluations/MockSubjects";
 import { ASSESSMENT_LABELS, formatAssessmentDate } from "@/lib/class-info";

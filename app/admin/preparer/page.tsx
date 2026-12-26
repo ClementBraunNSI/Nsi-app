@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { listEvaluations } from "@/app/actions/evaluations";
 import { listChallenges } from "@/app/actions/challenges";

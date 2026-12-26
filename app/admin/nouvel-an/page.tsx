@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { AdminHiddenNote, AdminPageHead } from "@/components/admin/AdminPageHead";
 import { inAdminClass } from "@/lib/admin-class";
 import { readAdminClass } from "@/lib/admin-class-server";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { ClipboardCheck, LifeBuoy, Loader2, Lock, Plus, Trash2 } from "lucide-react";
 import { createEvaluation, deleteEvaluation, type EvaluationSummary } from "@/app/actions/evaluations";

@@ -23,7 +23,7 @@ export function Indices({ children }: { children?: ReactNode }) {
     .map((child) => (child as React.ReactElement<{ children?: ReactNode }>).props.children);
   // Dans une fiche, les boutons d'aide partagent une même rangée sous l'énoncé.
   const inSheet = useContext(SheetAidsContext) !== null;
-  return inSheet ? <SheetHints items={items} name={hintName} /> : <HintSteps items={items} />;
+  return inSheet ? <SheetHints items={items} /> : <HintSteps items={items} />;
 }
 
 function hintName(index: number, count: number) {

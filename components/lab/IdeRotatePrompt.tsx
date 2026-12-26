@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, RotateCcw, Smartphone } from "lucide-react";
 
 /** Même condition que l'affichage de .ide-rotate dans globals.css : un téléphone tenu en portrait. */

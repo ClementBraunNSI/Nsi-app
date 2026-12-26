@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import Image from "next/image";
 import { BugReportButton } from "@/components/bugs/BugReportButton";
 import { RenartSubmitButton } from "@/components/chasse/RenartSubmitButton";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, ChevronRight, Medal, NotebookPen, Search } from "lucide-react";
 import type { LandingPrivateCard } from "@/app/actions/coursePages";
 import type { HomeDashboard } from "@/app/actions/home";

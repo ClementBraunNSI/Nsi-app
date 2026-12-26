@@ -24,8 +24,6 @@ import {
   type ExerciseSheet,
 } from '@/lib/exercise-catalog';
 
-export type { ExerciseCheckResult, ExternalExercise, LabExercise, WrittenExercise, ExerciseSheet };
-
 /** Résultat d'une vérification, avec des succès que le navigateur peut recevoir. */
 export type SentCheckResult = Omit<ExerciseCheckResult, 'newAchievements'> & { newAchievements: SentAchievement[] };
 

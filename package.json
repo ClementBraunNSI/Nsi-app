@@ -1,8 +1,8 @@
 {
   "scripts": {
-    "predev": "node scripts/copy-vendor-assets.mjs",
-    "dev": "next dev --webpack",
-    "prebuild": "node scripts/copy-vendor-assets.mjs",
+    "predev": "node scripts/copy-vendor-assets.mjs && node scripts/pyodide-snapshot.mjs",
+    "dev": "next dev --turbopack",
+    "prebuild": "node scripts/copy-vendor-assets.mjs && node scripts/pyodide-snapshot.mjs",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",

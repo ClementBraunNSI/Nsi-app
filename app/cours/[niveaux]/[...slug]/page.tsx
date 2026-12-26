@@ -177,7 +177,7 @@ const GraphVisualizer = dynamic(() => import('@/components/interactive/GraphVisu
 const LinearStructureVisualizer = dynamic(() => import('@/components/interactive/LinearStructureVisualizer'), { loading: () => null });
 import CourseNavigation from '@/components/CourseNavigation';
 import MobileBlocker from '@/components/MobileBlocker';
-import SheetTopBar from '@/components/SheetTopBar';
+import SheetTopBar, { SheetMenu } from '@/components/SheetTopBar';
 import { readSheetChapter } from '@/lib/level-chapters';
 import ResourceNotFound from '@/components/ResourceNotFound';
 import InteractiveShell from '@/components/interactive/InteractiveShell';
@@ -378,6 +378,7 @@ export default async function CoursePage({
     const head: SheetPageHead = {
       title: String(data.title || slugStr.replace(/[_-]/g, ' ')),
       back: chapter ? { href: chapter.href, label: chapter.name } : null,
+      menu: chapter ? <SheetMenu chapter={chapter} short /> : null,
       intro: sheetPage.intro || data.meta ? (
         <>
           {data.meta ? <p className="fiche-rappels-resume">{String(data.meta)}</p> : null}
@@ -397,13 +398,14 @@ export default async function CoursePage({
         <React.Fragment key="fiche">
           <MDXRemote source={sheetPage.tabs} components={{ ...mdxComponents, ExerciseTabs: PageTabs }} options={mdxOptions} />
         </React.Fragment>
-        <div className="course-wrap relative mx-auto px-3 pb-8 sm:px-6">
-          <button
-            type="button"
-            data-fox-easter-id="cours"
-            aria-label="Secret renard cours"
-            className="fox-secret-spot absolute -top-8 right-8 z-20"
-          />
+        <button
+          type="button"
+          data-fox-easter-id="cours"
+          aria-label="Secret renard cours"
+          className="fox-secret-spot absolute top-2 right-2 z-20"
+        />
+        {/* Ordinateur : la fiche remplit la fenêtre, et les autres fiches du chapitre sont à côté de son titre. */}
+        <div className={`course-wrap relative mx-auto px-3 pb-8 sm:px-6${sheetPage.after ? '' : ' md:hidden'}`}>
           {sheetPage.after ? (
             <article className="prose prose-slate course-prose fiche-apres">
               <MDXRemote source={sheetPage.after} components={mdxComponents} options={mdxOptions} />

@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image, { getImageProps } from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Check } from "lucide-react";
-import type { ExerciseCheckResult, LabExercise } from "@/app/actions/getExercises";
+import type { ExerciseCheckResult, LabExercise } from "@/lib/exercise-catalog";
 import { checkNyaoc, getNyaocCode } from "@/app/actions/nyaoc";
 import { LevelBar, type Progress } from "@/components/sheet/LevelBar";
 import { SheetIde } from "@/components/sheet/SheetIde";

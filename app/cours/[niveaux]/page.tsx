@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, ChevronRight, GraduationCap } from "lucide-react";
 import LevelChapters from "./LevelChapters";
 import { buildChapters, sheetToResume } from "@/lib/chapter-rows";

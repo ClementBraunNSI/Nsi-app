@@ -57,18 +57,11 @@ function childEnv(): NodeJS.ProcessEnv {
 }
 
 /*
- * Charger Pyodide prend l'essentiel du temps d'une vérification (environ 1,3 s ; le code de l'élève, quelques ms).
- * Un processus est donc lancé à l'avance : il charge Pyodide puis attend le code sur son entrée standard.
- * Chaque vérification garde son propre processus, jeté ensuite : rien ne passe d'un élève à l'autre.
+ * Chaque vérification a son propre processus, jeté ensuite : rien ne passe d'un élève à l'autre.
+ * Il est lancé à la demande : avec l'image mémoire de Python faite au build (lib/pyodide-load.cjs), il est prêt en un tiers
+ * de seconde. Un processus lancé à l'avance et jamais utilisé serait du temps de processeur payé pour rien.
  */
 type Runner = { child: ChildProcessWithoutNullStreams; cwd: string };
-
-// Un processus prêt qui ne sert pas est arrêté au bout de ce délai, pour rendre la mémoire.
-const IDLE_LIMIT = 10 * 60_000;
-
-let ready: Runner | null = null;
-let warming = false;
-let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function spawnRunner(): Promise<Runner> {
   const cwd = await mkdtemp(path.join(tmpdir(), 'nsi-run-'));
@@ -79,61 +72,10 @@ async function spawnRunner(): Promise<Runner> {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   child.once('exit', () => {
-    if (ready?.child === child) ready = null;
     void rm(cwd, { recursive: true, force: true });
   });
   child.once('error', () => {});
   return { child, cwd };
-}
-
-/** Le processus d'avance ne doit pas retenir le serveur (ni les tests) quand plus rien d'autre ne tourne. */
-function detach(runner: Runner, detached: boolean) {
-  const streams = [runner.child.stdin, runner.child.stdout, runner.child.stderr] as unknown as { ref?: () => void; unref?: () => void }[];
-  if (detached) {
-    runner.child.unref();
-    streams.forEach((stream) => stream?.unref?.());
-  } else {
-    runner.child.ref();
-    streams.forEach((stream) => stream?.ref?.());
-  }
-}
-
-function prepareNext() {
-  if (ready || warming || process.env.NSI_PYTHON_PREWARM === '0') return;
-  warming = true;
-  spawnRunner()
-    .then((runner) => {
-      detach(runner, true);
-      ready = runner;
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => {
-        if (ready === runner) {
-          ready = null;
-          runner.child.kill('SIGKILL');
-        }
-      }, IDLE_LIMIT);
-      idleTimer.unref?.();
-    })
-    .catch(() => {})
-    .finally(() => {
-      warming = false;
-    });
-}
-
-/** Prend le processus prêt s'il est encore vivant, sinon en lance un ; prépare aussitôt le suivant. */
-async function takeRunner(): Promise<Runner> {
-  const candidate = ready;
-  ready = null;
-  if (idleTimer) clearTimeout(idleTimer);
-  let runner: Runner;
-  if (candidate && candidate.child.exitCode === null && candidate.child.signalCode === null && !candidate.child.killed) {
-    detach(candidate, false);
-    runner = candidate;
-  } else {
-    runner = await spawnRunner();
-  }
-  prepareNext();
-  return runner;
 }
 
 function runPythonProcess(
@@ -194,7 +136,7 @@ function runPythonProcess(
  * Sert au générateur de données du New Year Advent of Code. Renvoie null si le programme échoue.
  */
 export async function runTrustedPython(runnerSource: string, user: string, tests: string): Promise<unknown> {
-  const runner = await takeRunner();
+  const runner = await spawnRunner();
   try {
     const stdout = await runPythonProcess(user, tests, [], runner, 'check', runnerSource);
     return JSON.parse(stdout.trim());
@@ -211,7 +153,7 @@ export async function runPythonCheck(
   packages: string[] = [],
   options: { keepSources?: boolean; files?: ExerciseFile[] } = {},
 ): Promise<RunReport> {
-  const runner = await takeRunner();
+  const runner = await spawnRunner();
   try {
     const stdout = await runPythonProcess(userCode, verification, packages, runner, 'check', PYTHON_CHECK_RUNNER, options.files);
     return reportFromStdout(stdout, options.keepSources) ?? unexpectedRunReport(UNAVAILABLE);
@@ -244,7 +186,7 @@ const compiledCache = new Map<string, CompiledPythonTests>();
 export async function compilePythonTests(verification: string): Promise<CompiledPythonTests | null> {
   const cached = compiledCache.get(verification);
   if (cached) return cached;
-  const runner = await takeRunner();
+  const runner = await spawnRunner();
   try {
     const stdout = await runPythonProcess('', verification, [], runner, 'compile');
     const data = JSON.parse(stdout.trim()) as Partial<CompiledPythonTests>;

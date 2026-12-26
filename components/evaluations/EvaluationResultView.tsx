@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { AlertTriangle, ArrowLeft, BookOpenCheck, Check, X } from "lucide-react";
 import type { EvaluationExercise } from "@/lib/evaluation-subject";
 import { positionText, type ClassStats, type EvaluationResult, type ResultExercise } from "@/lib/evaluation-result";
@@ -8,7 +8,6 @@ import { ExerciseStatement } from "@/components/lab/ExerciseStatement";
 
 const num = (value: number) => String(Math.round(value * 100) / 100).replace(".", ",");
 const pct = (value: number) => `${Math.min(100, Math.max(0, (value / 20) * 100))}%`;
-const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Paris" });
 
 function reasonText(item: ResultSuggestion, now: Date) {
   if (item.reason === "rate") return item.when ? `Raté ${timeAgo(item.when, now)}` : "Déjà raté";
@@ -167,8 +166,6 @@ function ExerciseResult({
 }
 
 export function EvaluationResultView({
-  title,
-  submittedAt,
   result,
   stats,
   exercises,
@@ -176,8 +173,6 @@ export function EvaluationResultView({
   suggestions,
   corrections = {},
 }: {
-  title: string;
-  submittedAt: string | null;
   result: EvaluationResult;
   stats: ClassStats;
   exercises: EvaluationExercise[];
@@ -197,12 +192,6 @@ export function EvaluationResultView({
       <Link href="/evaluations" className="eval-res-back">
         <ArrowLeft size={15} aria-hidden /> Mes évaluations
       </Link>
-      <header className="eval-res-head">
-        <span className="eval-status is-done">Corrigée</span>
-        <h1>{title}</h1>
-        {submittedAt ? <p>Copie rendue le {dateFormat.format(new Date(submittedAt))}.</p> : null}
-      </header>
-
       <section className="eval-res-card" aria-label="Note et place dans la classe">
         <div className="eval-res-grade">
           <span>Note</span>

@@ -1,5 +1,5 @@
 import type { Viewport } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { notFound, redirect } from 'next/navigation';
 import { getAuthContext } from '@/lib/auth';
 import { exercisePageTarget } from '@/lib/exercise-type';

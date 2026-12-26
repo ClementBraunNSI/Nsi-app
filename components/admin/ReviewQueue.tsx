@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Bug, ClipboardCheck, MessageSquare, PenLine, Send } from "lucide-react";
 import { getReviewQueue, type QueueItem, type QueueKind } from "@/app/actions/reviewQueue";
 import { validateAttemptGrade } from "@/app/actions/evaluations";

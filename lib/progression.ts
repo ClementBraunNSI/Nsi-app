@@ -141,7 +141,7 @@ export function trend(grades: Grade[]): string | null {
   if (values.length < 4) return null;
   const mean = (list: number[]) => list.reduce((sum, value) => sum + value, 0) / list.length;
   const change = mean(values.slice(-2)) - mean(values.slice(0, -2));
-  if (Math.abs(change) < 1) return "Les deux dernières notes sont au niveau des précédentes.";
+  if (Math.abs(change) < 1) return "Dernières notes au niveau des précédentes.";
   const gap = String(Math.round(Math.abs(change) * 10) / 10).replace(".", ",");
   return `${change > 0 ? "+" : "\u2212"}${gap} point${Math.abs(change) >= 2 ? "s" : ""} sur les deux dernières notes.`;
 }

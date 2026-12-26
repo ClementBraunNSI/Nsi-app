@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ComponentType, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { usePathname } from "next/navigation";
 import { CalendarDays, MessageSquare, PenLine, Radio, Users } from "lucide-react";
 import { getAdminNavCounts } from "@/app/actions/adminToday";

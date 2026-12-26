@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { CalendarClock, Radio, Trophy } from "lucide-react";
 import { getEvaluationBoard, listEvaluations } from "@/app/actions/evaluations";
 import { listChallenges } from "@/app/actions/challenges";

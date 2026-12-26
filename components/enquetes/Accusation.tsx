@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import Renard from "./Renard";
 import styles from "./Enquete.module.css";
 

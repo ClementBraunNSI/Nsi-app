@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import type { LucideIcon } from "lucide-react";
 import { LayoutDashboard, LogIn, LogOut } from "lucide-react";
 import { AccessibilityOptions, type AccessibilityProps } from "./AccessibilityMenu";

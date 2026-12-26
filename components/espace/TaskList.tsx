@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { markHomeworkDone } from "@/app/actions/espace";
 import { formatAssessmentDate } from "@/lib/class-info";
 import { daysUntil, inDays, parisDayOf, type Task } from "@/lib/espace";

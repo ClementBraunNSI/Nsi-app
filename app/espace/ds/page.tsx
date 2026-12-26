@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowLeft, ChevronRight, FileCheck2 } from "lucide-react";
 import { listMyDsCorrections } from "@/app/actions/dsCorrections";
 import { PageHeader } from "@/components/ui";

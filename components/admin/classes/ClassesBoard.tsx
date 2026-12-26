@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowRight, Check, Mail, Search, TrendingDown, TrendingUp } from "lucide-react";
 import { useAdminClass } from "@/components/admin/AdminClassContext";
 import { AdminPageHead } from "@/components/admin/AdminPageHead";

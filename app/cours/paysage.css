@@ -31,16 +31,27 @@
 }
 
 /* ---------- En-tête d'un cours ou d'un projet ---------- */
-.cours-entete { position: relative; isolation: isolate; }
+.cours-entete { --ciel: #f8f4eb; position: relative; isolation: isolate; }
+.dark .cours-entete { --ciel: #0b1016; }
 .cours-paysage {
   position: absolute;
   z-index: -1;
-  inset: 0;
-  /* Même cadrage à toutes les largeurs : le ciel derrière le titre, les collines dessous, le pré au bord de la page. */
-  background: var(--image) 50% 63% / max(100%, 100rem) auto no-repeat;
+  /* Derrière la barre du site, et celle des fiches du chapitre quand il y en a une. */
+  inset: calc(-1 * var(--header-h)) 0 0;
+  /* L'image est à droite, large de --w : son grand sapin reste sous la barre du site. Le début de l'image, retourné puis
+     remis à l'endroit, prolonge les collines jusqu'au bord gauche ; ses bords se rejoignent. */
+  --w: max(54.4vw, 44rem);
+  --suite: calc(var(--w) * 0.42);
+  overflow: hidden;
+  background: var(--image) 100% 100% / var(--w) auto no-repeat;
   /* Le bas retombe en facettes, comme le sol de l'accueil. */
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 91% 100%, 76% calc(100% - 13px), 58% calc(100% - 2px), 41% calc(100% - 14px), 23% calc(100% - 1px), 9% calc(100% - 11px), 0 calc(100% - 3px));
 }
+.cours-paysage::before, .cours-paysage::after { content: ""; position: absolute; right: calc(var(--w) - 1px); bottom: 0; width: calc(var(--suite) + 1px); aspect-ratio: 0.98; background: var(--image) 0 100% / var(--w) auto no-repeat; transform: scaleX(-1); }
+.cours-paysage::after { right: calc(var(--w) + var(--suite) - 2px); transform: none; }
+.cours-entete::before { content: ""; position: absolute; z-index: -2; inset: calc(-1 * var(--header-h)) 0 1.4rem; background: var(--ciel); }
+.cours-entete[data-sobre]::before { display: none; }
+.course-topnav + .cours-entete::before { top: calc(-1 * var(--header-h) - 3.4rem); }
 .cours-entete-dedans { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; min-height: max(17rem, 17.5vw); padding-block: 1.6rem 6.5rem; }
 .cours-entete[data-sobre] .cours-entete-dedans { min-height: 0; padding-block: 1.25rem 1.1rem; }
 /* Le texte s'arrête avant les sapins du milieu. */
@@ -54,7 +65,7 @@
 .cours-entete-texte > p { margin-top: 0.4rem; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); line-height: 1.5; text-wrap: balance; }
 .cours-entete-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.85rem; }
 /* La scène du chapitre est posée dans le pré, devant le soleil, où que tombe le texte. */
-.cours-entete-scene { position: absolute; right: 28.5%; bottom: 2.9rem; width: 17rem; height: auto; translate: 50% 0; }
+.cours-entete-scene { position: absolute; right: 18%; bottom: 2.9rem; width: 17rem; height: auto; translate: 50% 0; }
 /* Chapitre sans scène : le renard du niveau, seul. Son dessin n'a pas de marge. */
 .cours-entete-scene[src*="renards"] { bottom: 3.9rem; width: auto; height: 9.5rem; }
 .cours-entete[data-sobre] .cours-entete-scene { position: static; width: 15rem; margin-block: -1.75rem; translate: none; }
@@ -63,8 +74,11 @@
 .cours-entete:not([data-sobre]) + .course-wrap { margin-top: -3.4rem; }
 .cours-entete:not([data-sobre]) + .course-wrap:has(.course-prose-wide .fiche) { margin-top: 1.75rem; }
 
-/* Au défilement, le paysage ne dépasse pas entre la barre du site, un peu transparente en bas, et celle du cours. */
-.course-shell .course-topnav::before { content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: 1.75rem; background: var(--bg); }
+/* La barre des fiches du chapitre est posée sur le ciel, comme celle du site ; elles prennent un fond quand la page défile. */
+.course-topnav + .cours-entete .cours-paysage { top: calc(-1 * var(--header-h) - 3.4rem); }
+html:not([data-defile], .high-contrast) .course-shell .course-topnav { border-color: transparent; background: none; }
+html:not([data-defile], .high-contrast) .course-shell .sheet-menu > button { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.course-shell .course-topnav { background: var(--surface); transition: background-color 220ms, border-color 220ms; }
 
 /* ---------- Fin d'une fiche : un coin de sol ---------- */
 .sheet-next { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 7.5rem; padding: 1.9rem 1.4rem 1.2rem; isolation: isolate; color: var(--encre-sol); }
@@ -88,8 +102,7 @@
 
 /* ---------- Page d'un niveau : le paysage, le sentier, puis le sol jusqu'en bas ---------- */
 .course-shell.lvl-page { position: relative; min-height: 100vh; padding-bottom: 11rem; background: var(--sol); }
-.lvl-page > .cours-entete { background: var(--bg); }
-.lvl-page .cours-paysage { inset: 0 0 1.4rem; clip-path: none; }
+.lvl-page .cours-paysage { inset: calc(-1 * var(--header-h)) 0 1.4rem; clip-path: none; }
 .lvl-page .cours-entete-dedans { min-height: max(19rem, 19.5vw); padding-block: 1.6rem 6rem; }
 .course-shell.lvl-page .course-wrap { max-width: var(--container-7xl); }
 .lvl-page .cours-entete h1 { font-size: 3rem; }
@@ -99,10 +112,10 @@
 .lvl-sentier path { fill: var(--sol-2); }
 .lvl-sentier path + path { fill: var(--sol); }
 /* Le renard du niveau sur le sentier, devant le soleil. */
-.lvl-fox { position: absolute; right: 28.5%; bottom: 1.9rem; width: auto; height: 10.5rem; max-width: none; translate: 50% 0; }
+.lvl-fox { position: absolute; right: 18%; bottom: 1.9rem; width: auto; height: 10.5rem; max-width: none; translate: 50% 0; }
 /* Page d'un niveau : le même, animé, avec l'objet du chapitre à côté. La boîte est celle du renard ; --haut est sa hauteur,
    --milieu le centre du renard et de l'objet réunis, en part de la largeur du renard. L'ensemble grandit avec le paysage. */
-.lvl-scene { --unite: max(1rem, 1.02vw); position: absolute; left: 72%; bottom: 1.9rem; height: calc(var(--haut) * var(--unite)); translate: calc(var(--milieu) * -100%) 0; pointer-events: none; }
+.lvl-scene { --unite: max(1rem, 1.02vw); position: absolute; left: 80%; bottom: 1.9rem; height: calc(var(--haut) * var(--unite)); translate: calc(var(--milieu) * -100%) 0; pointer-events: none; }
 .lvl-scene[data-pose="0"] { --haut: 5.8; --milieu: 0.68; }
 .lvl-scene[data-pose="1"] { --haut: 10; --milieu: 0.9; }
 .lvl-scene[data-pose="2"] { --haut: 10.8; --milieu: 1.15; }
@@ -143,6 +156,9 @@ html:not(.calme, .high-contrast) .sur-sol {
   --accent-soft: var(--sol-2);
   color: var(--fg);
 }
+/* Énoncés relus sur le sol (défi terminé, copie corrigée). */
+html:not(.calme, .high-contrast) .sur-sol .prose { --tw-prose-body: var(--fg); --tw-prose-bold: var(--fg); --tw-prose-headings: var(--fg); --tw-prose-counters: var(--muted); --tw-prose-bullets: var(--muted); --tw-prose-code: var(--accent); --tw-prose-th-borders: var(--border); --tw-prose-td-borders: var(--border); }
+.sur-sol .prose code::before, .sur-sol .prose code::after { content: none; }
 html:not(.calme, .high-contrast) .lvl-page .lvl-panel {
   grid-template-columns: 17.5rem minmax(0, 1fr);
   gap: 3rem;
@@ -171,20 +187,21 @@ html:not(.calme, .high-contrast) .lvl-btn.is-cours:is(:hover, :focus-visible) { 
 
 /* ---------- Fiche d'exercices ---------- */
 .course-sheet-page { position: relative; }
-.fiche-horizon { position: absolute; top: 0; left: 0; width: 100%; height: 9.4rem; pointer-events: none; }
+.fiche-horizon { position: absolute; top: 0; left: 0; width: 100%; height: var(--rangee, 5rem); pointer-events: none; }
 .fiche-horizon path { fill: color-mix(in srgb, var(--colline) 34%, var(--bg)); }
 .fiche-horizon path + path { fill: color-mix(in srgb, var(--colline) 58%, var(--bg)); }
 /* Sans z-index : la fiche passe devant les collines, ses panneaux gardent leur place par rapport à la barre du site. */
 .course-sheet-page > .fiche { position: relative; }
 
 /* Aucun exercice ouvert : le paysage remplit la carte, le texte est dans le ciel et le renard dans le pré. */
-.course-shell .fiche .fiche-choisir { grid-template-rows: auto auto 1fr; align-content: stretch; justify-items: start; min-height: 28rem; padding: clamp(2rem, 7vh, 4.5rem) clamp(1.5rem, 5vw, 6rem) 0; text-align: left; background: var(--image) 50% 100% / cover no-repeat; }
+.course-shell .fiche .fiche-choisir { grid-template-rows: auto auto 1fr; align-content: stretch; justify-items: start; min-height: max(28rem, calc(100dvh - 5rem)); padding: clamp(2rem, 7vh, 4.5rem) clamp(1.5rem, 5vw, 6rem) 0; text-align: left; background: var(--image) 50% 100% / cover no-repeat; }
 .course-shell .fiche .fiche-choisir img { order: 3; align-self: end; justify-self: center; width: min(23rem, 90%); margin: 0; translate: 0 0.15rem; }
 .course-shell .fiche .fiche-choisir :is(h2, h3) { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.02em; }
 .course-shell .fiche .fiche-choisir p { max-width: 34ch; font-size: 1.05rem; color: color-mix(in srgb, var(--fg) 82%, var(--bg)); }
 
 /* ---------- Moins de décor ---------- */
 :is(.calme, .high-contrast) :is(.cours-paysage, .fiche-horizon, .sheet-next > img) { display: none; }
+:is(.calme, .high-contrast) .cours-entete::before { display: none; }
 :is(.calme, .high-contrast) .cours-entete-dedans { min-height: 0; padding-block: 1.25rem 1.1rem; }
 :is(.calme, .high-contrast) .cours-entete .cours-entete-scene { position: static; width: 13rem; translate: none; }
 :is(.calme, .high-contrast) .cours-entete + .course-wrap.course-wrap { margin-top: 0; }
@@ -199,7 +216,6 @@ html:not(.calme, .high-contrast) .lvl-btn.is-cours:is(:hover, :focus-visible) { 
 .high-contrast .course-shell.course-shell { --sol: #000000; --sol-2: #ffffff; --vif: #ffffff; --encre-sol: #ffffff; --encre-sol-2: #ffffff; }
 
 @media (max-width: 1279px) {
-  .cours-paysage { background-position-x: 0; }
   .cours-entete-scene { right: 1.5rem; translate: none; }
   .lvl-fox { right: 3.5rem; translate: none; }
   .lvl-scene { left: calc(100% - 13.5rem); }
@@ -216,6 +232,7 @@ html:not(.calme, .high-contrast) .lvl-btn.is-cours:is(:hover, :focus-visible) { 
   .cours-entete-texte { max-width: 30rem; }
   /* Le haut du ciel se fond dans la page, de la même couleur. */
   .cours-paysage { inset: auto 0 0; height: 10rem; background-size: max(100%, 26rem) auto; background-position: 0 calc(100% + 1.6rem); mask-image: linear-gradient(transparent, #000 2.5rem); }
+  .cours-paysage::before, .cours-paysage::after { display: none; }
   .cours-entete h1 { font-size: 1.8rem; }
   .cours-entete-scene { display: none; }
   .cours-entete:not([data-sobre]) + .course-wrap { margin-top: -2.2rem; }
@@ -240,5 +257,5 @@ html:not(.calme, .high-contrast) .lvl-btn.is-cours:is(:hover, :focus-visible) { 
   .sheet-next b, .lvl-objet { transition: none; }
 }
 @media print {
-  .cours-paysage, .fiche-horizon, .sheet-next { display: none; }
+  .cours-paysage, .cours-entete::before, .fiche-horizon, .sheet-next { display: none; }
 }

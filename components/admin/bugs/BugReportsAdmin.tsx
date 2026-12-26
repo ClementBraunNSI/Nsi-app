@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { useRouter } from "next/navigation";
 import { ImageIcon, Loader2, Trash2, X } from "lucide-react";
 import { deleteBugReport, getBugScreenshot, updateBugReport } from "@/app/actions/bugReports";

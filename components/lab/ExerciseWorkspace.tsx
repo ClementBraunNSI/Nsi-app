@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { ArrowLeft, BookOpen, Check, CheckCircle, ChevronLeft, ChevronRight, CornerDownLeft, Play, Square } from 'lucide-react';
-import { checkExerciseSolution, type ExerciseCheckResult, type ExerciseSheetNav, type LabExercise, type SentCheckResult } from '@/app/actions/getExercises';
+import { checkExerciseSolution, type ExerciseSheetNav, type SentCheckResult } from '@/app/actions/getExercises';
+import type { ExerciseCheckResult, LabExercise } from '@/lib/exercise-catalog';
 import { supabase } from '@/lib/supabase';
 import { loadPythonPackages } from '@/lib/pyodide-packages';
 import { PYODIDE_SCRIPT_URL, pyodideIndexURL } from '@/lib/vendor-assets';
@@ -109,8 +110,6 @@ export type SheetRun = {
 type WorkspaceProps = {
   exercise: LabExercise;
   nav: ExerciseSheetNav | null;
-  /** Dans une fiche : seulement l'éditeur, le résultat et les boutons (l'énoncé est affiché par la fiche). */
-  embedded?: boolean;
   onCompleted?: (exerciseId: string) => void;
   /** Évaluation : code enregistré sur le serveur, qui passe avant le brouillon du navigateur. */
   initialCode?: string;
@@ -130,7 +129,7 @@ type WorkspaceProps = {
   paused?: boolean;
 };
 
-export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted, initialCode, onCodeChange, lockdown = false, checker, resultsKey, renderSheet, paused = false }: WorkspaceProps) {
+export function ExerciseWorkspace({ exercise, nav, onCompleted, initialCode, onCodeChange, lockdown = false, checker, resultsKey, renderSheet, paused = false }: WorkspaceProps) {
   const inSheet = renderSheet !== undefined;
   const starter = exercise.starterCode ?? '';
   const [code, setCodeState] = useState(starter);
@@ -511,6 +510,7 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
     setConsoleState(IDLE_CONSOLE);
     setSqlResults(null);
     setReport(null);
+    setRunReport(null);
     setStatusLine(null);
     setTab('console');
   };
@@ -708,15 +708,6 @@ export function ExerciseWorkspace({ exercise, nav, embedded = false, onCompleted
           execute: () => { if (!busy) void handleExecute(); },
           test: () => { if (!busy) void handleTest(); },
         })}
-      </>
-    );
-  }
-
-  if (embedded) {
-    return (
-      <>
-        {modals}
-        <div className="sheet-ide">{work}</div>
       </>
     );
   }

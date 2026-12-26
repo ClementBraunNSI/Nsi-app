@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState, type ReactNode } from 'react';
-import { useOuverture, usePaysage } from '@/components/home/ouverture';
+import { useArrivee, useOuverture, usePaysage } from '@/components/home/ouverture';
 import { SceneAccueil } from '@/components/home/renard/SceneAccueil';
 import { decorDe } from '@/lib/seasons';
 import accueil from '@/app/accueil.module.css';
@@ -16,6 +16,7 @@ const ENTREES = { noel: 'neige', hiver: 'neige', automne: 'automne', lisiere: 'l
  * (ApplicationsDock). Le paysage, le renard et l'ouverture d'un seul coup sont ceux de l'accueil.
  */
 export function PageTaniere({ children }: { children: ReactNode }) {
+  useArrivee('applications');
   const { saison, nuit, calme } = usePaysage();
   const [sceneReady, setSceneReady] = useState(false);
   const onPret = useCallback(() => setSceneReady(true), []);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { Mail } from "lucide-react";
 import ColleaguePanorama from "@/components/ColleaguePanorama";
 import { COLLEAGUES } from "@/lib/colleagues";

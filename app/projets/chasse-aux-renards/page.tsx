@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
 import { Box, ChevronLeft, ExternalLink, Globe, LayoutGrid, Palette, Play, X } from 'lucide-react';

@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { ArrowUpRight, Loader2, Printer, X } from "lucide-react";
 import { getParentReport, type ParentReport } from "@/app/actions/adminClasses";
 import { PositionGauge } from "@/components/admin/students/StudentModal";

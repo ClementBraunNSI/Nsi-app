@@ -1,5 +1,6 @@
 import { createClient } from "@/utils/supabase/server";
-import { getAllExercises, type LabExercise } from "@/app/actions/getExercises";
+import { getAllExercises } from "@/app/actions/getExercises";
+import type { LabExercise } from "@/lib/exercise-catalog";
 import {
   buildHistory,
   difficultyRank,

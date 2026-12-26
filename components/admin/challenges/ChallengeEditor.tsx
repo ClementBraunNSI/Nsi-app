@@ -16,7 +16,7 @@ export type ChallengeDraft = {
   source: string;
   openDay: string;
   durationDays: number;
-  /** Temps par élève depuis l'ouverture de la page, en minutes ; null : pas de limite. */
+  /** Temps par élève depuis l'ouverture des exercices, en minutes ; null : pas de limite. */
   timeLimitMinutes: number | null;
   /** Surveillance des évaluations pratiques : partage d'écran, verrouillage, code du professeur. */
   proctored: boolean;

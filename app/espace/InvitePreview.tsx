@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Lien";
 import { BookOpen, GraduationCap } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
 import { GAME_NAME } from "@/app/foxtest/academy/meta";

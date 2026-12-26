@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { insecable } from "@/app/applications/insecable";
 import { POSES, type Pose } from "@/components/home/renard/poses";
 import { RenardNiveau } from "@/components/home/renard/RenardNiveau";
 import styles from "./Eleve.module.css";
@@ -9,9 +10,9 @@ type Scene = { pose: Pose; objet: string; gauche: number; haut: number; forme: n
 /** Dessins existants (public/images/chapitres/objets). */
 const SCENES = {
   eleve: { pose: 2, objet: "4/ressources-necessaires", gauche: 0.86, haut: 0.62, forme: 1.318 },
-  evaluations: { pose: 1, objet: "0/donnees-structurees", gauche: 1.14, haut: 1.2, forme: 0.6 },
-  defi: { pose: 4, objet: "4/bts-sio-1-slam-ap", gauche: 1.5, haut: 1.15, forme: 0.886 },
-  classe: { pose: 0, objet: "4/ressources-necessaires", gauche: 2.75, haut: 1.35, forme: 1.318 },
+  evaluations: { pose: 1, objet: "0/donnees-structurees", gauche: 1.36, haut: 1.2, forme: 0.6 },
+  defi: { pose: 4, objet: "4/bts-sio-1-slam-ap", gauche: 1.66, haut: 1.15, forme: 0.886 },
+  classe: { pose: 0, objet: "4/ressources-necessaires", gauche: 2.95, haut: 1.35, forme: 1.318 },
 } satisfies Record<string, Scene>;
 export type SceneEleve = keyof typeof SCENES;
 
@@ -34,32 +35,27 @@ export const Colline = ({ className }: { className?: string }) => (
 
 /**
  * Haut des pages de l'élève : le titre dans le ciel, le paysage de la période, et une scène posée sur une colline.
- * `sobre` : un exercice est ouvert dans la page. Le titre reste, sans paysage ni animation.
  */
-export function Entete({ titre, texte, scene, sobre = false, children }: { titre: string; texte?: ReactNode; scene: SceneEleve; sobre?: boolean; children?: ReactNode }) {
+export function Entete({ titre, texte, scene, children }: { titre: string; texte?: ReactNode; scene: SceneEleve; children?: ReactNode }) {
   const { pose, objet, gauche, haut, forme } = SCENES[scene] as Scene;
   const renard = POSES[pose][0] / POSES[pose][1];
   return (
-    <header className={styles.entete} data-scene={scene} data-sobre={sobre || undefined}>
-      {sobre ? null : <div className={styles.fond} aria-hidden="true" />}
+    <header className={styles.entete} data-scene={scene}>
+      <div className={styles.fond} aria-hidden="true" />
       <div className={styles.bande}>
         <div className={styles.mots}>
-          <h1>{titre}</h1>
+          <h1>{insecable(titre)}</h1>
           {texte ? <p>{texte}</p> : null}
           {children}
         </div>
       </div>
-      {sobre ? null : (
-        <>
-          <div className={styles.scene} style={{ aspectRatio: `${POSES[pose][0]} / ${POSES[pose][1]}`, "--deborde": Math.max(0, gauche + forme * haut - renard).toFixed(3) } as CSSProperties} aria-hidden="true">
-            <Colline className={styles.butte} />
-            <RenardNiveau pose={pose} className={styles.renard} />
-            {/* eslint-disable-next-line @next/next/no-img-element -- déjà à la bonne taille */}
-            <img className={styles.objet} src={`/images/chapitres/objets/${objet}.webp`} alt="" style={{ left: `${(gauche / renard) * 100}%`, height: `${haut * 100}%` }} />
-          </div>
-          <Sentier />
-        </>
-      )}
+      <div className={styles.scene} style={{ aspectRatio: `${POSES[pose][0]} / ${POSES[pose][1]}`, "--deborde": Math.max(0, gauche + forme * haut - renard).toFixed(3) } as CSSProperties} aria-hidden="true">
+        <Colline className={styles.butte} />
+        <RenardNiveau pose={pose} className={styles.renard} />
+        {/* eslint-disable-next-line @next/next/no-img-element -- déjà à la bonne taille */}
+        <img className={styles.objet} src={`/images/chapitres/objets/${objet}.webp`} alt="" style={{ left: `${(gauche / renard) * 100}%`, height: `${haut * 100}%` }} />
+      </div>
+      <Sentier />
     </header>
   );
 }

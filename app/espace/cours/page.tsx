@@ -1,6 +1,6 @@
 import { createClient } from '@/utils/supabase/server';
 import { getReservedCourses } from '@/app/actions/getReservedCourses';
-import Link from 'next/link';
+import Link from '@/components/Lien';
 import { redirect } from 'next/navigation';
 import { BookOpen, Lock, ArrowLeft } from 'lucide-react';
 import { Badge, Card, EmptyState, PageHeader } from '@/components/ui';
